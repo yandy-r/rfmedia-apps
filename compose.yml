@@ -486,11 +486,12 @@ services:
       CLOUD_URL: https://tokenhop.dev
       NEXT_PUBLIC_CLOUD_URL: https://tokenhop.dev
       HEADROOM_URL: ${TOKENHOP_HEADROOM_URL:-http://headroom:8787}
+      HEADROOM_PROXY_TOKEN: ${HEADROOM_PROXY_TOKEN:-}
       CLAUDE_CLI_VERSION: 2.1.319
       CLAUDE_CLI_SDK_VERSION: 0.128.0
       CLAUDE_CLI_RUNTIME_VERSION: v26.12.1
       GROK_CLI_VERSION: 1.0.77
-      CODEX_CLI_VERSION: 0.167.0
+      CODEX_CLI_VERSION: 0.172.0
       ANTIGRAVITY_OAUTH_CLIENT_ID: ${ANTIGRAVITY_OAUTH_CLIENT_ID}
       ANTIGRAVITY_OAUTH_CLIENT_SECRET: ${ANTIGRAVITY_OAUTH_CLIENT_SECRET}
       GEMINI_OAUTH_CLIENT_ID: ${GEMINI_OAUTH_CLIENT_ID}
@@ -573,12 +574,19 @@ services:
     security_opt:
       - no-new-privileges:true
     deploy:
-      resources: { limits: { cpus: "2.0", memory: 2G, pids: 256 } }
+      resources: { limits: { cpus: "6.0", memory: 2G, pids: 256 } }
     networks:
       apps: {}
     logging: *logging-default
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8787/readyz"]
+      # A real tiny compress (loopback is exempt from HEADROOM_PROXY_TOKEN), so "healthy" means compression answers.
+      test:
+        [
+          "CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "--max-time", "4",
+          "-X", "POST", "-H", "content-type: application/json",
+          "-d", "{\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}],\"model\":\"gpt-4o\"}",
+          "http://127.0.0.1:8787/v1/compress",
+        ]
       interval: 20s
       retries: 5
       start_period: 30s
@@ -591,6 +599,10 @@ services:
       HEADROOM_SAVINGS_PROFILE: ${HEADROOM_SAVINGS_PROFILE:-coding}
       HEADROOM_BEACON: ${HEADROOM_BEACON:-off}
       HEADROOM_TELEMETRY: ${HEADROOM_TELEMETRY:-off}
+      # Size the compression pool to the CPU limit above (auto-detect sees all host cores).
+      HEADROOM_COMPRESSION_MAX_WORKERS: ${HEADROOM_COMPRESSION_MAX_WORKERS:-6}
+      # Required on non-loopback /v1/* requests; tokenhop sends it as x-headroom-proxy-token.
+      HEADROOM_PROXY_TOKEN: ${HEADROOM_PROXY_TOKEN:-}
     labels:
       traefik.enable: true
       traefik.http.routers.headroom.rule: Host(`headroom.${DOMAIN}`)
