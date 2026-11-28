@@ -26,8 +26,6 @@ import {
   type BridgeArtistResolutionInput,
   type BridgeArtistResolutionOutcome,
   type BridgeArtistResolutionReason,
-  type BridgeExpansionImpact,
-  type BridgeExpansionInput,
   type BridgeTargetArtist,
 } from "../../types/bridge.js";
 import { MEDIA_IDENTITY_MAX_TITLE_BYTES } from "../../types/media-server.js";
@@ -570,91 +568,4 @@ export function resolveArtistIdentities(
     throw new RangeError("artist resolution snapshot payload budget exceeded");
   }
   return snapshot;
-}
-
-function requireOpaqueId(value: string, path: string): string {
-  if (value.length === 0) {
-    throw new TypeError(`${path} must be a non-empty identifier`);
-  }
-  return value;
-}
-
-function requireTrackCount(value: number | null, path: string): number | null {
-  if (value !== null && (!Number.isSafeInteger(value) || value < 0)) {
-    throw new RangeError(`${path} must be a non-negative safe integer or null`);
-  }
-  return value;
-}
-
-function checkedAdd(left: number, right: number): number {
-  const result = left + right;
-  if (
-    !Number.isSafeInteger(left) ||
-    !Number.isSafeInteger(right) ||
-    left < 0 ||
-    right < 0 ||
-    !Number.isSafeInteger(result)
-  ) {
-    throw new RangeError("bridge expansion arithmetic overflow");
-  }
-  return result;
-}
-
-/**
- * Calculates immutable track-to-album expansion evidence without provider I/O.
- */
-export function calculateBridgeExpansionImpact(input: BridgeExpansionInput): BridgeExpansionImpact {
-  const sourceTrackIds = new Set(
-    input.sourceTrackIds.map((id, index) => requireOpaqueId(id, `sourceTrackIds[${index}]`)),
-  );
-  const albums = new Map<string, number | null>();
-
-  input.targetAlbums.forEach((album, index) => {
-    const id = requireOpaqueId(album.id, `targetAlbums[${index}].id`);
-    const trackCount = requireTrackCount(album.trackCount, `targetAlbums[${index}].trackCount`);
-    if (!albums.has(id)) {
-      albums.set(id, trackCount);
-      return;
-    }
-
-    const existing = albums.get(id) as number | null;
-    if (existing === trackCount || existing === null) {
-      return;
-    }
-    if (trackCount === null) {
-      albums.set(id, null);
-      return;
-    }
-    throw new RangeError("duplicate target album has conflicting track counts");
-  });
-
-  let knownTargetTrackCount = 0;
-  let unknownTargetAlbumCount = 0;
-  for (const trackCount of albums.values()) {
-    if (trackCount === null) {
-      unknownTargetAlbumCount = checkedAdd(unknownTargetAlbumCount, 1);
-    } else {
-      knownTargetTrackCount = checkedAdd(knownTargetTrackCount, trackCount);
-    }
-  }
-
-  const sourceTrackCount = sourceTrackIds.size;
-  const targetAlbumCount = albums.size;
-  const complete =
-    unknownTargetAlbumCount === 0 && (sourceTrackCount > 0 || targetAlbumCount === 0);
-  const trackExpansionRatio =
-    complete && sourceTrackCount > 0 ? knownTargetTrackCount / sourceTrackCount : null;
-  if (trackExpansionRatio !== null && !Number.isFinite(trackExpansionRatio)) {
-    throw new RangeError("bridge expansion ratio must be finite");
-  }
-
-  return Object.freeze({
-    sourceTrackCount,
-    targetAlbumCount,
-    knownTargetTrackCount,
-    unknownTargetAlbumCount,
-    trackExpansionRatio,
-    complete,
-    requiresConfirmation: targetAlbumCount > 0,
-  });
 }

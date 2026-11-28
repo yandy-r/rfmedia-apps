@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DbInventoryFingerprint } from "../types/db.js";
-import type { FileVerifyStatus, VerifiedFile } from "../types/results.js";
+import type { FileVerifyStatus } from "../types/results.js";
 import { FileChangedDuringReadError } from "./integrity.js";
 import {
   addExtraFile,
@@ -16,7 +16,6 @@ import {
   hasUnresolvedVerificationProblems,
   mergeVerifyResults,
   resolveFingerprintCandidate,
-  transitionVerifyOutcome,
   verifyFileByTier,
   type VerificationDependencies,
   type VerifyFileInput,
@@ -420,16 +419,6 @@ describe("verification aggregation", () => {
 
     expect(result).toMatchObject({ verified: 1, notApplicable: 1, expectedTotal: 1 });
     expect(hasUnresolvedVerificationProblems(result)).toBe(false);
-  });
-
-  it("transitions repair outcomes from mismatch to verified without changing expected total", () => {
-    const result = createVerifyResult("/music", "default");
-    const previous: VerifiedFile = { path: "track.flac", status: "hash-mismatch" };
-    addVerifyOutcome(result, previous);
-
-    transitionVerifyOutcome(result, previous, { path: "track.flac", status: "present" });
-
-    expect(result).toMatchObject({ verified: 1, hashMismatch: 0, expectedTotal: 1, issues: [] });
   });
 
   it("aggregates extras as unresolved issues without increasing expected total", () => {

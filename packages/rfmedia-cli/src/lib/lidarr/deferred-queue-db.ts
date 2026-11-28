@@ -351,48 +351,6 @@ export function updateDeferredIntentStatus(
 }
 
 /**
- * Updates the status of many rows atomically (prepared statement inside
- * `db.transaction`). If any id is missing the whole batch rolls back.
- *
- * @param db - Database connection
- * @param ids - Row ids to update
- * @param status - New lifecycle status for every row
- * @param nowIso - ISO timestamp for updated_at (defaults to now)
- * @throws Error listing the missing ids (transaction rolled back)
- */
-export function updateDeferredIntentStatusBatch(
-  db: DbConnection,
-  ids: readonly string[],
-  status: DbLidarrDeferredIntentStatus,
-  nowIso: string = new Date().toISOString(),
-): void {
-  if (ids.length === 0) {
-    return;
-  }
-
-  const stmt = db.prepare(
-    "UPDATE lidarr_deferred_intents SET status = ?, updated_at = ? WHERE id = ?",
-  );
-
-  const applyBatch = db.transaction((batchIds: readonly string[]) => {
-    const missing: string[] = [];
-    for (const id of batchIds) {
-      const result = stmt.run(status, nowIso, id);
-      if (result.changes === 0) {
-        missing.push(id);
-      }
-    }
-    if (missing.length > 0) {
-      throw new Error(`Deferred intents not found: ${missing.join(", ")}`);
-    }
-  });
-
-  applyBatch(ids);
-
-  logDebug(`Updated ${ids.length} deferred intents to status: ${status}`);
-}
-
-/**
  * Lists deferred-intent rows, optionally filtered by status, origin,
  * operation, and/or idempotency key,
  * ordered by `created_at` (id as a deterministic tiebreak).

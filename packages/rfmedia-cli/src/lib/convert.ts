@@ -223,16 +223,6 @@ export function getConvertedFilename(originalPath: string, format: ConvertFormat
 }
 
 /**
- * Gets the output file extension for a conversion format.
- *
- * @param format - Target conversion format
- * @returns File extension without the leading dot
- */
-export function getConvertedExtension(format: ConvertFormat): string {
-  return CONVERSION_PRESETS[format].extension;
-}
-
-/**
  * Gets the human-readable description for a conversion format.
  *
  * @param format - Conversion format
@@ -811,30 +801,6 @@ export function shouldConvert(filePath: string, format: ConvertFormat | undefine
   }
 
   return isAudioFile(filePath);
-}
-
-/**
- * Gets the destination path for a file, handling conversion if needed.
- *
- * If conversion is enabled and the file is an audio file, the extension
- * is changed to match the target format. Otherwise, the original filename
- * is preserved.
- *
- * @param sourcePath - Path to the source file
- * @param destDir - Destination directory
- * @param format - Optional conversion format
- * @returns Full destination path
- */
-export function getDestinationPath(
-  sourcePath: string,
-  destDir: string,
-  format: ConvertFormat | undefined,
-): string {
-  const filename = shouldConvert(sourcePath, format)
-    ? getConvertedFilename(sourcePath, format!)
-    : path.basename(sourcePath);
-
-  return path.join(destDir, filename);
 }
 
 /**

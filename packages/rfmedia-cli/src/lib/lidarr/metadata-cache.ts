@@ -160,28 +160,6 @@ export function writeLidarrCache(
 }
 
 /**
- * Deletes cache entries for one origin, optionally scoped to a category.
- *
- * @param db - Database connection
- * @param origin - Credential-free canonical Lidarr origin whose entries are purged
- * @param category - Optional category filter; omitted purges every category
- * @returns Number of rows deleted
- */
-export function purgeLidarrCache(
-  db: DbConnection,
-  origin: string,
-  category?: LidarrCacheCategory,
-): number {
-  const result =
-    category === undefined
-      ? db.prepare("DELETE FROM lidarr_metadata_cache WHERE origin = ?").run(origin)
-      : db
-          .prepare("DELETE FROM lidarr_metadata_cache WHERE origin = ? AND category = ?")
-          .run(origin, category);
-  return result.changes;
-}
-
-/**
  * DOCUMENTED SEAM for Tier-2 MusicBrainz fallback (follow-up issue — requires
  * its own FETCH_OWNERS registration, 1 req/s limiter, and error mapping; hard
  * out of #195).

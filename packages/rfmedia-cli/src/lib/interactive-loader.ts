@@ -102,14 +102,3 @@ export async function loadDeleteInteractiveSelection(
   const { runInteractiveDeleteSelection } = await import("./interactive-delete.js");
   return runInteractiveDeleteSelection(sourceEntries, destination, mode, albumOnly, config, signal);
 }
-
-/**
- * Check if the terminal supports interactive mode.
- *
- * Interactive mode requires a TTY for stdin to handle keyboard input.
- *
- * @returns true if interactive mode is available
- */
-export function isInteractiveAvailable(): boolean {
-  return process.stdin.isTTY === true;
-}

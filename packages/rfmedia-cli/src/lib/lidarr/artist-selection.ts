@@ -11,7 +11,6 @@ import type {
   LidarrProfile,
   LidarrRootFolder,
   LidarrTag,
-  LidarrTagMutationMode,
 } from "../../types/lidarr.js";
 import { LIDARR_PLAN_DEFAULT_MAX_BATCH, LIDARR_PLAN_MAX_BATCH } from "../../types/lidarr-plan.js";
 
@@ -36,20 +35,6 @@ export interface LidarrArtistSelectionInput {
   readonly tagIds?: readonly number[];
   /** Maximum selected cohort size. Defaults to 25 and cannot exceed 1,000. */
   readonly maxBatch?: number;
-}
-
-/** Exact normalized tag-set transition and its deltas. */
-export interface LidarrTagSetChange {
-  /** Normalized tag IDs before the operation. */
-  readonly before: readonly number[];
-  /** Normalized desired tag IDs after the operation. */
-  readonly after: readonly number[];
-  /** Tag IDs present only after the operation. */
-  readonly added: readonly number[];
-  /** Tag IDs present only before the operation. */
-  readonly removed: readonly number[];
-  /** Tag IDs present both before and after the operation. */
-  readonly retained: readonly number[];
 }
 
 interface NamedResource {
@@ -382,60 +367,4 @@ export function normalizeLidarrTagIds(tagIds: readonly number[]): readonly numbe
     requirePositiveSafeInteger(tagId, "Tag ID");
   }
   return Object.freeze([...new Set(tagIds)].sort((left, right) => left - right));
-}
-
-/**
- * Calculates one normalized tag-set transition and its exact deltas.
- *
- * Add/remove/set require at least one requested tag. Clear requires an empty
- * request. Every returned set is sorted and unique, including no-op results.
- *
- * @param beforeTagIds - Current full artist tag set.
- * @param mode - Requested add, remove, set, or clear operation.
- * @param requestedTagIds - Requested tag IDs for the operation.
- * @returns Normalized before/after sets and added/removed/retained deltas.
- * @throws {Error} When tag values conflict with the selected mode.
- */
-export function calculateLidarrTagSetChange(
-  beforeTagIds: readonly number[],
-  mode: LidarrTagMutationMode,
-  requestedTagIds: readonly number[],
-): LidarrTagSetChange {
-  const before = normalizeLidarrTagIds(beforeTagIds);
-  const requested = normalizeLidarrTagIds(requestedTagIds);
-
-  if (mode === "clear" && requested.length > 0) {
-    throw new Error("Clear tag mode does not accept tag IDs");
-  }
-  if (mode !== "clear" && requested.length === 0) {
-    throw new Error(`${mode} tag mode requires at least one tag ID`);
-  }
-
-  const beforeSet = new Set(before);
-  const requestedSet = new Set(requested);
-  let after: readonly number[];
-
-  switch (mode) {
-    case "add":
-      after = normalizeLidarrTagIds([...before, ...requested]);
-      break;
-    case "remove":
-      after = Object.freeze(before.filter((tagId) => !requestedSet.has(tagId)));
-      break;
-    case "set":
-      after = requested;
-      break;
-    case "clear":
-      after = Object.freeze([]);
-      break;
-  }
-
-  const afterSet = new Set(after);
-  return Object.freeze({
-    before,
-    after,
-    added: Object.freeze(after.filter((tagId) => !beforeSet.has(tagId))),
-    removed: Object.freeze(before.filter((tagId) => !afterSet.has(tagId))),
-    retained: Object.freeze(after.filter((tagId) => beforeSet.has(tagId))),
-  });
 }

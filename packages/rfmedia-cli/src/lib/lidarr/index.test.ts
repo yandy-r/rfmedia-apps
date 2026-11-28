@@ -525,7 +525,6 @@ describe("barrel re-export surface", () => {
   it("re-exports the metadata-cache module", () => {
     expect(typeof lidarrBarrel.readLidarrCache).toBe("function");
     expect(typeof lidarrBarrel.writeLidarrCache).toBe("function");
-    expect(typeof lidarrBarrel.purgeLidarrCache).toBe("function");
     expect(typeof lidarrBarrel.createSqliteCacheSource).toBe("function");
   });
 

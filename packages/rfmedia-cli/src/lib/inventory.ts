@@ -16,7 +16,6 @@ import { pathExists, normalizePath } from "./filesystem.js";
 import { formatSuffix } from "./range.js";
 import { findAudioFiles } from "./audio.js";
 import { readRating, meetsThreshold } from "./ratings.js";
-import { readExtendedMetadata } from "./metadata.js";
 import type { CopyOptions, RatingFilter } from "../types/options.js";
 import type {
   FileInventoryEntry,
@@ -494,46 +493,6 @@ export async function getFileMetadata(filePath: string): Promise<BasicFileMetada
     mtime: stats.mtimeMs,
     size: Number(stats.size),
   };
-}
-
-/**
- * Gets extended file metadata including audio tag information.
- *
- * This function combines filesystem stats with audio metadata extraction
- * using readExtendedMetadata() for smart filter evaluation. It extracts:
- * - Rating (normalized 0.0-1.0)
- * - Genre (first element from array)
- * - Year (release year)
- * - BPM (beats per minute)
- * - Artist (primary artist)
- *
- * @param filePath - Path to the audio file
- * @returns Extended metadata object with all fields, null values for missing metadata
- */
-export async function getExtendedFileMetadata(filePath: string): Promise<ExtendedFileMetadata> {
-  const stats = await stat(filePath);
-  const basicMeta: ExtendedFileMetadata = {
-    mtime: stats.mtimeMs,
-    size: Number(stats.size),
-    rating: null,
-    genre: null,
-    year: null,
-    bpm: null,
-    artist: null,
-  };
-
-  // Read extended metadata from audio file
-  const extMeta = await readExtendedMetadata(filePath);
-  if (extMeta) {
-    basicMeta.rating = extMeta.rating?.value ?? null;
-    // Genre is array but we store only first element
-    basicMeta.genre = extMeta.common.genre?.[0] ?? null;
-    basicMeta.year = extMeta.common.year ?? null;
-    basicMeta.bpm = extMeta.common.bpm ?? null;
-    basicMeta.artist = extMeta.common.artist ?? null;
-  }
-
-  return basicMeta;
 }
 
 /**

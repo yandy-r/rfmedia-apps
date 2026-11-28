@@ -5,11 +5,9 @@ import type {
   LidarrProfile,
   LidarrRootFolder,
   LidarrTag,
-  LidarrTagMutationMode,
 } from "../../types/lidarr.js";
 import { LIDARR_PLAN_DEFAULT_MAX_BATCH, LIDARR_PLAN_MAX_BATCH } from "../../types/lidarr-plan.js";
 import {
-  calculateLidarrTagSetChange,
   normalizeLidarrTagIds,
   resolveLidarrProfileReference,
   resolveLidarrRootFolderReference,
@@ -277,109 +275,6 @@ describe("tag-set algebra", () => {
 
     expect(normalizeLidarrTagIds(source)).toEqual([1, 2, 3]);
     expect(source).toEqual([3, 1, 2, 3]);
-  });
-
-  it("calculates every tag transition and its exact delta", () => {
-    const cases = [
-      [
-        "add",
-        [3, 1],
-        [4, 2, 4],
-        {
-          before: [1, 3],
-          after: [1, 2, 3, 4],
-          added: [2, 4],
-          removed: [],
-          retained: [1, 3],
-        },
-      ],
-      [
-        "remove",
-        [4, 2, 3, 1],
-        [3, 9, 3],
-        {
-          before: [1, 2, 3, 4],
-          after: [1, 2, 4],
-          added: [],
-          removed: [3],
-          retained: [1, 2, 4],
-        },
-      ],
-      [
-        "set",
-        [4, 2, 3, 1],
-        [5, 2, 5],
-        {
-          before: [1, 2, 3, 4],
-          after: [2, 5],
-          added: [5],
-          removed: [1, 3, 4],
-          retained: [2],
-        },
-      ],
-      [
-        "clear",
-        [4, 2, 3, 1],
-        [],
-        {
-          before: [1, 2, 3, 4],
-          after: [],
-          added: [],
-          removed: [1, 2, 3, 4],
-          retained: [],
-        },
-      ],
-    ] satisfies ReadonlyArray<
-      readonly [
-        LidarrTagMutationMode,
-        readonly number[],
-        readonly number[],
-        {
-          readonly before: readonly number[];
-          readonly after: readonly number[];
-          readonly added: readonly number[];
-          readonly removed: readonly number[];
-          readonly retained: readonly number[];
-        },
-      ]
-    >;
-
-    for (const [mode, before, requested, expected] of cases) {
-      expect(calculateLidarrTagSetChange(before, mode, requested), mode).toEqual(expected);
-    }
-  });
-
-  it("represents every no-op mode exactly", () => {
-    const cases = [
-      ["add", [1, 2], [2], [1, 2]],
-      ["remove", [1, 2], [9], [1, 2]],
-      ["set", [2, 1, 2], [1, 2], [1, 2]],
-      ["clear", [], [], []],
-    ] satisfies ReadonlyArray<
-      readonly [LidarrTagMutationMode, readonly number[], readonly number[], readonly number[]]
-    >;
-
-    for (const [mode, before, requested, after] of cases) {
-      const change = calculateLidarrTagSetChange(before, mode, requested);
-
-      expect(change.after, mode).toEqual(after);
-      expect(change.added, mode).toEqual([]);
-      expect(change.removed, mode).toEqual([]);
-      expect(change.retained, mode).toEqual(after);
-    }
-  });
-
-  it("rejects tag values incompatible with each mutation mode", () => {
-    const cases = [
-      ["add", []],
-      ["remove", []],
-      ["set", []],
-      ["clear", [1]],
-    ] satisfies ReadonlyArray<readonly [LidarrTagMutationMode, readonly number[]]>;
-
-    for (const [mode, requested] of cases) {
-      expect(() => calculateLidarrTagSetChange([], mode, requested)).toThrow();
-    }
   });
 
   it("rejects every invalid tag-ID class", () => {

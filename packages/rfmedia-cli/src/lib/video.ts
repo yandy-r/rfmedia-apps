@@ -41,18 +41,6 @@ const VIDEO_TITLE_PATTERNS: RegExp[] = [
 ];
 
 /**
- * Checks if a file path has a video file extension.
- * Performs case-insensitive matching.
- *
- * @param filePath - The file path to check
- * @returns true if the file has a video extension
- */
-export function isVideoFile(filePath: string): boolean {
-  const ext = getVideoExtension(filePath);
-  return ext !== null;
-}
-
-/**
  * Extracts the video extension from a file path if it has one.
  * Returns the extension in lowercase without the leading dot.
  *

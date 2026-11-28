@@ -18,7 +18,6 @@ import {
   claimDeferredIntent,
   recordDeferredIntentAttempt,
   updateDeferredIntentStatus,
-  updateDeferredIntentStatusBatch,
   listDeferredIntentRows,
   clearDeferredIntentRows,
   countDeferredIntentsByStatus,
@@ -305,31 +304,6 @@ describe("Lidarr Deferred Intent DB Operations", () => {
       expect(() => updateDeferredIntentStatus(db, "missing", "failed", NOW)).toThrow(
         "Deferred intent not found: missing",
       );
-    });
-  });
-
-  describe("updateDeferredIntentStatusBatch", () => {
-    it("updates all rows in one transaction", () => {
-      const a = insertDeferredIntent(db, buildParams(), NOW);
-      const b = insertDeferredIntent(db, buildParams(), NOW);
-
-      updateDeferredIntentStatusBatch(db, [a.id, b.id], "cancelled", NOW);
-
-      expect(getDeferredIntentRow(db, a.id)?.status).toBe("cancelled");
-      expect(getDeferredIntentRow(db, b.id)?.status).toBe("cancelled");
-    });
-
-    it("rolls back the whole batch when an id is missing", () => {
-      const row = insertDeferredIntent(db, buildParams(), NOW);
-
-      expect(() =>
-        updateDeferredIntentStatusBatch(db, [row.id, "missing"], "cancelled", NOW),
-      ).toThrow("Deferred intents not found: missing");
-      expect(getDeferredIntentRow(db, row.id)?.status).toBe("pending");
-    });
-
-    it("is a no-op for an empty id list", () => {
-      expect(() => updateDeferredIntentStatusBatch(db, [], "cancelled", NOW)).not.toThrow();
     });
   });
 

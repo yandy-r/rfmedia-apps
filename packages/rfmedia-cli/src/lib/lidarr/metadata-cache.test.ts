@@ -12,12 +12,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { DbConnection, DbLidarrMetadataCacheEntry } from "../../types/db.js";
 import { initializeDatabase } from "../db.js";
-import {
-  readLidarrCache,
-  writeLidarrCache,
-  purgeLidarrCache,
-  createSqliteCacheSource,
-} from "./metadata-cache.js";
+import { readLidarrCache, writeLidarrCache, createSqliteCacheSource } from "./metadata-cache.js";
 import { createLidarrSearchDiscriminator } from "./search.js";
 
 const ORIGIN = "http://lidarr.example.net:8686";
@@ -424,37 +419,6 @@ describe("Lidarr Metadata Cache", () => {
       expect(dump).not.toContain(API_KEY);
       expect(dump).toContain(discriminator);
       expect(dump).toContain("Unrelated fixture");
-    });
-  });
-
-  describe("purgeLidarrCache", () => {
-    beforeEach(() => {
-      writeLidarrCache(db, ORIGIN, "artists", "", { key: "a" }, undefined, at(0));
-      writeLidarrCache(db, ORIGIN, "system-status", "", { key: "b" }, undefined, at(0));
-      writeLidarrCache(db, OTHER_ORIGIN, "artists", "", { key: "c" }, undefined, at(0));
-    });
-
-    it("purges every category for one origin without touching other origins", () => {
-      const removed = purgeLidarrCache(db, ORIGIN);
-
-      expect(removed).toBe(2);
-      const rows = allRows(db);
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.origin).toBe(OTHER_ORIGIN);
-    });
-
-    it("purges only the requested category when one is given", () => {
-      const removed = purgeLidarrCache(db, ORIGIN, "artists");
-
-      expect(removed).toBe(1);
-      expect(countRows(db)).toBe(2);
-      expect(
-        readLidarrCache(db, ORIGIN, "system-status", "", 900_000, 86_400_000, at(0)),
-      ).toBeDefined();
-    });
-
-    it("returns 0 when nothing matches", () => {
-      expect(purgeLidarrCache(db, "http://unknown.example.net", "artists")).toBe(0);
     });
   });
 

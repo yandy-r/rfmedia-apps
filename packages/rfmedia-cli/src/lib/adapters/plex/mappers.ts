@@ -111,11 +111,6 @@ export function starRatingToNormalized(stars: number): NormalizedMediaRating {
   return stars / STAR_RATING_MAX;
 }
 
-/** Converts a Plex-native rating directly to user-facing stars. */
-export function plexNativeRatingToStars(rating: number | null | undefined): number {
-  return normalizedRatingToStars(plexNativeRatingToNormalized(rating));
-}
-
 /** Returns the private Plex metadata code for a generic media kind. */
 export function mediaKindToPlexMetadataType(kind: MediaKind): PlexMetadataTypeCode {
   return PLEX_METADATA_TYPE_CODES[kind];

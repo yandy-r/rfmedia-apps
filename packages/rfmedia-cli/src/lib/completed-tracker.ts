@@ -36,7 +36,6 @@ import {
   recordCompletedAlbumCopy as dbRecordCompletedAlbumCopy,
   getCompletedAlbumCopies,
   getCompletedAlbumCopiesUnderPath,
-  getCompletedSuffixesForAlbum,
 } from "./db.js";
 
 const LEGACY_TRACKING_CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
@@ -560,40 +559,6 @@ export async function hasSourcePendingWorkForRange(
 
   // All suffixes for all albums are completed
   logDebug(`Source ${sourcePath} is fully completed for range ${range.start}-${range.end}`);
-  return false;
-}
-
-/**
- * Checks if a source path has any pending work for the given range.
- *
- * A source is considered "pending" if any album within it has suffixes
- * that haven't been completed yet.
- *
- * @param db - Database connection
- * @param operationId - Operation ID
- * @param sourcePath - Source directory path
- * @param albumNames - List of album names in the source
- * @param range - The range of suffixes being requested
- * @returns true if there's pending work, false if all suffixes are complete
- */
-export function hasSourcePendingWork(
-  db: DbConnection,
-  operationId: number,
-  sourcePath: string,
-  albumNames: string[],
-  range: CopyRange,
-): boolean {
-  const normalized = normalizePath(sourcePath);
-
-  for (const albumName of albumNames) {
-    const completedSuffixes = getCompletedSuffixesForAlbum(db, operationId, normalized, albumName);
-    const pendingSuffixes = getPendingSuffixes(completedSuffixes, range);
-
-    if (pendingSuffixes.length > 0) {
-      return true;
-    }
-  }
-
   return false;
 }
 

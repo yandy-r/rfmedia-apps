@@ -21,7 +21,6 @@ vi.mock("@rfmedia/common", () => commonMocks);
 import {
   buildImages,
   checkImageUpdate,
-  clearComposeCapabilityCache,
   DockerEvidenceError,
   DockerIdentityError,
   downServices,
@@ -38,9 +37,7 @@ import {
   getComposeServiceDependencies,
   getComposeServices,
   getContainerStats,
-  getDockerComposeVersion,
   getLocalImageDigest,
-  getLogs,
   getRemoteImageDigest,
   getRunningContainers,
   getRunningServiceContainerMap,
@@ -54,7 +51,6 @@ import {
   listContainers,
   pruneImages,
   pruneVolumes,
-  probeComposeCapabilities,
   pullImages,
   reconcileService,
   removeImage,
@@ -117,7 +113,6 @@ describe("docker command utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
-    clearComposeCapabilityCache();
   });
 
   afterEach(async () => {
@@ -263,10 +258,9 @@ describe("docker command utilities", () => {
   });
 
   it("builds common docker and compose command arguments", async () => {
-    for (let i = 0; i < 17; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
+    for (let i = 0; i < 15; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
 
     await isDockerAvailable();
-    await getDockerComposeVersion();
     await listContainers(true, "json", { timeout: 500 });
     await getContainerStats(["plex"], false);
     await pullImages("compose.yml", ["plex"], { profiles: ["media"] });
@@ -280,7 +274,6 @@ describe("docker command utilities", () => {
     await downServices("compose.yml", { volumes: true });
     await removeServices("compose.yml", ["plex"], { profiles: ["media"], force: true });
     await pruneImages({ all: true });
-    await getLogs("compose.yml", ["plex"], { tail: 10, follow: true, timestamps: true });
     await validateComposeFile("compose.yml", { profiles: ["media"] });
     await getRunningContainers("compose.yml", { profiles: ["media"] });
     await removeImage("plex:latest", { force: true });
@@ -289,7 +282,6 @@ describe("docker command utilities", () => {
 
     const calls = childProcessMocks.spawn.mock.calls.map((call) => call[1]);
     expect(calls).toContainEqual(["version", "--format", "{{.Server.Version}}"]);
-    expect(calls).toContainEqual(["compose", "version", "--short"]);
     expect(calls).toContainEqual(["ps", "-a", "--format", "json"]);
     expect(calls).toContainEqual(["stats", "--format", "json", "plex"]);
     expect(calls).toContainEqual([
@@ -352,17 +344,6 @@ describe("docker command utilities", () => {
       "plex",
     ]);
     expect(calls).toContainEqual(["image", "prune", "-f", "--all"]);
-    expect(calls).toContainEqual([
-      "compose",
-      "-f",
-      "compose.yml",
-      "logs",
-      "--tail",
-      "10",
-      "-f",
-      "-t",
-      "plex",
-    ]);
     expect(calls).toContainEqual([
       "compose",
       "-f",
@@ -2216,38 +2197,6 @@ describe("docker command utilities", () => {
       hasUpdate: false,
       localDigest: `docker.io/repo/image@${OLD_DIGEST}`,
       error: "No matching manifest for the selected platform",
-    });
-  });
-
-  it("probes and caches Compose update capabilities", async () => {
-    mockSpawnResult({ stdout: "2.35.1\n" });
-    mockSpawnResult({ stdout: "--wait --wait-timeout\n" });
-    mockSpawnResult({ stdout: "--resolve-image-digests --lock-image-digests\n" });
-
-    const first = await probeComposeCapabilities();
-    const second = await probeComposeCapabilities();
-
-    expect(first).toEqual({
-      status: "supported",
-      version: "2.35.1",
-      digestResolution: "resolve-image-digests",
-      wait: "wait-with-timeout",
-    });
-    expect(second).toEqual(first);
-    expect(childProcessMocks.spawn).toHaveBeenCalledTimes(3);
-  });
-
-  it("returns an actionable unsupported Compose capability result", async () => {
-    mockSpawnResult({ stdout: "2.16.0\n" });
-    mockSpawnResult({ stdout: "usage: up\n" });
-    mockSpawnResult({ stdout: "usage: config\n" });
-
-    await expect(probeComposeCapabilities()).resolves.toEqual({
-      status: "unsupported",
-      version: "2.16.0",
-      missing: ["config --resolve-image-digests", "up --wait", "up --wait-timeout"],
-      message:
-        "Managed updates require Docker Compose support for config --resolve-image-digests, up --wait, and up --wait-timeout.",
     });
   });
 

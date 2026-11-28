@@ -339,21 +339,6 @@ export function popmToNormalized(popm: number): number {
 }
 
 /**
- * Convert a normalized rating (0-1) to POPM scale (0-255).
- * Returns 0 for unrated (normalized 0).
- *
- * @param normalized - Normalized rating (0.0-1.0)
- * @returns POPM rating value (0-255)
- */
-export function normalizedToPopm(normalized: number): number {
-  if (normalized === 0) {
-    return POPM_UNRATED;
-  }
-  // Map 0-1 to 1-255 range
-  return Math.round(normalized * 254) + 1;
-}
-
-/**
  * Convert a normalized rating (0-1) to Plex scale (0-10).
  * Plex uses 0-10 internally where 2 = 1 star, 4 = 2 stars, etc.
  *
