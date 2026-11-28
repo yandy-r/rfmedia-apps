@@ -375,14 +375,14 @@ failures exit `1`; invalid arguments or plans exit `2`.
 ## Secrets Management
 
 ```bash
-# Using dotenvx (encrypted files)
-rfapps deploy --use-dotenvx .env.local --yes
+# Setup: copy the template (secrets are op:// references)
+cp .env.example .env.local
 
 # Using 1Password CLI
-rfapps deploy --use-op .env --yes
+rfapps deploy --use-op .env.local --yes
 
-# Setup dotenvx
-dotenvx encrypt .env.local
+# Any command with secrets resolved
+scripts/with-secrets.sh -- docker compose --profile all config --quiet
 ```
 
 ## Common Options
@@ -570,7 +570,7 @@ rfapps deploy --dry-run
 - [rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md) - `--scan` CVE reporting and the deploy gate
 - [rfapps Harden Command](rfapps-harden-command.md) - Compose hardening proposals, overrides, and `--apply`
 - [rfapps Tag Selector](rfapps-tag-selector.md) - `--tag` glob semantics, the `tag` command group, and inference
-- [Secrets Management](secrets-management.md) - dotenvx/1Password
+- [Secrets Management](secrets-management.md) - 1Password `op://` references
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions
 - [JSON Output](json-output.md) - Scripting support
 - [Shell Completion](shell-completion.md) - Tab completion

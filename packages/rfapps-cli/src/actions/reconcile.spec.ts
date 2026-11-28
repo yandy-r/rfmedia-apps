@@ -707,7 +707,7 @@ describe("executeReconcile", () => {
   it("never publishes raw environment, image, or env-source secret values", async () => {
     const deps = dependencies();
 
-    await executeReconcile({}, { output: "json", useDotenvx: "/private/secret.env" }, deps);
+    await executeReconcile({}, { output: "json", useOp: "/private/secret.env" }, deps);
 
     const emitted = vi.mocked(deps.formatOutput).mock.calls[0]?.[1];
     const serialized = JSON.stringify(emitted);

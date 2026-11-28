@@ -80,8 +80,6 @@ export interface TagGlobalOptions {
   readonly verbose?: boolean;
   /** Skip confirmation prompts. */
   readonly yes?: boolean;
-  /** Path to env file for dotenvx secrets injection. */
-  readonly useDotenvx?: string;
   /** Path to env file for 1Password CLI secrets injection. */
   readonly useOp?: string;
 }

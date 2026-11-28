@@ -145,14 +145,14 @@ describe("Interactive Module", () => {
 
         const { selectServicesInteractive } = await import("./interactive.js");
         await selectServicesInteractive("./compose.yml", "/project", {
-          envTool: { tool: "dotenvx", envFile: ".env.local" },
+          envTool: { tool: "op", envFile: ".env.local" },
         });
 
         expect(serviceStatus.getServiceStatusMap).toHaveBeenCalledWith(
           "./compose.yml",
           "/project",
           {
-            envTool: { tool: "dotenvx", envFile: ".env.local" },
+            envTool: { tool: "op", envFile: ".env.local" },
             preloadedServices: ["traefik", "plex", "sonarr"],
           },
         );

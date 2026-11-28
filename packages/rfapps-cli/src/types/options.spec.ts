@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { getEnvToolExecConfig } from "./options.js";
 
 describe("getEnvToolExecConfig", () => {
-  it("prefers CLI dotenvx override over config defaults", () => {
+  it("prefers CLI op override over config defaults", () => {
     expect(
       getEnvToolExecConfig(
-        { useDotenvx: "/tmp/custom.env" },
+        { useOp: "/tmp/custom.env" },
         {
           envFile: "/repo/.env.local",
-          envTool: { tool: "dotenvx" },
+          envTool: { tool: "op" },
         },
       ),
-    ).toEqual({ tool: "dotenvx", envFile: "/tmp/custom.env" });
+    ).toEqual({ tool: "op", envFile: "/tmp/custom.env" });
   });
 
   it("uses configured env tool when CLI flags are absent", () => {
@@ -21,10 +21,10 @@ describe("getEnvToolExecConfig", () => {
         {},
         {
           envFile: "/repo/.env.local",
-          envTool: { tool: "dotenvx" },
+          envTool: { tool: "op" },
         },
       ),
-    ).toEqual({ tool: "dotenvx", envFile: "/repo/.env.local" });
+    ).toEqual({ tool: "op", envFile: "/repo/.env.local" });
   });
 
   it("returns undefined when config env tool is none", () => {

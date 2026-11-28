@@ -705,7 +705,7 @@ describe("deploy validation coordinator", () => {
     });
   });
 
-  it.each(["dotenvx", "op"] as const)(
+  it.each(["op"] as const)(
     "pins a relative %s provider file to the invocation cwd before using project cwd",
     async (tool) => {
       const invocationProvider = join(invocationDir, "secrets.env");

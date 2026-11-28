@@ -218,8 +218,9 @@ plex:
   token: "{{ PLEX_TOKEN }}"
 ```
 
-Templates resolve from environment variables at config load time. Use with `--use-dotenvx` or
-`--use-op` for secrets injection.
+Templates resolve from environment variables at config load time. Use with `--use-op` (1Password
+`op run`) or `scripts/with-secrets.sh -- <cmd>` for secrets injection. Env files hold `op://`
+references only (`cp .env.example .env.local`); see `docs/features/secrets-management.md`.
 
 **Alternative for Plex:** instead of supplying a token at all, enroll the device with
 `rfmedia plex auth login`. The resulting credential lives in an out-of-band `0600` store

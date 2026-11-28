@@ -587,7 +587,6 @@ describe("completion action", () => {
       "service",
       "services",
       "tag",
-      "use-dotenvx",
       "use-op",
     ];
 

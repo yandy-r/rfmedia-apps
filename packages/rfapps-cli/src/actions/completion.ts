@@ -166,7 +166,7 @@ _rfapps_completions() {
   _init_completion || return
 
   local commands="status health pull build deploy stop rebuild delete prune plan update reconcile import backup apply history rollback drift lint audit harden doctor force-unlock completion init validate mcp state tag"
-  local global_opts="--dry-run --debug --json --output --verbose --yes --use-dotenvx --use-op --help --version"
+  local global_opts="--dry-run --debug --json --output --verbose --yes --use-op --help --version"
 
   # Status command options
   local status_opts="--service --services --tag --all --health --stats --logs --compose --env-file"
@@ -286,10 +286,10 @@ _rfapps_completions() {
         continue
       fi
       case "\$word" in
-        -s|--service|--services|-g|--group|--tag|--destination|-f|--compose|-e|--env-file|-p|--profile|--output|--use-dotenvx|--use-op)
+        -s|--service|--services|-g|--group|--tag|--destination|-f|--compose|-e|--env-file|-p|--profile|--output|--use-op)
           expect_value=true
           ;;
-        --service=*|--services=*|--group=*|--tag=*|--destination=*|--compose=*|--env-file=*|--profile=*|--output=*|--use-dotenvx=*|--use-op=*|-s?*|-g?*|-f?*|-e?*|-p?*)
+        --service=*|--services=*|--group=*|--tag=*|--destination=*|--compose=*|--env-file=*|--profile=*|--output=*|--use-op=*|-s?*|-g?*|-f?*|-e?*|-p?*)
           ;;
         --)
           if [[ \$((j + 1)) -lt \$cword ]] && [[ "\${words[j+1]}" == "verify" ]]; then
@@ -346,7 +346,7 @@ _rfapps_completions() {
   # Helper: build all_services (static + dynamic) and set COMPREPLY for service completion
   # For --services (comma-separated list), completes only the segment after the last comma.
   # --no-interpolate lists names without resolving variables: plain 'config --services'
-  # fails (exit 1, no names) when vars are unset or dotenvx-encrypted, killing the only
+  # fails (exit 1, no names) when vars are unset or still op:// references, killing the only
   # fallback that covers services added after the script was generated.
   __rfapps_service_completion() {
     local static_services="\$services"
@@ -419,7 +419,7 @@ _rfapps_completions() {
       _filedir -d
       return
       ;;
-    --compose|-f|--env-file|-e|--use-dotenvx|--use-op|--from-plan|--out|-o|--backup-dir)
+    --compose|-f|--env-file|-e|--use-op|--from-plan|--out|-o|--backup-dir)
       _filedir
       return
       ;;
@@ -743,7 +743,6 @@ _rfapps() {
     '--output[Output format]:format:(json yaml csv table text)'
     '(-v --verbose)'{-v,--verbose}'[Show detailed output]'
     '(-y --yes)'{-y,--yes}'[Skip confirmation prompts]'
-    '--use-dotenvx[Use dotenvx for secrets]:file:_files'
     '--use-op[Use 1Password CLI for secrets]:file:_files'
     '--help[Show help]'
     '--version[Show version]'
@@ -1020,10 +1019,10 @@ _rfapps() {
                 continue
               fi
               case "\$word" in
-                -s|--service|--services|-g|--group|--tag|--destination|-f|--compose|-e|--env-file|-p|--profile|--output|--use-dotenvx|--use-op)
+                -s|--service|--services|-g|--group|--tag|--destination|-f|--compose|-e|--env-file|-p|--profile|--output|--use-op)
                   expect_value=1
                   ;;
-                --service=*|--services=*|--group=*|--tag=*|--destination=*|--compose=*|--env-file=*|--profile=*|--output=*|--use-dotenvx=*|--use-op=*|-s?*|-g?*|-f?*|-e?*|-p?*)
+                --service=*|--services=*|--group=*|--tag=*|--destination=*|--compose=*|--env-file=*|--profile=*|--output=*|--use-op=*|-s?*|-g?*|-f?*|-e?*|-p?*)
                   ;;
                 --)
                   if (( index + 1 < CURRENT )) && [[ "\${words[index+1]}" == "verify" ]]; then
@@ -1482,9 +1481,9 @@ function __rfapps_seen_backup_verify
       return
     end
     switch "\$word"
-      case -s --service --services -g --group --tag --destination -f --compose -e --env-file -p --profile --output --use-dotenvx --use-op
+      case -s --service --services -g --group --tag --destination -f --compose -e --env-file -p --profile --output --use-op
         set expect_value 1
-      case '--service=*' '--services=*' '--group=*' '--tag=*' '--destination=*' '--compose=*' '--env-file=*' '--profile=*' '--output=*' '--use-dotenvx=*' '--use-op=*' '-s?*' '-g?*' '-f?*' '-e?*' '-p?*'
+      case '--service=*' '--services=*' '--group=*' '--tag=*' '--destination=*' '--compose=*' '--env-file=*' '--profile=*' '--output=*' '--use-op=*' '-s?*' '-g?*' '-f?*' '-e?*' '-p?*'
         continue
       case '--'
         set options_ended 1
@@ -1537,7 +1536,6 @@ complete -c rfapps -l json -d "Output in JSON format"
 complete -c rfapps -l output -d "Output format" -xa "json yaml csv table text"
 complete -c rfapps -s v -l verbose -d "Show detailed output"
 complete -c rfapps -s y -l yes -d "Skip confirmation prompts"
-complete -c rfapps -l use-dotenvx -d "Use dotenvx for secrets" -r
 complete -c rfapps -l use-op -d "Use 1Password CLI for secrets" -r
 complete -c rfapps -s h -l help -d "Show help"
 complete -c rfapps -s V -l version -d "Show version"

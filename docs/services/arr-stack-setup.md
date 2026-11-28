@@ -576,11 +576,8 @@ rfapps deploy -g arr-stack --yes
 # Or deploy individual services
 rfapps deploy -s prowlarr -s sonarr -s radarr -s lidarr -s bazarr --yes
 
-# With secrets injection (dotenvx)
-rfapps deploy -g arr-stack --use-dotenvx .env.local --yes
-
 # With secrets injection (1Password CLI)
-rfapps deploy -g arr-stack --use-op .env --yes
+rfapps deploy -g arr-stack --use-op .env.local --yes
 ```
 
 ### Deploy Download Stack

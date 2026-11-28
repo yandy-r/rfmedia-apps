@@ -12,7 +12,6 @@ export interface BackupCommandGlobalOptions {
   readonly yes?: boolean;
   readonly debug?: boolean;
   readonly verbose?: boolean;
-  readonly useDotenvx?: string;
   readonly useOp?: string;
 }
 

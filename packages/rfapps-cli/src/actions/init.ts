@@ -253,7 +253,7 @@ async function generateConfigFromCompose(composePath: string): Promise<PartialRf
       waitForReady: true,
     },
     envTool: {
-      tool: "dotenvx",
+      tool: "op",
     },
     docker: {
       sshRetry: {
@@ -320,7 +320,7 @@ export async function executeInit(options: InitCommandOptions): Promise<void> {
           sidecars: { enabled: true },
           profiles: { defaultProfile: "all" },
           healthCheck: { timeout: 60, interval: 5, retries: 12, waitForReady: true },
-          envTool: { tool: "dotenvx" as const },
+          envTool: { tool: "op" as const },
           docker: { sshRetry: { maxRetries: 3, delayMs: 2000 } },
         };
 

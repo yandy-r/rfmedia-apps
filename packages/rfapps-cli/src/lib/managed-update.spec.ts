@@ -358,7 +358,7 @@ describe("runManagedUpdate", () => {
       managedPlan([planService("one")]),
       {
         ...runOptions,
-        envTool: { tool: "dotenvx", envFile: "/different/runtime.env" },
+        envTool: { tool: "op", envFile: "/different/runtime.env" },
       },
       harness.dependencies,
     );

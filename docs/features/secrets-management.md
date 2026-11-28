@@ -7,13 +7,146 @@ secure management of sensitive configuration values at both the CLI and config f
 
 The rfmedia-apps platform supports secrets injection at two levels:
 
-1. **CLI-Level Secrets** - Environment variable injection for Docker Compose commands via dotenvx or
-   1Password CLI
+1. **CLI-Level Secrets** - Environment variable injection for Docker Compose commands via the
+   1Password CLI (`op`)
 2. **Config-Level Secrets** - Template-based secrets in `.rfmedia.yaml` and `.rfapps.yaml`
    configuration files
 
 Both approaches ensure sensitive values are never hardcoded in committed files while providing a
 seamless developer experience.
+
+1Password is the single source of truth for secrets. Env files never hold secret values: each
+secret is an `op://` reference that `op` resolves at run time. Encrypted env files and their key
+files are retired, and `npm run lint:secrets` (`scripts/secrets-policy-check.sh`, run in CI) fails
+the build if they come back.
+
+## Quick Start
+
+```bash
+# 1. Install the 1Password CLI and sign in (see "1Password CLI Setup" below)
+op whoami
+
+# 2. Create your local env file from the committed template
+cp .env.example .env.local
+
+# 3. Keep or adjust the op:// references, and fill in the plain (non-secret) values
+$EDITOR .env.local
+
+# 4. Run anything with secrets resolved
+scripts/with-secrets.sh -- docker compose --profile all config --quiet
+rfapps deploy --use-op .env.local --yes
+```
+
+## Secret References
+
+### Reference Format
+
+A secret reference points at one field of a 1Password item:
+
+```text
+op://<vault>/<item>/[<section>/]<field>
+```
+
+`.env.example` is the committed template. Every secret-named variable in it (names containing
+`TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `AUTHKEY`, `SALT`, `CLAIM`, and similar) must be an `op://`
+reference; the secrets policy check enforces this. The defaults point at one item:
+
+```bash
+# .env.example (committed)
+TZ=America/New_York
+DOCKER_DIR=/path/to/docker/configs
+AUTHENTIK_SECRET_KEY=op://EnvSecrets/RFMEDIA_APPS_SECRETS/AUTHENTIK_SECRET_KEY
+CF_TUNNEL_TOKEN=op://EnvSecrets/RFMEDIA_APPS_SECRETS/CF_TUNNEL_TOKEN
+```
+
+### Local Env File
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.local` is git-ignored. Keep the default `EnvSecrets/RFMEDIA_APPS_SECRETS` references, or
+point them at your own vault and item. Each referenced field must exist in 1Password before you
+run a command that needs it. Non-secret settings (paths, IDs, domains, timezone) stay plain
+`KEY=VALUE` lines.
+
+Never paste a resolved secret value into an env file. To check a reference without printing the
+value, use `op read` and discard the output:
+
+```bash
+op read "op://EnvSecrets/RFMEDIA_APPS_SECRETS/AUTHENTIK_SECRET_KEY" >/dev/null && echo resolves
+```
+
+## The `scripts/with-secrets.sh` Loader
+
+`scripts/with-secrets.sh` runs any command with the rfmedia-apps environment loaded:
+
+```bash
+scripts/with-secrets.sh [--env-file FILE] [--no-masking] -- <command> [args...]
+```
+
+| Behavior         | Details                                                                        |
+| ---------------- | ------------------------------------------------------------------------------ |
+| Env file         | `--env-file`, else `WITH_SECRETS_ENV_FILE`, else `<repo>/.env.local`           |
+| File has `op://` | Runs `op run --env-file=FILE -- <command>`                                     |
+| No `op://` refs  | Exports the plain `KEY=VALUE` lines (no shell expansion) and runs the command  |
+| `op` missing     | Fails fast with an install hint; the command does not run                      |
+| `op` signed out  | Fails fast with a sign-in hint; the command does not run                       |
+| `--no-masking`   | Passed through to `op run` (see below)                                         |
+| Exit codes       | The command's own; `1` when the env file or `op` is unusable; `2` on bad usage |
+
+Examples:
+
+```bash
+# Validate the compose file with secrets resolved
+scripts/with-secrets.sh -- docker compose --profile all config --quiet
+
+# Use a different env file
+scripts/with-secrets.sh --env-file .env.staging -- rfmedia scan
+```
+
+The sign-in check runs `op whoami`, which only reports the session and never reads a secret.
+`scripts/with-secrets-test.sh` covers the loader's behavior.
+
+## Authenticating `op`
+
+### Local Use: 1Password App Integration
+
+On a workstation, enable **Settings > Developer > Integrate with 1Password CLI** in the 1Password
+desktop app. `op` then authenticates through the unlocked app (biometrics or account password), so
+no token is stored on disk. Verify with:
+
+```bash
+op whoami
+```
+
+### Automation and CI: Service Accounts
+
+Headless hosts, cloud agents, and CI use a 1Password service account. Export its token as
+`OP_SERVICE_ACCOUNT_TOKEN` and `op` uses it automatically:
+
+```bash
+export OP_SERVICE_ACCOUNT_TOKEN=<service-account-token>
+op whoami
+```
+
+- Scope the service account to the secrets vault only, with read access unless the job writes
+  Terraform outputs back.
+- Store the token in the platform's secret store (for example a GitHub Actions secret named
+  `OP_SERVICE_ACCOUNT_TOKEN`). It is the only GitHub secret workflows may read besides
+  `GITHUB_TOKEN`; every other credential comes from 1Password. The secrets policy check enforces
+  this.
+- Never put the token in `.env.local` or any committed file.
+
+### Why `--no-masking`
+
+By default `op run` replaces every resolved secret value in the child's output with
+`<concealed by 1Password>`, even when that output is piped. That corrupts output the CLIs capture
+and parse, such as `docker compose config`. rfapps and rfmedia therefore run commands as
+`op run --no-masking --env-file <file> --`, and `scripts/tf.sh` passes `--no-masking` so
+interactive `terraform apply` prompts and plan output stay unbuffered. Pass `--no-masking` to
+`scripts/with-secrets.sh` only when a command's captured stdout must stay byte-exact, and treat
+that output as sensitive.
 
 ## Config-Level Secrets Injection
 
@@ -95,22 +228,22 @@ Template variables are resolved from `process.env`, which can be populated by:
    rfmedia scan
    ```
 
-2. **dotenvx** - Encrypted environment files with automatic decryption
+2. **Secrets loader** - `scripts/with-secrets.sh` resolves `op://` references in `.env.local`
 
    ```bash
-   dotenvx run -f .env.local -- rfmedia scan
+   scripts/with-secrets.sh -- rfmedia scan
    ```
 
-3. **1Password CLI** - Secrets from 1Password vaults
+3. **1Password CLI** - `op run` directly
 
    ```bash
-   op run --env-file .env -- rfmedia scan
+   op run --env-file .env.local -- rfmedia scan
    ```
 
-4. **rfapps CLI Integration** - Use `--use-dotenvx` or `--use-op` flags
+4. **CLI Integration** - Use the `--use-op` flag (rfapps and rfmedia)
 
    ```bash
-   rfapps deploy --use-dotenvx .env.local --yes
+   rfapps deploy --use-op .env.local --yes
    ```
 
 ### Error Handling
@@ -169,10 +302,9 @@ number of seconds, none of which are secrets.
 
 Practical consequences:
 
-- Nothing to add to `.env`, `.env.encrypted`, or a 1Password vault for Plex.
+- Nothing to add to `.env.local` or a 1Password vault for Plex.
 - Nothing new to add to `.gitignore`: the store never lives in the repository.
-- `--use-dotenvx` and `--use-op` are unaffected — enrollment neither requires nor conflicts with
-  them, and `plex.token` with `{{ PLEX_TOKEN }}` continues to work exactly as before.
+- `--use-op` is unaffected — enrollment neither requires nor conflicts with it, and `plex.token` with `{{ PLEX_TOKEN }}` continues to work exactly as before.
 - The store is **local-filesystem only**; its atomic-write and single-flight refresh guarantees
   depend on `link(2)`/`rename(2)` semantics that NFS and SMB do not provide.
 - `rfmedia plex auth logout` destroys the local material. It does **not** revoke the device
@@ -207,11 +339,12 @@ plex:
 
 #### Step 2: Create Environment Variables
 
-Add the secrets to your environment file (`.env.local` or 1Password vault):
+Store the secret as a field in 1Password, then reference it from `.env.local` (plain values stay
+plain):
 
 ```bash
 # .env.local
-PLEX_TOKEN=your-plex-token-here
+PLEX_TOKEN=op://EnvSecrets/RFMEDIA_APPS_SECRETS/PLEX_TOKEN
 PLEX_URL=https://plex.example.com
 ```
 
@@ -230,11 +363,11 @@ plex:
 Test that templates resolve correctly:
 
 ```bash
-# With dotenvx
-dotenvx run -f .env.local -- rfmedia filter --list movies
+# With the secrets loader
+scripts/with-secrets.sh -- rfmedia filter --list movies
 
-# With 1Password
-op run --env-file .env -- rfmedia filter --list movies
+# With the CLI flag
+rfmedia --use-op .env.local filter --list movies
 ```
 
 #### Step 5: Remove Old Secrets
@@ -246,10 +379,10 @@ op run --env-file .env -- rfmedia filter --list movies
 #### Migration Checklist
 
 - [ ] Identified all hardcoded secrets in config files
-- [ ] Created corresponding environment variables
+- [ ] Stored each secret in 1Password and referenced it with `op://` in `.env.local`
 - [ ] Replaced hardcoded values with `{{ VAR_NAME }}` templates
-- [ ] Tested with your secrets management tool (dotenvx or 1Password)
-- [ ] Removed files containing unencrypted secrets
+- [ ] Tested with `scripts/with-secrets.sh` or `--use-op`
+- [ ] Removed files containing plaintext secrets
 - [ ] Committed the updated, template-based config files
 
 ### Future Enhancements
@@ -270,29 +403,13 @@ For now, all template variables must be explicitly set in the environment.
 
 ## CLI-Level Secrets Injection
 
-The rfapps CLI supports two secrets injection tools for Docker Compose commands:
+Both CLIs accept `--use-op <file>`, and both use `op run --no-masking --env-file <file> --`:
+rfapps wraps every Docker Compose command it runs, and rfmedia re-executes itself under `op run`
+before loading any application module. `op://` references resolve at run time without appearing
+in shell history, process listings, or the CLI's own state.
 
-- **dotenvx** - Encrypted environment file management with local key storage
-- **1Password CLI (op)** - 1Password vault integration for team-based secrets
-
-These options wrap Docker Compose commands with the appropriate secrets tool, injecting environment
-variables at runtime without exposing them in shell history or process listings.
-
-### When to Use Each Approach
-
-| Feature             | dotenvx                        | 1Password CLI                   |
-| ------------------- | ------------------------------ | ------------------------------- |
-| **Best for**        | Local development, single user | Team environments, enterprise   |
-| **Encryption**      | AES-256-GCM with local keys    | 1Password vault encryption      |
-| **Key management**  | Local `.env.keys` file         | 1Password account               |
-| **Sharing secrets** | Share encrypted file + keys    | Share vault access              |
-| **Offline support** | Yes (fully offline)            | Requires initial auth           |
-| **Cost**            | Free                           | Requires 1Password subscription |
-
-**Recommendation**:
-
-- Use **dotenvx** for personal projects or when you need offline support
-- Use **1Password CLI** for team environments where secrets need centralized management
+Use `--use-op` when you want the CLI to manage the wrapping. Use `scripts/with-secrets.sh` for
+anything else (raw `docker compose`, scripts, one-off tools).
 
 ### Architecture
 
@@ -304,8 +421,8 @@ flowchart LR
     end
 
     subgraph Secrets["Secrets Layer"]
-        D[dotenvx]
-        E[1Password CLI]
+        E["op run --no-masking"]
+        V[(1Password vault)]
     end
 
     subgraph Docker["Docker Compose"]
@@ -313,58 +430,13 @@ flowchart LR
         G[Environment Variables]
     end
 
-    C --> D
     C --> E
-    D --> F
+    V --> E
     E --> F
     F --> G
 ```
 
-### Setup Instructions
-
-#### dotenvx Setup
-
-1. **Install dotenvx**:
-
-   ```bash
-   # Using npm (recommended)
-   npm install -g @dotenvx/dotenvx
-
-   # Verify installation
-   dotenvx --version
-   ```
-
-2. **Create your environment file**:
-
-   ```bash
-   # Create .env.local with your variables
-   cat > .env.local << 'EOF'
-   TZ=America/New_York
-   PUID=1000
-   PGID=1000
-   DOCKER_DIR=/opt/docker/config
-   AUTHENTIK_SECRET_KEY=your_secret_key_here
-   DB_PASSWORD=your_database_password
-   EOF
-   ```
-
-3. **Encrypt the environment file**:
-
-   ```bash
-   # Encrypt the file (creates .env.local.encrypted and .env.keys)
-   dotenvx encrypt .env.local
-
-   # The original .env.local is now encrypted
-   # Store .env.keys securely (it contains the decryption key)
-   ```
-
-4. **Use with rfapps**:
-
-   ```bash
-   rfapps deploy --use-dotenvx .env.local --yes
-   ```
-
-#### 1Password CLI Setup
+### 1Password CLI Setup
 
 1. **Install 1Password CLI**:
 
@@ -383,105 +455,69 @@ flowchart LR
    op --version
    ```
 
-2. **Sign in to 1Password**:
+   See the official
+   [1Password CLI get-started guide](https://developer.1password.com/docs/cli/get-started/) for
+   other platforms.
+
+2. **Authenticate** (see [Authenticating `op`](#authenticating-op)):
 
    ```bash
-   # Interactive sign-in
-   op signin
+   # Workstation: enable CLI integration in the 1Password app, then
+   op whoami
 
-   # Or non-interactively with a service account (scope it to the secrets vault)
+   # Automation: a service account scoped to the secrets vault
    export OP_SERVICE_ACCOUNT_TOKEN=<service-account-token>
-
-   # Verify authentication
    op whoami
    ```
 
-3. **Create environment file with 1Password references**:
+3. **Create your env file from the template**:
 
    ```bash
-   # .env with 1Password secret references
-   cat > .env << 'EOF'
-   TZ=America/New_York
-   PUID=1000
-   PGID=1000
-   DOCKER_DIR=/opt/docker/config
-
-   # 1Password secret references (format: op://vault/item/[section/]field)
-   AUTHENTIK_SECRET_KEY=op://Private/authentik-secrets/secret-key
-   DB_PASSWORD=op://Private/database-credentials/password
-   PLEX_CLAIM=op://Private/plex-server/claim-token
-   EOF
+   cp .env.example .env.local
    ```
 
 4. **Use with rfapps**:
 
    ```bash
-   rfapps deploy --use-op .env --yes
+   rfapps deploy --use-op .env.local --yes
    ```
 
-   rfapps and rfmedia run the wrapper as `op run --no-masking`. By default `op run` replaces every
-   resolved value in the child's output with `<concealed by 1Password>`, even when that output is
-   piped, which would corrupt output the CLIs parse (such as `docker compose config`). This matches
-   dotenvx, which never masks.
+### Configuration
 
-#### Migrating a dotenvx file to 1Password
+`rfapps.config.yaml` (or `.rfapps.yaml`) selects the tool:
 
-Both tools stay supported, and the two formats can coexist (for example, one file per
-environment). To move an encrypted file to 1Password:
+```yaml
+envTool:
+  tool: op # or 'none'
+```
 
-1. Store each decrypted value as a concealed field on one secure note, one field per key. Pipe
-   `dotenvx decrypt -f .env.local --stdout` into a script that writes an `op item create
---template` JSON file with permissions `0600`. A template keeps values off the command line.
-   Delete the template afterwards.
-2. Rewrite the env file so every line is a reference, for example
-   `PLEX_TOKEN=op://EnvSecrets/RFMEDIA_SECRETS/.env.local/PLEX_TOKEN`. Drop the
-   `DOTENV_PUBLIC_KEY_*` lines, because the file is no longer encrypted.
-3. Verify before switching over. `op run --no-masking --env-file .env.local -- env` must resolve
-   every key to the same value that `dotenvx run -f <old file> -- env` produced.
-4. Set `envTool.tool: op` in `rfapps.config.yaml`, and pass `--use-op` instead of `--use-dotenvx`.
-   `scripts/tf.sh` detects the format by itself.
+- `op` is the default and the value `rfapps init` writes.
+- `RFAPPS_ENV_TOOL` overrides the configured tool (`op` or `none`).
+- When the tool is auto-detected, rfapps uses `op` if the env file exists and `op` is installed,
+  and `none` otherwise.
 
 ### Usage Examples
 
-#### Using dotenvx
-
 ```bash
-# Deploy all services with encrypted secrets
-rfapps deploy --use-dotenvx .env.local --yes
+# Deploy all services with 1Password secrets
+rfapps deploy --use-op .env.local --yes
 
-# Rebuild specific service with secrets
-rfapps rebuild -s traefik --use-dotenvx .env.local --yes
+# Rebuild a specific service
+rfapps rebuild -s traefik --use-op .env.local --yes
 
-# Build with secrets injection for production
-rfapps build -g media-stack --use-dotenvx .env.prod --yes
+# Build a group
+rfapps build -g media-stack --use-op .env.local --yes
 
 # Deploy with verbose output
-rfapps deploy --use-dotenvx .env.local -v --yes
-```
-
-#### Using 1Password CLI
-
-```bash
-# Deploy with 1Password secrets
-rfapps deploy --use-op .env --yes
-
-# Rebuild with 1Password
-rfapps rebuild -s plex --use-op .env.local --yes
-
-# Deploy specific group
-rfapps deploy -g arr-stack --use-op .env --yes
+rfapps deploy --use-op .env.local -v --yes
 ```
 
 #### Environment-Specific Deployments
 
+Keep one env file per environment, each pointing at its own vault or item:
+
 ```bash
-# Development environment
-rfapps deploy --use-dotenvx .env.dev --yes
-
-# Staging environment
-rfapps deploy --use-dotenvx .env.staging --yes
-
-# Production environment (with 1Password)
+rfapps deploy --use-op .env.staging --yes
 rfapps deploy --use-op .env.prod --yes
 ```
 
@@ -489,23 +525,22 @@ rfapps deploy --use-op .env.prod --yes
 
 The CLI performs validation before executing commands:
 
-1. **Mutual Exclusion**: Only one secrets tool can be used at a time
-2. **Tool Availability**: Verifies the specified tool (dotenvx or op) is installed
-3. **File Existence**: Confirms the environment file exists
+1. **Tool Availability**: Verifies `op` is installed
+2. **File Existence**: Confirms the environment file exists
 
 ```bash
-# This will fail - can't use both tools
-rfapps deploy --use-dotenvx .env --use-op .env --yes
-# ERROR: Cannot use both --use-dotenvx and --use-op
-
-# This will fail - missing tool
-rfapps deploy --use-dotenvx .env --yes
-# ERROR: dotenvx is not available
+# This will fail - op not installed
+rfapps deploy --use-op .env.local --yes
+# ERROR: 1Password CLI (op) not found in PATH. Install from: https://1password.com/downloads/command-line/
 
 # This will fail - missing file
-rfapps deploy --use-dotenvx .env.missing --yes
+rfapps deploy --use-op .env.missing --yes
 # ERROR: Environment file not found: .env.missing
 ```
+
+If `op` is installed but not signed in, `op run` itself fails when it tries to resolve the first
+reference. `scripts/with-secrets.sh` checks the session up front and fails with a sign-in hint
+instead.
 
 ### Shell Completion Benefits
 
@@ -515,7 +550,7 @@ One of the key benefits of integrated secrets injection is preserved shell compl
 
 ```bash
 # Shell completion doesn't work after --
-dotenvx run -f .env.local -- rfapps deploy --<TAB>
+op run --env-file .env.local -- rfapps deploy --<TAB>
 # No completions available
 ```
 
@@ -523,7 +558,7 @@ dotenvx run -f .env.local -- rfapps deploy --<TAB>
 
 ```bash
 # Full shell completion works
-rfapps deploy --use-dotenvx .env.local --<TAB>
+rfapps deploy --use-op .env.local --<TAB>
 # Shows: --service --group --skip-pull --force-recreate etc.
 ```
 
@@ -537,17 +572,16 @@ sequenceDiagram
     participant CLI as rfapps CLI
     participant Val as Validator
     participant Exec as Docker Executor
-    participant Tool as Secrets Tool
+    participant Tool as op
     participant DC as Docker Compose
 
-    User->>CLI: rfapps deploy --use-dotenvx .env
+    User->>CLI: rfapps deploy --use-op .env.local
     CLI->>Val: Validate options
-    Val->>Val: Check mutual exclusion
-    Val->>Val: Check tool availability
+    Val->>Val: Check op availability
     Val->>Val: Check file exists
     Val-->>CLI: Validation passed
     CLI->>Exec: Execute with envTool config
-    Exec->>Tool: dotenvx run -f .env --
+    Exec->>Tool: op run --no-masking --env-file .env.local --
     Tool->>DC: docker compose up -d
     DC-->>Tool: Success
     Tool-->>Exec: Exit 0
@@ -569,9 +603,31 @@ All Docker orchestration commands support secrets injection:
 | `delete`  | Delete services           |
 | `prune`   | Prune services and images |
 
+## Terraform Secrets and Write-Back
+
+The `npm run tf:*` scripts call `scripts/tf.sh`, which always loads the env file (`TF_ENV_FILE`,
+default `.env.local`) through `scripts/with-secrets.sh --no-masking`. `op://` references resolve
+via `op run`; plain values load as-is.
+
+```bash
+npm run tf:plan:cloudflare
+npm run tf:apply:cloudflare
+```
+
+After a successful apply, each output listed in `infra/terraform/<stack>/env-outputs`
+(`<output> <ENV_KEY>` per line, for example the tunnel token as `CF_TUNNEL_TOKEN`) is written back
+into the 1Password field that the key's `op://` reference in the env file points at:
+
+- The key must be an `op://` reference in the env file, and the target field must already exist
+  in the item. The wrapper fails rather than creating fields.
+- Unchanged values are skipped.
+- The value travels through a temporary `0600` template file, never through argv or stdout.
+- Writing requires an `op` session with write access to the vault (the desktop app integration,
+  or a service account granted write access).
+
 ## Managed Update Plans and Reports
 
-`rfapps update` threads `--use-dotenvx` or `--use-op` through image detection, revalidation,
+`rfapps update` threads `--use-op` through image detection, revalidation,
 recreation, verification, and exact-image restore. Secret providers remain runtime execution
 boundaries: resolved values are not copied into managed plans or reports.
 
@@ -587,7 +643,7 @@ Both schemas use strict runtime-validated allowlists. Fields outside the contrac
 than copied through. Managed artifacts exclude:
 
 - Resolved environment values and Compose environment diffs
-- dotenvx plaintext, 1Password values, and secret-provider output
+- 1Password values and secret-provider output
 - Registry credentials, credential-helper output, and Docker connection credentials
 - Unbounded Docker/Compose stdout or stderr
 - Temporary immutable-image override contents beyond the validated service and image identity
@@ -638,31 +694,26 @@ paths, and do not place either artifact in a public or shared directory.
 
 ### General Practices
 
-1. **Never commit unencrypted secrets** to version control
+1. **Never commit resolved secrets** to version control; env files hold `op://` references only
 2. **Use separate env files** for different environments (dev/staging/prod)
-3. **Rotate secrets regularly**, especially API keys and tokens
-4. **Limit access** to production secrets files and 1Password vaults
-
-### dotenvx Best Practices
-
-1. **Store `.env.keys` separately** from encrypted env files
-2. **Never commit `.env.keys`** to version control
-3. **Back up encryption keys** securely (password manager, secure notes)
-4. **Use unique keys per environment** to limit blast radius
+3. **Rotate secrets regularly** in 1Password, especially API keys and tokens
+4. **Limit access** to production vaults
+5. **Run `npm run lint:secrets`** before pushing; CI runs the same check
 
 ### 1Password Best Practices
 
 1. **Use separate vaults** for different environments
 2. **Enable MFA** on your 1Password account
-3. **Use service accounts** for CI/CD rather than personal accounts
-4. **Audit vault access** regularly
+3. **Use service accounts** for CI/CD and cloud agents rather than personal accounts, scoped to
+   the secrets vault
+4. **Prefer the desktop app integration** locally so no long-lived token sits in your shell
+5. **Audit vault access** regularly
 
 ### File Permissions
 
 ```bash
-# Set restrictive permissions on env files
-chmod 600 .env*
-chmod 600 .env.keys
+# Set restrictive permissions on local env files
+chmod 600 .env.local
 
 # Verify permissions
 ls -la .env*
@@ -670,57 +721,57 @@ ls -la .env*
 
 ## Troubleshooting
 
-### dotenvx not found
+### op not installed
+
+`scripts/with-secrets.sh` reports
+`... has op:// references but the 1Password CLI (op) is not installed`, and rfapps reports
+`1Password CLI (op) not found in PATH`.
 
 ```bash
-# Check if dotenvx is installed
-which dotenvx
+# Check if op is installed
+command -v op
 
-# Install if missing
-npm install -g @dotenvx/dotenvx
-
-# Verify installation
-dotenvx --version
+# Install it (see "1Password CLI Setup"), then verify
+op --version
 ```
 
-### dotenvx decryption fails
+### op not signed in
+
+`scripts/with-secrets.sh` reports `... has op:// references but op is not signed in`.
 
 ```bash
-# Ensure .env.keys exists
-ls -la .env.keys
-
-# Check that DOTENV_PRIVATE_KEY is set (if using env var)
-echo $DOTENV_PRIVATE_KEY
-
-# Re-encrypt if keys are lost (requires original plaintext)
-dotenvx encrypt .env.local
-```
-
-### 1Password CLI not authenticated
-
-```bash
-# Sign in to 1Password
-op signin
-
-# Verify authentication
+# Check the session (never prints a secret)
 op whoami
 
-# Check session token
-op account list
+# Workstation: unlock the 1Password app and enable
+# Settings > Developer > Integrate with 1Password CLI
+
+# Automation: export a service account token
+export OP_SERVICE_ACCOUNT_TOKEN=<service-account-token>
+op whoami
 ```
 
 ### 1Password reference not found
+
+`op run` fails when a referenced vault, item, or field does not exist.
 
 ```bash
 # List available vaults
 op vault list
 
 # List items in a vault
-op item list --vault "Private"
+op item list --vault "EnvSecrets"
 
-# Get specific item details
-op item get "database-credentials" --vault "Private"
+# Show the item's field labels (not values)
+op item get "RFMEDIA_APPS_SECRETS" --vault "EnvSecrets" --format json | jq -r '.fields[].label'
 ```
+
+### Terraform write-back fails
+
+- `tf: <KEY> has no op:// reference`: add the reference for that key to the env file.
+- `expected exactly one field labelled <field>`: create the field in the 1Password item (once)
+  and make sure the label is unique.
+- Permission errors: the `op` session needs write access to the vault.
 
 ### Environment file not found
 
@@ -728,11 +779,11 @@ op item get "database-credentials" --vault "Private"
 # Check file path (relative to current directory)
 ls -la .env.local
 
-# Use absolute path if needed
-rfapps deploy --use-dotenvx /path/to/.env.local --yes
+# Create it from the template if missing
+cp .env.example .env.local
 
-# Check current directory
-pwd
+# Use absolute path if needed
+rfapps deploy --use-op /path/to/.env.local --yes
 ```
 
 ## Related Documentation

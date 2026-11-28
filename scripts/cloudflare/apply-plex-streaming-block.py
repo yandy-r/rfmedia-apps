@@ -6,9 +6,7 @@ zone that contains DOMAIN2 (for example rfmedia.media when DOMAIN2=home.rfmedia.
 
 Usage:
   export CF_WAF_API_TOKEN="<token-with-waf-permissions>"  # optional; falls back to CF_MEDIA_API_TOKEN
-  dotenvx run -q -f .env.local -- python3 scripts/cloudflare/apply-plex-streaming-block.py
-  # or, with an env file of op:// references:
-  op run --env-file .env.local -- python3 scripts/cloudflare/apply-plex-streaming-block.py
+  scripts/with-secrets.sh --env-file .env.local -- python3 scripts/cloudflare/apply-plex-streaming-block.py
 
 Idempotent: uses rule ref ``plex_tunnel_streaming_block`` to update in place.
 """

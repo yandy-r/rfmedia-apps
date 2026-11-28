@@ -249,15 +249,7 @@ const lidarrValidateImportOptions = [
   "--lidarr-api-key",
 ] as const;
 
-const globalOptions = [
-  "--debug",
-  "--json",
-  "--output",
-  "--use-dotenvx",
-  "--use-op",
-  "--help",
-  "--version",
-] as const;
+const globalOptions = ["--debug", "--json", "--output", "--use-op", "--help", "--version"] as const;
 
 const reconcileSubcommands = ["scan", "apply"] as const;
 const reconcileScanOptions = [
@@ -1347,9 +1339,9 @@ printf '%s\\n' "\${COMPREPLY[@]}"
     const predicate = fishScript.slice(start, end);
 
     expect(predicate).toContain("for token in $cmd[2..-1]");
-    expect(predicate).toContain("case --output --use-dotenvx --use-op");
+    expect(predicate).toContain("case --output --use-op");
     expect(predicate).toContain("set skip_next 1");
-    expect(predicate).toContain("case '--output=*' '--use-dotenvx=*' '--use-op=*'");
+    expect(predicate).toContain("case '--output=*' '--use-op=*'");
     expect(predicate).toMatch(/case [^\n]*--debug --json --help --version/u);
     expect(predicate).toContain('test "$command_path[1]" = "lidarr"');
     expect(predicate).toContain('test "$command_path[2]" = "reconcile"');

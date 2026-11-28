@@ -55,8 +55,8 @@ The project uses `rfapps`, a TypeScript CLI for Docker orchestration. This is th
 
 **Secrets Injection:**
 
-- `--use-dotenvx <file>` - Use dotenvx for secrets injection
-- `--use-op <file>` - Use 1Password CLI for secrets injection
+- `--use-op <file>` - Use 1Password CLI for secrets injection (`op run --no-masking`; the env file
+  holds `op://` references, see `docs/features/secrets-management.md`)
 
 **Quick Start Examples:**
 
@@ -297,11 +297,11 @@ injection. See `packages/rfmedia-cli/docs/features/plex-configuration.md`.
 Templates work seamlessly with the existing secrets injection options:
 
 ```bash
-# Environment variables populated by dotenvx
-rfapps deploy --use-dotenvx .env --yes
+# Environment variables populated by 1Password CLI (op:// references in .env.local)
+rfapps deploy --use-op .env.local --yes
 
-# Environment variables populated by 1Password CLI
-rfapps deploy --use-op .env --yes
+# Or load the env file for any command
+scripts/with-secrets.sh -- rfapps deploy --yes
 
 # Direct environment variables (e.g., from shell or CI/CD)
 PLEX_TOKEN=xxx rfmedia filter --list movies

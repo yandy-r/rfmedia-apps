@@ -12,7 +12,6 @@ export function generateZshCompletion(): string {
   const globalOpts = `'--debug[Enable debug output]' \\
             '--json[Output in JSON format]' \\
             '--output[Output format]:format:(json yaml csv table text)' \\
-            '--use-dotenvx[Use dotenvx for secrets injection]:file:_files' \\
             '--use-op[Use 1Password CLI for secrets injection]:file:_files' \\
             '--help[Show help]' \\
             '--version[Show version]'`;

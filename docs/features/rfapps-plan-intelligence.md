@@ -112,7 +112,7 @@ Both "the configuration moved" provenance reasons are `inferred`:
   service's fingerprint move to that edit cannot exclude a simultaneous environment change.
 - `resolved-config-changed` — the compose file's text is identical yet the post-interpolation model
   moved. Likely an environment or `--env-file` change, but a different secrets tool
-  (`--use-dotenvx` versus `--use-op` versus none), a Docker Compose CLI upgrade that renormalizes
+  (`--use-op` versus none), a Docker Compose CLI upgrade that renormalizes
   `docker compose config` output, or a different active profile set produce the same signal.
 
 `unchanged-since-baseline` is `confirmed` — both fingerprints were compared directly — and answers a
@@ -320,7 +320,7 @@ and a plan-wide `summary`.
   plan targets — not `include:` files, not additional `-f` overrides, not the env file. A change
   confined to one of those surfaces as `resolved-config-changed` rather than `compose-file-edited`.
 - **`resolved-config-changed` has more than one possible cause.** Switching secrets tooling
-  (`--use-dotenvx` versus `--use-op` versus none) or upgrading the Docker Compose CLI, which
+  (`--use-op` versus none) or upgrading the Docker Compose CLI, which
   renormalizes `docker compose config` output, moves the resolved model with byte-identical compose
   text. This is exactly why the reason ships as `inferred` and names its alternatives.
 - **Profile scoping.** The resolved model reflects the active profiles only. This is inert today

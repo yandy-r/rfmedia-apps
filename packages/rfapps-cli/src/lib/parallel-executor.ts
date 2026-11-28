@@ -39,7 +39,7 @@ export interface ParallelExecuteOptions extends Pick<
   workers: number;
   /** Per-service dependency map (when set, used for per-service skip logic) */
   dependencyMap?: Map<string, string[]>;
-  /** Env tool for secrets injection (e.g. --use-op, --use-dotenvx) */
+  /** Env tool for secrets injection (e.g. --use-op) */
   envTool?: EnvToolExecConfig;
   /** For start: when true, add --pull never (we already ran pull phase) */
   noPull?: boolean;

@@ -84,7 +84,6 @@ export interface BackupGlobalOptions {
   readonly output?: OutputFormat;
   readonly verbose?: boolean;
   readonly yes?: boolean;
-  readonly useDotenvx?: string;
   readonly useOp?: string;
 }
 

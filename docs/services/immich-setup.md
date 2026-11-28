@@ -174,11 +174,8 @@ rfapps deploy -g photo-stack --yes
 # Or deploy using the photos profile
 rfapps deploy -p photos --yes
 
-# With secrets injection (dotenvx)
-rfapps deploy -g photo-stack --use-dotenvx .env.local --yes
-
 # With secrets injection (1Password CLI)
-rfapps deploy -g photo-stack --use-op .env --yes
+rfapps deploy -g photo-stack --use-op .env.local --yes
 
 # Or deploy individually using Docker Compose
 docker compose up -d immich-postgres immich-redis immich-ml immich-server

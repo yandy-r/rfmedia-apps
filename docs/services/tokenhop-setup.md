@@ -32,17 +32,18 @@ Before deploying tokenhop, ensure you have:
 
 ## Configure Secrets
 
-Copy `.env.example` to the environment file used for deployment, then replace every tokenhop
-placeholder. Do not commit resolved values.
+Copy `.env.example` to the environment file used for deployment (`.env.local`). The tokenhop
+secrets are `op://` references; create the matching fields in 1Password. Do not commit resolved
+values.
 
 ```bash
 TOKENHOP_IMAGE=ghcr.io/tokenhop/tokenhop
 TOKENHOP_TAG=latest
 
-TOKENHOP_INITIAL_PASSWORD=replace-with-a-unique-password
-TOKENHOP_JWT_SECRET=replace-with-random-secret
-TOKENHOP_API_KEY_SECRET=replace-with-random-secret
-TOKENHOP_MACHINE_ID_SALT=replace-with-random-secret
+TOKENHOP_INITIAL_PASSWORD=op://EnvSecrets/RFMEDIA_APPS_SECRETS/TOKENHOP_INITIAL_PASSWORD
+TOKENHOP_JWT_SECRET=op://EnvSecrets/RFMEDIA_APPS_SECRETS/TOKENHOP_JWT_SECRET
+TOKENHOP_API_KEY_SECRET=op://EnvSecrets/RFMEDIA_APPS_SECRETS/TOKENHOP_API_KEY_SECRET
+TOKENHOP_MACHINE_ID_SALT=op://EnvSecrets/RFMEDIA_APPS_SECRETS/TOKENHOP_MACHINE_ID_SALT
 TOKENHOP_AUTH_COOKIE_SECURE=true
 TOKENHOP_ENABLE_REQUEST_LOGS=false
 ```
@@ -54,7 +55,7 @@ example:
 openssl rand -base64 48
 ```
 
-Store the values in a `0600` environment file, dotenvx-encrypted file, or 1Password item. Keep
+Store the generated values in the referenced 1Password fields, and keep the env file `0600`. Keep
 `TOKENHOP_AUTH_COOKIE_SECURE=true` when accessing the service through Traefik HTTPS.
 
 Compose sets both `BASE_URL` and `NEXT_PUBLIC_BASE_URL` to the public origin
@@ -99,8 +100,7 @@ If secrets are supplied through another supported provider, use the correspondin
 option instead:
 
 ```bash
-rfapps deploy -s tokenhop --use-dotenvx .env --yes
-rfapps deploy -s tokenhop --use-op .env --yes
+rfapps deploy -s tokenhop --use-op .env.local --yes
 ```
 
 Open `https://tokenhop.${DOMAIN}` and sign in with `TOKENHOP_INITIAL_PASSWORD`. Configure provider

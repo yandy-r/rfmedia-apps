@@ -50,7 +50,6 @@ export async function executeHealth(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {

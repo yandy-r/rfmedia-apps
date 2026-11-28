@@ -515,7 +515,6 @@ export async function executeUpdate(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
   dependencies: UpdateActionDependencies = defaultDependencies,

@@ -265,7 +265,6 @@ export async function executeRollback(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {

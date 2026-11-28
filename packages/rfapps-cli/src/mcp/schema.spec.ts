@@ -393,7 +393,7 @@ describe("rfapps MCP schemas", () => {
       dryRun: true,
       debug: true,
       verbose: true,
-      useDotenvx: "/srv/apps/.env",
+      useOp: "/srv/apps/.env",
       showUnchanged: true,
       healthTimeout: 60,
     });

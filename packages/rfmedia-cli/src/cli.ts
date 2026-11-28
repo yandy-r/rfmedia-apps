@@ -81,7 +81,6 @@ program
 program
   .option("--debug", "Enable debug output")
   .option("--json", "Output in JSON format")
-  .option("--use-dotenvx <file>", "Use dotenvx for secrets injection")
   .option("--use-op <file>", "Use 1Password CLI for secrets injection")
   .addOption(
     new Option("--output <format>", "Output format (json, yaml, csv, table, text)")

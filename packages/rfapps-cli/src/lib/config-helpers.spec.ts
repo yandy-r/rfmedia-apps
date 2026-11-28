@@ -21,7 +21,7 @@ function makeConfig(overrides: Partial<RfappsConfig> = {}): RfappsConfig {
       validProfiles: ["all", "media"],
     },
     healthCheck: { timeout: 60, interval: 5, retries: 12, waitForReady: true },
-    envTool: { tool: "dotenvx" },
+    envTool: { tool: "op" },
     docker: { sshRetry: { maxRetries: 3, delayMs: 2000 } },
     interactive: { pageSize: 10 },
     state: { enabled: true },
@@ -74,7 +74,7 @@ describe("config helper exports", () => {
       valid: false,
       errors: [
         "composePath is required",
-        "Invalid envTool: bad. Must be one of: dotenvx, op, none",
+        "Invalid envTool: bad. Must be one of: op, none (secrets come from 1Password op:// references)",
         "healthCheck.timeout must be positive",
         "healthCheck.interval must be positive",
         "healthCheck.retries must be positive",

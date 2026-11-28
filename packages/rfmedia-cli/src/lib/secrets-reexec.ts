@@ -1,8 +1,8 @@
 /**
  * Secrets injection re-execution module for rfmedia CLI
  *
- * When --use-dotenvx or --use-op options are detected, the CLI re-executes
- * itself under the wrapper command (e.g., `dotenvx run -f .env -- rfmedia ...`).
+ * When the --use-op option is detected, the CLI re-executes itself under the
+ * 1Password CLI wrapper (e.g., `op run --env-file .env -- rfmedia ...`).
  * This ensures environment variables are available during config loading for
  * template resolution.
  *
@@ -10,7 +10,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { checkDotenvx, checkOp, envFileExists, buildEnvCommand } from "./env-tools.js";
+import { checkOp, envFileExists, buildEnvCommand } from "./env-tools.js";
 
 /**
  * Result of detecting secrets options in argv
@@ -19,7 +19,7 @@ export interface SecretsDetectionResult {
   /** Whether re-execution is needed */
   shouldReexec: boolean;
   /** The tool to use for re-execution */
-  tool?: "dotenvx" | "op";
+  tool?: "op";
   /** Path to the environment file */
   envFile?: string;
   /** Error message if detection failed */
@@ -29,7 +29,7 @@ export interface SecretsDetectionResult {
 }
 
 /**
- * Detect --use-dotenvx or --use-op options from argv BEFORE Commander parses it.
+ * Detect the --use-op option from argv BEFORE Commander parses it.
  *
  * This is necessary because the secrets wrapper must be applied before any
  * module imports that might read environment variables (like config loading).
@@ -38,7 +38,6 @@ export interface SecretsDetectionResult {
  * @returns Detection result indicating whether re-execution is needed
  */
 export function detectSecretsOption(argv: string[]): SecretsDetectionResult {
-  let useDotenvx: string | undefined;
   let useOp: string | undefined;
   const filteredArgv: string[] = [];
   let i = 0;
@@ -51,19 +50,7 @@ export function detectSecretsOption(argv: string[]): SecretsDetectionResult {
     const arg = argv[i];
     if (arg === undefined) continue;
 
-    if (arg === "--use-dotenvx") {
-      // Next arg is the file
-      i++;
-      useDotenvx = argv[i];
-      if (!useDotenvx) {
-        return {
-          shouldReexec: false,
-          error: "--use-dotenvx requires a file path argument",
-        };
-      }
-    } else if (arg.startsWith("--use-dotenvx=")) {
-      useDotenvx = arg.slice("--use-dotenvx=".length);
-    } else if (arg === "--use-op") {
+    if (arg === "--use-op") {
       // Next arg is the file
       i++;
       useOp = argv[i];
@@ -80,35 +67,23 @@ export function detectSecretsOption(argv: string[]): SecretsDetectionResult {
     }
   }
 
-  // Check mutual exclusion
-  if (useDotenvx !== undefined && useOp !== undefined) {
-    return {
-      shouldReexec: false,
-      error: "Cannot use both --use-dotenvx and --use-op. Choose one secrets injection method.",
-    };
-  }
-
   // No secrets options found
-  if (useDotenvx === undefined && useOp === undefined) {
+  if (useOp === undefined) {
     return {
       shouldReexec: false,
     };
   }
-
-  // Determine which tool to use
-  const tool: "dotenvx" | "op" = useDotenvx !== undefined ? "dotenvx" : "op";
-  const envFile = useDotenvx ?? useOp;
 
   return {
     shouldReexec: true,
-    tool,
-    envFile,
+    tool: "op",
+    envFile: useOp,
     filteredArgv,
   };
 }
 
 /**
- * Execute the CLI with a secrets wrapper (dotenvx or op)
+ * Execute the CLI under the 1Password CLI secrets wrapper (`op run`)
  *
  * This spawns a new process with the wrapper command prepended, which will
  * inject environment variables before the CLI starts.
@@ -122,18 +97,10 @@ export async function executeWithSecretsWrapper(result: SecretsDetectionResult):
   }
 
   // Validate tool availability
-  if (result.tool === "dotenvx") {
-    const check = await checkDotenvx();
-    if (!check.available) {
-      console.error(`Error: ${check.error}`);
-      return 1;
-    }
-  } else {
-    const check = await checkOp();
-    if (!check.available) {
-      console.error(`Error: ${check.error}`);
-      return 1;
-    }
+  const check = await checkOp();
+  if (!check.available) {
+    console.error(`Error: ${check.error}`);
+    return 1;
   }
 
   // Validate env file exists
@@ -156,8 +123,7 @@ export async function executeWithSecretsWrapper(result: SecretsDetectionResult):
   // We skip argv[0] (node) since spawn will use it implicitly
   const cliArgs = result.filteredArgv.slice(2);
 
-  // Final command: dotenvx run -f .env -- node script.js [args]
-  // or: op run --env-file .env -- node script.js [args]
+  // Final command: op run --env-file .env -- node script.js [args]
   const fullArgs = [
     ...envCommand.args,
     process.execPath, // node binary

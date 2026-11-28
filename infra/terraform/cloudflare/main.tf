@@ -1,6 +1,6 @@
 # Cloudflare Tunnel (remotely managed) + proxied DNS for public hostnames.
 # Every hostname routes to Traefik, which owns TLS, routing, and auth middleware.
-# Run via npm scripts (`npm run tf:plan:cloudflare`), which inject secrets with dotenvx.
+# Run via npm scripts (`npm run tf:plan:cloudflare`), which resolve op:// secrets with 1Password (scripts/with-secrets.sh).
 
 terraform {
   required_version = ">= 1.6"
@@ -12,7 +12,7 @@ terraform {
   }
 }
 
-# Auth: CLOUDFLARE_API_TOKEN from the environment (injected from .env.local by dotenvx).
+# Auth: CLOUDFLARE_API_TOKEN from the environment (resolved from .env.local op:// references by `op run`).
 provider "cloudflare" {}
 
 variable "cloudflare_account_id" {

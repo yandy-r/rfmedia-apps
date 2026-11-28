@@ -366,7 +366,7 @@ describe("Drift Actions", () => {
         output: "yaml" as const,
         verbose: true,
         yes: true,
-        useDotenvx: "/project/secrets.env",
+        useOp: "/project/secrets.env",
       };
 
       await executeDriftReconcile(rawOptions, globalOptions);

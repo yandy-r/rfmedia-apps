@@ -610,8 +610,8 @@ describe("rfapps deploy (integration)", () => {
 
   it("D8: --staged --batch-size 1 halts before the second batch and records the untouched service", async () => {
     // Dedicated fixture so envTool can be pinned to `none`: partialToFull
-    // defaults envTool.tool to "dotenvx" (config.ts:217) and CI runners have no
-    // dotenvx binary. `deploy` resolves its env tool through the ONE-argument
+    // defaults envTool.tool to "op" and CI runners have no
+    // 1Password CLI. `deploy` resolves its env tool through the ONE-argument
     // getEnvToolExecConfig(globalOptions) overload, which ignores config
     // entirely, so the pin changes no argv — it just removes the failure mode
     // from this fixture for good.

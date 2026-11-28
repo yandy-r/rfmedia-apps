@@ -59,7 +59,6 @@ interface ActionGlobalOptions {
   output?: "json";
   verbose?: boolean;
   yes?: boolean;
-  useDotenvx?: string;
   useOp?: string;
 }
 
@@ -91,7 +90,6 @@ function buildGlobalOptions(args: McpExecutionArgs): ActionGlobalOptions {
     json: true,
     output: "json",
     verbose: args.verbose,
-    useDotenvx: args.useDotenvx,
     useOp: args.useOp,
   };
 

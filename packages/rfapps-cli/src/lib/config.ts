@@ -139,7 +139,6 @@ function mergeConfig(base: RfappsConfig, override: PartialRfappsConfig): RfappsC
     },
     envTool: {
       tool: override.envTool?.tool ?? base.envTool.tool,
-      dotenvxPath: override.envTool?.dotenvxPath ?? base.envTool.dotenvxPath,
       opOptions: override.envTool?.opOptions ?? base.envTool.opOptions,
     },
     docker: {
@@ -233,8 +232,7 @@ function partialToFull(partial: PartialRfappsConfig, source: string): RfappsConf
       waitForReady: partial.healthCheck?.waitForReady ?? true,
     },
     envTool: {
-      tool: partial.envTool?.tool ?? "dotenvx",
-      dotenvxPath: partial.envTool?.dotenvxPath,
+      tool: partial.envTool?.tool ?? "op",
       opOptions: partial.envTool?.opOptions,
     },
     docker: {
@@ -339,7 +337,7 @@ function loadConfigFromEnv(): PartialRfappsConfig {
 
   if (process.env["RFAPPS_ENV_TOOL"] !== undefined) {
     const tool = process.env["RFAPPS_ENV_TOOL"];
-    if (tool === "dotenvx" || tool === "op" || tool === "none") {
+    if (tool === "op" || tool === "none") {
       config.envTool = { tool };
     }
   }
@@ -637,10 +635,11 @@ export function validateConfig(config: RfappsConfig): { valid: boolean; errors: 
   }
 
   // Check env tool
-  const validEnvTools = ["dotenvx", "op", "none"];
+  const validEnvTools = ["op", "none"];
   if (!validEnvTools.includes(config.envTool.tool)) {
     errors.push(
-      `Invalid envTool: ${config.envTool.tool}. Must be one of: ${validEnvTools.join(", ")}`,
+      `Invalid envTool: ${config.envTool.tool}. Must be one of: ${validEnvTools.join(", ")} ` +
+        "(secrets come from 1Password op:// references)",
     );
   }
 
@@ -685,7 +684,7 @@ export function generateSampleConfig(format: "yaml" | "json" = "yaml"): string {
       waitForReady: true,
     },
     envTool: {
-      tool: "dotenvx",
+      tool: "op",
     },
     docker: {
       sshRetry: {

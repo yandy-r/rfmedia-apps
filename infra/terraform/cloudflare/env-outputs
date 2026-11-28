@@ -1,2 +1,2 @@
-# <terraform output> <env key> — written back after apply (dotenvx: encrypted into the env file; op: the referenced 1Password field).
+# <terraform output> <env key> — written back after apply into the 1Password field the key's op:// reference points at.
 tunnel_token CF_TUNNEL_TOKEN

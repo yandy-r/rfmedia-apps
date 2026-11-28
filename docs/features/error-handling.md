@@ -742,7 +742,7 @@ returns complete accounting for the requested scope in the final `update.v1` res
 | Insufficient rollback history         | Not enough past deployments          | Deploy more times or reduce `--steps` value            |
 | Plan validation failed: ...           | Compose file changed after plan      | Regenerate the plan with `rfapps plan`                 |
 | Invalid value '...' for ...           | Wrong argument type or value         | Check the valid values listed in the suggestion        |
-| Missing required environment variable | Secret not set in environment        | Use `--use-dotenvx` or `--use-op`, or set the variable |
+| Missing required environment variable | Secret not set in environment        | Use `--use-op`, or set the variable                    |
 
 For persistent issues, run the command with `--debug` to see extended error details and include the output in bug reports.
 

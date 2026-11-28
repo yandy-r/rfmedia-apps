@@ -17,7 +17,7 @@ _rf_media_completions() {
   _init_completion || return
 
   local commands="copy clean delete filter history init lidarr link-videos migrate migrate-tracking playlist plex plugin queue reconcile stats sync undo verify watch completion mcp"
-  local global_opts="--debug --json --output --use-dotenvx --use-op --help --version"
+  local global_opts="--debug --json --output --use-op --help --version"
 
   # Output format choices
   local output_formats="json yaml csv table text"
@@ -222,7 +222,7 @@ _rf_media_completions() {
   local subsubcmd=""
   for ((i=1; i < cword; i++)); do
     case "\${words[i]}" in
-      --output|--use-dotenvx|--use-op)
+      --output|--use-op)
         ((i++))
         ;;
       --library|--tracking-database|--operation-id|--workers|--popm-email)
@@ -448,7 +448,7 @@ _rf_media_completions() {
       fi
       return
       ;;
-    --use-dotenvx|--use-op)
+    --use-op)
       _filedir
       return
       ;;

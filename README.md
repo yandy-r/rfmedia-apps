@@ -261,7 +261,7 @@ Detailed documentation is available in the `docs/` directory:
   [Rollback](docs/features/deployment-rollback.md) - Immutable image identity and recovery records
 - [Service Healthchecks](docs/features/service-healthchecks.md) - Target verification and dependency
   readiness
-- [Secrets Management](docs/features/secrets-management.md) - dotenvx and 1Password integration
+- [Secrets Management](docs/features/secrets-management.md) - 1Password (`op://` references) integration
 
 ### Package Documentation
 

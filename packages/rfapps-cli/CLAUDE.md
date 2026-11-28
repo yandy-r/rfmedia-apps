@@ -72,7 +72,7 @@ rfapps-cli/
 │   │   ├── db.ts           # SQLite database initialization
 │   │   ├── docker.ts       # Docker Compose command execution
 │   │   ├── drift.ts        # Drift detection logic
-│   │   ├── env-tools.ts    # dotenvx/1Password secrets integration
+│   │   ├── env-tools.ts    # 1Password (op) secrets integration
 │   │   ├── error-formatters.ts     # Error formatter registration
 │   │   ├── errors.ts       # Custom error classes
 │   │   ├── fuzzy-match.ts  # Levenshtein fuzzy matching for suggestions
@@ -157,7 +157,7 @@ program
 Actions receive two parameter objects:
 
 - `rawOptions` - Command-specific options from CLI
-- `globalOptions` - Global options (dryRun, debug, json, yes, useDotenvx, useOp)
+- `globalOptions` - Global options (dryRun, debug, json, yes, useOp)
 
 ### Layered Configuration System
 
@@ -574,7 +574,6 @@ interface GlobalOptions {
   json: boolean; // Output in JSON format
   verbose: boolean; // Show detailed output
   yes: boolean; // Skip confirmation prompts
-  useDotenvx?: string; // Path to env file for dotenvx secrets
   useOp?: string; // Path to env file for 1Password CLI secrets
 }
 ```
@@ -596,7 +595,7 @@ interface RfappsConfig {
     validProfiles: Profile[]; // Valid profile names
   };
   healthCheck: { timeout: number; interval: number; retries: number };
-  envTool: { tool: EnvTool; dotenvxPath?: string; opOptions?: object };
+  envTool: { tool: EnvTool; opOptions?: object }; // EnvTool = "op" | "none" (default "op")
   docker: { context?: string; sshRetry?: { maxRetries: number; delayMs: number } };
   interactive: { pageSize: number };
   state: { dbPath?: string; enabled?: boolean };

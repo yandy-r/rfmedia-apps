@@ -15,6 +15,10 @@ pre-commit:
       run: npx --no -- prettier --write --ignore-unknown {staged_files}
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts,json,jsonc,css,md,yml,yaml}"
       stage_fixed: true
+    # Fail on retired encrypted-env tooling, tracked env files, or literal secrets
+    # in .env.example (scripts/secrets-policy-check.sh; also enforced in CI).
+    secrets-policy:
+      run: bash scripts/secrets-policy-check.sh
 
 pre-push:
   commands:

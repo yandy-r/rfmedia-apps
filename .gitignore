@@ -1,6 +1,5 @@
 .pyc
 .env
-.env.keys
 .env.**
 !.env.example
 .venv*

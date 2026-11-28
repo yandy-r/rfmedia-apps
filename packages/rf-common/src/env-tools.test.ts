@@ -2,7 +2,6 @@
  * Unit tests for environment tool utilities.
  *
  * Tests cover:
- * - checkDotenvx() - dotenvx CLI availability and version
  * - checkOp() - 1Password CLI availability and version
  * - envFileExists() - environment file existence checks
  *
@@ -37,7 +36,7 @@ vi.mock("node:fs/promises", () => ({
 }));
 
 // Import after mocks
-import { checkDotenvx, checkOp, envFileExists } from "./env-tools.js";
+import { checkOp, envFileExists } from "./env-tools.js";
 
 /**
  * Create a mock ChildProcess-like object for spawn
@@ -62,77 +61,6 @@ function createMockProcess(options: { exitCode?: number; stdout?: string; emitEr
 
   return proc;
 }
-
-describe("checkDotenvx", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  describe("when dotenvx is available", () => {
-    it("should return available: true with version", async () => {
-      // Mock 'which dotenvx' succeeds
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0 }));
-      // Mock 'dotenvx --version' returns version
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0, stdout: "1.2.3\n" }));
-
-      const result = await checkDotenvx();
-
-      expect(result.available).toBe(true);
-      expect(result.version).toBe("1.2.3");
-      expect(result.error).toBeUndefined();
-    });
-
-    it("should handle multi-line version output", async () => {
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0 }));
-      mockSpawn.mockImplementationOnce(() =>
-        createMockProcess({ exitCode: 0, stdout: "dotenvx 1.5.0\nBuilt with love\n" }),
-      );
-
-      const result = await checkDotenvx();
-
-      expect(result.available).toBe(true);
-      expect(result.version).toBe("dotenvx 1.5.0");
-    });
-
-    it("should return undefined version if version command fails", async () => {
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0 }));
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 1 }));
-
-      const result = await checkDotenvx();
-
-      expect(result.available).toBe(true);
-      expect(result.version).toBeUndefined();
-    });
-  });
-
-  describe("when dotenvx is not available", () => {
-    it("should return available: false with error message", async () => {
-      // Mock 'which dotenvx' fails
-      mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 1 }));
-
-      const result = await checkDotenvx();
-
-      expect(result.available).toBe(false);
-      expect(result.version).toBeUndefined();
-      expect(result.error).toBe(
-        "dotenvx not found in PATH. Install with: npm install -g @dotenvx/dotenvx",
-      );
-    });
-
-    it("should handle spawn error gracefully", async () => {
-      mockSpawn.mockImplementationOnce(() =>
-        createMockProcess({ emitError: new Error("spawn failed") }),
-      );
-
-      const result = await checkDotenvx();
-
-      expect(result.available).toBe(false);
-      expect(result.error).toBe(
-        "dotenvx not found in PATH. Install with: npm install -g @dotenvx/dotenvx",
-      );
-    });
-  });
-});
 
 describe("checkOp", () => {
   beforeEach(() => {
@@ -241,30 +169,15 @@ describe("integration scenarios", () => {
     vi.clearAllMocks();
   });
 
-  it("should handle checking both tools in sequence", async () => {
-    // dotenvx available
-    mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0 }));
-    mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0, stdout: "1.0.0" }));
-
-    // op not available
-    mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 1 }));
-
-    const dotenvxResult = await checkDotenvx();
-    const opResult = await checkOp();
-
-    expect(dotenvxResult.available).toBe(true);
-    expect(opResult.available).toBe(false);
-  });
-
   it("should handle checking tool and file together", async () => {
-    // dotenvx available
+    // op available
     mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0 }));
-    mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0, stdout: "1.0.0" }));
+    mockSpawn.mockImplementationOnce(() => createMockProcess({ exitCode: 0, stdout: "2.30.0" }));
 
     // file exists
     mockAccess.mockResolvedValueOnce(undefined);
 
-    const toolResult = await checkDotenvx();
+    const toolResult = await checkOp();
     const fileResult = await envFileExists(".env");
 
     expect(toolResult.available).toBe(true);

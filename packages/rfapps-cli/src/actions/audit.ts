@@ -62,7 +62,6 @@ export async function executeAudit(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {
@@ -74,7 +73,6 @@ export async function executeAudit(
     json: globalOptions.json ?? false,
     verbose: globalOptions.verbose ?? false,
     yes: globalOptions.yes ?? false,
-    useDotenvx: globalOptions.useDotenvx,
     useOp: globalOptions.useOp,
     service: rawOptions.service,
     services: rawOptions.services?.split(",").map((service) => service.trim()),

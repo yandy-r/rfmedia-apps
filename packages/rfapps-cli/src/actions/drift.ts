@@ -378,7 +378,6 @@ export async function executeDriftDetect(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {
@@ -513,7 +512,6 @@ export async function executeDriftShow(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {
@@ -655,7 +653,6 @@ export async function executeDriftImport(
     output?: OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {

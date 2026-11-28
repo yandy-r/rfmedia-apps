@@ -88,7 +88,6 @@ export interface StateCommandGlobalOptions {
   output?: OutputFormat;
   verbose?: boolean;
   yes?: boolean;
-  useDotenvx?: string;
   useOp?: string;
 }
 

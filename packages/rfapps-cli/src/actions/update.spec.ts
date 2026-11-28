@@ -203,12 +203,12 @@ describe("executeUpdate", () => {
   it("keeps generated plan artifacts free of resolved secret values", async () => {
     const deps = dependencies();
 
-    await executeUpdate({}, { useDotenvx: "/private/secrets.env" }, deps);
+    await executeUpdate({}, { useOp: "/private/secrets.env" }, deps);
 
     const persisted = vi.mocked(deps.saveManagedUpdatePlan).mock.calls[0]?.[0];
     expect(JSON.stringify(persisted)).not.toContain("/private/secrets.env");
     expect(deps.generateManagedUpdatePlan).toHaveBeenCalledWith(
-      expect.objectContaining({ envTool: { tool: "dotenvx", envFile: "/private/secrets.env" } }),
+      expect.objectContaining({ envTool: { tool: "op", envFile: "/private/secrets.env" } }),
       coordinator,
     );
   });
@@ -536,7 +536,7 @@ describe("Docker authority fingerprint", () => {
   });
 
   it("changes when an environment-injected DOCKER_HOST overrides the selected context", async () => {
-    const envTool = { tool: "dotenvx" as const, envFile: "/private/runtime.env" };
+    const envTool = { tool: "op" as const, envFile: "/private/runtime.env" };
     const dockerRunner = runner('"unix:///var/run/docker.sock"', '"daemon-a"');
     const local = await dockerAuthorityFingerprint(
       envTool,

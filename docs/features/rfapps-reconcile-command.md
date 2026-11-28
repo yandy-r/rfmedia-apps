@@ -45,7 +45,7 @@ rfapps reconcile [options]
 | `-p, --profile <name>`       | Use a configured Docker Compose profile         |
 
 Global options include `--dry-run`, `--yes`, `--verbose`, `--json`,
-`--output <json|yaml|csv|table|text>`, `--use-dotenvx <file>`, and `--use-op <file>`.
+`--output <json|yaml|csv|table|text>`, and `--use-op <file>`.
 
 Service, group, sidecar, and profile selection is resolved before observation. The resulting
 service and profile lists are unique and sorted, and every selected service appears exactly once

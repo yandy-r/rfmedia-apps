@@ -26,8 +26,6 @@ export interface GlobalOptions {
   verbose: boolean;
   /** Skip confirmation prompts */
   yes: boolean;
-  /** Path to env file for dotenvx secrets injection */
-  useDotenvx?: string;
   /** Path to env file for 1Password CLI secrets injection */
   useOp?: string;
 }
@@ -197,14 +195,10 @@ export type Profile = string;
  */
 export function getEnvToolExecConfig(
   globalOptions: {
-    useDotenvx?: string;
     useOp?: string;
   },
   config?: Pick<RfappsConfig, "envTool" | "envFile">,
 ): EnvToolExecConfig | undefined {
-  if (globalOptions.useDotenvx !== undefined) {
-    return { tool: "dotenvx", envFile: globalOptions.useDotenvx };
-  }
   if (globalOptions.useOp !== undefined) {
     return { tool: "op", envFile: globalOptions.useOp };
   }

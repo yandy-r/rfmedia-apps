@@ -75,7 +75,7 @@ describe("formatError", () => {
         "Set the PLEX_TOKEN environment variable before running the command",
       );
       expect(result.suggestions).toContain(
-        "Use --use-dotenvx or --use-op to inject secrets from a secure source",
+        "Use --use-op to inject secrets from 1Password (op:// references)",
       );
       expect(result.exitCode).toBe(1);
     });
