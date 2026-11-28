@@ -51,7 +51,7 @@ npm run link                 # Link both CLIs
 npm run link:rfapps          # Link rfapps only
 
 # Testing
-npm test                     # Run all tests (watch mode)
+npm test                     # Run the full test suite once (scripts/test-run.sh)
 npm run test:coverage        # Run with coverage
 ```
 
@@ -145,9 +145,9 @@ result = await executeAction(options);
 
 - Custom bridge network `apps` for inter-service communication
 - Traefik reverse proxy with Authentik forward authentication
-- **Docktail** for Tailscale Services (Traefik)
+- **Docktail** for Tailscale Services (deployed; does not advertise `traefik`)
 - **tsdproxy-rfapps** for shareable hosts (`git`, `plex`, `plex-music`, `jellyfin`, `images`)
-- Sidecar linking disabled in `rfapps.config.yaml` (`sidecars.enabled: false`)
+- Traefik runs in the `traefik-ts` Tailscale sidecar's network namespace (`network_mode: service:traefik-ts`)
 
 ### Key Environment Variables
 
@@ -171,7 +171,7 @@ When adding or modifying services:
    - `<<: *service-base` - Restart policy and pull behavior
    - `logging: *logging-default` - Standard logging
    - `<<: *common-env` - TZ/PUID/PGID environment variables
-   - For Tailscale Services: add `docktail.service.*` labels (see `traefik`)
+   - For Tailscale Services: add `docktail.service.*` labels
    - For shareable hosts: add `tsdproxy.*` labels with `<<: *tsdproxy-rfapps` (see `plex`, `forgejo`)
 
 2. **Assign service profiles:**
@@ -195,15 +195,14 @@ When adding or modifying services:
 See `docs/features/docker-compose-extensions.md` for extension patterns and
 `docs/features/traefik-reverse-proxy.md` for label examples.
 
-## Sidecar Linking (CLI feature — inactive in this repo)
+## Sidecar Linking
 
-The rfapps CLI supports optional sidecar linking when `sidecars.enabled: true` in config. This
-deployment uses Docktail only; `rfapps.config.yaml` has `sidecars.enabled: false` and an empty
-mapping.
+`rfapps.config.yaml` has `sidecars.enabled: true` with `sidecars.mapping: { traefik: traefik-ts }`.
+Selected services are expanded with their sidecar (and the reverse) unless `--no-sidecars` is passed.
 
 ```bash
-rfapps rebuild -s plex --yes              # Operates on plex only
-rfapps deploy -g infra-stack --yes        # Includes docktail + traefik
+rfapps rebuild -s plex --yes              # No mapping for plex: operates on plex only
+rfapps deploy -g infra-stack --yes        # Group expanded with traefik's traefik-ts sidecar
 ```
 
 Sidecar mappings are defined in `rfapps.config.yaml` or `.rfapps.yaml` under `sidecars.mapping`.
