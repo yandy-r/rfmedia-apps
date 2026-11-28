@@ -23,7 +23,6 @@ import { MEDIA_IDENTITY_MAX_TITLE_BYTES } from "../../types/media-server.js";
 import { initializeDatabase } from "../db.js";
 import {
   findCompatibleBridgeIdentityScopes,
-  purgeBridgeIdentitySnapshot,
   readBridgeIdentitySnapshot,
   replaceBridgeIdentitySnapshot,
 } from "./cache.js";
@@ -675,16 +674,5 @@ describe("bridge identity snapshot cache", () => {
     );
 
     expectCacheError(() => readBridgeIdentitySnapshot(db, SCOPE), "corrupt-payload", "read");
-  });
-
-  it("purges only the exact requested scope and reports the deleted count", () => {
-    const otherScope = { ...SCOPE, plexLibraryId: "8" };
-    replaceBridgeIdentitySnapshot(db, snapshot());
-    replaceBridgeIdentitySnapshot(db, snapshot({ scope: otherScope }));
-
-    expect(purgeBridgeIdentitySnapshot(db, SCOPE)).toBe(1);
-    expect(purgeBridgeIdentitySnapshot(db, SCOPE)).toBe(0);
-    expect(readBridgeIdentitySnapshot(db, SCOPE)).toBeUndefined();
-    expect(readBridgeIdentitySnapshot(db, otherScope)).toBeDefined();
   });
 });

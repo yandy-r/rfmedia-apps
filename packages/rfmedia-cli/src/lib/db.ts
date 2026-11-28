@@ -996,57 +996,6 @@ export function getHistoryOperations(db: DbConnection, sessionId: number): DbHis
 }
 
 /**
- * Deletes a single completed album copy entry.
- *
- * Used by the delete command to remove tracking entries when
- * album copies are deleted from the filesystem.
- *
- * @param db - Database connection
- * @param operationId - Operation ID
- * @param sourcePath - Source directory path
- * @param albumName - Album folder name
- * @param suffix - Suffix that was deleted (e.g., '001', '002')
- * @param ratingKey - Rating filter key (e.g., 'r80', 's3', null for no filter)
- * @returns true if an entry was deleted, false if not found
- */
-export function deleteCompletedAlbumCopy(
-  db: DbConnection,
-  operationId: number,
-  sourcePath: string,
-  albumName: string,
-  suffix: string,
-  ratingKey?: string | null,
-): boolean {
-  const effectiveRatingKey = ratingKey ?? null;
-
-  const stmt = db.prepare(`
-    DELETE FROM completed_album_copies
-    WHERE operation_id = ?
-      AND source_path = ?
-      AND album_name = ?
-      AND suffix = ?
-      AND (rating_key IS ? OR (rating_key IS NULL AND ? IS NULL))
-  `);
-
-  const result = stmt.run(
-    operationId,
-    sourcePath,
-    albumName,
-    suffix,
-    effectiveRatingKey,
-    effectiveRatingKey,
-  );
-  const deleted = result.changes > 0;
-
-  if (deleted) {
-    const ratingPart = effectiveRatingKey ? ` (rating: ${effectiveRatingKey})` : "";
-    logDebug(`Deleted completed album copy: ${sourcePath}/${albumName}-${suffix}${ratingPart}`);
-  }
-
-  return deleted;
-}
-
-/**
  * Deletes completed album copy entries by source path and album/suffix.
  *
  * This function deletes entries from ALL operations, not just a specific one.

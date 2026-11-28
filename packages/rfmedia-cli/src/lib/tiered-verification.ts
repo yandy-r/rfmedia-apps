@@ -389,29 +389,6 @@ export function applyVerifyFileOutcome(
   }
 }
 
-/** Replaces a pre-repair outcome with its final-path re-verification outcome. */
-export function transitionVerifyOutcome(
-  result: VerifyCommandResult,
-  previous: VerifiedFile,
-  next: VerifiedFile,
-): void {
-  updateStatusCounter(result, previous.status, -1);
-  if (PRIMARY_STATUSES.has(previous.status)) {
-    result.expectedTotal--;
-  }
-  const issueIndex = result.issues.findIndex(
-    (issue) =>
-      issue.path === previous.path &&
-      issue.status === previous.status &&
-      issue.reason === previous.reason,
-  );
-  if (issueIndex >= 0) {
-    result.issues.splice(issueIndex, 1);
-  }
-  addVerifyOutcome(result, next);
-  sortVerifyResult(result);
-}
-
 export function addExtraFile(result: VerifyCommandResult, path: string): void {
   addVerifyOutcome(result, { path, status: "extra" });
 }

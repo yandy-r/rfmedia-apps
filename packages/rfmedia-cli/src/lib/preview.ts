@@ -12,7 +12,7 @@ import { pathExists, scanDirectoryStats } from "./filesystem.js";
 import { verifyAlbumComplete, getExpectedDestFilename } from "./verify.js";
 import { formatSuffix } from "./range.js";
 import { logDebug, colors } from "./logger.js";
-import { formatAlbumPreviewTable, formatFilterPreviewTable } from "./table-format.js";
+import { formatAlbumPreviewTable } from "./table-format.js";
 import type {
   AlbumPreview,
   AlbumSuffixPreview,
@@ -21,7 +21,6 @@ import type {
   PreviewOptions,
   PreviewFormatOptions,
   FilterPreview,
-  FilterPreviewResult,
   TrackPreview,
 } from "../types/preview.js";
 import type { CopyRange, ConvertFormat } from "../types/options.js";
@@ -572,58 +571,4 @@ export function formatFilterPreviewOutput(
       shown++;
     }
   }
-}
-
-/**
- * Formats aggregate filter preview result.
- *
- * @param result - Aggregate filter preview result
- * @param verbose - Whether to show verbose output
- */
-export function formatFilterPreviewResult(
-  result: FilterPreviewResult,
-  verbose: boolean = false,
-): void {
-  console.error("");
-  console.error(colors.bold("=== DRY-RUN PREVIEW ==="));
-  console.error("");
-
-  // Use table format for default output, line-by-line for verbose mode
-  if (verbose) {
-    // Verbose mode: show detailed line-by-line output
-    for (const source of result.sources) {
-      formatFilterPreviewOutput(source, verbose);
-      console.error("");
-    }
-  } else {
-    // Default mode: show table
-    const tableOutput = formatFilterPreviewTable(result);
-    console.error(tableOutput);
-  }
-
-  // Format totals
-  console.error(colors.bold("--- Summary ---"));
-
-  const summaryParts: string[] = [];
-  if (result.totals.copies > 0) {
-    summaryParts.push(`${result.totals.copies} will copy`);
-  }
-  if (result.totals.skips > 0) {
-    summaryParts.push(`${result.totals.skips} will skip`);
-  }
-  if (result.totals.filtered > 0) {
-    summaryParts.push(`${result.totals.filtered} filtered`);
-  }
-
-  if (summaryParts.length > 0) {
-    console.error(`  ${summaryParts.join(" | ")}`);
-  }
-
-  if (result.totals.bytes > 0) {
-    console.error(`  Total: ${formatBytes(result.totals.bytes)} to copy`);
-  } else {
-    console.error(colors.gray("  Nothing to copy"));
-  }
-
-  console.error("");
 }

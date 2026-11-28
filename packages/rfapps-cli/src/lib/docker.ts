@@ -510,95 +510,6 @@ export async function isDockerAvailable(): Promise<boolean> {
 }
 
 /**
- * Get Docker Compose version
- */
-export async function getDockerComposeVersion(): Promise<string | undefined> {
-  const result = await execDockerCompose(["version", "--short"], {
-    timeout: 10000,
-  });
-  return result.success ? result.stdout.trim() : undefined;
-}
-
-export type ComposeCapability =
-  | {
-      readonly status: "supported";
-      readonly version: string;
-      readonly digestResolution: "resolve-image-digests";
-      readonly wait: "wait-with-timeout";
-    }
-  | {
-      readonly status: "unsupported";
-      readonly version?: string;
-      readonly missing: readonly string[];
-      readonly message: string;
-    };
-
-const composeCapabilityCache = new Map<string, Promise<ComposeCapability>>();
-
-/** Clear the capability cache. Intended for tests and Docker-context changes. */
-export function clearComposeCapabilityCache(): void {
-  composeCapabilityCache.clear();
-}
-
-/** Probe version-variable Compose features required by the managed lifecycle. */
-export function probeComposeCapabilities(
-  options: DockerExecOptions = {},
-): Promise<ComposeCapability> {
-  const cacheKey = JSON.stringify({
-    cwd: options.cwd ?? process.cwd(),
-    envTool: options.envTool,
-  });
-  const cached = composeCapabilityCache.get(cacheKey);
-  if (cached !== undefined) return cached;
-
-  const probe = (async (): Promise<ComposeCapability> => {
-    const commandOptions = {
-      ...options,
-      timeout: Math.min(options.timeout ?? 10000, 10000),
-      captureOutput: true,
-      streamOutput: false,
-    };
-    const [versionResult, upHelp, configHelp] = await Promise.all([
-      execDockerCompose(["version", "--short"], commandOptions),
-      execDockerCompose(["up", "--help"], commandOptions),
-      execDockerCompose(["config", "--help"], commandOptions),
-    ]);
-    const version = versionResult.success ? versionResult.stdout.trim() : undefined;
-    const upText = `${upHelp.stdout}\n${upHelp.stderr}`;
-    const configText = `${configHelp.stdout}\n${configHelp.stderr}`;
-    const missing: string[] = [];
-    if (!configHelp.success || !configText.includes("--resolve-image-digests")) {
-      missing.push("config --resolve-image-digests");
-    }
-    if (!upHelp.success || !/(^|\s)--wait(?:\s|,|$)/m.test(upText)) {
-      missing.push("up --wait");
-    }
-    if (!upHelp.success || !upText.includes("--wait-timeout")) {
-      missing.push("up --wait-timeout");
-    }
-
-    if (missing.length > 0 || version === undefined || version === "") {
-      return {
-        status: "unsupported",
-        ...(version === undefined || version === "" ? {} : { version }),
-        missing,
-        message:
-          "Managed updates require Docker Compose support for config --resolve-image-digests, up --wait, and up --wait-timeout.",
-      };
-    }
-    return {
-      status: "supported",
-      version,
-      digestResolution: "resolve-image-digests",
-      wait: "wait-with-timeout",
-    };
-  })();
-
-  composeCapabilityCache.set(cacheKey, probe);
-  return probe;
-}
-
-/**
  * List running containers
  *
  * @param all - Include stopped containers
@@ -852,39 +763,6 @@ export async function pruneImages(
   }
 
   return execDocker(args, options);
-}
-
-/**
- * Get service logs
- */
-export async function getLogs(
-  composePath: string,
-  services?: string[],
-  options: DockerExecOptions & {
-    tail?: number;
-    follow?: boolean;
-    timestamps?: boolean;
-  } = {},
-): Promise<DockerExecResult> {
-  const args = ["-f", composePath, "logs"];
-
-  if (options.tail !== undefined) {
-    args.push("--tail", options.tail.toString());
-  }
-
-  if (options.follow) {
-    args.push("-f");
-  }
-
-  if (options.timestamps) {
-    args.push("-t");
-  }
-
-  if (services !== undefined && services.length > 0) {
-    args.push(...services);
-  }
-
-  return execDockerCompose(args, options);
 }
 
 /**

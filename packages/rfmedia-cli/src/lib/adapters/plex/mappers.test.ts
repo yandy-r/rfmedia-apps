@@ -20,7 +20,6 @@ import {
   normalizedRatingToStars,
   plexMetadataTypeToMediaKind,
   plexNativeRatingToNormalized,
-  plexNativeRatingToStars,
   resolvePlexCollectionKind,
   starRatingToNormalized,
   validateNormalizedMediaRating,
@@ -52,7 +51,6 @@ describe("Plex rating mappers", () => {
     expect(normalizedRatingToPlexNative(0.5)).toBe(5);
     expect(normalizedRatingToStars(0.5)).toBe(2.5);
     expect(starRatingToNormalized(2.5)).toBe(0.5);
-    expect(plexNativeRatingToStars(5)).toBe(2.5);
 
     expect(plexNativeRatingToNormalized(10)).toBe(1);
     expect(normalizedRatingToPlexNative(1)).toBe(10);

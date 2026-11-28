@@ -169,45 +169,6 @@ export async function processInParallel<T, R>(
 }
 
 /**
- * Processes items in parallel, returning only successful results.
- *
- * Similar to processInParallel but filters out failures and returns
- * only the successful values. Failed operations are collected separately.
- * Supports graceful cancellation via AbortSignal.
- *
- * @param items - Array of items to process
- * @param processor - Async function to process each item (receives signal as third parameter)
- * @param options - Parallel processing options
- * @returns Object with successful values and failed items
- */
-export async function processInParallelWithFailures<T, R>(
-  items: T[],
-  processor: (item: T, index: number, signal?: AbortSignal) => Promise<R>,
-  options: ParallelOptions,
-): Promise<{
-  values: R[];
-  failures: Array<{ item: T; error: Error; index: number }>;
-}> {
-  const results = await processInParallel(items, processor, options);
-
-  const values: R[] = [];
-  const failures: Array<{ item: T; error: Error; index: number }> = [];
-
-  for (const result of results) {
-    if (result.success && result.value !== undefined) {
-      values.push(result.value);
-    } else if (!result.success && result.error) {
-      const item = items[result.index];
-      if (item !== undefined) {
-        failures.push({ item, error: result.error, index: result.index });
-      }
-    }
-  }
-
-  return { values, failures };
-}
-
-/**
  * Maps items in parallel with concurrency limiting.
  *
  * Similar to Array.map but processes items concurrently with a limit.

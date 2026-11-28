@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   LifecycleLockError,
   acquireLifecycleLock,
-  withLifecycleLock,
   type AcquireLifecycleLockOptions,
   type LifecycleLock,
 } from "./lifecycle-lock.js";
@@ -161,22 +160,6 @@ describe("lifecycle lock", () => {
     await expect(acquireLifecycleLock(options())).rejects.toMatchObject({
       code: "LOCK_PATH_UNSAFE",
     });
-  });
-
-  it("releases in finally when an operation is interrupted", async () => {
-    let lockPath = "";
-    const interrupted = new Error("SIGINT");
-
-    await expect(
-      withLifecycleLock(options(), async (lock) => {
-        lockPath = lock.path;
-        throw interrupted;
-      }),
-    ).rejects.toBe(interrupted);
-
-    await expect(lstat(lockPath)).rejects.toMatchObject({ code: "ENOENT" });
-    const reacquired = await acquire();
-    expect(reacquired.path).toBe(lockPath);
   });
 
   it("makes release idempotent", async () => {

@@ -39,9 +39,6 @@ export const PLEX_NONCE_PATH = "/api/v2/auth/nonce";
 /** Documented token exchange. Its success body has NEVER been observed (U1). */
 export const PLEX_TOKEN_PATH = "/api/v2/auth/token";
 
-/** Documented but deliberately unused — it destroys the caller's legacy token. */
-export const PLEX_JWK_PATH = "/api/v2/auth/jwk";
-
 /**
  * Deliberately shorter than the documented 7-day maximum. U2 records that no
  * lifetime field was ever observed, so 7 days is an assumption with zero margin.

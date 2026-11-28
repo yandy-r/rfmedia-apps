@@ -493,15 +493,3 @@ export async function acquireLifecycleLock(
     },
   };
 }
-
-export async function withLifecycleLock<T>(
-  options: AcquireLifecycleLockOptions,
-  operation: (lock: LifecycleLock) => Promise<T>,
-): Promise<T> {
-  const lock = await acquireLifecycleLock(options);
-  try {
-    return await operation(lock);
-  } finally {
-    await lock.release();
-  }
-}

@@ -117,46 +117,6 @@ export function createLidarrTagFixture(overrides: Partial<LidarrTag> = {}): Lida
 }
 
 /**
- * Builds an artist with deterministic quality and metadata profile state.
- *
- * @param overrides - Fields to override on the profiled artist.
- * @returns A fresh immutable {@link LidarrArtist} value.
- */
-export function createLidarrProfiledArtistFixture(
-  overrides: Partial<LidarrArtist> = {},
-): LidarrArtist {
-  return createLidarrArtistFixture({
-    id: 7,
-    artistName: "Profiled Artist",
-    foreignArtistId: "mbid-profiled-artist",
-    qualityProfileId: 5,
-    metadataProfileId: 2,
-    tags: [],
-    ...overrides,
-  });
-}
-
-/**
- * Builds an artist with deterministic sorted profile and tag state.
- *
- * @param overrides - Fields to override on the tagged artist.
- * @returns A fresh immutable {@link LidarrArtist} value.
- */
-export function createLidarrTaggedArtistFixture(
-  overrides: Partial<LidarrArtist> = {},
-): LidarrArtist {
-  return createLidarrArtistFixture({
-    id: 8,
-    artistName: "Tagged Artist",
-    foreignArtistId: "mbid-tagged-artist",
-    qualityProfileId: 5,
-    metadataProfileId: 2,
-    tags: [4, 8],
-    ...overrides,
-  });
-}
-
-/**
  * Builds a valid, frozen Lidarr album projection.
  *
  * Defaults to a monitored primary "Album" with no secondary types; override

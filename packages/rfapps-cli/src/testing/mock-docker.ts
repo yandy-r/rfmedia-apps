@@ -361,32 +361,6 @@ export function canonicalComposeService(
   };
 }
 
-/** Canonical top-level named-volume payload accepted by the strict adapter. */
-export function canonicalComposeVolume(
-  overrides: Partial<CanonicalComposeVolumePayload> = {},
-): CanonicalComposeVolumePayload {
-  return {
-    name: "fixture-data",
-    external: false,
-    driver: "local",
-    driver_opts: {},
-    ...overrides,
-  };
-}
-
-/** Canonical top-level network payload accepted by the strict adapter. */
-export function canonicalComposeNetwork(
-  overrides: Partial<CanonicalComposeNetworkPayload> = {},
-): CanonicalComposeNetworkPayload {
-  return {
-    name: "fixture_default",
-    external: false,
-    driver: "bridge",
-    ipam: { driver: "default", config: [] },
-    ...overrides,
-  };
-}
-
 /** Complete resolved Compose resource payload for preflight scenarios. */
 export function canonicalComposeConfig(
   overrides: Partial<CanonicalComposeConfigPayload> = {},

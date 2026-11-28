@@ -26,7 +26,6 @@ import {
   LIDARR_PLAN_VERSION_V3,
   LIDARR_CASCADE_MODEL_VERSION,
   type LidarrAlbumMonitoringPlanV3,
-  type LidarrAlbumMutationPlanV3,
   type LidarrArtistAddExtendedPlanEntryV2,
   type LidarrArtistAddExtendedPlanV2,
   type LidarrArtistAddLegacyPlanEntryV2,
@@ -34,7 +33,6 @@ import {
   type LidarrArtistAddNormalizationPendingHistoryRecord,
   type LidarrArtistAddNormalizationVerificationPendingHistoryRecord,
   type LidarrArtistAddOperationV2,
-  type LidarrArtistAddPlanHistoryRecord,
   type LidarrArtistAddPlanEntryV2,
   type LidarrArtistAddPlanV2,
   type LidarrArtistAddPlanV3,
@@ -45,7 +43,6 @@ import {
   type LidarrAlbumMutationPlanEntryV2,
   type LidarrAlbumMutationPlanV2,
   type LidarrAlbumPlanApplyEntryResult,
-  type LidarrAlbumPlanHistoryRecord,
   type LidarrArtistProfileAssignmentOperation,
   type LidarrArtistProfilePlanEntry,
   type LidarrArtistDeleteOperation,
@@ -55,7 +52,6 @@ import {
   type LidarrArtistMonitoringOperation,
   type LidarrArtistMonitoringPlanEntry,
   type LidarrArtistPlanApplyEntryResult,
-  type LidarrArtistPlanHistoryRecord,
   type LidarrArtistTagMutationOperation,
   type LidarrArtistTagMutationPlanEntry,
   type LidarrMutationPlan,
@@ -93,7 +89,6 @@ import {
   type LidarrTrackFileFilterPlanEntryV2,
   type LidarrTrackFileFilterPlanV2,
   type LidarrTrackFileFilterPlanEntryV3,
-  type LidarrTrackFileFilterPlanV3,
 } from "../../types/lidarr-plan.js";
 import type { LidarrClientApi } from "./client.js";
 import type { LidarrIntentExecutor } from "./deferred-queue.js";
@@ -242,12 +237,6 @@ export function isLidarrAlbumPlanEntry(
   return "albumId" in entry;
 }
 
-export function isLidarrArtistPlanEntry(
-  entry: LidarrMutationPlanEntry,
-): entry is LidarrArtistMonitoringPlanEntry {
-  return !("albumId" in entry);
-}
-
 export function isLidarrAlbumApplyEntryResult(
   result: LidarrPlanApplyEntryResult,
 ): result is LidarrAlbumPlanApplyEntryResult {
@@ -260,39 +249,11 @@ export function isLidarrArtistApplyEntryResult(
   return !("albumId" in result);
 }
 
-export function isLidarrAlbumPlanHistoryRecord(
-  record: LidarrPlanHistoryRecord,
-): record is LidarrAlbumPlanHistoryRecord {
-  return "albumId" in record;
-}
-
-export function isLidarrArtistPlanHistoryRecord(
-  record: LidarrPlanHistoryRecord,
-): record is LidarrArtistPlanHistoryRecord {
-  return (
-    !("albumId" in record) &&
-    !("foreignArtistId" in record) &&
-    record.outcome !== "possibly-dispatched"
-  );
-}
-
 /** Narrows durable pre-dispatch evidence from terminal plan history. */
 export function isLidarrArtistDeletePossibleDispatchHistoryRecord(
   record: LidarrPlanHistoryRecord,
 ): record is LidarrArtistDeletePossibleDispatchHistoryRecord {
   return record.outcome === "possibly-dispatched" && "artistId" in record;
-}
-
-/** Narrows terminal history for a foreign-ID artist-add target. */
-export function isLidarrArtistAddPlanHistoryRecord(
-  record: LidarrPlanHistoryRecord,
-): record is LidarrArtistAddPlanHistoryRecord {
-  return (
-    "foreignArtistId" in record &&
-    record.outcome !== "possibly-dispatched" &&
-    record.outcome !== "creation-verified-normalization-pending" &&
-    record.outcome !== "normalization-verification-pending"
-  );
 }
 
 /** Narrows durable pre-dispatch evidence for a foreign-ID artist creation. */
@@ -3114,16 +3075,6 @@ export function assertLidarrAlbumMutationPlanV2(
   }
 }
 
-/** Exact validator for the single-album trackfile-filter v2 family. */
-export function assertLidarrTrackFileFilterPlanV2(
-  value: unknown,
-): asserts value is LidarrTrackFileFilterPlanV2 {
-  const operationKind = validateLidarrMutationPlanV2(value);
-  if (operationKind !== "track-file-filter") {
-    throw validationError("plan.operation.kind is not track-file-filter");
-  }
-}
-
 /** Shared strict v2 validation body; returns the validated operation kind. */
 function validateLidarrMutationPlanV2(
   value: unknown,
@@ -3753,34 +3704,6 @@ function validateLidarrMutationPlanV3(value: unknown): LidarrPlanV3OperationKind
 /** Exact structural and semantic validator for every correlated v3 family. */
 export function assertLidarrMutationPlanV3(value: unknown): asserts value is LidarrPlanV3 {
   validateLidarrMutationPlanV3(value);
-}
-
-/** Exact v3 validator for expected-absent artist-add plans. */
-export function assertLidarrArtistAddPlanV3(
-  value: unknown,
-): asserts value is LidarrArtistAddPlanV3 {
-  if (validateLidarrMutationPlanV3(value) !== "artist-add") {
-    throw validationError("plan.operation.kind is not artist-add");
-  }
-}
-
-/** Exact v3 validator for album edit/delete plans. */
-export function assertLidarrAlbumMutationPlanV3(
-  value: unknown,
-): asserts value is LidarrAlbumMutationPlanV3 {
-  const operationKind = validateLidarrMutationPlanV3(value);
-  if (operationKind !== "album-edit" && operationKind !== "album-delete") {
-    throw validationError("plan.operation.kind is not an album mutation");
-  }
-}
-
-/** Exact v3 validator for the single-album trackfile-filter family. */
-export function assertLidarrTrackFileFilterPlanV3(
-  value: unknown,
-): asserts value is LidarrTrackFileFilterPlanV3 {
-  if (validateLidarrMutationPlanV3(value) !== "track-file-filter") {
-    throw validationError("plan.operation.kind is not track-file-filter");
-  }
 }
 
 /** Dispatches strict validation using only the exact plan version discriminator. */

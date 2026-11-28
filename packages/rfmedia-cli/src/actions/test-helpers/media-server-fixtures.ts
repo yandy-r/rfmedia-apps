@@ -1,7 +1,6 @@
 import type {
   MediaAlbum,
   MediaArtist,
-  MediaCollection,
   MediaPage,
   MediaPlaylist,
   MediaServerFeatures,
@@ -109,19 +108,6 @@ export function createMediaPlaylistFixture(overrides: Partial<MediaPlaylist> = {
     durationMs: 180_000,
     createdAt: 1_700_000_000,
     updatedAt: 1_700_000_000,
-    ...overrides,
-  };
-}
-
-export function createMediaCollectionFixture(
-  overrides: Partial<MediaCollection> = {},
-): MediaCollection {
-  return {
-    id: "collection-1",
-    title: "Collection 1",
-    kind: "track",
-    itemCount: 1,
-    smart: false,
     ...overrides,
   };
 }

@@ -376,29 +376,3 @@ export function replaceBridgeIdentitySnapshot(
     asDatabaseError(operation, error);
   }
 }
-
-/** Purges one exact provider-instance snapshot and returns the deleted row count. */
-export function purgeBridgeIdentitySnapshot(
-  db: DbConnection,
-  inputScope: BridgeIdentityScope,
-): number {
-  const operation = "purge";
-  const scope = projectScope(inputScope, operation);
-  try {
-    return db
-      .prepare(
-        `DELETE FROM bridge_identity_snapshots
-         WHERE plex_origin = ? AND plex_machine_id = ? AND plex_library_id = ?
-           AND lidarr_origin = ? AND entity_kind = ?`,
-      )
-      .run(
-        scope.plexOrigin,
-        scope.plexInstanceId,
-        scope.plexLibraryId,
-        scope.lidarrOrigin,
-        scope.entityKind,
-      ).changes;
-  } catch (error) {
-    return asDatabaseError(operation, error);
-  }
-}

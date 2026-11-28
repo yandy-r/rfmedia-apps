@@ -181,18 +181,6 @@ export function getLidarrConnectionApiKey(
   return credential.apiKey;
 }
 
-/**
- * Projects connection state to an explicitly secret-free log shape.
- *
- * @param connection - Private connection state.
- * @returns Frozen fields safe for structured diagnostics.
- */
-export function toLidarrConnectionLogContext(
-  connection: LidarrConnectionSettings,
-): LidarrConnectionLogContext {
-  return Object.freeze({ origin: connection.origin, request: connection.request });
-}
-
 /** Private asynchronous credential seam for authenticated Lidarr requests. */
 export interface LidarrApiKeyProvider {
   /**
@@ -1391,16 +1379,6 @@ export function projectLidarrSystemStatus(value: unknown): LidarrSystemStatus | 
 }
 
 /**
- * Validates and copies the command-facing artist-statistics projection.
- *
- * @param value - Unknown nested response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrArtistStatistics(value: unknown): LidarrArtistStatistics | undefined {
-  return isLidarrArtistStatistics(value) ? copyArtistStatistics(value) : undefined;
-}
-
-/**
  * Validates and copies one command-facing artist projection.
  *
  * @param value - Unknown generated-client response data.
@@ -1689,16 +1667,6 @@ export function projectLidarrTags(value: unknown): readonly LidarrTag[] | undefi
 }
 
 /**
- * Validates, sanitizes, and copies one command-facing album projection.
- *
- * @param value - Unknown generated-client response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrAlbum(value: unknown): LidarrAlbum | undefined {
-  return isLidarrAlbum(value) ? copyAlbum(value) : undefined;
-}
-
-/**
  * Validates, sanitizes, and copies the complete command-facing album list.
  *
  * @param value - Unknown generated-client response data.
@@ -1709,26 +1677,6 @@ export function projectLidarrAlbumArray(value: unknown): readonly LidarrAlbum[] 
 }
 
 /**
- * Validates and copies a wanted record's nested artist projection.
- *
- * @param value - Unknown nested response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrWantedArtistRef(value: unknown): LidarrWantedArtistRef | undefined {
-  return isLidarrWantedArtistRef(value) ? copyWantedArtistRef(value) : undefined;
-}
-
-/**
- * Validates and copies one command-facing wanted/missing record.
- *
- * @param value - Unknown generated-client response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrWantedRecord(value: unknown): LidarrWantedRecord | undefined {
-  return isLidarrWantedRecord(value) ? copyWantedRecord(value) : undefined;
-}
-
-/**
  * Validates and copies the command-facing wanted/missing page.
  *
  * @param value - Unknown generated-client response data.
@@ -1736,16 +1684,6 @@ export function projectLidarrWantedRecord(value: unknown): LidarrWantedRecord | 
  */
 export function projectLidarrWantedPage(value: unknown): LidarrWantedPage | undefined {
   return isLidarrWantedPage(value) ? copyWantedPage(value) : undefined;
-}
-
-/**
- * Validates and copies one command-facing health-check projection.
- *
- * @param value - Unknown generated-client response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrHealthCheck(value: unknown): LidarrHealthCheck | undefined {
-  return isLidarrHealthCheck(value) ? copyHealthCheck(value) : undefined;
 }
 
 /**

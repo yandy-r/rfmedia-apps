@@ -627,32 +627,3 @@ export class BridgeIdentityCacheError extends Error {
     this.operation = options.operation;
   }
 }
-
-/** Target-album evidence used by pure expansion calculation. */
-export interface BridgeExpansionTargetAlbum {
-  /** Opaque Lidarr-local album identifier. */
-  readonly id: string;
-  /** Distinct track total, or null when the provider did not supply it. */
-  readonly trackCount: number | null;
-}
-
-/** Pure checked expansion input over already projected identifiers and counts. */
-export interface BridgeExpansionInput {
-  /** Opaque selected Plex track identifiers. */
-  readonly sourceTrackIds: readonly string[];
-  /** Affected Lidarr albums; duplicate IDs are counted once. */
-  readonly targetAlbums: readonly BridgeExpansionTargetAlbum[];
-}
-
-/** Fail-closed track-to-album expansion evidence for a later workflow. */
-export interface BridgeExpansionImpact {
-  readonly sourceTrackCount: number;
-  readonly targetAlbumCount: number;
-  readonly knownTargetTrackCount: number;
-  readonly unknownTargetAlbumCount: number;
-  /** Target tracks per source track, or null when required evidence is incomplete. */
-  readonly trackExpansionRatio: number | null;
-  readonly complete: boolean;
-  /** True for every non-empty cross-granularity target scope. */
-  readonly requiresConfirmation: boolean;
-}

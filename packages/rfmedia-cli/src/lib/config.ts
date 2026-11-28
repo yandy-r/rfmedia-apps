@@ -4913,17 +4913,6 @@ export function buildConfigTemplate(): ConfigFile {
 }
 
 /**
- * Generates a configuration file template in JSON format.
- *
- * @returns JSON string with formatted config template
- * @deprecated Use generateYamlConfigTemplate() for new configs
- */
-export function generateConfigTemplate(): string {
-  const template = buildConfigTemplate();
-  return JSON.stringify(template, null, 2) + "\n";
-}
-
-/**
  * Generates a configuration file template in YAML format.
  *
  * YAML is the preferred format as it's more human-readable and supports comments.

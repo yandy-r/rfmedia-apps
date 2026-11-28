@@ -6,7 +6,7 @@ import {
 } from "../../types/bridge.js";
 import type { LidarrArtist } from "../../types/lidarr.js";
 import type { MediaArtistIdentity } from "../../types/media-server.js";
-import { calculateBridgeExpansionImpact, resolveArtistIdentities } from "./mapping.js";
+import { resolveArtistIdentities } from "./mapping.js";
 
 const MBID_A = "a74b1b7f-71a5-4011-9441-d0b5e4122711";
 const MBID_B = "10adbe5d-6b17-4be1-99a9-2ffc3b2d555c";
@@ -396,113 +396,5 @@ describe("resolveArtistIdentities", () => {
     expect(forward.outcomes.flatMap((outcome) => outcome.candidates).every(Object.isFrozen)).toBe(
       true,
     );
-  });
-});
-
-describe("calculateBridgeExpansionImpact", () => {
-  it("counts distinct identifiers and returns a finite complete ratio", () => {
-    const impact = calculateBridgeExpansionImpact({
-      sourceTrackIds: ["track-1", "track-1", "track-2"],
-      targetAlbums: [
-        { id: "album-1", trackCount: 10 },
-        { id: "album-1", trackCount: 10 },
-        { id: "album-2", trackCount: 6 },
-      ],
-    });
-
-    expect(impact).toEqual({
-      sourceTrackCount: 2,
-      targetAlbumCount: 2,
-      knownTargetTrackCount: 16,
-      unknownTargetAlbumCount: 0,
-      trackExpansionRatio: 8,
-      complete: true,
-      requiresConfirmation: true,
-    });
-    expect(Number.isFinite(impact.trackExpansionRatio)).toBe(true);
-    expect(Object.isFrozen(impact)).toBe(true);
-  });
-
-  it("handles empty evidence without manufacturing a ratio or confirmation", () => {
-    expect(calculateBridgeExpansionImpact({ sourceTrackIds: [], targetAlbums: [] })).toEqual({
-      sourceTrackCount: 0,
-      targetAlbumCount: 0,
-      knownTargetTrackCount: 0,
-      unknownTargetAlbumCount: 0,
-      trackExpansionRatio: null,
-      complete: true,
-      requiresConfirmation: false,
-    });
-  });
-
-  it("marks a non-empty target incomplete when there are no source tracks", () => {
-    expect(
-      calculateBridgeExpansionImpact({
-        sourceTrackIds: [],
-        targetAlbums: [{ id: "album-1", trackCount: 10 }],
-      }),
-    ).toEqual({
-      sourceTrackCount: 0,
-      targetAlbumCount: 1,
-      knownTargetTrackCount: 10,
-      unknownTargetAlbumCount: 0,
-      trackExpansionRatio: null,
-      complete: false,
-      requiresConfirmation: true,
-    });
-  });
-
-  it("deduplicates incomplete albums and keeps the ratio null", () => {
-    expect(
-      calculateBridgeExpansionImpact({
-        sourceTrackIds: ["track-1"],
-        targetAlbums: [
-          { id: "unknown", trackCount: 12 },
-          { id: "unknown", trackCount: null },
-          { id: "known", trackCount: 4 },
-        ],
-      }),
-    ).toEqual({
-      sourceTrackCount: 1,
-      targetAlbumCount: 2,
-      knownTargetTrackCount: 4,
-      unknownTargetAlbumCount: 1,
-      trackExpansionRatio: null,
-      complete: false,
-      requiresConfirmation: true,
-    });
-  });
-
-  it.each([-1, 1.5, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1])(
-    "rejects unsafe track count %s",
-    (trackCount) => {
-      expect(() =>
-        calculateBridgeExpansionImpact({
-          sourceTrackIds: ["track-1"],
-          targetAlbums: [{ id: "album-1", trackCount }],
-        }),
-      ).toThrow("non-negative safe integer");
-    },
-  );
-
-  it("rejects unsafe sums and contradictory duplicate album counts", () => {
-    expect(() =>
-      calculateBridgeExpansionImpact({
-        sourceTrackIds: ["track-1"],
-        targetAlbums: [
-          { id: "album-1", trackCount: Number.MAX_SAFE_INTEGER },
-          { id: "album-2", trackCount: 1 },
-        ],
-      }),
-    ).toThrow("arithmetic overflow");
-    expect(() =>
-      calculateBridgeExpansionImpact({
-        sourceTrackIds: ["track-1"],
-        targetAlbums: [
-          { id: "album-1", trackCount: 10 },
-          { id: "album-1", trackCount: 11 },
-        ],
-      }),
-    ).toThrow("conflicting track counts");
   });
 });
