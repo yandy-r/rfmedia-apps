@@ -121,12 +121,10 @@ function getUniquePath(destDir: string, filename: string, usedNames: Map<string,
   const count = usedNames.get(key);
 
   if (count === undefined) {
-    // First occurrence - no suffix needed
     usedNames.set(key, 2); // Next occurrence will get -002
     return path.join(destDir, filename);
   }
 
-  // Subsequent occurrences get numbered suffixes
   const suffix = String(count).padStart(3, "0");
   usedNames.set(key, count + 1);
 
@@ -221,13 +219,11 @@ function validateDestinationPath(destDir: string, baseDestination: string): void
  * @returns Copy result with metrics
  */
 export async function executePlexCopy(options: PlexCopyActionOptions): Promise<PlexCopyResult> {
-  // Load config to get defaults
   const config = await getLoadedConfig();
   const copyConfig = config.copy ?? {};
   const plexConfig = config.plex ?? {};
   const syncOnCopyDefaults = plexConfig.syncOnCopyDefaults ?? {};
 
-  // Merge CLI options with config defaults
   const {
     destination,
     hardlink = copyConfig.hardlink ?? false,
@@ -247,11 +243,9 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
     vorbisScale = syncOnCopyDefaults.vorbisScale ?? "normalized",
   } = options;
 
-  // Abort controller for fail-fast mode
   const abortController = new AbortController();
   const { signal: abortSignal } = abortController;
 
-  // Initialize result
   const result: PlexCopyResult = {
     created: 0,
     skipped: 0,
@@ -259,17 +253,14 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
     totalSize: 0,
   };
 
-  // Validate destination
   if (!destination) {
     throw new Error("Destination path is required");
   }
 
-  // Warn about hardlink mode with sync ratings (modifies source files)
   if (hardlink && syncRatings) {
     logWarn("Warning: syncRatings with hardlink mode modifies source files");
   }
 
-  // Get database connection
   const dbPath = resolveUndoDatabasePath(config);
   const db = await initializeDatabase(dbPath);
   // Plex copy uses this database for Plex query history only. It does not
@@ -282,11 +273,9 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
     const ratingLookup = new Map<string, number>();
 
     if (isQueryResultsMode(options)) {
-      // Query-results mode: Load from database
       const { queryId } = options;
       logDebug(`Loading query results from database (queryId: ${queryId})`);
 
-      // Validate query exists
       const query = getPlexQuery(db, queryId);
       if (!query) {
         throw new Error(`Query not found: ${queryId}`);
@@ -294,7 +283,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
       logDebug(`Loading results from query: ${query.name || `#${queryId}`}`);
 
-      // Load results
       const queryResults = getPlexQueryResults(db, queryId);
       if (queryResults.length === 0) {
         logDebug("Query has no results");
@@ -303,13 +291,11 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
       logDebug(`Found ${queryResults.length} results`);
 
-      // Extract file paths
       const pathExtraction = await extractTrackFilePaths(projectSavedFilePaths(queryResults), {
         validateExistence: true,
       });
       filePaths = pathExtraction.valid;
 
-      // Build rating lookup map for sync-on-copy
       if (syncRatings) {
         for (const queryResult of queryResults) {
           if (queryResult.file_path && queryResult.user_rating > 0) {
@@ -318,7 +304,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         }
       }
 
-      // Log missing files
       if (pathExtraction.missing.length > 0) {
         logDebug(`${pathExtraction.missing.length} files are missing and will be skipped`);
         for (const missingPath of pathExtraction.missing) {
@@ -326,10 +311,8 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         }
       }
     } else {
-      // Query mode: Execute new query
       logDebug("Executing new Plex query");
 
-      // Build query options from copy options
       const { library, type, ...queryParams } = options;
 
       if (!library) {
@@ -344,7 +327,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         noSave: false, // Save query by default
       });
 
-      // Check if we got tracks (only tracks have file paths)
       if (!("tracks" in queryResult)) {
         throw new Error('Plex copy only supports track queries. Use type: "track" option.');
       }
@@ -356,7 +338,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
       logDebug(`Query returned ${queryResult.tracks.length} tracks`);
 
-      // If query was saved, load from database for consistency
       if (queryResult.queryId !== undefined) {
         const queryResults = getPlexQueryResults(db, queryResult.queryId);
         const pathExtraction = await extractTrackFilePaths(projectSavedFilePaths(queryResults), {
@@ -364,7 +345,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         });
         filePaths = pathExtraction.valid;
 
-        // Build rating lookup map for sync-on-copy
         if (syncRatings) {
           for (const qr of queryResults) {
             if (qr.file_path && qr.user_rating > 0) {
@@ -373,12 +353,10 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
           }
         }
 
-        // Log missing files
         if (pathExtraction.missing.length > 0) {
           logDebug(`${pathExtraction.missing.length} files are missing and will be skipped`);
         }
       } else {
-        // Fallback: use tracks directly from query result
         const pathExtraction = await extractTrackFilePaths(
           projectLiveFilePaths(queryResult.tracks),
           {
@@ -387,7 +365,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         );
         filePaths = pathExtraction.valid;
 
-        // Build rating lookup map for sync-on-copy
         if (syncRatings) {
           for (const track of queryResult.tracks) {
             if (track.filePath && track.userRating > 0) {
@@ -396,27 +373,23 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
           }
         }
 
-        // Log missing files
         if (pathExtraction.missing.length > 0) {
           logDebug(`${pathExtraction.missing.length} files are missing and will be skipped`);
         }
       }
     }
 
-    // Check if we have files to copy
     if (filePaths.length === 0) {
       logDebug("No valid files to copy");
       return result;
     }
 
-    // Filter files by allowed library roots if configured
     const allowedRoots = getAllowedLibraryRoots(config);
     logDebug(`allowedLibraryRoots: ${JSON.stringify(allowedRoots)}`);
 
     if (allowedRoots.length > 0) {
       const beforeCount = filePaths.length;
 
-      // Group by library root for logging (best effort extraction)
       const rootCounts = new Map<string, number>();
 
       filePaths = filePaths.filter((filePath) => {
@@ -428,7 +401,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         });
 
         if (!isAllowed) {
-          // Extract library root for logging (best effort)
           const libraryRoot = getPlexLibraryRoot(filePath);
           rootCounts.set(libraryRoot, (rootCounts.get(libraryRoot) ?? 0) + 1);
         }
@@ -446,20 +418,17 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
       logDebug("No allowedLibraryRoots configured, all tracks will be included");
     }
 
-    // Check again after filtering
     if (filePaths.length === 0) {
       logDebug("No files remaining after library root filtering");
       return result;
     }
 
-    // Track start time for summary
     const startTime = Date.now();
 
     // Group tracks by artist/album
     // Use per-file path extraction since Plex may have files from multiple library roots
     const albumGroups = new Map<string, AlbumGroup>();
     for (const filePath of filePaths) {
-      // Extract artist/album directly from file path (no global library root needed)
       const { artistName, albumName } = extractPlexPathInfo(filePath);
 
       const key = `${artistName}\0${albumName}`;
@@ -475,7 +444,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
     logDebug(`Grouped ${filePaths.length} tracks into ${albumGroups.size} albums`);
 
-    // Determine effective range for creating multiple copies
     let effectiveRange: CopyRange | undefined;
 
     if (range) {
@@ -484,7 +452,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         `Using explicit range: ${formatSuffix(range.start, range.padWidth)}-${formatSuffix(range.end, range.padWidth)}`,
       );
     } else if (count !== undefined && count > 0) {
-      // Auto-detect highest suffix in destination
       const detection = await detectHighestSuffix(destination);
       const highestSuffix = detection?.highestSuffix ?? 0;
       const padWidth = detection?.padWidth ?? 3;
@@ -494,20 +461,17 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
       );
     }
 
-    // Build array of suffix strings (null means no suffix)
     const suffixes: Array<string | null> = effectiveRange
       ? Array.from({ length: effectiveRange.end - effectiveRange.start + 1 }, (_, i) =>
           formatSuffix(effectiveRange.start + i, effectiveRange.padWidth),
         )
       : [null];
 
-    // Calculate total files for progress (files × suffixes)
     const totalFiles = filePaths.length * suffixes.length;
     logDebug(
       `Copying ${filePaths.length} files to ${destination}${effectiveRange ? ` (${suffixes.length} copies each = ${totalFiles} total)` : ""}`,
     );
 
-    // Calculate total size for progress tracking (parallel for performance)
     let totalSize = 0;
     if (progress) {
       const fileSizes = await Promise.all(
@@ -516,7 +480,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
       totalSize = fileSizes.reduce((sum, size) => sum + size * suffixes.length, 0);
     }
 
-    // Create progress bar
     const progressBar = progress
       ? new CopyProgressBar({
           totalFiles,
@@ -526,18 +489,14 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         })
       : null;
 
-    // Start progress bar
     progressBar?.start();
 
-    // Track used filenames per destination directory for duplicate handling
     const usedNamesPerFolder = new Map<string, Map<string, number>>();
 
     try {
-      // Process each album group
       for (const [, albumGroup] of albumGroups) {
         const { artistName, albumName, tracks } = albumGroup;
 
-        // Track first copy paths for optimization (copy from first copy instead of source)
         const firstCopyPaths = new Map<string, string>();
 
         if (albumMode) {
@@ -547,18 +506,15 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
             const suffix = suffixes[suffixIndex];
             const isFirstCopy = suffixIndex === 0;
 
-            // Album mode: {dst}/{Artist}/{Album}-{suffix}/ or {dst}/{Artist}/{Album}/
             const albumFolderName = suffix !== null ? `${albumName}-${suffix}` : albumName;
             const destDir = path.join(destination, artistName, albumFolderName);
 
             // Validate path doesn't escape destination (defense against path traversal)
             validateDestinationPath(destDir, destination);
 
-            // Process tracks in this album for this suffix
             await processInParallel(
               tracks,
               async (trackPath: string) => {
-                // Check if we should abort (fail-fast mode)
                 if (abortSignal.aborted) {
                   return;
                 }
@@ -569,13 +525,11 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                 const destPath = path.join(destDir, destFilename);
 
                 try {
-                  // Check if destination already exists
                   if (!dryRun && (await pathExists(destPath))) {
                     logDebug(`File already exists, skipping: ${destPath}`);
                     result.skipped++;
                     progressBar?.updateFile(fileSize);
 
-                    // Still track as first copy source if it exists
                     if (isFirstCopy && !firstCopyPaths.has(originalFilename)) {
                       firstCopyPaths.set(originalFilename, destPath);
                     }
@@ -592,7 +546,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                     result.created++;
                     result.totalSize += fileSize;
 
-                    // Sync rating in dry-run mode (logs intent)
                     if (syncRatings && isFirstCopy) {
                       const plexRating = ratingLookup.get(trackPath);
                       if (plexRating !== undefined && plexRating > 0) {
@@ -606,15 +559,12 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
                     progressBar?.updateFile(fileSize);
                   } else {
-                    // Ensure destination directory exists
                     await ensureDir(destDir);
 
-                    // Determine copy source (first copy from source, subsequent from first copy)
                     const copySource = isFirstCopy
                       ? trackPath
                       : (firstCopyPaths.get(originalFilename) ?? trackPath);
 
-                    // Copy or convert file
                     if (convertFormat && isFirstCopy) {
                       await convertFile(
                         copySource,
@@ -632,7 +582,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                       result.totalSize += fileSize;
                     }
 
-                    // Sync rating to destination file (only on first copy)
                     if (syncRatings && isFirstCopy) {
                       const plexRating = ratingLookup.get(trackPath);
                       if (plexRating !== undefined && plexRating > 0) {
@@ -647,7 +596,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                       }
                     }
 
-                    // Track first copy path for optimization
                     if (isFirstCopy) {
                       firstCopyPaths.set(originalFilename, destPath);
                     }
@@ -679,7 +627,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
               { workers },
             );
 
-            // Check if we should stop processing more suffixes (fail-fast mode)
             if (abortSignal.aborted) {
               break;
             }
@@ -692,25 +639,21 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
             // Preserve structure: {dst}/{Artist}/{outputFolder}/{Album}/
             destDir = path.join(destination, artistName, outputFolder, albumName);
           } else {
-            // Flat filter mode: {dst}/{Artist}/{outputFolder}/
             destDir = path.join(destination, artistName, outputFolder);
           }
 
           // Validate path doesn't escape destination (defense against path traversal)
           validateDestinationPath(destDir, destination);
 
-          // Get or create used names map for this directory
           let usedNames = usedNamesPerFolder.get(destDir);
           if (!usedNames) {
             usedNames = new Map<string, number>();
             usedNamesPerFolder.set(destDir, usedNames);
           }
 
-          // Process tracks with optional filename suffixes
           await processInParallel(
             tracks,
             async (trackPath: string) => {
-              // Check if we should abort (fail-fast mode)
               if (abortSignal.aborted) {
                 return;
               }
@@ -719,15 +662,12 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
               const originalFilename = path.basename(trackPath);
               const baseDestFilename = getDestFilename(originalFilename, convertFormat);
 
-              // Create each copy (iterate over suffixes in inner loop)
               for (let suffixIndex = 0; suffixIndex < suffixes.length; suffixIndex++) {
                 const suffix = suffixes[suffixIndex];
                 const isFirstCopy = suffixIndex === 0;
 
-                // Build destination filename with optional suffix
                 let destFilename: string;
                 if (suffix !== null && effectiveRange) {
-                  // Add suffix to filename: basename-001.ext
                   const ext = path.extname(baseDestFilename);
                   const baseName = path.basename(baseDestFilename, ext);
                   destFilename = `${baseName}-${suffix}${ext}`;
@@ -735,20 +675,17 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                   destFilename = baseDestFilename;
                 }
 
-                // Get unique path for duplicates (only for first copy without suffix)
                 const destPath =
                   suffix === null
                     ? getUniquePath(destDir, destFilename, usedNames!)
                     : path.join(destDir, destFilename);
 
                 try {
-                  // Check if destination already exists
                   if (!dryRun && (await pathExists(destPath))) {
                     logDebug(`File already exists, skipping: ${destPath}`);
                     result.skipped++;
                     progressBar?.updateFile(fileSize);
 
-                    // Still track as first copy source if it exists
                     if (isFirstCopy && !firstCopyPaths.has(originalFilename)) {
                       firstCopyPaths.set(originalFilename, destPath);
                     }
@@ -765,7 +702,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                     result.created++;
                     result.totalSize += fileSize;
 
-                    // Sync rating in dry-run mode (logs intent)
                     if (syncRatings && isFirstCopy) {
                       const plexRating = ratingLookup.get(trackPath);
                       if (plexRating !== undefined && plexRating > 0) {
@@ -779,15 +715,12 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
                     progressBar?.updateFile(fileSize);
                   } else {
-                    // Ensure destination directory exists
                     await ensureDir(destDir);
 
-                    // Determine copy source (first copy from source, subsequent from first copy)
                     const copySource = isFirstCopy
                       ? trackPath
                       : (firstCopyPaths.get(originalFilename) ?? trackPath);
 
-                    // Copy or convert file
                     if (convertFormat && isFirstCopy) {
                       await convertFile(
                         copySource,
@@ -805,7 +738,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                       result.totalSize += fileSize;
                     }
 
-                    // Sync rating to destination file (only on first copy)
                     if (syncRatings && isFirstCopy) {
                       const plexRating = ratingLookup.get(trackPath);
                       if (plexRating !== undefined && plexRating > 0) {
@@ -820,7 +752,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                       }
                     }
 
-                    // Track first copy path for optimization
                     if (isFirstCopy) {
                       firstCopyPaths.set(originalFilename, destPath);
                     }
@@ -855,17 +786,14 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
           );
         }
 
-        // Check if we should stop processing more albums (fail-fast mode)
         if (abortSignal.aborted) {
           break;
         }
       }
     } finally {
-      // Always stop progress bar
       progressBar?.stop();
     }
 
-    // Output summary (unless JSON mode or dry-run)
     if (!isJsonMode() && !dryRun) {
       const elapsedMs = Date.now() - startTime;
       const elapsedSec = elapsedMs / 1000;
@@ -891,7 +819,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
       );
     }
 
-    // Trigger Plex scan after copy (if configured and not dry-run)
     if (plexScan !== false && !dryRun && result.created > 0) {
       const { adapter: mediaServerAdapter } = resolveOptionalScanAdapter({
         plexUrl: "plexUrl" in options ? options.plexUrl : undefined,
@@ -913,7 +840,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
     return result;
   } finally {
-    // Always close database
     closeDatabase(db);
   }
 }

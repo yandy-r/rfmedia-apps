@@ -159,14 +159,12 @@ function loadNamedFilter(filterName: string): SmartFilter {
  * @returns Array of library root paths
  */
 function getLibraryPaths(config: ConfigFile | null): string[] {
-  // Check plex.allowedLibraryRoots first
   const plexRoots = config?.plex?.allowedLibraryRoots;
   if (plexRoots && plexRoots.length > 0) {
     logDebug(`Using library paths from plex.allowedLibraryRoots: ${JSON.stringify(plexRoots)}`);
     return plexRoots;
   }
 
-  // Fall back to environment variable
   const envRoots = process.env["RFMEDIA_PLEX_LIBRARY_ROOTS"];
   if (envRoots) {
     const roots = envRoots
@@ -285,15 +283,12 @@ export async function executePlaylistCreate(
 ): Promise<M3UPlaylistResult> {
   const { output, force = false, dryRun = false } = options;
 
-  // Validate options
   if (!options.filter && !options.plexPlaylist) {
     throw new Error("Either --filter or --plex-playlist must be specified.");
   }
 
-  // Determine source
   const source = determineSource(options);
 
-  // Initialize result
   const result: M3UPlaylistResult = {
     success: false,
     outputPath: output,
@@ -303,16 +298,13 @@ export async function executePlaylistCreate(
     skipped: 0,
   };
 
-  // Check if output file exists
   if (!force && !dryRun && (await pathExists(output))) {
     throw new Error(`Output file already exists: ${output}. Use --force to overwrite.`);
   }
 
-  // Handle based on source type
   if (source.type === "filter") {
     return executeFilterPlaylistCreate(options, source.filterName, result);
   } else {
-    // Plex playlist source
     return executePlexPlaylistCreate(options, source.playlistName, result);
   }
 }
@@ -332,10 +324,8 @@ async function executeFilterPlaylistCreate(
 ): Promise<M3UPlaylistResult> {
   const { name, output, relative = false, baseDir, dryRun = false } = options;
 
-  // Load the filter
   const filter = loadNamedFilter(filterName);
 
-  // Get config for library paths
   const config = getLoadedConfig();
   const libraryPaths = getLibraryPaths(config);
 
@@ -343,7 +333,6 @@ async function executeFilterPlaylistCreate(
   logDebug(`Library paths: ${JSON.stringify(libraryPaths)}`);
   logDebug(`Filter: ${JSON.stringify(filter)}`);
 
-  // Discover all audio files from library paths
   logInfo("Discovering audio files...");
   const allFiles: string[] = [];
   for (const libraryPath of libraryPaths) {
@@ -364,7 +353,6 @@ async function executeFilterPlaylistCreate(
 
   logInfo(`Found ${allFiles.length} audio files. Reading metadata and evaluating filter...`);
 
-  // Read metadata and evaluate filter in parallel
   const workers = getDefaultWorkers();
   const failed: FailedOperation[] = [];
   const matchingTracks: FilterPlaylistCandidate[] = [];
@@ -374,16 +362,13 @@ async function executeFilterPlaylistCreate(
   const parallelResults = await processInParallel(
     allFiles,
     async (filePath) => {
-      // Read extended metadata
       const metadata = await readExtendedMetadata(filePath);
       if (!metadata) {
         return { filePath, matched: false, error: "Failed to read metadata" };
       }
 
-      // Evaluate filter
       const matches = evaluateSmartFilter(metadata, filter);
       if (matches) {
-        // Build track info from metadata
         const trackInfo: FilterPlaylistCandidate = {
           filePath,
           title: metadata.common.title?.trim() || path.basename(filePath, path.extname(filePath)),
@@ -414,7 +399,6 @@ async function executeFilterPlaylistCreate(
     },
   );
 
-  // Process results
   for (const parallelResult of parallelResults) {
     processedCount++;
     if (!parallelResult.success) {
@@ -444,7 +428,6 @@ async function executeFilterPlaylistCreate(
     return result;
   }
 
-  // Sort tracks by path for consistent ordering
   matchingTracks.sort((a, b) => a.filePath.localeCompare(b.filePath));
 
   const separationResult =
@@ -472,7 +455,6 @@ async function executeFilterPlaylistCreate(
     }),
   );
 
-  // Preview in dry-run mode
   if (dryRun) {
     if (!isMachineFormat()) {
       printDryRunTrackPreview(playlistTracks, output);
@@ -488,7 +470,6 @@ async function executeFilterPlaylistCreate(
     return result;
   }
 
-  // Write M3U playlist
   logInfo(`Writing playlist to ${output}...`);
   const writeResult = await writeM3UPlaylist({
     outputPath: output,
@@ -501,13 +482,11 @@ async function executeFilterPlaylistCreate(
     throw new Error(`Failed to write playlist to ${output}`);
   }
 
-  // Record to database
   logDebug("Recording playlist to database...");
   let db: DbConnection | undefined;
   try {
     db = await initializeDatabase();
 
-    // Check if playlist already exists
     const existingPlaylist = getSmartPlaylist(db, name);
     let playlistId: number;
 
@@ -523,7 +502,6 @@ async function executeFilterPlaylistCreate(
       });
       logDebug(`Updated existing playlist: ${name} (ID: ${playlistId})`);
     } else {
-      // Create new playlist
       playlistId = createSmartPlaylist(db, {
         name,
         outputPath: output,
@@ -534,7 +512,6 @@ async function executeFilterPlaylistCreate(
       logDebug(`Created new playlist: ${name} (ID: ${playlistId})`);
     }
 
-    // Record history with track details
     const trackInfos: SmartPlaylistTrackInfo[] = playlistTracks.map((t) => ({
       filePath: t.filePath,
       title: t.title,
@@ -546,14 +523,12 @@ async function executeFilterPlaylistCreate(
   } catch (dbError) {
     const message = dbError instanceof Error ? dbError.message : String(dbError);
     logWarn(`Failed to record playlist to database: ${message}`);
-    // Continue without failing - playlist file was created successfully
   } finally {
     if (db) {
       db.close();
     }
   }
 
-  // Success
   logSuccess(`Created playlist "${name}" with ${playlistTracks.length} tracks`);
 
   result.success = true;
@@ -598,17 +573,14 @@ async function executePlexPlaylistCreate(
 ): Promise<M3UPlaylistResult> {
   const { name, output, relative = false, baseDir, dryRun = false } = options;
 
-  // Get Plex configuration
   const plexConfig = getPlexConfig();
 
   logInfo(`Creating playlist "${name}" from Plex playlist "${playlistName}"`);
 
-  // Find the playlist by name (throws descriptive error if not found)
   logDebug(`Finding Plex playlist: ${playlistName}`);
   const playlist = await plexConfig.playlist.byName(playlistName);
   logDebug(`Found Plex playlist "${playlist.title}" with ${playlist.itemCount} tracks`);
 
-  // Fetch all tracks from the playlist
   logInfo(`Fetching tracks from Plex playlist "${playlist.title}"...`);
   const tracks = await plexConfig.playlist.tracks(playlist.id);
   logDebug(`Fetched ${tracks.length} tracks from Plex playlist`);
@@ -619,12 +591,10 @@ async function executePlexPlaylistCreate(
     return result;
   }
 
-  // Extract and validate file paths
   logInfo(`Validating file paths for ${tracks.length} tracks...`);
   const pathResult = await getTrackFilePaths(tracks, { validateExistence: true });
   const failed: FailedOperation[] = [];
 
-  // Log warnings for tracks with missing files
   if (pathResult.missing.length > 0) {
     logWarn(`${pathResult.missing.length} track(s) have unresolvable file paths:`);
     for (const missingPath of pathResult.missing) {
@@ -636,7 +606,6 @@ async function executePlexPlaylistCreate(
     }
   }
 
-  // Build track info map from Plex tracks for valid paths
   const trackInfoByPath = new Map<string, MediaTrack>();
   for (const track of tracks) {
     if (track.filePath) {
@@ -644,7 +613,6 @@ async function executePlexPlaylistCreate(
     }
   }
 
-  // Build M3UTrackInfo array from valid tracks
   const matchingTracks: M3UTrackInfo[] = [];
   for (const filePath of pathResult.valid) {
     const track = trackInfoByPath.get(filePath);
@@ -668,7 +636,6 @@ async function executePlexPlaylistCreate(
     return result;
   }
 
-  // Preview in dry-run mode
   if (dryRun) {
     if (!isMachineFormat()) {
       printDryRunTrackPreview(matchingTracks, output);
@@ -685,7 +652,6 @@ async function executePlexPlaylistCreate(
     return result;
   }
 
-  // Write M3U playlist
   logInfo(`Writing playlist to ${output}...`);
   const writeResult = await writeM3UPlaylist({
     outputPath: output,
@@ -698,13 +664,11 @@ async function executePlexPlaylistCreate(
     throw new Error(`Failed to write playlist to ${output}`);
   }
 
-  // Record to database
   logDebug("Recording playlist to database...");
   let db: DbConnection | undefined;
   try {
     db = await initializeDatabase();
 
-    // Check if playlist already exists
     const existingPlaylist = getSmartPlaylist(db, name);
     let playlistId: number;
 
@@ -720,7 +684,6 @@ async function executePlexPlaylistCreate(
       });
       logDebug(`Updated existing playlist: ${name} (ID: ${playlistId})`);
     } else {
-      // Create new playlist
       playlistId = createSmartPlaylist(db, {
         name,
         outputPath: output,
@@ -731,7 +694,6 @@ async function executePlexPlaylistCreate(
       logDebug(`Created new playlist: ${name} (ID: ${playlistId})`);
     }
 
-    // Record history with track details
     const trackInfos: SmartPlaylistTrackInfo[] = matchingTracks.map((t) => ({
       filePath: t.filePath,
       title: t.title,
@@ -743,14 +705,12 @@ async function executePlexPlaylistCreate(
   } catch (dbError) {
     const message = dbError instanceof Error ? dbError.message : String(dbError);
     logWarn(`Failed to record playlist to database: ${message}`);
-    // Continue without failing - playlist file was created successfully
   } finally {
     if (db) {
       db.close();
     }
   }
 
-  // Success
   logSuccess(
     `Created playlist "${name}" with ${matchingTracks.length} tracks from Plex playlist "${playlist.title}"`,
   );
@@ -787,7 +747,6 @@ export async function executePlaylistUpdate(
 ): Promise<PlaylistUpdateResult> {
   const { name, all = false } = options;
 
-  // Validate options
   if (!name && !all) {
     throw new Error("Either a playlist name or --all must be specified.");
   }
@@ -802,7 +761,6 @@ export async function executePlaylistUpdate(
   try {
     db = await initializeDatabase();
 
-    // Get playlists to update
     let playlistsToUpdate: DbSmartPlaylist[];
     if (all) {
       playlistsToUpdate = listSmartPlaylistsDb(db);
@@ -824,16 +782,13 @@ export async function executePlaylistUpdate(
       playlistsToUpdate = [playlist];
     }
 
-    // Close db before processing - we'll reopen inside each create call
     db.close();
     db = undefined;
 
-    // Update each playlist
     for (const playlist of playlistsToUpdate) {
       try {
         logInfo(`Updating playlist "${playlist.name}"...`);
 
-        // Build create options from stored configuration
         const createOptions: PlaylistCreateOptions = {
           name: playlist.name,
           output: playlist.output_path,
@@ -841,7 +796,6 @@ export async function executePlaylistUpdate(
           force: true, // Always overwrite existing file during update
         };
 
-        // Set source based on stored type
         if (playlist.source_type === "filter") {
           createOptions.filter = playlist.source_name;
         } else {
@@ -880,7 +834,6 @@ export async function executePlaylistUpdate(
     }
   }
 
-  // Output results
   const format = getOutputFormat();
   if (isMachineFormat(format)) {
     const { formatOutput } = await import("../lib/formatters/index.js");
@@ -939,13 +892,11 @@ export async function showSmartPlaylist(
   try {
     db = await initializeDatabase();
 
-    // Get playlist
     const playlist = getSmartPlaylist(db, name);
     if (!playlist) {
       throw new Error(`Playlist "${name}" not found in database.`);
     }
 
-    // Get history
     const historyRecords = getSmartPlaylistHistory(db, playlist.id, 10);
     const history = historyRecords.map((h) => ({
       generatedAt: h.generated_at,
@@ -975,7 +926,6 @@ export async function showSmartPlaylist(
         },
       });
     }
-    // Console formatting is handled in the command file
 
     return result;
   } finally {
@@ -1004,13 +954,11 @@ export async function deleteSmartPlaylist(
   try {
     db = await initializeDatabase();
 
-    // Get playlist
     const playlist = getSmartPlaylist(db, name);
     if (!playlist) {
       throw new Error(`Playlist "${name}" not found in database.`);
     }
 
-    // Confirm deletion unless force
     if (!force) {
       const confirmed = await confirm(
         `Delete playlist "${name}"${deleteFile ? " and its M3U file" : ""}?`,
@@ -1021,7 +969,6 @@ export async function deleteSmartPlaylist(
       }
     }
 
-    // Delete M3U file if requested
     if (deleteFile) {
       if (await pathExists(playlist.output_path)) {
         await remove(playlist.output_path);
@@ -1031,7 +978,6 @@ export async function deleteSmartPlaylist(
       }
     }
 
-    // Delete from database (cascade deletes history/tracks)
     const deleted = deleteSmartPlaylistDb(db, playlist.id);
     if (deleted) {
       logSuccess(`Deleted playlist "${name}" from database.`);

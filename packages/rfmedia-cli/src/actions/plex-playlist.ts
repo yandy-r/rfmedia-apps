@@ -201,12 +201,10 @@ function getUniquePath(destDir: string, filename: string, usedNames: Map<string,
   const count = usedNames.get(key);
 
   if (count === undefined) {
-    // First occurrence - no suffix needed
     usedNames.set(key, 2); // Next occurrence will get -002
     return path.join(destDir, filename);
   }
 
-  // Subsequent occurrences get numbered suffixes
   const suffix = String(count).padStart(3, "0");
   usedNames.set(key, count + 1);
 
@@ -248,10 +246,8 @@ export async function listPlaylists(
     plexToken: options.plexToken,
   });
 
-  // Fetch all audio playlists from Plex
   const playlists = await mediaServerAdapter.playlist.list();
 
-  // Optionally filter to exportable playlists (non-empty audio playlists)
   const selected = options.exportable
     ? playlists.filter((playlist) => playlist.itemCount > 0)
     : playlists;
@@ -307,7 +303,6 @@ export async function executePlaylistExport(
   const plexConfigOpts = config.plex ?? {};
   const syncOnCopyDefaults = plexConfigOpts.syncOnCopyDefaults ?? {};
 
-  // Merge CLI options with config defaults
   const {
     playlistName,
     destination,
@@ -327,23 +322,19 @@ export async function executePlaylistExport(
     vorbisScale = syncOnCopyDefaults.vorbisScale ?? "normalized",
   } = options;
 
-  // Validate mutually exclusive options
   if (flat && folder) {
     throw new Error(
       "Cannot use --flat and --folder together. Use --flat to output directly to destination, or --folder to specify a custom subfolder name.",
     );
   }
 
-  // Warn about sync with hardlinks (modifies source files due to shared inode)
   if (hardlink && syncRatings) {
     logWarn("Warning: syncRatings with hardlink mode modifies source files");
   }
 
-  // Abort controller for fail-fast mode (reserved for future use)
   const abortController = new AbortController();
   const { signal: abortSignal } = abortController;
 
-  // Initialize result
   const result: PlaylistExportResult = {
     playlistName,
     totalTracks: 0,
@@ -353,24 +344,19 @@ export async function executePlaylistExport(
     totalSize: 0,
   };
 
-  // Validate destination
   if (!destination) {
     throw new Error("Destination path is required");
   }
 
   const mediaServerAdapter = resolveRequiredMediaServerAdapter({});
 
-  // Find playlist
   logDebug(`Finding playlist: ${playlistName}`);
   const playlist = await mediaServerAdapter.playlist.byName(playlistName);
   logDebug(`Found playlist "${playlist.title}" with ${playlist.itemCount} tracks`);
 
-  // Compute effective destination path
-  // Default: creates a playlist subfolder; --flat outputs directly; --folder overrides name
   let effectiveDestination = destination;
 
   if (!flat) {
-    // Create a subfolder named after the playlist (or custom folder name)
     const folderName = folder
       ? sanitizeForFilesystem(folder)
       : sanitizeForFilesystem(playlist.title);
@@ -380,7 +366,6 @@ export async function executePlaylistExport(
     logDebug(`Using flat mode: files output directly to ${destination}`);
   }
 
-  // Determine effective range for creating multiple copies
   let effectiveRange: CopyRange | undefined;
 
   if (range) {
@@ -396,7 +381,6 @@ export async function executePlaylistExport(
     );
   }
 
-  // Build suffix array (null = no suffix, uses original duplicate handling)
   const suffixes: Array<string | null> = effectiveRange
     ? Array.from({ length: effectiveRange.end - effectiveRange.start + 1 }, (_, i) =>
         formatSuffix(effectiveRange!.start + i, effectiveRange!.padWidth),
@@ -405,7 +389,6 @@ export async function executePlaylistExport(
 
   logDebug(`Suffixes to create: ${suffixes[0] === null ? "none (original)" : suffixes.join(", ")}`);
 
-  // Get tracks
   logDebug(`Fetching tracks for playlist: ${playlist.id}`);
   const tracks = await mediaServerAdapter.playlist.tracks(playlist.id);
   result.totalTracks = tracks.length;
@@ -417,11 +400,9 @@ export async function executePlaylistExport(
 
   logDebug(`Fetched ${tracks.length} tracks from playlist`);
 
-  // Extract and validate file paths
   const pathExtraction = await getTrackFilePaths(tracks, { validateExistence: true });
   let validTracks = tracks.filter((track) => pathExtraction.valid.includes(track.filePath));
 
-  // Log missing files
   if (pathExtraction.missing.length > 0) {
     logDebug(`${pathExtraction.missing.length} files are missing and will be skipped`);
     for (const missingPath of pathExtraction.missing) {
@@ -429,14 +410,12 @@ export async function executePlaylistExport(
     }
   }
 
-  // Filter files by allowed library roots if configured
   const allowedRoots = getAllowedLibraryRoots(config);
   logDebug(`allowedLibraryRoots: ${JSON.stringify(allowedRoots)}`);
 
   if (allowedRoots.length > 0) {
     const beforeCount = validTracks.length;
 
-    // Group by library root for logging (best effort extraction)
     const rootCounts = new Map<string, number>();
 
     validTracks = validTracks.filter((track) => {
@@ -449,7 +428,6 @@ export async function executePlaylistExport(
       });
 
       if (!isAllowed) {
-        // Extract library root for logging (best effort)
         const libraryRoot = getPlexLibraryRoot(filePath);
         rootCounts.set(libraryRoot, (rootCounts.get(libraryRoot) ?? 0) + 1);
       }
@@ -467,16 +445,13 @@ export async function executePlaylistExport(
     logDebug("No allowedLibraryRoots configured, all tracks will be included");
   }
 
-  // Check again after filtering
   if (validTracks.length === 0) {
     logDebug("No files remaining after filtering");
     return result;
   }
 
-  // Track start time for summary
   const startTime = Date.now();
 
-  // Group tracks by artist/album for organized processing
   const albumGroups = new Map<string, AlbumGroup>();
   for (const track of validTracks) {
     const { artistName, albumName } = extractPlexPathInfo(track.filePath);
@@ -495,19 +470,15 @@ export async function executePlaylistExport(
   logDebug(`Grouped ${validTracks.length} tracks into ${albumGroups.size} albums`);
   logDebug(`Exporting ${validTracks.length} files to ${effectiveDestination}`);
 
-  // Calculate total size for progress tracking (parallel for performance)
-  // Total is tracks × suffixes for accurate progress
   const totalFilesToProcess = validTracks.length * suffixes.length;
   let totalSize = 0;
   if (progress) {
     const fileSizes = await Promise.all(
       validTracks.map(async (track) => await getFileSize(track.filePath)),
     );
-    // Total size is also multiplied by suffix count (each file is created N times)
     totalSize = fileSizes.reduce((sum, size) => sum + size, 0) * suffixes.length;
   }
 
-  // Create progress bar
   const progressBar = progress
     ? new CopyProgressBar({
         totalFiles: totalFilesToProcess,
@@ -517,15 +488,11 @@ export async function executePlaylistExport(
       })
     : null;
 
-  // Start progress bar
   progressBar?.start();
 
-  // Track used filenames for flat structure duplicate handling
   const usedNames = new Map<string, number>();
 
   try {
-    // Track first copy paths for hardlink optimization
-    // Key: originalFilename (or full path for preserve-structure), Value: path to first copy
     const firstCopyPaths = new Map<string, string>();
 
     if (preserveStructure) {
@@ -534,15 +501,12 @@ export async function executePlaylistExport(
       for (const [, albumGroup] of albumGroups) {
         const { artistName, albumName, tracks: albumTracks } = albumGroup;
 
-        // Build destination directory
         const destDir = path.join(effectiveDestination, artistName, albumName);
 
         // Validate path doesn't escape destination (defense against path traversal)
         validateDestinationPath(destDir, effectiveDestination);
 
-        // Process tracks in this album - sequential for each track to handle suffixes properly
         for (const track of albumTracks) {
-          // Check if we should abort
           if (abortSignal.aborted) {
             break;
           }
@@ -552,12 +516,10 @@ export async function executePlaylistExport(
           const originalFilename = path.basename(trackPath);
           const baseDestFilename = getDestFilename(originalFilename, convertFormat);
 
-          // Process each suffix for this track
           for (let suffixIndex = 0; suffixIndex < suffixes.length; suffixIndex++) {
             const suffix = suffixes[suffixIndex];
             const isFirstCopy = suffixIndex === 0;
 
-            // Build destination filename with suffix
             let destFilename: string;
             if (suffix !== null) {
               const ext = path.extname(baseDestFilename);
@@ -570,12 +532,10 @@ export async function executePlaylistExport(
             const destPath = path.join(destDir, destFilename);
 
             try {
-              // Check if destination already exists
               if (!dryRun && (await pathExists(destPath))) {
                 logDebug(`File already exists, skipping: ${destPath}`);
                 result.skipped++;
                 progressBar?.updateFile(fileSize);
-                // Still record first copy path for subsequent hardlinks
                 if (isFirstCopy && suffix !== null) {
                   firstCopyPaths.set(trackPath, destPath);
                 }
@@ -596,11 +556,9 @@ export async function executePlaylistExport(
                 result.totalSize += fileSize;
                 progressBar?.updateFile(fileSize);
               } else {
-                // Ensure destination directory exists
                 await ensureDir(destDir);
 
                 if (isFirstCopy || suffix === null) {
-                  // First copy (or no suffix mode): copy/convert from source
                   if (convertFormat) {
                     await convertFile(
                       trackPath,
@@ -610,19 +568,16 @@ export async function executePlaylistExport(
                   } else {
                     await copyOrLink(trackPath, destPath, hardlink);
                   }
-                  // Record for subsequent hardlinks
                   if (suffix !== null) {
                     firstCopyPaths.set(trackPath, destPath);
                   }
                   logDebug(`Created first copy: ${destPath}`);
                 } else {
-                  // Subsequent copies: hardlink from first copy
                   const firstCopyPath = firstCopyPaths.get(trackPath);
                   if (firstCopyPath) {
                     await link(firstCopyPath, destPath);
                     logDebug(`Hardlinked from first copy: ${destPath}`);
                   } else {
-                    // Fallback: copy from source if first copy not available
                     if (convertFormat) {
                       await convertFile(
                         trackPath,
@@ -638,7 +593,6 @@ export async function executePlaylistExport(
 
                 result.created++;
 
-                // Sync rating to destination file if enabled
                 if (syncRatings && track.rating !== null && track.rating > 0) {
                   const syncResult = await syncTrackRating(destPath, track.rating * 10, {
                     popmEmail,
@@ -671,7 +625,6 @@ export async function executePlaylistExport(
           }
         }
 
-        // Check if we should stop processing more albums
         if (abortSignal.aborted) {
           break;
         }
@@ -680,7 +633,6 @@ export async function executePlaylistExport(
       // FLAT STRUCTURE MODE: {effectiveDst}/{filename-suffix}
       // All tracks go to the effective destination root with unique filenames
 
-      // Validate base destination path
       validateDestinationPath(effectiveDestination, effectiveDestination);
 
       // Sort tracks by opaque ID for deterministic suffix assignment
@@ -692,7 +644,6 @@ export async function executePlaylistExport(
       // For no-suffix mode, we use usedNames for duplicate handling
       const trackBaseFilenames = new Map<string, string>();
       if (suffixes[0] === null) {
-        // No suffix mode: use original unique path logic
         for (const track of sortedTracks) {
           const originalFilename = path.basename(track.filePath);
           const destFilename = getDestFilename(originalFilename, convertFormat);
@@ -708,9 +659,7 @@ export async function executePlaylistExport(
         }
       }
 
-      // Process all tracks sequentially to maintain suffix order
       for (const track of sortedTracks) {
-        // Check if we should abort
         if (abortSignal.aborted) {
           break;
         }
@@ -719,15 +668,12 @@ export async function executePlaylistExport(
         const fileSize = await getFileSize(trackPath);
         const baseInfo = trackBaseFilenames.get(track.id)!;
 
-        // Process each suffix for this track
         for (let suffixIndex = 0; suffixIndex < suffixes.length; suffixIndex++) {
           const suffix = suffixes[suffixIndex];
           const isFirstCopy = suffixIndex === 0;
 
-          // Build destination path
           let destPath: string;
           if (suffix === null) {
-            // No suffix mode: baseInfo is already the full path
             destPath = baseInfo;
           } else {
             // Suffix mode: add suffix to base filename
@@ -737,12 +683,10 @@ export async function executePlaylistExport(
           }
 
           try {
-            // Check if destination already exists
             if (!dryRun && (await pathExists(destPath))) {
               logDebug(`File already exists, skipping: ${destPath}`);
               result.skipped++;
               progressBar?.updateFile(fileSize);
-              // Still record first copy path for subsequent hardlinks
               if (isFirstCopy && suffix !== null) {
                 firstCopyPaths.set(trackPath, destPath);
               }
@@ -763,11 +707,9 @@ export async function executePlaylistExport(
               result.totalSize += fileSize;
               progressBar?.updateFile(fileSize);
             } else {
-              // Ensure destination directory exists
               await ensureDir(effectiveDestination);
 
               if (isFirstCopy || suffix === null) {
-                // First copy (or no suffix mode): copy/convert from source
                 if (convertFormat) {
                   await convertFile(
                     trackPath,
@@ -777,19 +719,16 @@ export async function executePlaylistExport(
                 } else {
                   await copyOrLink(trackPath, destPath, hardlink);
                 }
-                // Record for subsequent hardlinks
                 if (suffix !== null) {
                   firstCopyPaths.set(trackPath, destPath);
                 }
                 logDebug(`Created first copy: ${destPath}`);
               } else {
-                // Subsequent copies: hardlink from first copy
                 const firstCopyPath = firstCopyPaths.get(trackPath);
                 if (firstCopyPath) {
                   await link(firstCopyPath, destPath);
                   logDebug(`Hardlinked from first copy: ${destPath}`);
                 } else {
-                  // Fallback: copy from source if first copy not available
                   if (convertFormat) {
                     await convertFile(
                       trackPath,
@@ -805,7 +744,6 @@ export async function executePlaylistExport(
 
               result.created++;
 
-              // Sync rating to destination file if enabled
               if (syncRatings && track.rating !== null && track.rating > 0) {
                 const syncResult = await syncTrackRating(destPath, track.rating * 10, {
                   popmEmail,
@@ -839,11 +777,9 @@ export async function executePlaylistExport(
       }
     }
   } finally {
-    // Always stop progress bar
     progressBar?.stop();
   }
 
-  // Output summary (unless JSON mode or dry-run)
   if (!isJsonMode() && !dryRun) {
     const elapsedMs = Date.now() - startTime;
     const elapsedSec = elapsedMs / 1000;
@@ -869,7 +805,6 @@ export async function executePlaylistExport(
     );
   }
 
-  // Trigger Plex scan after export (if configured and not dry-run)
   if (plexScan !== false && !dryRun && result.created > 0) {
     const { adapter: scanAdapter } = resolveOptionalScanAdapter({ plexScan });
 
@@ -912,7 +847,6 @@ function buildExpectedDestPath(
   const originalFilename = path.basename(track.filePath);
   let destFilename = getDestFilename(originalFilename, convertFormat);
 
-  // Add suffix to filename if provided
   if (suffix !== null) {
     const ext = path.extname(destFilename);
     const baseName = path.basename(destFilename, ext);
@@ -923,7 +857,6 @@ function buildExpectedDestPath(
     const { artistName, albumName } = extractPlexPathInfo(track.filePath);
     return path.join(destination, artistName, albumName, destFilename);
   } else {
-    // Flat structure - need to handle duplicates only when no suffix
     if (suffix === null) {
       return getUniquePath(destination, destFilename, usedNames);
     } else {
@@ -975,20 +908,16 @@ export async function executePlaylistSync(
     count,
   } = options;
 
-  // First, perform the export operation
   const result = await executePlaylistExport(options);
 
-  // If deleteRemoved is not enabled, return the export result as-is
   if (!deleteRemoved) {
     return result;
   }
 
-  // Load config to get Plex settings for fetching tracks
   const config = getLoadedConfig();
 
   const mediaServerAdapter = resolveRequiredMediaServerAdapter({});
 
-  // Find playlist and get current tracks
   logDebug(`Fetching current playlist tracks for sync comparison`);
   const playlist = await mediaServerAdapter.playlist.byName(playlistName);
   const tracks = await mediaServerAdapter.playlist.tracks(playlist.id);
@@ -1014,22 +943,18 @@ export async function executePlaylistSync(
     effectiveRange = buildAutoRange(count, highestSuffix, padWidth);
   }
 
-  // Build suffix array (null = no suffix)
   const suffixes: Array<string | null> = effectiveRange
     ? Array.from({ length: effectiveRange.end - effectiveRange.start + 1 }, (_, i) =>
         formatSuffix(effectiveRange!.start + i, effectiveRange!.padWidth),
       )
     : [null];
 
-  // Build set of expected destination paths from current playlist tracks
-  // We need to simulate the same path-building logic used during export
   const expectedPaths = new Set<string>();
 
   // Sort tracks by opaque ID for deterministic suffix assignment
   // This matches the sorting done in executePlaylistExport for flat structure mode
   const sortedTracks = [...tracks].sort((a, b) => a.id.localeCompare(b.id));
 
-  // Iterate over all suffixes, resetting usedNames for each suffix iteration
   for (const suffix of suffixes) {
     const usedNames = new Map<string, number>();
     for (const track of sortedTracks) {
@@ -1049,7 +974,6 @@ export async function executePlaylistSync(
     `Built ${expectedPaths.size} expected destination paths (${suffixes.length} suffix${suffixes.length === 1 ? "" : "es"})`,
   );
 
-  // Scan destination directory for existing audio files
   let existingFiles: string[] = [];
   try {
     if (await pathExists(effectiveDestination)) {
@@ -1062,7 +986,6 @@ export async function executePlaylistSync(
     return result;
   }
 
-  // Identify files to remove: existing files NOT in expected set
   const filesToRemove = existingFiles.filter((file) => !expectedPaths.has(file));
 
   if (filesToRemove.length === 0) {
@@ -1073,7 +996,6 @@ export async function executePlaylistSync(
 
   logDebug(`Identified ${filesToRemove.length} files to remove`);
 
-  // Remove files that are no longer in the playlist
   let removedCount = 0;
 
   for (const filePath of filesToRemove) {
@@ -1105,7 +1027,6 @@ export async function executePlaylistSync(
 
   result.removed = removedCount;
 
-  // Log removal summary
   if (!isJsonMode() && removedCount > 0) {
     if (dryRun) {
       logDebug(`[DRY RUN] Would remove ${removedCount} files no longer in playlist`);
@@ -1264,7 +1185,6 @@ async function queryTracksWithFilters(
 
     logDebug(`Total tracks from ${allAlbums.length} albums: ${allTracks.length}`);
 
-    // Apply limit after fetching all results
     if (limit !== undefined && allTracks.length > limit) {
       logDebug(`Limiting results from ${allTracks.length} to ${limit}`);
       return allTracks.slice(0, limit);
@@ -1347,42 +1267,33 @@ function extractTrackIds(items: readonly MediaTrack[]): string[] {
 export async function executePlaylistCreate(
   options: PlaylistCreateOptions,
 ): Promise<PlaylistCreateResult> {
-  // Build API config with CLI overrides
   const plexConfig = resolveRequiredMediaServerAdapter({
     plexUrl: options.url,
     plexToken: options.token,
   });
 
-  // Load config for defaults
   const config = getLoadedConfig();
   const playlistDefaults = config?.plex?.playlistDefaults ?? {};
 
-  // Apply defaults from config, then CLI overrides
   const smart = options.smart ?? playlistDefaults.smart ?? false;
   const updateExisting = options.updateExisting ?? playlistDefaults.updateExisting ?? false;
 
-  // Load named filter if provided
   const plexFilter = options.filterName ? loadNamedFilter(options.filterName) : undefined;
 
-  // Determine library: CLI option takes precedence over filter default
   const libraryName = options.libraryName ?? plexFilter?.library;
 
-  // Library is required for playlist creation
   if (!libraryName) {
     throw new Error("Library name is required. Use --library <name> or specify in filter");
   }
 
   logDebug(`Creating playlist "${options.playlistName}" in library "${libraryName}"`);
 
-  // Resolve library name to section ID (validates it exists)
   const library = await plexConfig.library.byName(libraryName);
 
   logDebug(`Resolved library "${libraryName}" to key: ${library.id}`);
 
-  // Parse filter options from queryOptions
   const filterOptions = parseFilterOptions(options.queryOptions);
 
-  // Determine if we should query for items (either CLI filters or named filter)
   const hasFilters = filterOptions !== undefined || plexFilter !== undefined;
 
   if (!hasFilters) {
@@ -1393,13 +1304,11 @@ export async function executePlaylistCreate(
 
   logInfo("Querying library with filters...");
 
-  // Build filters object: use parsed CLI options or empty object if only named filter
   const filter = combineFilters(filterOptions, plexFilter);
   if (!filter) {
     throw new Error("No filters provided");
   }
 
-  // Query tracks with pagination and hybrid filtering (maxTracks = global cap, not per-page)
   const tracks = await queryTracksWithFilters(plexConfig, libraryName, filter, options.maxTracks);
 
   if (tracks.length === 0) {
@@ -1411,7 +1320,6 @@ export async function executePlaylistCreate(
   const trackIds = extractTrackIds(tracks);
   logInfo(`Found ${trackIds.length} tracks matching filters`);
 
-  // Check if playlist already exists
   let existingPlaylist: MediaPlaylist | undefined;
   try {
     existingPlaylist = await plexConfig.playlist.byName(options.playlistName);
@@ -1421,14 +1329,12 @@ export async function executePlaylistCreate(
     logDebug(`No existing playlist named "${options.playlistName}"`);
   }
 
-  // Handle collision: if exists and !updateExisting, throw error
   if (existingPlaylist && !updateExisting) {
     throw new Error(
       `Playlist "${options.playlistName}" already exists. Use --update-existing to add tracks to it.`,
     );
   }
 
-  // Handle dry-run: output what would be created and return early
   if (options.dryRun) {
     const action = existingPlaylist ? "updated" : "created";
     if (!options.json) {
@@ -1453,23 +1359,19 @@ export async function executePlaylistCreate(
   let initialTrackCount = 0;
 
   if (existingPlaylist) {
-    // Update existing playlist by adding tracks
     playlist = existingPlaylist;
     action = "updated";
     initialTrackCount = (await plexConfig.playlist.tracks(existingPlaylist.id)).length;
     logDebug(`Updating existing playlist "${playlist.title}" (${initialTrackCount} tracks)`);
   } else {
-    // Create new playlist
     playlist = await plexConfig.playlist.create(options.playlistName, { smart });
     action = "created";
     logSuccess(`Created playlist "${playlist.title}" (key: ${playlist.id})`);
   }
 
-  // Add tracks to playlist (handles batching internally)
   logInfo(`Adding ${trackIds.length} tracks to playlist...`);
   await plexConfig.playlist.addTracks(playlist.id, trackIds);
 
-  // Re-fetch playlist to get accurate count (add is idempotent; Plex may dedupe)
   const updatedTracks = await plexConfig.playlist.tracks(playlist.id);
   const tracksAdded = existingPlaylist
     ? updatedTracks.length - initialTrackCount
@@ -1517,31 +1419,25 @@ export async function executePlaylistCreate(
  * });
  */
 export async function executePlaylistAdd(options: PlaylistAddOptions): Promise<PlaylistAddResult> {
-  // Build API config with CLI overrides
   const plexConfig = resolveRequiredMediaServerAdapter({
     plexUrl: options.url,
     plexToken: options.token,
   });
 
-  // Load named filter if provided
   const plexFilter = options.filterName ? loadNamedFilter(options.filterName) : undefined;
 
-  // Determine library: CLI option takes precedence over filter default
   const libraryName = options.libraryName ?? plexFilter?.library;
 
-  // Library is required for adding tracks
   if (!libraryName) {
     throw new Error("Library name is required. Use --library <name> or specify in filter");
   }
 
   logDebug(`Adding tracks to playlist "${options.playlistName}" from library "${libraryName}"`);
 
-  // Resolve library name to section ID (validates it exists)
   const library = await plexConfig.library.byName(libraryName);
 
   logDebug(`Resolved library "${libraryName}" to key: ${library.id}`);
 
-  // Find existing playlist - throw if not found
   let existingPlaylist: MediaPlaylist;
   try {
     existingPlaylist = await plexConfig.playlist.byName(options.playlistName);
@@ -1552,15 +1448,12 @@ export async function executePlaylistAdd(options: PlaylistAddOptions): Promise<P
     );
   }
 
-  // Get current track count from existing playlist
   const currentTracks = await plexConfig.playlist.tracks(existingPlaylist.id);
   const currentTrackCount = currentTracks.length;
   logDebug(`Playlist currently has ${currentTrackCount} tracks`);
 
-  // Parse filter options from queryOptions
   const filterOptions = parseFilterOptions(options.queryOptions);
 
-  // Determine if we should query for items (either CLI filters or named filter)
   const hasFilters = filterOptions !== undefined || plexFilter !== undefined;
 
   if (!hasFilters) {
@@ -1571,13 +1464,11 @@ export async function executePlaylistAdd(options: PlaylistAddOptions): Promise<P
 
   logInfo("Querying library with filters...");
 
-  // Build filters object: use parsed CLI options or empty object if only named filter
   const filter = combineFilters(filterOptions, plexFilter);
   if (!filter) {
     throw new Error("No filters provided");
   }
 
-  // Query tracks with pagination and hybrid filtering (maxTracks = global cap, not per-page)
   const tracks = await queryTracksWithFilters(plexConfig, libraryName, filter, options.maxTracks);
 
   if (tracks.length === 0) {
@@ -1587,7 +1478,6 @@ export async function executePlaylistAdd(options: PlaylistAddOptions): Promise<P
   const trackIds = extractTrackIds(tracks);
   logInfo(`Found ${trackIds.length} tracks matching filters`);
 
-  // Handle dry-run: output what would be added and return early (dry-run uses estimate)
   if (options.dryRun) {
     const estimatedTotal = currentTrackCount + trackIds.length;
     if (!options.json) {
@@ -1606,11 +1496,9 @@ export async function executePlaylistAdd(options: PlaylistAddOptions): Promise<P
     };
   }
 
-  // Add tracks to playlist (handles batching internally)
   logInfo(`Adding ${trackIds.length} tracks to playlist...`);
   await plexConfig.playlist.addTracks(existingPlaylist.id, trackIds);
 
-  // Re-fetch playlist to get accurate count (add is idempotent; Plex may dedupe)
   const updatedTracks = await plexConfig.playlist.tracks(existingPlaylist.id);
   const totalTracks = updatedTracks.length;
   const tracksAdded = totalTracks - currentTrackCount;
