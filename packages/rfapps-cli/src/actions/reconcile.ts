@@ -83,7 +83,6 @@ export interface ReconcileGlobalOptions {
   output?: OutputFormat;
   verbose?: boolean;
   yes?: boolean;
-  useDotenvx?: string;
   useOp?: string;
 }
 

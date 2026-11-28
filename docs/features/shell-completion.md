@@ -134,7 +134,6 @@ Global options available to all commands:
 | `--output <format>` | Output format (json, yaml, csv, table, text) |
 | `-v, --verbose`     | Show detailed output                         |
 | `-y, --yes`         | Skip confirmation prompts                    |
-| `--use-dotenvx`     | Use dotenvx for secrets injection            |
 | `--use-op`          | Use 1Password CLI for secrets                |
 | `--help`            | Show help                                    |
 | `--version`         | Show version                                 |
@@ -244,7 +243,6 @@ the pinned helper, inspect Docker, or verify a bundle.
 | `rfapps backup --profile <TAB>`     | Suggest configured Compose profiles           |
 | `rfapps backup --destination <TAB>` | Complete filesystem paths for the destination |
 | `rfapps backup verify <TAB>`        | Complete filesystem paths for `manifest.json` |
-| `rfapps backup --use-dotenvx <TAB>` | Complete environment-file paths               |
 | `rfapps backup --use-op <TAB>`      | Complete environment-file paths               |
 
 Completion does not enforce runtime authorization. Creation still requires an existing
@@ -389,7 +387,7 @@ rfapps deploy --compose <TAB>
 rfapps deploy --env-file <TAB>
 # Completes file paths (.env, .env.local, etc.)
 
-rfapps deploy --use-dotenvx <TAB>
+rfapps deploy --use-op <TAB>
 # Completes file paths for environment files
 
 rfapps update --from-plan <TAB>

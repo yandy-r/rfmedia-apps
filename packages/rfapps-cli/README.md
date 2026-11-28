@@ -151,7 +151,7 @@ docker:
 
 # Environment tool configuration
 envTool:
-  tool: dotenvx
+  tool: op # or 'none'
 ```
 
 ### Customizing Configuration
@@ -1453,7 +1453,7 @@ rfapps plan --show-unchanged
 rfapps plan -s traefik --check-updates
 
 # Generate plan with secrets management
-rfapps plan -s traefik --use-dotenvx .env.local
+rfapps plan -s traefik --use-op .env.local
 
 # Check for updates across all services
 rfapps plan --check-updates --verbose
@@ -2226,35 +2226,24 @@ details, tool names, argument conventions, and response/error envelopes.
 
 These options are available for all commands:
 
-| Option                 | Description                                         |
-| ---------------------- | --------------------------------------------------- |
-| `--dry-run`            | Preview actions without executing                   |
-| `--debug`              | Enable debug output                                 |
-| `--json`               | Output in JSON format (shorthand for --output json) |
-| `--output <format>`    | Output format: json, yaml, csv, table, text         |
-| `-v, --verbose`        | Show detailed output                                |
-| `-y, --yes`            | Skip confirmation prompts                           |
-| `--use-dotenvx <file>` | Use dotenvx for secrets injection                   |
-| `--use-op <file>`      | Use 1Password CLI for secrets injection             |
-| `--help`               | Show help for command                               |
-| `--version`            | Show CLI version                                    |
+| Option              | Description                                         |
+| ------------------- | --------------------------------------------------- |
+| `--dry-run`         | Preview actions without executing                   |
+| `--debug`           | Enable debug output                                 |
+| `--json`            | Output in JSON format (shorthand for --output json) |
+| `--output <format>` | Output format: json, yaml, csv, table, text         |
+| `-v, --verbose`     | Show detailed output                                |
+| `-y, --yes`         | Skip confirmation prompts                           |
+| `--use-op <file>`   | Use 1Password CLI for secrets injection             |
+| `--help`            | Show help for command                               |
+| `--version`         | Show CLI version                                    |
 
 ## Secrets Integration
 
-The CLI supports secrets injection using dotenvx or 1Password CLI. This allows you to manage
-sensitive environment variables securely while preserving shell completion functionality.
-
-### Using dotenvx
-
-Inject secrets from an encrypted environment file:
-
-```bash
-# Deploy with dotenvx secrets
-rfapps deploy --use-dotenvx .env.local --yes
-
-# Rebuild with secrets injection
-rfapps rebuild -s traefik --use-dotenvx .env.local --yes
-```
+The CLI supports secrets injection using the 1Password CLI (`op`). The env file
+(`cp .env.example .env.local`) holds `op://` references, never secret values; the CLI wraps Docker
+commands in `op run --no-masking --env-file <file> --`, which preserves shell completion. See
+[Secrets Management](../../docs/features/secrets-management.md).
 
 ### Using 1Password CLI
 
@@ -2262,30 +2251,35 @@ Inject secrets from 1Password:
 
 ```bash
 # Deploy with 1Password secrets
-rfapps deploy --use-op .env --yes
+rfapps deploy --use-op .env.local --yes
+
+# Rebuild with secrets injection
+rfapps rebuild -s traefik --use-op .env.local --yes
 
 # Build with secrets injection
 rfapps build -g media-stack --use-op .env.prod --yes
 ```
+
+`op` must be signed in: through the 1Password desktop app's CLI integration locally, or with
+`OP_SERVICE_ACCOUNT_TOKEN` for automation.
 
 ### Comparison with External Wrapping
 
 **Without secrets integration (loses completions):**
 
 ```bash
-dotenvx run -f .env.local -- rfapps deploy --service=traefik
+op run --env-file .env.local -- rfapps deploy --service=traefik
 ```
 
 **With secrets integration (preserves completions):**
 
 ```bash
-rfapps deploy --service=traefik --use-dotenvx .env.local
+rfapps deploy --service=traefik --use-op .env.local
 ```
 
 ### Notes
 
-- Only one secrets tool can be used at a time (`--use-dotenvx` and `--use-op` are mutually
-  exclusive)
+- `envTool.tool` in config accepts `op` (default) or `none`; `RFAPPS_ENV_TOOL` overrides it
 - The CLI validates that the specified tool is installed before execution
 - The CLI validates that the environment file exists before execution
 - All Docker commands are wrapped with the secrets tool when specified
@@ -2587,7 +2581,7 @@ rfapps plan -s plex --apply --yes
 rfapps plan --services sonarr,radarr,lidarr
 
 # Plan with secrets management
-rfapps plan -g media-stack --use-dotenvx .env.local
+rfapps plan -g media-stack --use-op .env.local
 
 # Check for updates across all services
 rfapps plan --check-updates --verbose
@@ -2639,11 +2633,8 @@ rfapps deploy -g media-stack --dry-run
 # Non-interactive deployment
 rfapps deploy --yes
 
-# Deploy with secrets injection via dotenvx
-rfapps deploy --use-dotenvx .env.local --yes
-
 # Deploy with secrets injection via 1Password CLI
-rfapps deploy --use-op .env --yes
+rfapps deploy --use-op .env.local --yes
 
 # Generate plan as JSON for automation
 rfapps plan -s traefik --json > plan.json

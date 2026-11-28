@@ -56,8 +56,6 @@ export interface HealthCheckConfig {
 export interface EnvToolConfig {
   /** Which tool to use for environment variable injection */
   tool: EnvTool;
-  /** Path to dotenvx binary (if using dotenvx) */
-  dotenvxPath?: string;
   /** 1Password CLI options (if using op) */
   opOptions?: {
     /** Path to op binary */

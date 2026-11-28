@@ -2,7 +2,6 @@ import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const commonMocks = vi.hoisted(() => ({
-  checkDotenvx: vi.fn(),
   checkOp: vi.fn(),
   envFileExists: vi.fn(),
   logDebug: vi.fn(),
@@ -51,16 +50,13 @@ function mockProcess(closeCode: number, chunks: { stdout?: string; stderr?: stri
 describe("environment tool utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    commonMocks.checkDotenvx.mockResolvedValue({ available: false, error: "missing dotenvx" });
     commonMocks.checkOp.mockResolvedValue({ available: false, error: "missing op" });
     commonMocks.envFileExists.mockResolvedValue(false);
   });
 
   it("checks configured environment tools through the shared common helpers", async () => {
-    commonMocks.checkDotenvx.mockResolvedValue({ available: true });
     commonMocks.checkOp.mockResolvedValue({ available: true });
 
-    await expect(checkEnvTool("dotenvx")).resolves.toEqual({ available: true });
     await expect(checkEnvTool("op")).resolves.toEqual({ available: true });
     await expect(checkEnvTool("none")).resolves.toEqual({ available: true });
     await expect(checkEnvTool("unknown" as never)).resolves.toEqual({
@@ -69,10 +65,10 @@ describe("environment tool utilities", () => {
     });
   });
 
-  it("builds dotenvx, 1Password, and no-op command prefixes", () => {
-    expect(buildEnvCommand({ tool: "dotenvx", envFile: ".env.local" })).toEqual({
-      command: "dotenvx",
-      args: ["run", "-q", "-f", ".env.local", "--"],
+  it("builds 1Password and no-op command prefixes", () => {
+    expect(buildEnvCommand({ tool: "op", envFile: ".env.local" })).toEqual({
+      command: "op",
+      args: ["run", "--no-masking", "--env-file", ".env.local", "--"],
     });
     expect(buildEnvCommand({ tool: "op" })).toEqual({
       command: "op",
@@ -89,7 +85,7 @@ describe("environment tool utilities", () => {
 
     await expect(
       execWithEnv("docker", ["compose", "ps"], {
-        tool: "dotenvx",
+        tool: "op",
         envFile: ".env.local",
         cwd: "/tmp/project",
         env: { EXTRA: "1" },
@@ -102,8 +98,8 @@ describe("environment tool utilities", () => {
     });
 
     expect(childProcessMocks.spawn).toHaveBeenCalledWith(
-      "dotenvx",
-      ["run", "-q", "-f", ".env.local", "--", "docker", "compose", "ps"],
+      "op",
+      ["run", "--no-masking", "--env-file", ".env.local", "--", "docker", "compose", "ps"],
       expect.objectContaining({
         cwd: "/tmp/project",
         stdio: "pipe",
@@ -175,16 +171,25 @@ describe("environment tool utilities", () => {
     expect(JSON.stringify(commonMocks.logDebug.mock.calls)).not.toContain("secret");
   });
 
-  it("uses the same native dumper through dotenvx", async () => {
+  it("uses the native dumper through an explicit op env file", async () => {
     mockProcess(0, { stdout: "PATH=/usr/bin\0" });
 
     await expect(
-      captureEffectiveEnvironment({ tool: "dotenvx", envFile: "/private/source.env" }),
+      captureEffectiveEnvironment({ tool: "op", envFile: "/private/source.env" }),
     ).resolves.toEqual({ PATH: "/usr/bin" });
 
     expect(childProcessMocks.spawn).toHaveBeenCalledWith(
-      "dotenvx",
-      ["run", "-q", "-f", "/private/source.env", "--", "/usr/bin/busybox", "env", "-0"],
+      "op",
+      [
+        "run",
+        "--no-masking",
+        "--env-file",
+        "/private/source.env",
+        "--",
+        "/usr/bin/busybox",
+        "env",
+        "-0",
+      ],
       expect.any(Object),
     );
   });
@@ -204,7 +209,7 @@ describe("environment tool utilities", () => {
   it("fails closed on invalid effective environment capture", async () => {
     mockProcess(0, { stdout: "BAD=value-without-terminator" });
 
-    await expect(captureEffectiveEnvironment({ tool: "dotenvx" })).rejects.toThrow(
+    await expect(captureEffectiveEnvironment({ tool: "op" })).rejects.toThrow(
       "Effective execution environment capture was invalid",
     );
   });
@@ -234,14 +239,10 @@ describe("environment tool utilities", () => {
     expect(childProcessMocks.spawn).not.toHaveBeenCalled();
   });
 
-  it("auto-detects dotenvx first, then 1Password, then none", async () => {
+  it("auto-detects 1Password, then none", async () => {
     await expect(autoDetectEnvTool(".env")).resolves.toBe("none");
 
     commonMocks.envFileExists.mockResolvedValue(true);
-    commonMocks.checkDotenvx.mockResolvedValue({ available: true });
-    await expect(autoDetectEnvTool(".env")).resolves.toBe("dotenvx");
-
-    commonMocks.checkDotenvx.mockResolvedValue({ available: false });
     commonMocks.checkOp.mockResolvedValue({ available: true });
     await expect(autoDetectEnvTool(".env")).resolves.toBe("op");
 
@@ -252,16 +253,16 @@ describe("environment tool utilities", () => {
   it("validates tool availability and optional env file presence", async () => {
     await expect(validateEnvToolConfig("none")).resolves.toEqual({ valid: true, errors: [] });
 
-    commonMocks.checkDotenvx.mockResolvedValue({ available: false, error: "install dotenvx" });
+    commonMocks.checkOp.mockResolvedValue({ available: false, error: "install op" });
     commonMocks.envFileExists.mockResolvedValue(false);
-    await expect(validateEnvToolConfig("dotenvx", ".env.local")).resolves.toEqual({
+    await expect(validateEnvToolConfig("op", ".env.local")).resolves.toEqual({
       valid: false,
-      errors: ["install dotenvx", "Environment file not found: .env.local"],
+      errors: ["install op", "Environment file not found: .env.local"],
     });
 
-    commonMocks.checkDotenvx.mockResolvedValue({ available: true });
+    commonMocks.checkOp.mockResolvedValue({ available: true });
     commonMocks.envFileExists.mockResolvedValue(true);
-    await expect(validateEnvToolConfig("dotenvx", ".env.local")).resolves.toEqual({
+    await expect(validateEnvToolConfig("op", ".env.local")).resolves.toEqual({
       valid: true,
       errors: [],
     });

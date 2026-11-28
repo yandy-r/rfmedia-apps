@@ -55,7 +55,7 @@ const DEFAULT_COMPOSE_YAML = `services:
  * (sidecars.mapping, groups, profiles.mapping, profiles.validProfiles).
  *
  * envFile defaults to .env.local; it need not exist — it is only validated when
- * --use-dotenvx/--use-op are passed, which these tests never do. All compose argv
+ * --use-op is passed, which these tests never do. All compose argv
  * will carry `--profile all`.
  */
 export const DEFAULT_FIXTURE_CONFIG_YAML = `composePath: compose.yml

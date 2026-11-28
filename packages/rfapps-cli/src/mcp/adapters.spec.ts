@@ -364,7 +364,7 @@ describe("rfapps MCP adapters", () => {
     const result = await invokeDriftReconcile({
       autoApply: true,
       yes: true,
-      useDotenvx: "/private/secrets.env",
+      useOp: "/private/secrets.env",
     });
 
     expect(result).toEqual(expected);

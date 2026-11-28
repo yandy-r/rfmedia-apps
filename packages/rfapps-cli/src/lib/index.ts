@@ -5,7 +5,7 @@
  *
  * - **services**: Sidecar linking, service groups, profile detection
  * - **docker**: Docker command execution with retry logic
- * - **env-tools**: dotenvx/1Password secrets injection
+ * - **env-tools**: 1Password (op) secrets injection
  * - **config**: Configuration loading and merging
  * - **validation**: Compose file and config validation
  * - **selector**: The unified `-s`/`--services`/`-g`/`--tag` targeting axis
@@ -95,7 +95,6 @@ export { inspectContainers } from "./docker.js";
 
 // Environment tool utilities
 export {
-  checkDotenvx,
   checkOp,
   checkEnvTool,
   envFileExists,

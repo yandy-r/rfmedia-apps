@@ -18,7 +18,6 @@ function createProgram(dependencies: ReconcileCommandDependencies): Command {
     .option("--output <format>", "Output format", "text")
     .option("-v, --verbose", "Show detailed output", false)
     .option("-y, --yes", "Skip confirmation prompts", false)
-    .option("--use-dotenvx <file>", "Use dotenvx for secrets injection")
     .option("--use-op <file>", "Use 1Password CLI for secrets injection");
   registerReconcileCommand(program, dependencies);
   return program;
@@ -62,7 +61,6 @@ describe("registerReconcileCommand", () => {
     expect(help).toContain("Global --dry-run vetoes mutation");
     expect(help).toContain("Partial, blocked, or residual-drift result");
     expect(help).toContain("--output <format>");
-    expect(help).toContain("--use-dotenvx <file>");
   });
 
   it("does not load the action while registering or rendering help", () => {

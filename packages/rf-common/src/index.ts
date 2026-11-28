@@ -110,7 +110,7 @@ export {
 export type { ErrorFormatter, FormattedError } from "./errors.js";
 
 // Environment tool utilities
-export { checkDotenvx, checkExternalTool, checkOp, envFileExists } from "./env-tools.js";
+export { checkExternalTool, checkOp, envFileExists } from "./env-tools.js";
 
 export type { EnvTool, ToolCheckResult } from "./env-tools.js";
 

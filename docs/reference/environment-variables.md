@@ -22,18 +22,19 @@ The following table lists the most important variables required for basic operat
 
 ## Overview
 
-Environment variables in this project are managed through `.env` files that are either encrypted
-with dotenvx or hold 1Password `op://` secret references (see
+Environment variables in this project are managed through `.env` files whose secrets are
+1Password `op://` references, never literal values (see
 [Secrets Management](../features/secrets-management.md)). The primary environment file is
-`.env.local`, with support for multiple environments:
+`.env.local`, created from the committed template with `cp .env.example .env.local`. Multiple
+environments are supported:
 
 - `.env.local` - Local development (default)
 - `.env.dev` - Development environment
 - `.env.staging` - Staging environment
 - `.env.prod` - Production environment
 
-Variables are loaded using the `rfapps` CLI with dotenvx or 1Password CLI integration for secrets
-injection.
+Variables are loaded with `scripts/with-secrets.sh -- <command>` or the CLIs' `--use-op <file>`
+flag, both of which resolve references through the 1Password CLI (`op run`).
 
 ## Core Variables
 
@@ -312,7 +313,7 @@ from the tokenhop container.
 | `FORGEJO_RUNNER_INSTANCE_URL` | Public Forgejo URL (reference for `server.connections.url` if not using the internal URL)                           | No       | -         | `https://git.example.com` |
 | `FORGEJO_RUNNER_INTERNAL_URL` | Docker-network URL for runner-to-Forgejo traffic; typical value for `server.connections.url` in `runner-config.yml` | No       | -         | `http://forgejo:3000`     |
 
-> **Note:** `FORGEJO_DB_PASSWORD` is a secret and should be injected via dotenvx or 1Password CLI.
+> **Note:** `FORGEJO_DB_PASSWORD` is a secret and should be injected via 1Password CLI.
 > Forgejo Git SSH is exposed on the tailnet through Docktail at `git.${TS_DOMAIN}:22`; Traefik only
 > exposes Forgejo HTTP(S). Forgejo Actions runner credentials
 > (UUID and token) belong in `${DOCKER_DIR}/forgejo-runner/runner-config.yml` and
@@ -420,12 +421,12 @@ These variables applied to the removed Tailscale sidecar containers (`plex-ts`, 
 
 ### Environment Configuration (Legacy)
 
-| Variable            | Description                    | Default                                   | Notes                   |
-| ------------------- | ------------------------------ | ----------------------------------------- | ----------------------- |
-| `ENV_FILE`          | Path to environment file       | `.env.local`                              | -                       |
-| `ENV_TOOL`          | Tool for loading environment   | `dotenvx`                                 | `dotenvx`, `op`, `none` |
-| `ENV_VALIDATION`    | Validate required variables    | `true`                                    | -                       |
-| `REQUIRED_ENV_VARS` | Required variables to validate | `DOCKER_DIR DOCKER_DATA_DIR TZ PUID PGID` | Space-separated         |
+| Variable            | Description                    | Default                                   | Notes           |
+| ------------------- | ------------------------------ | ----------------------------------------- | --------------- |
+| `ENV_FILE`          | Path to environment file       | `.env.local`                              | -               |
+| `ENV_TOOL`          | Tool for loading environment   | `op`                                      | `op`, `none`    |
+| `ENV_VALIDATION`    | Validate required variables    | `true`                                    | -               |
+| `REQUIRED_ENV_VARS` | Required variables to validate | `DOCKER_DIR DOCKER_DATA_DIR TZ PUID PGID` | Space-separated |
 
 ### Notification Configuration (Legacy)
 
@@ -460,11 +461,11 @@ These variables applied to the removed Tailscale sidecar containers (`plex-ts`, 
 
 ## Miscellaneous
 
-| Variable                  | Description                       | Required | Default | Example         |
-| ------------------------- | --------------------------------- | -------- | ------- | --------------- |
-| `HOMEAUTO_SERVER`         | Home automation server address    | No       | -       | `192.168.1.100` |
-| `ANSIBLE_PROJECT_ROOT`    | Ansible project root path         | No       | -       | -               |
-| `DOTENV_PUBLIC_KEY_LOCAL` | Dotenvx public key for encryption | No       | -       | -               |
+| Variable                   | Description                                                                                                  | Required | Default | Example         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ | -------- | ------- | --------------- |
+| `HOMEAUTO_SERVER`          | Home automation server address                                                                               | No       | -       | `192.168.1.100` |
+| `ANSIBLE_PROJECT_ROOT`     | Ansible project root path                                                                                    | No       | -       | -               |
+| `OP_SERVICE_ACCOUNT_TOKEN` | 1Password service account token (automation/CI only; set in the runner's secret store, never in an env file) | No       | -       | -               |
 
 ## Usage Examples
 
@@ -502,17 +503,17 @@ rfapps deploy -v --health-timeout 600 --yes
 # Dry run to preview actions
 rfapps rebuild --dry-run
 
-# Use with secrets injection (dotenvx)
-rfapps deploy --use-dotenvx .env.local --yes
-
 # Use with secrets injection (1Password)
-rfapps deploy --use-op .env --yes
+rfapps deploy --use-op .env.local --yes
+
+# Any command with secrets resolved
+scripts/with-secrets.sh -- docker compose --profile all config --quiet
 ```
 
 ## Security Notes
 
 1. **Never commit `.env` files** to version control
-2. Use dotenvx encryption or 1Password CLI for secret management
+2. Store secrets in 1Password and reference them with `op://`; never put values in env files
 3. Generate unique, strong passwords for all database credentials
 4. Keep API keys and tokens confidential
 5. Rotate `TS_AUTHKEY` periodically for Tailscale security

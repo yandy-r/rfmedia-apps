@@ -182,15 +182,14 @@ rfmedia completion --shell=<shell> [options]
 
 ### Global Options
 
-| Option                 | Description                                      |
-| ---------------------- | ------------------------------------------------ |
-| `--debug`              | Enable debug output                              |
-| `--json`               | Output in JSON format                            |
-| `--output <format>`    | Select `json`, `yaml`, `csv`, `table`, or `text` |
-| `--use-dotenvx <file>` | Use dotenvx for secrets injection                |
-| `--use-op <file>`      | Use 1Password CLI for secrets injection          |
-| `--help`               | Show help                                        |
-| `--version`            | Show version                                     |
+| Option              | Description                                      |
+| ------------------- | ------------------------------------------------ |
+| `--debug`           | Enable debug output                              |
+| `--json`            | Output in JSON format                            |
+| `--output <format>` | Select `json`, `yaml`, `csv`, `table`, or `text` |
+| `--use-op <file>`   | Use 1Password CLI for secrets injection          |
+| `--help`            | Show help                                        |
+| `--version`         | Show version                                     |
 
 `--dry-run` is not global. Commands that support it declare it locally. In particular,
 `rfmedia reconcile apply` previews by default when `--execute` is absent and has no `--dry-run`
@@ -250,7 +249,6 @@ These options are available for all commands:
 - `--debug` - Enable debug output
 - `--json` - Output in JSON format
 - `--output <json|yaml|csv|table|text>` - Select an output format
-- `--use-dotenvx <file>` - Use dotenvx for secrets injection
 - `--use-op <file>` - Use 1Password CLI for secrets injection
 - `--help` - Show help
 - `--version` - Show version

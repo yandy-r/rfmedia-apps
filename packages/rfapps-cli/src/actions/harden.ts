@@ -101,8 +101,6 @@ export interface HardenGlobalOptions {
   readonly verbose?: boolean;
   /** Skip confirmation prompts. */
   readonly yes?: boolean;
-  /** Path to env file for dotenvx secrets injection. */
-  readonly useDotenvx?: string;
   /** Path to env file for 1Password CLI secrets injection. */
   readonly useOp?: string;
 }
@@ -182,7 +180,6 @@ export async function executeHarden(
     json: globalOptions.json ?? false,
     verbose: globalOptions.verbose ?? false,
     yes: globalOptions.yes ?? false,
-    useDotenvx: globalOptions.useDotenvx,
     useOp: globalOptions.useOp,
     service: rawOptions.service,
     services: rawOptions.services?.split(",").map((service) => service.trim()),

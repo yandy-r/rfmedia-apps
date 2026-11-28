@@ -532,11 +532,8 @@ rfapps deploy -s plex --yes
 # Deploy companion services
 rfapps deploy -s tautulli -s plexseerr -s jellyseerr -s kometa --yes
 
-# With secrets injection (dotenvx)
-rfapps deploy -s plex --use-dotenvx .env.local --yes
-
 # With secrets injection (1Password CLI)
-rfapps deploy -s plex --use-op .env --yes
+rfapps deploy -s plex --use-op .env.local --yes
 
 # Or using Docker Compose
 docker compose up -d plex

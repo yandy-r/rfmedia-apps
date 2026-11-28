@@ -492,21 +492,13 @@ async function runOperation(): Promise<OperationResult> {
 ### Environment Tools
 
 The environment tools module provides utilities for checking CLI tool availability and environment
-file access. These utilities support secrets injection via dotenvx or 1Password CLI.
+file access. These utilities support secrets injection via the 1Password CLI (`op run` with `op://`
+references).
 
 #### Checking Tool Availability
 
 ```typescript
-import { checkDotenvx, checkOp } from "@rfmedia/common";
-
-// Check if dotenvx is available
-const dotenvxResult = await checkDotenvx();
-if (dotenvxResult.available) {
-  console.log(`dotenvx version: ${dotenvxResult.version}`);
-} else {
-  console.error(dotenvxResult.error);
-  // "dotenvx not found in PATH. Install with: npm install -g @dotenvx/dotenvx"
-}
+import { checkOp } from "@rfmedia/common";
 
 // Check if 1Password CLI is available
 const opResult = await checkOp();
@@ -562,7 +554,7 @@ if (!exists) {
 import type { EnvTool, ToolCheckResult } from "@rfmedia/common";
 
 // EnvTool type
-type EnvTool = "dotenvx" | "op" | "none";
+type EnvTool = "op" | "none";
 
 // ToolCheckResult interface
 interface ToolCheckResult {
@@ -584,7 +576,7 @@ import { logInfo, runTasks, confirm } from "@rfmedia/common";
 import { logInfo, logError } from "@rfmedia/common/logger";
 import { runTasks, withSpinner } from "@rfmedia/common/progress";
 import { confirm, prompt } from "@rfmedia/common/prompt";
-import { checkDotenvx, checkOp, envFileExists } from "@rfmedia/common/env-tools";
+import { checkOp, envFileExists } from "@rfmedia/common/env-tools";
 ```
 
 ## Development

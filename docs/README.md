@@ -79,7 +79,7 @@ deployments with a focus on security and ease of management.
 - [Dry-Run Mode](features/dry-run-mode.md) - Preview actions without executing
 - [Error Handling](features/error-handling.md) - Structured error messages with fuzzy-match "Did you
   mean?" suggestions, actionable suggestions, and machine-readable error output
-- [Secrets Management](features/secrets-management.md) - dotenvx and 1Password CLI integration
+- [Secrets Management](features/secrets-management.md) - 1Password CLI (`op://` references) integration
 - [rfapps Configuration](features/rfapps-configuration.md) - CLI configuration options
 - [rfapps MCP Server](features/rfapps-mcp-server.md) - MCP stdio server mode, tool catalog, and
   response envelopes
@@ -257,7 +257,7 @@ all configuration variables.
 ### Prerequisites
 
 1. Docker and Docker Compose installed
-2. 1Password CLI (`op`) or dotenvx for secret management
+2. 1Password CLI (`op`) for secret management
 3. Proper environment variables configured
 4. Tailscale authentication key (for remote access)
 
@@ -479,7 +479,6 @@ rfapps status --json
 | `--skip-pull`      |       | Skip image pull phase                                   |
 | `--force-recreate` |       | Force recreate containers                               |
 | `--no-sidecars`    |       | Disable sidecar linking (when `sidecars.enabled: true`) |
-| `--use-dotenvx`    |       | Use dotenvx for secrets injection                       |
 | `--use-op`         |       | Use 1Password CLI for secrets                           |
 
 See [rfapps CLI Documentation](../packages/rfapps-cli/README.md) for complete options.
@@ -490,10 +489,7 @@ For direct Docker Compose access:
 
 ```bash
 # Start all services with 1Password integration
-op run --env-file .env -- docker compose up -d --remove-orphans
-
-# Or with dotenvx
-dotenvx run -f .env.local -- docker compose up -d
+scripts/with-secrets.sh -- docker compose up -d --remove-orphans
 
 # Stop all services
 docker compose down --remove-orphans
@@ -572,7 +568,7 @@ Services with database backends use `depends_on` declarations:
 
 - All services run as non-root users (PUID/PGID)
 - SSL certificates managed automatically via Traefik and Tailscale
-- Secrets managed via dotenvx encryption or 1Password integration
+- Secrets managed via 1Password (`op://` references; no secret values in env files)
 - Environment files should have restricted permissions (`chmod 600`)
 - Tailscale provides zero-trust network access
 - Forward authentication via Authentik for supported web services; documented native-authentication

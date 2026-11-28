@@ -390,8 +390,8 @@ http:
 # Deploy core ingress (Docktail + Traefik)
 rfapps deploy --services docktail,traefik --yes
 
-# With secrets injection (dotenvx)
-rfapps deploy -s traefik --use-dotenvx .env.local --yes
+# With secrets injection (1Password CLI)
+rfapps deploy -s traefik --use-op .env.local --yes
 
 # Or using Docker Compose directly
 docker compose up -d docktail traefik

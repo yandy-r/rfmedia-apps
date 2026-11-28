@@ -3,13 +3,13 @@
  * Bootstrap entrypoint for rfmedia CLI.
  *
  * This minimal entrypoint handles secrets re-execution BEFORE loading any
- * application modules. This ensures that if --use-dotenvx or --use-op options
- * are provided, the CLI re-executes under the secrets wrapper before any
+ * application modules. This ensures that if the --use-op option
+ * is provided, the CLI re-executes under the secrets wrapper before any
  * imports that might read environment variables during module initialization.
  *
  * Re-execution flow:
- * 1. Parse argv to detect --use-dotenvx or --use-op options
- * 2. If detected, re-exec under dotenvx/op wrapper with secrets injected
+ * 1. Parse argv to detect the --use-op option
+ * 2. If detected, re-exec under `op run` with secrets injected
  * 3. Otherwise, proceed to load the main CLI module
  *
  * This prevents the timing issue where modules import and initialize before
@@ -30,7 +30,7 @@ if (secretsResult.error) {
 }
 
 if (secretsResult.shouldReexec) {
-  // Re-execute under secrets wrapper (dotenvx or 1Password CLI)
+  // Re-execute under the 1Password CLI secrets wrapper
   const exitCode = await executeWithSecretsWrapper(secretsResult);
   process.exit(exitCode);
 }

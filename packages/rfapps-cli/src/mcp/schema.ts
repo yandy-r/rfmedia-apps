@@ -50,7 +50,6 @@ export interface McpExecutionArgs {
   debug?: boolean;
   verbose?: boolean;
   yes?: boolean;
-  useDotenvx?: string;
   useOp?: string;
 }
 
@@ -182,7 +181,6 @@ const executionArgShape = {
   debug: schemaOptional(schemaBoolean()),
   verbose: schemaOptional(schemaBoolean()),
   yes: schemaOptional(schemaBoolean()),
-  useDotenvx: schemaOptional(schemaString()),
   useOp: schemaOptional(schemaString()),
 };
 
@@ -941,7 +939,6 @@ const reconcileInputBaseShape = {
   dryRun: schemaOptional(schemaBoolean()),
   debug: schemaOptional(schemaBoolean()),
   verbose: schemaOptional(schemaBoolean()),
-  useDotenvx: schemaOptional(schemaString()),
   useOp: schemaOptional(schemaString()),
   ...targetArgShape,
   service: schemaOptional(schemaString({ maxLength: RECONCILE_MAX_SERVICE_NAME_LENGTH })),

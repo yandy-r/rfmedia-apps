@@ -12,7 +12,7 @@
  * - Automatic Tailscale sidecar linking
  * - Shell completion for bash/zsh/fish
  * - JSON output mode for scripting
- * - Secrets injection via dotenvx or 1Password CLI
+ * - Secrets injection via 1Password CLI (op:// references)
  *
  * Configuration:
  * - rfapps.config.yaml in working directory (required, fallback to project root)
@@ -149,7 +149,6 @@ program
   .option("--json", "Output in JSON format", false)
   .option("-v, --verbose", "Show detailed output", false)
   .option("-y, --yes", "Skip confirmation prompts", false)
-  .option("--use-dotenvx <file>", "Use dotenvx for secrets injection (specify env file path)")
   .option("--use-op <file>", "Use 1Password CLI for secrets injection (specify env file path)")
   .addOption(
     new Option("--output <format>", "Output format (json, yaml, csv, table, text)")
@@ -344,36 +343,8 @@ Exit codes:
       }
     }
 
-    // Validate secrets injection options (--use-dotenvx and --use-op are mutually exclusive)
-    const useDotenvx = opts["useDotenvx"] as string | undefined;
+    // Validate the secrets injection option (1Password CLI)
     const useOp = opts["useOp"] as string | undefined;
-
-    // Mutual exclusion check
-    if (!backupVerify && useDotenvx !== undefined && useOp !== undefined) {
-      throw new InvalidArgumentError(
-        "secrets-provider",
-        "both",
-        "Cannot use --use-dotenvx and --use-op simultaneously",
-        ["--use-dotenvx", "--use-op"],
-      );
-    }
-
-    // Validate tool availability when option is used
-    if (!backupVerify && useDotenvx !== undefined) {
-      const { checkDotenvx, envFileExists } = await import("./lib/env-tools.js");
-      const toolCheck = await checkDotenvx();
-      if (!toolCheck.available) {
-        throw new InvalidArgumentError(
-          "--use-dotenvx",
-          "true",
-          toolCheck.error ?? "dotenvx is not installed",
-        );
-      }
-      const fileExists = await envFileExists(useDotenvx);
-      if (!fileExists) {
-        throw new EnvFileNotFoundError("--use-dotenvx", useDotenvx);
-      }
-    }
 
     if (!backupVerify && useOp !== undefined) {
       const { checkOp, envFileExists } = await import("./lib/env-tools.js");
@@ -737,7 +708,6 @@ program
       json: (globalOpts["json"] as boolean | undefined) ?? false,
       verbose: (globalOpts["verbose"] as boolean | undefined) ?? false,
       yes: (globalOpts["yes"] as boolean | undefined) ?? false,
-      useDotenvx: globalOpts["useDotenvx"] as string | undefined,
       useOp: globalOpts["useOp"] as string | undefined,
       // Command-specific options
       composePath: rawOptions.compose as string | undefined,

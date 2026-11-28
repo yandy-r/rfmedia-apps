@@ -148,7 +148,7 @@ Failure envelope (`tools/call`):
 MCP runtime prerequisites:
 
 - The server still runs through normal rfmedia bootstrap + preAction lifecycle
-- Config/secrets must be available before startup (`--use-dotenvx` or `--use-op` supported)
+- Config/secrets must be available before startup (`--use-op` supported)
 - Tools execute against the loaded config state (`setLoadedConfig`) used by CLI commands
 
 ### Structured Error Output

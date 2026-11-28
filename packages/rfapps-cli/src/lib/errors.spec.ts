@@ -80,12 +80,12 @@ describe("rfapps custom errors", () => {
   });
 
   it("constructs EnvFileNotFoundError with option context", () => {
-    const error = new EnvFileNotFoundError("--use-dotenvx", ".env.secrets");
+    const error = new EnvFileNotFoundError("--use-op", ".env.secrets");
 
     expectErrorIdentity(error, EnvFileNotFoundError);
     expect(error).toMatchObject({
       message: "Environment file not found",
-      option: "--use-dotenvx",
+      option: "--use-op",
       envFile: ".env.secrets",
     });
   });

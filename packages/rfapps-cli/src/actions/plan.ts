@@ -373,7 +373,6 @@ export async function executePlan(
     output?: import("@rfmedia/common").OutputFormat;
     verbose?: boolean;
     yes?: boolean;
-    useDotenvx?: string;
     useOp?: string;
   },
 ): Promise<void> {

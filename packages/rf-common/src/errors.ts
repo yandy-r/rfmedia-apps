@@ -223,7 +223,7 @@ registerErrorFormatter({
   },
   getSuggestions: (error) => [
     `Set the ${error.variableName} environment variable before running the command`,
-    "Use --use-dotenvx or --use-op to inject secrets from a secure source",
+    "Use --use-op to inject secrets from 1Password (op:// references)",
     "Check that your .env file contains the required variable",
     "Run with --debug for more details",
   ],

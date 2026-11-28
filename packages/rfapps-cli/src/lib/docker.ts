@@ -213,16 +213,13 @@ function sleep(ms: number): Promise<void> {
 /**
  * Filter out tool output lines from command stdout
  *
- * Tools like dotenvx and 1Password CLI may inject informational messages
+ * Environment tools such as the 1Password CLI may inject informational messages
  * into stdout that need to be filtered before parsing actual output.
  */
 export function filterToolOutput(lines: string[]): string[] {
   return lines.filter((line) => {
     const trimmed = line.trim();
     if (trimmed.length === 0) return false;
-
-    // Filter dotenvx output (e.g., "[dotenvx@1.51.3] injecting env (3) from .env.local")
-    if (trimmed.startsWith("[dotenvx")) return false;
 
     // Filter Node.js warnings (e.g., "(node:12345) Warning: ...")
     if (trimmed.startsWith("(node:")) return false;
@@ -444,7 +441,7 @@ async function execCommand(
  *
  * // Inspect a container with env tool wrapper
  * const result = await execDocker(['inspect', 'traefik'], {
- *   envTool: { tool: 'dotenvx', envFile: '.env.local' }
+ *   envTool: { tool: 'op', envFile: '.env.local' }
  * });
  * ```
  */
@@ -1203,7 +1200,7 @@ export async function pruneVolumes(
 /**
  * Parse Docker container IDs from command output
  *
- * Filters out noise from environment tools (dotenvx banners, etc.)
+ * Filters out noise from environment tools (banners, warnings, etc.)
  * Docker container IDs are 12 or 64 character hexadecimal strings.
  */
 function parseContainerIds(output: string): string[] {
@@ -1235,7 +1232,7 @@ export async function isImageInUse(
     const result = await execDocker(args, options);
 
     if (result.success) {
-      // Parse actual container IDs, filtering out env tool banners (e.g., dotenvx)
+      // Parse actual container IDs, filtering out env tool banners
       const containerIds = parseContainerIds(result.stdout);
       const hasContainers = containerIds.length > 0;
       logDebug(

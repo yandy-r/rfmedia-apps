@@ -29,3 +29,4 @@ npm run test:common
 npm run test:rfmedia
 npm run test:rfapps
 npm run test:contracts
+npm run test:scripts

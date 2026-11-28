@@ -741,7 +741,7 @@ describe("computeExecutionPhases", () => {
     });
 
     const config = makeConfig();
-    const envTool = { tool: "dotenvx" as const, envFile: ".env.local" };
+    const envTool = { tool: "op" as const, envFile: ".env.local" };
     await computeExecutionPhases("/path/to/compose.yml", config, ["app"], envTool);
 
     expect(getComposeConfig).toHaveBeenCalledWith("/path/to/compose.yml", { envTool });

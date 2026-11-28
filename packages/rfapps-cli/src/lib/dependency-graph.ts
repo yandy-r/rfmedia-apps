@@ -537,7 +537,7 @@ function enforceSidecarPhaseAlignment(
  * @param config - rfapps configuration containing sidecar mappings
  * @param targetServices - Services to compute phases for
  * @param envTool - Optional secrets-injection config so `docker compose config`
- *   resolves environment variables (e.g. via dotenvx). Without it, interpolated
+ *   resolves environment variables (e.g. via `op run`). Without it, interpolated
  *   variables like `${DOCKER_DIR}` are unset and the config call fails.
  * @returns DependencyGraph with execution phases; check `hasCycles` for errors
  */

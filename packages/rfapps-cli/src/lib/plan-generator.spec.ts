@@ -240,7 +240,7 @@ describe("plan generator", () => {
   });
 
   it("inspects containers through the same env-selected Docker authority", async () => {
-    const envTool = { tool: "dotenvx" as const, envFile: ".env.remote" };
+    const envTool = { tool: "op" as const, envFile: ".env.remote" };
 
     await generatePlan({ composePath: "compose.yml", profiles: ["all"] }, envTool);
 

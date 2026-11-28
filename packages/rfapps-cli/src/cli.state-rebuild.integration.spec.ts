@@ -73,11 +73,11 @@ describe("rfapps state rebuild (integration)", () => {
 
   beforeEach(async () => {
     // envTool MUST be pinned to `none`. partialToFull defaults envTool.tool to
-    // "dotenvx" (config.ts:217), and unlike the other integration specs this one
+    // "op", and unlike the other integration specs this one
     // has to write a real .env.local (see below) — which is exactly the condition
-    // that makes the CLI actually spawn `dotenvx`. CI runners have no dotenvx
-    // binary, so leaving the default turns every compose call into
-    // `spawn dotenvx ENOENT`. This test is about lock wiring, not secrets
+    // that makes the CLI actually spawn `op`. CI runners have no 1Password CLI,
+    // so leaving the default turns every compose call into
+    // `spawn op ENOENT`. This test is about lock wiring, not secrets
     // injection, so it must not depend on an external binary.
     project = await createFixtureProject({
       configYaml: `${DEFAULT_FIXTURE_CONFIG_YAML}envTool:

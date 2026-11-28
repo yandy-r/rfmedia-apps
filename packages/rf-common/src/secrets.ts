@@ -3,7 +3,7 @@
  *
  * This module provides template-based secrets injection for configuration files
  * using `{{ VAR_NAME }}` syntax. Environment variables are resolved at config
- * load time, enabling secure secrets management through dotenvx or 1Password CLI.
+ * load time, enabling secure secrets management through the 1Password CLI.
  *
  * ## Design Notes
  *

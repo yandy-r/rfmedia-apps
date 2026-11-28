@@ -422,7 +422,7 @@ flowchart TB
     end
 
     subgraph Options["Execution Options"]
-        ENV_TOOL["envTool: dotenvx | op | none"]
+        ENV_TOOL["envTool: op | none"]
         TIMEOUT["timeout: 300000ms"]
         RETRY["maxRetries: 3"]
         STREAM["streamOutput: boolean"]

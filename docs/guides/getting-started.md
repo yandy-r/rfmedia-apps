@@ -20,14 +20,18 @@ Before you begin, ensure you have the following installed and configured on your
 `>=24.22.1`. The CLI packages declare `>=22.23.4`; installing them from this repository still uses
 the monorepo floor.
 
-### Secret Management (choose one)
+### Secret Management
 
-You need one of the following tools for managing sensitive environment variables:
+Secrets live in 1Password. Env files hold `op://` references that the 1Password CLI resolves at
+run time.
 
-| Tool                      | Description                           | Installation                                                       |
-| ------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
-| **dotenvx** (recommended) | Encrypted environment file management | `npm install -g @dotenvx/dotenvx`                                  |
-| **1Password CLI**         | 1Password integration for secrets     | [Install 1Password CLI](https://developer.1password.com/docs/cli/) |
+| Tool              | Description                       | Installation                                                       |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------ |
+| **1Password CLI** | 1Password integration for secrets | [Install 1Password CLI](https://developer.1password.com/docs/cli/) |
+
+On a workstation, enable CLI integration in the 1Password desktop app (Settings > Developer). For
+automation, export a service account token as `OP_SERVICE_ACCOUNT_TOKEN`. See
+[Secrets Management](../features/secrets-management.md).
 
 ### Optional but Recommended
 
@@ -64,12 +68,11 @@ git --version
 node --version
 # Expected: v24.22.1 or newer
 
-# Check dotenvx (if using)
-dotenvx --version
-# Expected: x.x.x
-
-# Check 1Password CLI (if using)
+# Check 1Password CLI
 op --version
+
+# Check that op is signed in (never prints a secret)
+op whoami
 # Expected: 2.x.x
 ```
 
@@ -176,7 +179,7 @@ DOMAIN2=media.example.com        # Secondary domain for media services
 **Tailscale Configuration (for remote access):**
 
 ```bash
-TS_AUTHKEY=tskey-auth-xxxx       # Tailscale authentication key
+TS_AUTHKEY=op://EnvSecrets/RFMEDIA_APPS_SECRETS/TS_AUTHKEY  # Tailscale authentication key
 TS_DOMAIN=tailnet-name.ts.net    # Your Tailscale domain
 ```
 
@@ -184,8 +187,11 @@ TS_DOMAIN=tailnet-name.ts.net    # Your Tailscale domain
 
 ```bash
 CF_API_EMAIL=admin@example.com   # Cloudflare account email
-CF_DNS_API_TOKEN=your_token      # Cloudflare DNS API token
+CF_DNS_API_TOKEN=op://EnvSecrets/RFMEDIA_APPS_SECRETS/CF_DNS_API_TOKEN  # Cloudflare DNS API token
 ```
+
+Secrets stay `op://` references: keep the defaults from `.env.example` or point them at your own
+vault and item, and store the values in 1Password. Never paste a secret value into `.env.local`.
 
 For a complete list of all configuration variables, see the
 [Environment Variables Reference](../reference/environment-variables.md).
@@ -215,8 +221,8 @@ Before deploying, validate your Docker Compose configuration:
 # Validate compose file syntax
 docker compose --profile all config --quiet
 
-# If using dotenvx, validate with environment loaded
-dotenvx run -f .env.local -- docker compose --profile all config --quiet
+# Validate with environment loaded (resolves op:// references)
+scripts/with-secrets.sh -- docker compose --profile all config --quiet
 ```
 
 If validation passes with no output, your configuration is correct.

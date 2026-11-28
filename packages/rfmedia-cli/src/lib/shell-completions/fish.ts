@@ -43,7 +43,6 @@ complete -c rfmedia -n "__fish_use_subcommand" -a "mcp" -d "Run the rfmedia MCP 
 complete -c rfmedia -l debug -d "Enable debug output"
 complete -c rfmedia -l json -d "Output in JSON format"
 complete -c rfmedia -l output -d "Output format" -xa "json yaml csv table text"
-complete -c rfmedia -l use-dotenvx -d "Use dotenvx for secrets injection" -r
 complete -c rfmedia -l use-op -d "Use 1Password CLI for secrets injection" -r
 complete -c rfmedia -s h -l help -d "Show help"
 complete -c rfmedia -s v -l version -d "Show version"
@@ -59,9 +58,9 @@ function __fish_rfmedia_plugin_needs_subcommand
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
         set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --debug --json --help --version
       case '*'
         set -a command_path $token
@@ -90,9 +89,9 @@ function __fish_rfmedia_reconcile_needs_subcommand
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
 		set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --debug --json --help --version
       case '*'
 		set -a command_path $token
@@ -115,9 +114,9 @@ function __fish_rfmedia_reconcile_scan_active
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
 		set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --debug --json --help --version
       case '*'
 		set -a command_path $token
@@ -141,9 +140,9 @@ function __fish_rfmedia_reconcile_apply_active
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
 		set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --debug --json --help --version
       case '*'
 		set -a command_path $token
@@ -1386,9 +1385,9 @@ function __fish_rfmedia_lidarr_reconcile_active
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
         set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --dry-run --debug --json --help --version
       case '*'
         set -a command_path $token
@@ -1517,9 +1516,9 @@ function __fish_rfmedia_lidarr_policy_needs_operation
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
         set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --dry-run --debug --json --help --version
       case '*'
         set -a command_path $token
@@ -1543,9 +1542,9 @@ function __fish_rfmedia_lidarr_policy_evaluate_active
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
         set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --dry-run --debug --json --help --version
       case '*'
         set -a command_path $token
@@ -1570,9 +1569,9 @@ function __fish_rfmedia_lidarr_policy_plan_active
 			continue
 		end
 		switch $token
-			case --output --use-dotenvx --use-op
+			case --output --use-op
 				set skip_next 1
-			case '--output=*' '--use-dotenvx=*' '--use-op=*'
+			case '--output=*' '--use-op=*'
 			case --debug --json --help --version
 			case '*'
 				set -a command_path $token
@@ -1597,9 +1596,9 @@ function __fish_rfmedia_lidarr_sync_ratings_active
       continue
     end
     switch $token
-      case --output --use-dotenvx --use-op
+      case --output --use-op
         set skip_next 1
-      case '--output=*' '--use-dotenvx=*' '--use-op=*'
+      case '--output=*' '--use-op=*'
       case --dry-run --debug --json --help --version
       case '*'
         set -a command_path $token

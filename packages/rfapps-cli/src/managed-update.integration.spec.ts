@@ -452,7 +452,7 @@ describe("managed update command/action/coordinator integration", () => {
 
     await executeUpdate(
       { out: planPath },
-      { output: "json", useDotenvx: `/private/${CANARY_SECRET}.env` },
+      { output: "json", useOp: `/private/${CANARY_SECRET}.env` },
       harness.actionDependencies,
     );
 

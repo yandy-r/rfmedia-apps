@@ -202,7 +202,7 @@ rfapps deploy -f compose.custom.yml --dry-run
 rfapps deploy -e .env.staging --dry-run
 
 # Test with secrets injection
-rfapps deploy --use-dotenvx .env.local --dry-run
+rfapps deploy --use-op .env.local --dry-run
 ```
 
 ### Reviewing Destructive Operations

@@ -100,7 +100,6 @@ Tool arguments mirror existing rfapps command options with JSON-friendly shapes:
   - `debug`
   - `verbose`
   - `yes`
-  - `useDotenvx`
   - `useOp`
 
 `rfapps.drift.reconcile` retains its existing tool name. Its additional arguments mirror the new

@@ -30,7 +30,7 @@ rf-common/
 │   ├── interactive.ts  # TTY detection and cancellation handling
 │   ├── secrets.ts      # Template-based secrets injection ({{ VAR }})
 │   ├── errors.ts       # Centralized error formatting and handling
-│   └── env-tools.ts    # CLI tool availability checking (dotenvx, op)
+│   └── env-tools.ts    # CLI tool availability checking (op, external tools)
 ├── dist/               # Compiled output
 ├── package.json        # Includes subpath exports
 └── README.md           # API documentation
@@ -206,14 +206,16 @@ const formatted = formatError(error);
 CLI tool availability checking for secrets injection.
 
 ```typescript
-// Check tool availability
-const dotenvxResult = await checkDotenvx();
+// Check tool availability (EnvTool = "op" | "none")
 const opResult = await checkOp();
 
-if (!dotenvxResult.available) {
-  console.error(dotenvxResult.error);
-  // "dotenvx not found in PATH. Install with: npm install -g @dotenvx/dotenvx"
+if (!opResult.available) {
+  console.error(opResult.error);
+  // "1Password CLI (op) not found in PATH. Install from: https://1password.com/downloads/command-line/"
 }
+
+// Probe any other PATH executable with a caller-supplied install hint
+const trivy = await checkExternalTool("trivy", "--version", "trivy not found in PATH");
 
 // Check env file accessibility
 const exists = await envFileExists(".env");
@@ -231,7 +233,7 @@ import { logInfo, runTasks, confirm, injectSecrets } from "@rfmedia/common";
 import { logInfo } from "@rfmedia/common/logger";
 import { runTasks } from "@rfmedia/common/progress";
 import { confirm } from "@rfmedia/common/prompt";
-import { checkDotenvx } from "@rfmedia/common/env-tools";
+import { checkOp } from "@rfmedia/common/env-tools";
 ```
 
 ## GitHub Contribution Templates

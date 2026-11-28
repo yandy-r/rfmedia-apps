@@ -128,7 +128,6 @@ describe("docker command utilities", () => {
     expect(
       filterToolOutput([
         "",
-        "[dotenvx@1.0.0] injecting env",
         "(node:123) Warning: noisy",
         "[INFO] info",
         "[WARN] warn",
@@ -148,7 +147,7 @@ describe("docker command utilities", () => {
     const resultPromise = execDocker(["ps"], {
       maxRetries: 2,
       retryDelay: 25,
-      envTool: { tool: "dotenvx", envFile: ".env.local" },
+      envTool: { tool: "op", envFile: ".env.local" },
     });
     await vi.advanceTimersByTimeAsync(25);
 
@@ -160,8 +159,8 @@ describe("docker command utilities", () => {
     });
     expect(childProcessMocks.spawn).toHaveBeenNthCalledWith(
       1,
-      "dotenvx",
-      ["run", "-q", "-f", ".env.local", "--", "docker", "ps"],
+      "op",
+      ["run", "--no-masking", "--env-file", ".env.local", "--", "docker", "ps"],
       expect.objectContaining({ stdio: "pipe" }),
     );
   });
@@ -485,7 +484,7 @@ describe("docker command utilities", () => {
   });
 
   it("parses compose service lists, service/container maps, and compose config JSON", async () => {
-    mockSpawnResult({ code: 0, stdout: "[dotenvx] ignore\nplex\nsonarr\n\n" });
+    mockSpawnResult({ code: 0, stdout: "plex\nsonarr\n\n" });
     await expect(getComposeServices("compose.yml")).resolves.toEqual(["plex", "sonarr"]);
 
     mockSpawnResult({ code: 1, stderr: "bad compose" });
@@ -552,7 +551,7 @@ describe("docker command utilities", () => {
         projectName: "approved-project",
         envFile: `${directory}/./reviewed.env`,
         profiles: ["media", "core", "media"],
-        envTool: { tool: "dotenvx", envFile: ".env.local" },
+        envTool: { tool: "op", envFile: ".env.local" },
       }),
     ).resolves.toEqual([
       {
@@ -578,11 +577,11 @@ describe("docker command utilities", () => {
       },
     ]);
     expect(childProcessMocks.spawn).toHaveBeenCalledWith(
-      "dotenvx",
+      "op",
       [
         "run",
-        "-q",
-        "-f",
+        "--no-masking",
+        "--env-file",
         ".env.local",
         "--",
         "docker",
@@ -885,7 +884,7 @@ describe("docker command utilities", () => {
         projectName: "reviewed-project",
         envFile: `${directory}/./reviewed.env`,
         profiles: ["media", "core", "media"],
-        envTool: { tool: "dotenvx", envFile: ".env.tool" },
+        envTool: { tool: "op", envFile: ".env.tool" },
         timeout: 12_345,
       }),
     ).resolves.toEqual({
@@ -945,11 +944,11 @@ describe("docker command utilities", () => {
       },
     });
     expect(childProcessMocks.spawn).toHaveBeenCalledWith(
-      "dotenvx",
+      "op",
       [
         "run",
-        "-q",
-        "-f",
+        "--no-masking",
+        "--env-file",
         ".env.tool",
         "--",
         "docker",
@@ -1282,7 +1281,7 @@ describe("docker command utilities", () => {
 
     await expect(
       getConflictRuntimeNetworks({
-        envTool: { tool: "dotenvx", envFile: ".env.local" },
+        envTool: { tool: "op", envFile: ".env.local" },
         timeout: 12_345,
       }),
     ).resolves.toEqual([
@@ -1295,7 +1294,7 @@ describe("docker command utilities", () => {
     ]);
     await expect(
       getConflictRuntimeVolumes({
-        envTool: { tool: "dotenvx", envFile: ".env.local" },
+        envTool: { tool: "op", envFile: ".env.local" },
         timeout: 12_345,
       }),
     ).resolves.toEqual([
@@ -1306,10 +1305,51 @@ describe("docker command utilities", () => {
       },
     ]);
     expect(childProcessMocks.spawn.mock.calls.map(([, args]) => args)).toEqual([
-      ["run", "-q", "-f", ".env.local", "--", "docker", "network", "ls", "--quiet", "--no-trunc"],
-      ["run", "-q", "-f", ".env.local", "--", "docker", "network", "inspect", networkId],
-      ["run", "-q", "-f", ".env.local", "--", "docker", "volume", "ls", "--quiet"],
-      ["run", "-q", "-f", ".env.local", "--", "docker", "volume", "inspect", "shared-volume"],
+      [
+        "run",
+        "--no-masking",
+        "--env-file",
+        ".env.local",
+        "--",
+        "docker",
+        "network",
+        "ls",
+        "--quiet",
+        "--no-trunc",
+      ],
+      [
+        "run",
+        "--no-masking",
+        "--env-file",
+        ".env.local",
+        "--",
+        "docker",
+        "network",
+        "inspect",
+        networkId,
+      ],
+      [
+        "run",
+        "--no-masking",
+        "--env-file",
+        ".env.local",
+        "--",
+        "docker",
+        "volume",
+        "ls",
+        "--quiet",
+      ],
+      [
+        "run",
+        "--no-masking",
+        "--env-file",
+        ".env.local",
+        "--",
+        "docker",
+        "volume",
+        "inspect",
+        "shared-volume",
+      ],
     ]);
   });
 
@@ -1526,7 +1566,7 @@ describe("docker command utilities", () => {
             cwd: directory,
             env: { RFAPPS_TEST: "bounded" },
             timeout: 12_345,
-            envTool: { tool: "dotenvx", envFile: ".env.local" },
+            envTool: { tool: "op", envFile: ".env.local" },
             captureOutput: false,
             streamOutput: true,
             maxStdoutBytes: 32,
@@ -1536,11 +1576,11 @@ describe("docker command utilities", () => {
       ).resolves.toMatchObject({ success: true, stdout: "started\n" });
 
       expect(childProcessMocks.spawn).toHaveBeenCalledWith(
-        "dotenvx",
+        "op",
         [
           "run",
-          "-q",
-          "-f",
+          "--no-masking",
+          "--env-file",
           ".env.local",
           "--",
           "docker",
@@ -1921,7 +1961,7 @@ describe("docker command utilities", () => {
   it("checks image usage with container ID filtering and retry fallback", async () => {
     mockSpawnResult({
       code: 0,
-      stdout: "[dotenvx] ignore\nabc123def456\nnot-a-container\n",
+      stdout: "env banner\nabc123def456\nnot-a-container\n",
     });
     await expect(isImageInUse("plex:latest")).resolves.toBe(true);
 
@@ -2363,7 +2403,7 @@ describe("docker command utilities", () => {
           repositoryDigest: `ghcr.io/example/plex@${NEW_DIGEST}`,
         },
       },
-      { envTool: { tool: "dotenvx", envFile: ".env.local" } },
+      { envTool: { tool: "op", envFile: ".env.local" } },
     );
 
     await expect(recreation).rejects.toMatchObject({
@@ -2371,7 +2411,7 @@ describe("docker command utilities", () => {
     } satisfies Partial<DockerIdentityError>);
     expect(childProcessMocks.spawn).toHaveBeenNthCalledWith(
       1,
-      "dotenvx",
+      "op",
       expect.arrayContaining(["docker", "compose", "-f", composePath]),
       expect.objectContaining({ stdio: "pipe" }),
     );

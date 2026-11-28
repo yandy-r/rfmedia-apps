@@ -70,7 +70,7 @@ const DEFAULT_DEPENDENCIES: SecurityScanDependencies = {
   runScanner: (backend, args, settings) =>
     execWithEnv(backend.binary, [...args], {
       // A vulnerability scanner is never handed decrypted application secrets,
-      // and `none` removes the dotenvx/op banner JSON-corruption hazard.
+      // and `none` removes the env-tool banner JSON-corruption hazard.
       tool: "none",
       cwd: settings.cwd,
       timeout: settings.timeoutMs,

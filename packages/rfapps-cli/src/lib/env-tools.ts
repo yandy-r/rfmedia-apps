@@ -2,7 +2,6 @@
  * Environment variable injection tools for rfapps CLI
  *
  * Supports:
- * - dotenvx: Local .env file with encryption
  * - op (1Password CLI): Secrets from 1Password vaults
  * - none: No environment injection
  */
@@ -12,7 +11,6 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import {
   logDebug,
   logWarn,
-  checkDotenvx as commonCheckDotenvx,
   checkOp as commonCheckOp,
   envFileExists as commonEnvFileExists,
   type ToolCheckResult,
@@ -20,7 +18,7 @@ import {
 } from "@rfmedia/common";
 
 // Re-export shared types and functions for backwards compatibility
-export { checkDotenvx, checkOp, envFileExists } from "@rfmedia/common";
+export { checkOp, envFileExists } from "@rfmedia/common";
 export type { ToolCheckResult, EnvTool } from "@rfmedia/common";
 
 /**
@@ -29,7 +27,7 @@ export type { ToolCheckResult, EnvTool } from "@rfmedia/common";
 export interface EnvToolOptions {
   /** Which tool to use */
   tool: EnvTool;
-  /** Path to environment file (for dotenvx) */
+  /** Path to environment file (op:// reference template) */
   envFile?: string;
   /** Working directory */
   cwd?: string;
@@ -248,8 +246,6 @@ const resolveConfiguredEnvironmentDumper: EnvironmentDumperResolver = async () =
  */
 export async function checkEnvTool(tool: EnvTool): Promise<ToolCheckResult> {
   switch (tool) {
-    case "dotenvx":
-      return commonCheckDotenvx();
     case "op":
       return commonCheckOp();
     case "none":
@@ -270,15 +266,6 @@ export function buildEnvCommand(options: EnvToolOptions): {
   args: string[];
 } {
   switch (options.tool) {
-    case "dotenvx":
-      if (options.envFile === undefined) {
-        logWarn("No env file specified for dotenvx, using default .env");
-      }
-      return {
-        command: "dotenvx",
-        args: ["run", "-q", "-f", options.envFile ?? ".env", "--"],
-      };
-
     case "op":
       if (options.envFile === undefined) {
         logWarn("No env file specified for 1Password, using default .env");
@@ -456,14 +443,7 @@ export async function autoDetectEnvTool(envFile: string): Promise<EnvTool> {
     return "none";
   }
 
-  // Prefer dotenvx if available
-  const dotenvxCheck = await commonCheckDotenvx();
-  if (dotenvxCheck.available) {
-    logDebug("Using dotenvx for environment injection");
-    return "dotenvx";
-  }
-
-  // Fall back to op if available
+  // Use op if available
   const opCheck = await commonCheckOp();
   if (opCheck.available) {
     logDebug("Using 1Password CLI for environment injection");

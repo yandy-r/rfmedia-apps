@@ -7,9 +7,13 @@
 #
 #   - Node 24: the root package.json requires Node >=24. The base image ships an
 #     older Node, so we pin 24 via nvm and make it the login-shell default.
-#   - dotenvx: the rfapps CLI shells out to the `dotenvx` binary to decrypt the
-#     encrypted `.env.local` (secrets injection). Provide the decryption key by
-#     setting the DOTENV_PRIVATE_KEY_LOCAL secret in the Cloud Agent settings.
+#   - Secrets: come from 1Password. Env files hold op:// references that the
+#     1Password CLI (`op`) resolves at run time (scripts/with-secrets.sh,
+#     `--use-op`). Install/build/test needs no secrets, so this script does not
+#     install `op`. If the agent must resolve secrets, install the op CLI
+#     (https://developer.1password.com/docs/cli/get-started/) and set
+#     OP_SERVICE_ACCOUNT_TOKEN (a service account scoped to the secrets vault)
+#     in the Cloud Agent settings. See docs/features/secrets-management.md.
 #   - better-sqlite3: rfapps depends on this native module; it is compiled/
 #     fetched for the active Node ABI during `npm ci`, so Node must be pinned
 #     before install and match at runtime.
@@ -43,9 +47,11 @@ fi
 
 log "Node: $(node -v), npm: $(npm -v)"
 
-log "Installing dotenvx globally (encrypted .env.local secrets injection)"
-npm install -g @dotenvx/dotenvx@2
-log "dotenvx: $(dotenvx --version)"
+if command -v op >/dev/null 2>&1; then
+  log "1Password CLI: $(op --version)"
+else
+  log "1Password CLI (op) not installed; secrets-dependent commands will fail fast (see header)"
+fi
 
 log "Installing workspace dependencies (npm ci)"
 npm ci

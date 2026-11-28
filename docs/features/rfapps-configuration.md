@@ -95,7 +95,7 @@ docker:
 
 # Environment tool configuration
 envTool:
-  tool: dotenvx # or 'op' or 'none'
+  tool: op # or 'none'
 
 # Image vulnerability scanning (opt-in per invocation via plan/deploy --scan)
 scan:
@@ -393,7 +393,7 @@ Override configuration via environment variables:
 | ------------------------- | ------------------------------------------------------ |
 | `RFAPPS_COMPOSE_PATH`     | Override compose file path                             |
 | `RFAPPS_ENV_FILE`         | Override environment file path                         |
-| `RFAPPS_ENV_TOOL`         | Override environment tool (`dotenvx`, `op`, `none`)    |
+| `RFAPPS_ENV_TOOL`         | Override environment tool (`op`, `none`)               |
 | `RFAPPS_DEFAULT_PROFILE`  | Override default profile                               |
 | `RFAPPS_SIDECARS_ENABLED` | Enable/disable sidecar linking (`true`, `false`)       |
 | `RFAPPS_HEALTH_TIMEOUT`   | Override health check timeout (seconds)                |

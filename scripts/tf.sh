@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Terraform wrapper for infra/terraform/<stack> with dotenvx or 1Password secrets injection.
+# Terraform wrapper for infra/terraform/<stack> with 1Password (op://) secrets injection.
 #
 # Usage: scripts/tf.sh <plan|apply|plan-apply> [stack...] [-- terraform args]
 #   plan        init + plan, saves <stack>/tfplan
@@ -7,32 +7,20 @@
 #   plan-apply  init + interactive `terraform apply` (shows plan, asks to confirm)
 # No stack = every stack under infra/terraform/. Args starting with "-" go to terraform.
 #
-# Env file: TF_ENV_FILE (default .env.local). Tool: TF_ENV_TOOL (dotenvx|op); unset = dotenvx when
-# the file carries a DOTENV_PUBLIC_KEY header (dotenvx-encrypted), otherwise op (op:// references).
+# Env file: TF_ENV_FILE (default .env.local), loaded through scripts/with-secrets.sh: op:// references
+# resolve via `op run` (op must be installed and signed in), plain values load as-is.
 # After apply, outputs listed in <stack>/env-outputs ("<output> <ENV_KEY>" per line) are written
-# back: encrypted into the env file via `dotenvx set`, or into the 1Password field the key's
-# op:// reference points at (field must already exist).
+# back into the 1Password field the key's op:// reference points at (field must already exist).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${TF_ENV_FILE:-$ROOT/.env.local}"
 [[ -f "$ENV_FILE" ]] || { echo "tf: env file not found: $ENV_FILE" >&2; exit 1; }
 
-ENV_TOOL="${TF_ENV_TOOL:-}"
-if [[ -z "$ENV_TOOL" ]]; then
-  if grep -q '^DOTENV_PUBLIC_KEY' "$ENV_FILE"; then ENV_TOOL=dotenvx; else ENV_TOOL=op; fi
-fi
-case "$ENV_TOOL" in
-  dotenvx | op) ;;
-  *) echo "tf: TF_ENV_TOOL must be dotenvx or op (got '$ENV_TOOL')" >&2; exit 2 ;;
-esac
-
 if [[ -z "${RFAPPS_TF_ENV_LOADED:-}" ]]; then
-  export RFAPPS_TF_ENV_LOADED=1 TF_ENV_TOOL="$ENV_TOOL"
-  if [[ "$ENV_TOOL" == dotenvx ]]; then
-    exec dotenvx run -q -f "$ENV_FILE" -- bash "$0" "$@"
-  fi
-  exec op run --no-masking --env-file "$ENV_FILE" -- bash "$0" "$@"
+  export RFAPPS_TF_ENV_LOADED=1
+  # --no-masking keeps interactive `terraform apply` prompts and plan output unbuffered.
+  exec bash "$ROOT/scripts/with-secrets.sh" --env-file "$ENV_FILE" --no-masking -- bash "$0" "$@"
 fi
 
 action="${1:-}"
@@ -82,13 +70,8 @@ sync_outputs() {
     [[ -z "$output" || "$output" == \#* ]] && continue
     value="$(terraform -chdir="$dir" output -raw "$output")"
     [[ "${!key-}" == "$value" ]] && continue
-    if [[ "$ENV_TOOL" == dotenvx ]]; then
-      dotenvx set -q -f "$ENV_FILE" "$key" -- "$value"
-      echo "tf: wrote $key to $(basename "$ENV_FILE") (encrypted)"
-    else
-      write_op_ref "$key" "$value"
-      echo "tf: wrote $key to 1Password"
-    fi
+    write_op_ref "$key" "$value"
+    echo "tf: wrote $key to 1Password"
   done <"$map"
 }
 

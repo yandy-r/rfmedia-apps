@@ -241,7 +241,7 @@ rfapps plan -g media-stack
 rfapps plan --check-updates --verbose
 
 # Generate plan with secrets management
-rfapps plan -s traefik --use-dotenvx .env.local
+rfapps plan -s traefik --use-op .env.local
 
 # Save plan to custom location
 rfapps plan -s plex -o /tmp/plex-plan.json
@@ -428,7 +428,7 @@ rfapps plan -s plex --apply --yes
 
 ```bash
 # Generate plan with secrets injection
-rfapps plan -s traefik --use-dotenvx .env.local
+rfapps plan -s traefik --use-op .env.local
 
 # Apply plan (secrets are already in compose config)
 rfapps apply .rfapps/plans/plan-*.json --yes

@@ -136,11 +136,8 @@ rfapps deploy -s authentik-redis --yes
 rfapps deploy -s authentik-server --yes
 rfapps deploy -s authentik-worker --yes
 
-# With secrets injection (dotenvx)
-rfapps deploy -g auth-stack --use-dotenvx .env.local --yes
-
 # With secrets injection (1Password CLI)
-rfapps deploy -g auth-stack --use-op .env --yes
+rfapps deploy -g auth-stack --use-op .env.local --yes
 
 # Or deploy all at once using Docker Compose
 docker compose up -d authentik-db authentik-redis authentik-server authentik-worker authentik-media
