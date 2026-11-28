@@ -13,11 +13,9 @@ Run the bootstrap once per checkout:
 ./scripts/install-lefthook.sh
 ```
 
-The script installs the `lefthook` binary (prefers the project's package manager, falls back to
-Homebrew, Go, Cargo, or pipx) and wires hooks via `lefthook install`. It is safe to re-run.
-
-For Node/TypeScript projects, `npm install` alone is often enough — a `prepare` hook in
-`package.json` can run `lefthook install` automatically.
+The script runs `npm install` for the project's devDependencies, installs the `lefthook` binary if it
+is not on `PATH` (via Homebrew, Go, Cargo, or pipx), and wires hooks via `lefthook install`. It is
+safe to re-run.
 
 ---
 
@@ -66,8 +64,8 @@ lifecycle stages (`pre-commit`, `commit-msg`, `pre-push`, `post-checkout`, `post
 
 - **Hook didn't fire**: run `lefthook dump` to confirm the config is loaded, then
   `ls -la .git/hooks/` to confirm the hook files are present.
-- **Hook fires but fails immediately**: the binary may not be on `$PATH`. The install script sets up
-  a local `node_modules/.bin/lefthook` for Node projects or installs globally otherwise. Re-run
+- **Hook fires but fails immediately**: the binary may not be on `$PATH`. The install script installs
+  it globally via Homebrew, Go, Cargo, or pipx when it is missing. Re-run
   `./scripts/install-lefthook.sh`.
 - **Pre-push tests fail locally but pass in CI**: `npm run test:run` runs via
   `scripts/test-run.sh`, which forces `umask 022` and unsets `FORCE_COLOR`. Shells with

@@ -10,26 +10,6 @@ on:
   pull_request:
 
 jobs:
-  runner-labels:
-    name: runner-${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner:
-          - ubuntu-latest
-          - ubuntu-24
-          - node-22
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Verify runner label
-        run: |
-          echo "Runner label: ${{ matrix.runner }}"
-          uname -a
-          node --version 2>/dev/null || echo "node not in PATH (expected for ubuntu-* act images)"
-
   test:
     runs-on: ubuntu-latest
     steps:

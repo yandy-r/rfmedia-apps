@@ -26,15 +26,12 @@ pre-push:
     # (sequential && across workspaces) so a failed package is the last
     # thing printed — npm's multi `-w` mode otherwise continues and buries
     # the failure under a later green summary.
-    # `npm test` must never be used here if it is watch mode.
     test:
       run: npm run test:run
       # Full monorepo suite is routinely 30–45s; keep headroom for loaded hosts.
       timeout: 10m
 
-# Requires devDependencies @commitlint/cli + @commitlint/config-conventional
-# (see commitlint.config.cjs). Install before this hook can run:
-#   npm add -D @commitlint/cli @commitlint/config-conventional
+# Uses the @commitlint/* devDependencies (installed by npm install; see commitlint.config.cjs).
 commit-msg:
   commands:
     commitlint:

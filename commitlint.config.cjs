@@ -1,16 +1,6 @@
 // commitlint.config.cjs — Conventional Commits 1.0.0 for rfmedia-apps
 //
-// Install dependencies:
-//   npm add -D @commitlint/cli @commitlint/config-conventional
-//
-// Wire into husky:
-//   npx husky add .husky/commit-msg 'npx --no -- commitlint --edit "$1"'
-//
-// Wire into lefthook (lefthook.yml):
-//   commit-msg:
-//     commands:
-//       commitlint:
-//         run: npx commitlint --edit {1}
+// Run by the commit-msg hook in lefthook.yml.
 
 /** @type {import('@commitlint/types').UserConfig} */
 module.exports = {
