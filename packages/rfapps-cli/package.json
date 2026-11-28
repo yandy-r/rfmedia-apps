@@ -8,7 +8,7 @@
   },
   "main": "./dist/cli.js",
   "scripts": {
-    "build": "tsc && npm run copy-assets && npm run set-permissions",
+    "build": "npm run clean && tsc && npm run copy-assets && npm run set-permissions",
     "copy-assets": "cp src/lib/schema.sql dist/lib/schema.sql",
     "set-permissions": "chmod +x dist/cli.js",
     "dev": "tsx src/cli.ts",
