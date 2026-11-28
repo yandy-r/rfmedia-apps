@@ -89,11 +89,9 @@ export {
   injectSecrets,
   SecretsInjectionError,
   hasUnresolvedTemplates,
-  findUnresolvedTemplates,
   validateConfigSize,
   warnUnresolvedTemplates,
   ConfigSizeError,
-  MAX_CONFIG_SIZE_BYTES,
 } from "./secrets.js";
 
 export type { InjectSecretsOptions } from "./secrets.js";
@@ -104,7 +102,6 @@ export {
   formatError,
   registerErrorFormatter,
   outputFormattedError,
-  PromptInterruptedError,
 } from "./errors.js";
 
 export type { ErrorFormatter, FormattedError } from "./errors.js";
@@ -116,16 +113,6 @@ export type { EnvTool, ToolCheckResult } from "./env-tools.js";
 
 // MCP shared utilities
 export {
-  createMcpToolRegistry,
-  createMcpSuccess,
-  createMcpFailure,
-  toMcpEnvelope,
-  McpDuplicateToolError,
-  McpToolNotFoundError,
-} from "./mcp/core.js";
-
-export {
-  mcpSchema,
   schemaString,
   schemaNumber,
   schemaBoolean,
@@ -137,11 +124,14 @@ export {
   schemaObject,
   schemaOptional,
   schemaUnion,
-  validateSchema,
   McpSchemaValidationError,
 } from "./mcp/schema.js";
 
-export { normalizeMcpError, toMcpFailure } from "./mcp/errors.js";
+export { normalizeMcpError } from "./mcp/errors.js";
+
+export { McpServer, startMcpServer } from "./mcp/server.js";
+
+export type { McpServerOptions } from "./mcp/server.js";
 
 export type { McpJsonSchema, McpSchema, McpSchemaValidationIssue } from "./mcp/schema.js";
 
