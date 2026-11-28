@@ -8,7 +8,7 @@
   },
   "main": "./dist/cli.js",
   "scripts": {
-    "build": "tsc && npm run copy-assets && npm run set-permissions",
+    "build": "npm run clean && tsc && npm run copy-assets && npm run set-permissions",
     "prebuild": "npm run codegen:lidarr:check && npm run check:architecture",
     "copy-assets": "cp src/lib/schema.sql dist/lib/schema.sql",
     "set-permissions": "chmod +x dist/bootstrap.js",
@@ -26,7 +26,7 @@
     "check:architecture": "node scripts/check-direct-plex-imports.mjs",
     "test:architecture": "node --test scripts/check-direct-plex-imports.test.mjs",
     "pretypecheck": "npm run codegen:lidarr:check && npm run check:architecture && npm run test:architecture",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p benchmarks/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json && tsc --noEmit -p benchmarks/tsconfig.json",
     "clean": "rm -rf dist"
   },
   "engines": {
