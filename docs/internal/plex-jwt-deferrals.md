@@ -4,8 +4,7 @@
 **Date:** 2026-07-28
 **Amended:** 2026-07-30 — §4 Q4, §8 item 1 and §9 updated while closing [#288](https://github.com/yandy-r/rfmedia-apps/issues/288); 2026-08-07 — §8 item 1 and §9 updated for [#304](https://github.com/yandy-r/rfmedia-apps/issues/304), resolved by [PR #319](https://github.com/yandy-r/rfmedia-apps/pull/319); 2026-08-08 — §8 item 1 and §9 updated for [#305](https://github.com/yandy-r/rfmedia-apps/issues/305) and [#306](https://github.com/yandy-r/rfmedia-apps/issues/306), resolved by [PR #331](https://github.com/yandy-r/rfmedia-apps/pull/331), and [#308](https://github.com/yandy-r/rfmedia-apps/issues/308), resolved by [PR #333](https://github.com/yandy-r/rfmedia-apps/pull/333)
 **Issue:** [#251](https://github.com/yandy-r/rfmedia-apps/issues/251) — Plex JWT enrollment and refresh lifecycle
-**Design:** [`docs/plans/plex-jwt-251/design.md`](../plans/plex-jwt-251/design.md)
-**Plan of record:** [`docs/plans/plex-jwt-251/plan.md`](../plans/plex-jwt-251/plan.md) (overrides the design; design §15 overrides design §1–§14)
+**Design / plan of record:** removed after shipping; recoverable from git history under `docs/plans/plex-jwt-251/`
 **Follow-up issues:** [#286](https://github.com/yandy-r/rfmedia-apps/issues/286), [#287](https://github.com/yandy-r/rfmedia-apps/issues/287), [#288](https://github.com/yandy-r/rfmedia-apps/issues/288) (resolved — see §8 item 1), [#289](https://github.com/yandy-r/rfmedia-apps/issues/289), [#302](https://github.com/yandy-r/rfmedia-apps/issues/302), and the five filed while closing #288 (§9)
 
 This record exists so that nothing decided under #251 has to be re-derived from the diff. It captures what was

@@ -1,6 +1,6 @@
 # Roadmap archive
 
-Historical sprint status and shipped work formerly tracked in [`ROADMAP.md`](../ROADMAP.md).
+Historical sprint status and shipped work formerly tracked in `ROADMAP.md` (since removed).
 Kept for reference; the living roadmap emphasizes open work while retaining recently shipped rows
 for sequencing context.
 
