@@ -268,7 +268,7 @@ services:
       AUTHENTIK_LISTEN__HTTPS: 0.0.0.0:9443 # derfault only here for reference
     labels:
       traefik.enable: true
-      traefik.http.routers.authentik-dev.rule: Host(`authentik.${DOMAIN}`) || (Host(`authentik.${DOMAIN}`) && Path(`/outpost.goauthentik.io/`))
+      traefik.http.routers.authentik-dev.rule: Host(`authentik.${DOMAIN}`)
       traefik.http.routers.authentik-dev.entrypoints: websecure
       traefik.http.routers.authentik-dev.tls: true
       traefik.http.routers.authentik-dev.tls.certresolver: letsencrypt
@@ -281,7 +281,7 @@ services:
       traefik.http.middlewares.authentik-dev.forwardauth.trustForwardHeader: true
       traefik.http.middlewares.authentik-dev.forwardauth.maxResponseBodySize: "1048576"
       traefik.http.middlewares.authentik-dev.forwardauth.authResponseHeaders: X-authentik-username,X-authentik-groups,X-authentik-entitlements,X-authentik-email,X-authentik-name,X-authentik-uid,X-authentik-jwt,X-authentik-meta-jwks,X-authentik-meta-outpost,X-authentik-meta-provider,X-authentik-meta-app,X-authentik-meta-version
-      traefik.http.routers.authentik-media.rule: Host(`authentik.${DOMAIN2}`) || (Host(`authentik.${DOMAIN2}`) && Path(`/outpost.goauthentik.io/`))
+      traefik.http.routers.authentik-media.rule: Host(`authentik.${DOMAIN2}`)
       traefik.http.routers.authentik-media.entrypoints: websecure
       traefik.http.routers.authentik-media.tls: true
       traefik.http.routers.authentik-media.tls.certresolver: letsencrypt
@@ -989,7 +989,6 @@ services:
       - ${DOCKER_DIR}/sabnzbd:/config
       - ${DATA_DIR}/usenet:/data/usenet:rw
     image: lscr.io/linuxserver/sabnzbd:unstable
-  # image: ghcr.io/hotio/sabnzbd:latest
 
   nzbget:
     <<: *service-base
@@ -1026,7 +1025,6 @@ services:
       - ${DOCKER_DIR}/nzbget:/config
       - ${DATA_DIR}/usenet:/data/usenet:rw
     image: lscr.io/linuxserver/nzbget:latest
-  # image: ghcr.io/hotio/nzbget:latest
 
   qbittorrent:
     <<: *service-base
@@ -1170,7 +1168,6 @@ services:
       qbittorrent:
         condition: service_healthy
     image: lscr.io/linuxserver/prowlarr:develop
-  # image: ghcr.io/hotio/prowlarr:testing
 
   unpackerr:
     <<: *service-base
@@ -1290,7 +1287,6 @@ services:
       - ${DOCKER_DIR}/bazarr:/config
       - ${DATA_DIR}/media:/data/media
     image: lscr.io/linuxserver/bazarr:development
-  # image: ghcr.io/hotio/bazarr:nightly
 
   arr-scripts:
     <<: *service-base
@@ -1350,7 +1346,6 @@ services:
       qbittorrent:
         condition: service_healthy
     image: lscr.io/linuxserver/sonarr:develop
-  # image: ghcr.io/hotio/sonarr:nightly
 
   radarr:
     <<: *service-base
@@ -1392,7 +1387,6 @@ services:
       qbittorrent:
         condition: service_healthy
     image: lscr.io/linuxserver/radarr:develop
-  # image: ghcr.io/hotio/radarr:testing
 
   lidarr:
     <<: *service-base
@@ -1755,7 +1749,6 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${DOCKER_DIR}/tautulli:/config
     image: lscr.io/linuxserver/tautulli:develop
-  # image: ghcr.io/hotio/tautulli:testing
 
   plexseerr:
     <<: *service-base

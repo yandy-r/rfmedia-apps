@@ -42,12 +42,11 @@ These essential variables are required for all services to function correctly.
 
 ### System Configuration
 
-| Variable      | Description                     | Required | Default | Example                   |
-| ------------- | ------------------------------- | -------- | ------- | ------------------------- |
-| `TZ`          | Timezone for containers         | Yes      | -       | `America/New_York`        |
-| `PUID`        | User ID for running containers  | Yes      | -       | `1000`                    |
-| `PGID`        | Group ID for running containers | Yes      | -       | `1000`                    |
-| `PROJECT_DIR` | Project root directory          | Yes      | -       | `/home/user/rfmedia-apps` |
+| Variable | Description                     | Required | Default | Example            |
+| -------- | ------------------------------- | -------- | ------- | ------------------ |
+| `TZ`     | Timezone for containers         | Yes      | -       | `America/New_York` |
+| `PUID`   | User ID for running containers  | Yes      | -       | `1000`             |
+| `PGID`   | Group ID for running containers | Yes      | -       | `1000`             |
 
 ### Directory Paths
 
