@@ -133,8 +133,8 @@ tag path.
 
 ## Glob Semantics
 
-Section references in the table below (`§3.4`) are to the design document,
-`docs/plans/63-hierarchical-tag-selector/design.md`.
+Section references in the table below (`§3.4`) are to the design document, which was removed after
+shipping (recoverable from git history under `docs/plans/63-hierarchical-tag-selector/`).
 
 Fixture:
 
