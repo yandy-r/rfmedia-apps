@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import Database from "better-sqlite3";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { chmodSync, chownSync, existsSync, lstatSync, renameSync } from "node:fs";
 import {
   mkdtemp,
@@ -767,10 +768,12 @@ describe("Read-only fingerprint access", () => {
     return db;
   }
 
-  async function databaseFilesSnapshot(): Promise<Map<string, Buffer>> {
-    const snapshot = new Map<string, Buffer>();
+  /** Per-file SHA-256 digests; deep-equality on multi-MB WAL buffers is too slow for CI. */
+  async function databaseFilesSnapshot(): Promise<Map<string, string>> {
+    const snapshot = new Map<string, string>();
     for (const name of (await readdir(tempDir)).sort()) {
-      snapshot.set(name, await readFile(join(tempDir, name)));
+      const contents = await readFile(join(tempDir, name));
+      snapshot.set(name, createHash("sha256").update(contents).digest("hex"));
     }
     return snapshot;
   }
