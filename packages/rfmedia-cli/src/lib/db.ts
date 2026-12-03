@@ -492,50 +492,6 @@ export function getCompletedAlbumCopiesUnderPath(
 }
 
 /**
- * Gets all completed suffixes for a specific album within a source.
- *
- * When ratingKey is provided, only returns suffixes matching that rating filter.
- * When ratingKey is undefined, returns all suffixes regardless of rating filter.
- * When ratingKey is null, returns only suffixes with no rating filter.
- *
- * @param db - Database connection
- * @param operationId - Operation ID
- * @param sourcePath - Source directory path
- * @param albumName - Album folder name
- * @param ratingKey - Rating filter key (undefined = all, null = no filter, string = specific filter)
- * @returns Set of completed suffix strings
- */
-export function getCompletedSuffixesForAlbum(
-  db: DbConnection,
-  operationId: number,
-  sourcePath: string,
-  albumName: string,
-  ratingKey?: string | null,
-): Set<string> {
-  // If ratingKey is undefined, return all suffixes
-  if (ratingKey === undefined) {
-    const stmt = db.prepare(`
-      SELECT suffix FROM completed_album_copies
-      WHERE operation_id = ? AND source_path = ? AND album_name = ?
-    `);
-    const rows = stmt.all(operationId, sourcePath, albumName) as { suffix: string }[];
-    return new Set(rows.map((r) => r.suffix));
-  }
-
-  // Filter by specific rating key (including null for no filter)
-  const stmt = db.prepare(`
-    SELECT suffix FROM completed_album_copies
-    WHERE operation_id = ? AND source_path = ? AND album_name = ?
-      AND (rating_key IS ? OR (rating_key IS NULL AND ? IS NULL))
-  `);
-
-  const rows = stmt.all(operationId, sourcePath, albumName, ratingKey, ratingKey) as {
-    suffix: string;
-  }[];
-  return new Set(rows.map((r) => r.suffix));
-}
-
-/**
  * Inventory file write parameters.
  */
 interface InventoryFileRecordParams {

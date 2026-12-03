@@ -10,7 +10,6 @@ import { describe, it, expect } from "vitest";
 import {
   formatAlbumPreviewTable,
   formatAlbumModePreviewTable,
-  formatFilterPreviewTable,
   formatCopySummaryTable,
   formatSyncSummaryTable,
   formatDeleteSummaryTable,
@@ -19,7 +18,7 @@ import {
   type DeleteSummaryStats,
 } from "./table-format.js";
 import { displayWidth } from "./terminal-table.js";
-import type { PreviewResult, FilterPreviewResult } from "../types/preview.js";
+import type { PreviewResult } from "../types/preview.js";
 
 // ---------------------------------------------------------------------------
 // truncateAlbumName (tested indirectly through exported formatters)
@@ -197,101 +196,6 @@ describe("formatAlbumModePreviewTable", () => {
     expect(output).toBeTruthy();
     // Total = trackCount * rangeCount = 10 * 3 = 30
     expect(output).toContain("30");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// formatFilterPreviewTable
-// ---------------------------------------------------------------------------
-
-describe("formatFilterPreviewTable", () => {
-  function makeFilterResult(artistName: string): FilterPreviewResult {
-    return {
-      sources: [
-        {
-          artistName,
-          sourcePath: `/music/${artistName}`,
-          likedTracks: [],
-          filteredCount: 5,
-          summary: {
-            willCopy: 10,
-            willSkip: 2,
-            totalBytes: 50_000,
-          },
-        },
-      ],
-      totals: {
-        copies: 10,
-        skips: 2,
-        filtered: 5,
-        bytes: 50_000,
-      },
-    };
-  }
-
-  it("should render a filter preview table without error", () => {
-    const result = makeFilterResult("Artist Name");
-    const output = formatFilterPreviewTable(result);
-
-    expect(output).toBeTruthy();
-  });
-
-  it("should truncate long artist names in filter preview (40 col limit)", () => {
-    const longArtist = "X".repeat(60);
-    const result = makeFilterResult(longArtist);
-    const output = formatFilterPreviewTable(result);
-
-    expect(output).toBeTruthy();
-    // Filter preview truncates artist names to 40 columns
-    expect(output).not.toContain(longArtist);
-  });
-
-  it("should handle CJK artist names in filter preview", () => {
-    // Short CJK name that fits within 40 columns
-    const cjkArtist = "\u30A2\u30FC\u30C6\u30A3\u30B9\u30C8"; // アーティスト (12 display columns)
-    const result = makeFilterResult(cjkArtist);
-    const output = formatFilterPreviewTable(result);
-
-    expect(output).toBeTruthy();
-    expect(output).toContain(cjkArtist);
-  });
-
-  it("should truncate long CJK artist names in filter preview", () => {
-    // 25 CJK characters = 50 display columns (exceeds 40-column limit)
-    const longCjkArtist = "\u30A2".repeat(25);
-    expect(displayWidth(longCjkArtist)).toBe(50);
-
-    const result = makeFilterResult(longCjkArtist);
-    const output = formatFilterPreviewTable(result);
-
-    expect(output).toBeTruthy();
-    expect(output).not.toContain(longCjkArtist);
-  });
-
-  it("should render multiple sources correctly", () => {
-    const result: FilterPreviewResult = {
-      sources: [
-        {
-          artistName: "Artist A",
-          sourcePath: "/music/A",
-          likedTracks: [],
-          filteredCount: 3,
-          summary: { willCopy: 8, willSkip: 1, totalBytes: 40_000 },
-        },
-        {
-          artistName: "Artist B",
-          sourcePath: "/music/B",
-          likedTracks: [],
-          filteredCount: 0,
-          summary: { willCopy: 0, willSkip: 5, totalBytes: 0 },
-        },
-      ],
-      totals: { copies: 8, skips: 6, filtered: 3, bytes: 40_000 },
-    };
-
-    const output = formatFilterPreviewTable(result);
-
-    expect(output).toBeTruthy();
   });
 });
 
@@ -588,26 +492,6 @@ describe("non-TTY deterministic behavior", () => {
     const output2 = formatAlbumPreviewTable(result);
 
     // Rendered output should be identical between calls
-    expect(output1).toBe(output2);
-  });
-
-  it("should produce consistent filter preview output across renders", () => {
-    const result: FilterPreviewResult = {
-      sources: [
-        {
-          artistName: "Deterministic Artist",
-          sourcePath: "/music/Deterministic",
-          likedTracks: [],
-          filteredCount: 3,
-          summary: { willCopy: 7, willSkip: 0, totalBytes: 35_000 },
-        },
-      ],
-      totals: { copies: 7, skips: 0, filtered: 3, bytes: 35_000 },
-    };
-
-    const output1 = formatFilterPreviewTable(result);
-    const output2 = formatFilterPreviewTable(result);
-
     expect(output1).toBe(output2);
   });
 

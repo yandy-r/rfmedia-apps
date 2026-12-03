@@ -9,7 +9,7 @@
  */
 
 import { Table } from "console-table-printer";
-import type { PreviewResult, FilterPreviewResult, AlbumPreview } from "../types/preview.js";
+import type { PreviewResult, AlbumPreview } from "../types/preview.js";
 import { formatBytes } from "./preview.js";
 import { truncateToWidth, displayWidth } from "./terminal-table.js";
 
@@ -138,41 +138,6 @@ export function formatAlbumModePreviewTable(
         total: totalFiles,
       },
       { color: "green" },
-    );
-  }
-
-  return table.render();
-}
-
-/**
- * Formats filter mode preview as a table.
- *
- * @param result - Filter preview result to format
- * @returns Formatted table as string
- */
-export function formatFilterPreviewTable(result: FilterPreviewResult): string {
-  const table = new Table({
-    columns: [
-      { name: "source", title: "Source", alignment: "left" },
-      { name: "copy", title: "Copy", alignment: "right" },
-      { name: "skip", title: "Skip", alignment: "right" },
-      { name: "filtered", title: "Filtered", alignment: "right" },
-      { name: "size", title: "Size", alignment: "right" },
-    ],
-  });
-
-  for (const source of result.sources) {
-    const rowColor = source.summary.willCopy > 0 ? "green" : "white_bold";
-
-    table.addRow(
-      {
-        source: truncateAlbumName(source.artistName, 40),
-        copy: source.summary.willCopy || "-",
-        skip: source.summary.willSkip || "-",
-        filtered: source.filteredCount || "-",
-        size: source.summary.totalBytes > 0 ? formatBytes(source.summary.totalBytes) : "-",
-      },
-      { color: rowColor },
     );
   }
 
