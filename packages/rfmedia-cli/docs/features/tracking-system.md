@@ -247,7 +247,7 @@ flowchart TD
 
     subgraph Filter["Filter Pending Work"]
         F1["For each album in source"]
-        F2["getCompletedSuffixesForAlbum(db, operationId, sourcePath, albumName)"]
+        F2["completedAlbumCopies.get(albumName) ?? new Set()"]
         F3["getPendingSuffixes(completedSuffixes, range)"]
         F4["Generate suffixes from range.start to range.end"]
         F5["Filter out suffixes in completedSuffixes set"]

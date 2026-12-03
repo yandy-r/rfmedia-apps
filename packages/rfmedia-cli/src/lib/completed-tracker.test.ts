@@ -30,10 +30,39 @@ import {
   getCompletedSources,
   getFailedSources,
   recordCompletedAlbumCopy as dbRecordCompletedAlbumCopy,
-  getCompletedSuffixesForAlbum,
 } from "./db.js";
 import type { CopyRange, CopyOptions } from "../types/index.js";
+import type { DbConnection } from "../types/db.js";
 import type { TrackingConfig } from "../types/tracking.js";
+
+/**
+ * Reads completed suffixes for one album straight from completed_album_copies.
+ *
+ * ratingKey undefined returns every suffix; null or a string matches rating_key exactly.
+ */
+function getCompletedSuffixesForAlbum(
+  db: DbConnection,
+  operationId: number,
+  sourcePath: string,
+  albumName: string,
+  ratingKey?: string | null,
+): Set<string> {
+  const rows =
+    ratingKey === undefined
+      ? (db
+          .prepare(
+            `SELECT suffix FROM completed_album_copies
+             WHERE operation_id = ? AND source_path = ? AND album_name = ?`,
+          )
+          .all(operationId, sourcePath, albumName) as { suffix: string }[])
+      : (db
+          .prepare(
+            `SELECT suffix FROM completed_album_copies
+             WHERE operation_id = ? AND source_path = ? AND album_name = ? AND rating_key IS ?`,
+          )
+          .all(operationId, sourcePath, albumName, ratingKey) as { suffix: string }[]);
+  return new Set(rows.map((r) => r.suffix));
+}
 
 describe("getPendingSuffixes", () => {
   it("should return all suffixes when none are completed", () => {
