@@ -295,7 +295,7 @@ exactly.
 
 - Use markdownlint guidelines for all markdown files
 - All markdown headings should be surrounded by a newline
-- Run `npm run format` before committing
+- Run `npm run format` before committing (`npm run format:check` verifies without writing)
 - Prefer editing existing files over creating new ones
 - Keep functions small and focused on single responsibility
 

@@ -4,7 +4,7 @@
 # `lefthook install` to wire .git/hooks). See docs/lefthook-usage.md for details.
 #
 # Bypass a hook once:   git commit --no-verify / git push --no-verify
-# Skip in CI:           lefthook checks CI=true automatically; no config needed.
+# Disable all hooks:    LEFTHOOK=0 git commit ...  (CI never runs `lefthook install`, so hooks don't fire there)
 
 pre-commit:
   parallel: true
