@@ -23,12 +23,14 @@ safe to re-run.
 
 | Stage        | Purpose                                                             | When it fires            |
 | ------------ | ------------------------------------------------------------------- | ------------------------ |
-| `pre-commit` | Lint + format staged files (stack-specific)                         | Before each `git commit` |
+| `pre-commit` | Prettier-format staged files; run `scripts/secrets-policy-check.sh` | Before each `git commit` |
 | `pre-push`   | Run the test suite (`npm run test:run`)                             | Before each `git push`   |
 | `commit-msg` | Validate commit message against Conventional Commits via commitlint | On each `git commit`     |
 
-Pre-commit commands receive `{staged_files}` from lefthook so they only touch files in the git index
-— fast, focused feedback. Files auto-fixed by the linter are re-staged via `stage_fixed: true`.
+The `prettier` pre-commit command receives `{staged_files}` (filtered by its `glob`) so it only
+touches files in the git index, and re-stages the files it rewrites via `stage_fixed: true`. The
+`secrets-policy` command scans the repository regardless of which files are staged. To format the
+whole tree manually, run `npm run format`; `npm run format:check` verifies without writing.
 
 ---
 
@@ -36,8 +38,10 @@ Pre-commit commands receive `{staged_files}` from lefthook so they only touch fi
 
 - **One commit**: `git commit --no-verify`
 - **One push**: `git push --no-verify`
-- **In CI**: lefthook checks the `CI=true` env var and skips hooks automatically. No special config
-  is needed for GitHub Actions or similar platforms.
+- **All hooks, one command**: `LEFTHOOK=0 git commit ...`
+- **In CI**: hooks are only wired by `lefthook install` (run by `./scripts/install-lefthook.sh`),
+  which CI never runs, so they do not fire there. CI enforces the secrets policy and tests through
+  its own workflows.
 
 ---
 
