@@ -2,6 +2,14 @@
 # Contract test for scripts/secrets-policy-check.sh against throwaway git repositories.
 # shellcheck disable=SC2016 # fixtures write literal ${{ }} workflow expressions
 set -euo pipefail
+
+# Git hooks export GIT_DIR, GIT_INDEX_FILE and related variables, and they override
+# `git -C`. Drop every repository-local git variable so the fixtures (and the check
+# under test) only ever touch the throwaway repositories below (YAN-3050).
+local_git_vars=$(git rev-parse --local-env-vars)
+read -r -d '' -a local_git_vars <<<"$local_git_vars" || true
+unset "${local_git_vars[@]}"
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 check="$root/scripts/secrets-policy-check.sh"
 tmp="$(mktemp -d)"
@@ -88,5 +96,25 @@ dir=$(fixture ghsecret)
 printf '          X: ${{ secrets.CF_TOKEN }}\n' >>"$dir/.github/workflows/ci.yml"
 commit "$dir"
 expect_fail "$dir" "non-1Password GitHub secret" "other than OP_SERVICE_ACCOUNT_TOKEN"
+
+# Regression (YAN-3050): rerun this test as a git hook would, with GIT_DIR and
+# GIT_INDEX_FILE pointing at a sentinel repository, and require the sentinel to be
+# left untouched.
+if [[ -z ${SECRETS_POLICY_TEST_NESTED:-} ]]; then
+  sentinel="$tmp/sentinel"
+  mkdir -p "$sentinel"
+  git -C "$sentinel" init -q
+  echo "sentinel" >"$sentinel/keep.txt"
+  commit "$sentinel"
+  head_before=$(git -C "$sentinel" rev-parse HEAD)
+  out=$(cd "$sentinel" &&
+    GIT_DIR="$sentinel/.git" GIT_WORK_TREE="$sentinel" GIT_INDEX_FILE="$sentinel/.git/index" \
+      SECRETS_POLICY_TEST_NESTED=1 bash "$root/scripts/secrets-policy-check-test.sh" 2>&1) ||
+    fail "test under an inherited hook git env: $out"
+  [[ $(git -C "$sentinel" rev-parse HEAD) == "$head_before" ]] ||
+    fail "inherited GIT_DIR: the test committed into the invoking repository"
+  [[ -z $(git -C "$sentinel" status --porcelain) ]] ||
+    fail "inherited GIT_DIR: the test changed the invoking repository's files or index"
+fi
 
 echo "PASS secrets policy contract"
