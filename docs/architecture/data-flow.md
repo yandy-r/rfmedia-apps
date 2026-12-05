@@ -452,16 +452,16 @@ flowchart TB
     SLEEP --> EXEC_CMD
 ```
 
-### Service Sidecar Expansion (optional CLI feature)
+### Service Sidecar Expansion
 
 When `sidecars.enabled: true` and mappings are defined, `expandServicesWithSidecars()` includes
-paired sidecars. **This repo disables sidecars** (`sidecars.enabled: false`, empty mapping), so
-targeting `plex` returns `[plex]` only.
+paired sidecars. This repo enables sidecars with one mapping (`traefik: traefik-ts`), so targeting
+`traefik` returns `[traefik, traefik-ts]`, while targeting `plex` returns `[plex]` (no mapping).
 
 ```mermaid
 flowchart LR
     subgraph Input["User Input"]
-        SERVICE["-s plex"]
+        SERVICE["-s traefik"]
     end
 
     subgraph Expansion["expandServicesWithSidecars()"]
@@ -471,16 +471,19 @@ flowchart LR
     end
 
     subgraph Output["Expanded Services"]
-        RESULT["[plex]"]
+        RESULT["[traefik, traefik-ts]"]
     end
 
     SERVICE --> CHECK
-    CHECK -->|disabled| PASS
-    PASS --> RESULT
+    CHECK -->|enabled| LOOKUP
+    CHECK -->|disabled or --no-sidecars| PASS
+    LOOKUP --> RESULT
 ```
 
-Tailnet ingress uses Docktail labels on `plex`, `jellyfin`, and `immich-server` — not sidecar
-`network_mode` sharing.
+Traefik shares the `traefik-ts` network namespace (`network_mode: service:traefik-ts`), which is why
+the pair is recreated together while expansion is enabled (`--no-sidecars` skips it). Other
+tailnet-facing services (`plex`, `plex-music`, `jellyfin`, `immich-server`, `forgejo`, `tokenhop`,
+`headroom`) use tsdproxy hosts, not sidecars.
 
 ## Configuration Loading Flow
 

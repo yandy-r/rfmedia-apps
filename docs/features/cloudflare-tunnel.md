@@ -40,7 +40,8 @@ Every tunnel hostname targets `https://traefik:443`. `origin_server_name` is its
 `http2_origin` is enabled. Never point tunnel ingress at an application container directly.
 Traefik remains owner of TLS, routing, and Authentik middleware.
 
-Internal and tailnet clients continue using Tailscale split-DNS and Docktail-advertised services.
+Internal and tailnet clients continue using Tailscale split-DNS, the `traefik-ts` node, and tsdproxy
+hosts.
 Public DNS CNAME records affect clients not using that split-DNS configuration.
 
 `PLEX_ADVERTISE_URL` already advertises `https://plex.${DOMAIN2}:443`, so Plex needs no

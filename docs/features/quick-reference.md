@@ -314,16 +314,19 @@ docker compose --profile all config --quiet  # Validate
 ## Sidecar Linking
 
 Sidecar linking is a CLI feature (`sidecars.enabled: true`) that auto-expands service targets to
-include mapped sidecar pairs. This repo ships with `sidecars.enabled: false` — tailnet exposure
-is handled by Docktail labels on the `apps` network. See
-[Sidecar Linking](../features/sidecar-linking.md) for how to enable it in custom forks.
+include mapped sidecar pairs. This repo enables it with one mapping, `traefik: traefik-ts`
+(Traefik runs in the sidecar's network namespace). Other services have no sidecar. See
+[Sidecar Linking](../features/sidecar-linking.md).
 
 ```bash
-# Disable sidecar linking explicitly (already off in this repo)
-rfapps deploy -s plex --no-sidecars --yes
+# Rebuild Traefik together with its traefik-ts sidecar (force-recreate auto-enabled)
+rfapps rebuild -s traefik --yes
+
+# Disable sidecar linking for one command
+rfapps deploy -s traefik --no-sidecars --yes
 
 # Preview services that would be selected
-rfapps deploy -s plex --dry-run
+rfapps deploy -s traefik --dry-run
 ```
 
 ## Plan/Apply Workflow
@@ -486,7 +489,7 @@ PUID=1000                         # User ID
 PGID=1000                         # Group ID
 DOMAIN=example.com                # Primary domain
 DOMAIN2=media.example.com         # Media domain
-TS_AUTHKEY=tskey-auth-xxx         # Tailscale auth key (legacy; not required for Docktail-only)
+TS_AUTHKEY=tskey-auth-xxx         # Tailscale auth key for the traefik-ts sidecar
 ```
 
 **rfapps Override Variables:**

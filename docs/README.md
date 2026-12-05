@@ -36,7 +36,7 @@ deployments with a focus on security and ease of management.
   templates
 - [Compose Profiles](features/compose-profiles.md) - Docker Compose profile organization
 - [Tailscale Integration](features/tailscale-integration.md) - Secure remote access via Docktail and tsdproxy-rfapps
-- [Sidecar Linking](features/sidecar-linking.md) - Optional CLI sidecar expansion (disabled in this repo)
+- [Sidecar Linking](features/sidecar-linking.md) - CLI sidecar expansion (pairs `traefik` with `traefik-ts`)
 
 **Application Features:**
 
@@ -246,7 +246,7 @@ appropriate permissions (`chmod 600 .env`).
 | `DATA_DIR`        | Media files location                       |
 | `DOMAIN`          | Primary domain for infrastructure services |
 | `DOMAIN2`         | Secondary domain for media services        |
-| `TS_AUTHKEY`      | Tailscale authentication key               |
+| `TS_AUTHKEY`      | `traefik-ts` sidecar auth key              |
 | `TS_DOMAIN`       | Tailscale MagicDNS domain                  |
 
 See [Environment Variables Reference](reference/environment-variables.md) for the complete list of
@@ -531,19 +531,20 @@ See [Authentik Integration](features/authentik-integration.md) for detailed conf
 ### Tailscale Integration
 
 Most services use standard Docker bridge networking via the `apps` network. Tailnet ingress uses
-**Docktail** for Tailscale Services and **tsdproxy-rfapps** for shareable hosts:
+the **`traefik-ts`** Tailscale sidecar for Traefik and **tsdproxy-rfapps** for shareable hosts:
 
-| Compose service | Tailnet exposure    | Purpose                   |
-| --------------- | ------------------- | ------------------------- |
-| `traefik`       | Docktail `traefik`  | Reverse proxy entry point |
-| `plex`          | Docktail `plex`     | Direct Plex streaming     |
-| `jellyfin`      | Docktail `jellyfin` | Direct Jellyfin streaming |
-| `immich-server` | Docktail `images`   | Direct Immich access      |
-| `uptime-kuma`   | Docktail `uptime`   | Monitoring dashboard      |
-| `forgejo`       | tsdproxy host `git` | Git hosting (HTTPS + SSH) |
+| Compose service | Tailnet exposure                    | Purpose                   |
+| --------------- | ----------------------------------- | ------------------------- |
+| `traefik`       | `traefik-ts` sidecar node `traefik` | Reverse proxy entry point |
+| `plex`          | tsdproxy host `plex`                | Direct Plex streaming     |
+| `plex-music`    | tsdproxy host `plex-music`          | Direct music Plex         |
+| `jellyfin`      | tsdproxy host `jellyfin`            | Direct Jellyfin streaming |
+| `immich-server` | tsdproxy host `images`              | Direct Immich access      |
+| `forgejo`       | tsdproxy host `git`                 | Git hosting (HTTPS + SSH) |
 
-Docktail labels define Tailscale Service exposure; Forgejo uses tsdproxy host labels instead so the
-`git` machine can be shared across tailnets. There are no `*-ts` sidecar containers.
+Traefik runs with `network_mode: service:traefik-ts`, and `rfapps` links the pair through
+`sidecars.mapping`. `traefik-ts` is the only Tailscale sidecar container. Docktail is deployed, but
+no service carries Docktail labels today.
 
 See [Tailscale Integration](features/tailscale-integration.md) for complete architecture details.
 

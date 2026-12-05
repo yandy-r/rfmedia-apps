@@ -333,9 +333,10 @@ and a plan-wide `summary`.
 - **`depends_on` conditions are flattened.** The condition value is dropped when dependencies are
   extracted, so `service_healthy` (a hard readiness gate) and `service_started` (a soft ordering
   hint) are weighted identically.
-- **Sidecar mapping is not applied.** Impact is computed with an empty sidecar mapping, matching this
-  deployment (`sidecars.enabled: false`). With sidecar linking enabled, impact would omit
-  sidecar-propagated edges that `rfapps deploy` honors.
+- **Sidecar mapping is not applied.** Impact is computed with an empty sidecar mapping. This
+  deployment enables sidecar linking (`traefik: traefik-ts`), so impact omits sidecar-propagated
+  edges that `rfapps deploy` honors; for example, a `traefik-ts` change does not list `traefik`
+  through the mapping. (The Compose `depends_on: traefik-ts` edge is still counted.)
 - **Stopped containers are reported as `create`.** `docker compose ps --status running` cannot
   distinguish `exited`, `paused`, or `restarting` from nonexistent, so a crash-looping container
   yields a `create` change type. This is mitigated by wording only: "no running container found (a

@@ -28,7 +28,7 @@ CF_API_EMAIL=your-email@example.com   # Cloudflare account email
 CF_DNS_API_TOKEN=your-cloudflare-token # DNS API token with edit permissions
 
 # Tailscale configuration
-TS_AUTHKEY=tskey-auth-xxxxx           # Tailscale authentication key
+TS_AUTHKEY=tskey-auth-xxxxx           # Auth key for the traefik-ts sidecar
 TS_DOMAIN=your-tailnet.ts.net         # Tailscale MagicDNS domain
 
 # Optional
@@ -38,24 +38,28 @@ HOMEAUTO_SERVER=192.168.1.100         # Home automation server IP (if applicable
 
 ## Architecture Overview
 
-Traefik serves as the central reverse proxy on the Docker `apps` network. Tailnet clients reach it
-through **Docktail**; public tunnel traffic reaches it through **cloudflared**.
+Traefik serves as the central reverse proxy. It runs inside the **`traefik-ts`** Tailscale
+sidecar's network namespace (`network_mode: service:traefik-ts`), so tailnet clients reach it at the
+`traefik` tailnet node and containers on the `apps` network reach it as `traefik` (a network alias on
+the sidecar). Public tunnel traffic reaches it through **cloudflared** at `https://traefik:443`.
 
 ```mermaid
 flowchart TD
     subgraph Tailnet
         Client[External Client]
-        Docktail[Docktail]
     end
 
     subgraph Docker Network
-        Traefik[Traefik Reverse Proxy]
+        subgraph TSNS[traefik-ts network namespace]
+            Sidecar[traefik-ts Tailscale node]
+            Traefik[Traefik Reverse Proxy]
+        end
         Auth[Authentik Forward Auth]
         Services[Backend Services]
     end
 
-    Client -->|Tailscale Service| Docktail
-    Docktail -->|apps network| Traefik
+    Client -->|tailnet host traefik| Sidecar
+    Sidecar -->|shared namespace| Traefik
     Traefik -->|Forward Auth| Auth
     Auth -->|Auth Response| Traefik
     Traefik -->|Proxy Request| Services
@@ -63,8 +67,9 @@ flowchart TD
 
 ### Components
 
-1. **docktail** - Advertises Traefik (and selected services) as Tailscale Services on the tailnet
-2. **traefik** - Main reverse proxy on `apps`; handles routing and SSL termination
+1. **traefik-ts** - Tailscale sidecar; joins the tailnet as `traefik` and attaches to `apps` with
+   the alias `traefik`
+2. **traefik** - Main reverse proxy in the sidecar's namespace; handles routing and SSL termination
 3. **Authentik middlewares** - Forward authentication for protected services
 
 ## Initial Configuration
@@ -83,43 +88,43 @@ touch ${DOCKER_DIR}/traefik/acme/acme.json
 chmod 600 ${DOCKER_DIR}/traefik/acme/acme.json
 ```
 
-Ensure **Docktail** prerequisites are met for tailnet access (host Tailscale daemon, OAuth
-credentials). See [Tailscale Integration](../features/tailscale-integration.md).
+Set `TS_AUTHKEY` for the `traefik-ts` sidecar. Its node state lives in `${DOCKER_DIR}/traefik-ts`.
+See [Tailscale Integration](../features/tailscale-integration.md).
 
 ### Step 2: Verify Compose Configuration
 
-The Traefik service is defined in `compose.yml` on the `apps` network with Docktail labels for
-tailnet exposure:
+Traefik and its Tailscale sidecar are defined in `compose.yml` (abridged):
 
 ```yaml
-docktail:
-  <<: *service-base
-  container_name: docktail
-  hostname: docktail
+traefik-ts:
+  hostname: traefik-ts
+  container_name: traefik-ts
   networks:
-    apps: {}
+    apps:
+      aliases:
+        - traefik
+  devices:
+    - /dev/net/tun:/dev/net/tun
+  cap_add:
+    - net_admin
+  environment:
+    TS_AUTHKEY: ${TS_AUTHKEY}
+    TS_STATE_DIR: /var/lib/tailscale
+    TS_HOSTNAME: traefik
   volumes:
-    - /var/run/docker.sock:/var/run/docker.sock:ro
-    - /var/run/tailscale:/var/run/tailscale
-  image: ghcr.io/marvinvr/docktail:latest
+    - ${DOCKER_DIR}/traefik-ts:/var/lib/tailscale
+  image: tailscale/tailscale:latest
 
 traefik:
   <<: *service-base
   container_name: traefik
-  hostname: traefik
-  networks:
-    apps: {}
+  network_mode: service:traefik-ts
   logging: *logging-default
   labels:
     traefik.enable: true
     # ... Traefik routing labels ...
-    docktail.service.enable: true
-    docktail.service.name: traefik
-    docktail.service.port: 443
-    docktail.service.protocol: https
-    docktail.service.service-port: 443
-    docktail.service.service-protocol: https
-    docktail.service.network: apps
+  depends_on:
+    - traefik-ts
   environment:
     <<: *common-env
     CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
@@ -221,9 +226,11 @@ new-service:
 
 ### Service on the apps Network (Standard Pattern)
 
-All services in this repo use the `apps` network directly. For tailnet exposure, apply
-`docktail.service.*` labels instead of `network_mode: service:`. See
-[Tailscale Integration](../features/tailscale-integration.md) for the Docktail label pattern.
+New services use the `apps` network directly; Traefik reaches them there by hostname. Traefik
+itself is the only service that uses `network_mode: service:` (through `traefik-ts`). For direct
+tailnet exposure of a new service, prefer tsdproxy labels (`<<: *tsdproxy-rfapps`) or Docktail
+labels over adding another sidecar. See
+[Tailscale Integration](../features/tailscale-integration.md).
 
 ```yaml
 new-service:
@@ -387,14 +394,14 @@ http:
 ### Deploy Traefik
 
 ```bash
-# Deploy core ingress (Docktail + Traefik)
-rfapps deploy --services docktail,traefik --yes
+# Deploy core ingress (sidecar linking adds traefik-ts automatically)
+rfapps deploy -s traefik --yes
 
 # With secrets injection (1Password CLI)
 rfapps deploy -s traefik --use-op .env.local --yes
 
 # Or using Docker Compose directly
-docker compose up -d docktail traefik
+docker compose up -d traefik-ts traefik
 ```
 
 ### Verify Deployment
@@ -412,11 +419,11 @@ docker compose up -d docktail traefik
    docker compose ps | grep traefik
    ```
 
-2. **Verify Docktail and tailnet service:**
+2. **Verify the `traefik-ts` sidecar and tailnet node:**
 
    ```bash
-   docker compose logs docktail --tail 30
-   tailscale status --json | jq '.Self.CapMap'
+   rfapps status -s traefik-ts --health
+   docker exec traefik-ts tailscale status
    ```
 
 3. **Check Traefik logs:**
@@ -504,24 +511,24 @@ docker exec traefik ping -c 1 authentik-server
 **Diagnostic steps:**
 
 ```bash
-# Check Docktail reconciler logs
-docker compose logs docktail --tail 50
+# Check the traefik-ts sidecar and its tailnet node
+docker compose logs traefik-ts --tail 50
+docker exec traefik-ts tailscale status
 
-# Verify host Tailscale daemon and advertised services
-tailscale status
-tailscale serve status  # if applicable on host
-
-# Confirm Traefik is reachable on apps network
+# Confirm Traefik is listening inside the shared namespace
 docker exec traefik wget --no-verbose --tries=1 --spider https://localhost:443
 ```
 
 **Common causes:**
 
-1. **Host Tailscale not running** - Start or restart the host `tailscaled` service
-2. **OAuth credentials missing** - Verify `TAILSCALE_OAUTH_CLIENT_ID` and
-   `TAILSCALE_OAUTH_CLIENT_SECRET` in `.env`
-3. **ACL tag not approved** - Ensure host node can advertise the Docktail service tag
-4. **Missing Docktail labels** - Verify `docktail.service.*` labels on Traefik in `compose.yml`
+1. **Sidecar unhealthy or logged out** - Check `traefik-ts` health and logs; an expired or
+   missing `TS_AUTHKEY` with no saved state in `${DOCKER_DIR}/traefik-ts` cannot join the tailnet
+2. **Stale network namespace** - `traefik-ts` was recreated without `traefik`; run
+   `rfapps rebuild -s traefik --yes` to recreate the pair
+3. **ACL tags not approved** - Ensure the auth key may apply `tag:docker` and `tag:network`
+   (`TS_EXTRA_ARGS` in `compose.yml`)
+4. **Sidecar linking bypassed** - `--no-sidecars` or a plain `docker compose up -d traefik-ts`
+   skips the pair; recreate both containers
 
 ### Debug Mode
 

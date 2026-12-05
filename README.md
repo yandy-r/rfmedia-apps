@@ -194,7 +194,7 @@ npm run rfapps -- rebuild -g media-stack --yes
 | `PUID` / `PGID`   | User/Group IDs for file permissions        |
 | `DOMAIN`          | Primary domain for infrastructure services |
 | `DOMAIN2`         | Secondary domain for media services        |
-| `TS_AUTHKEY`      | Tailscale authentication key               |
+| `TS_AUTHKEY`      | `traefik-ts` sidecar auth key              |
 
 ### 1Password Integration
 
@@ -210,7 +210,9 @@ Services with database backends and tailnet labels:
 
 - `authentik-server` depends on `authentik-db` (PostgreSQL), `authentik-redis`
 - `immich-server` depends on `immich-postgres`, `immich-redis`
-- `docktail` advertises `traefik` on the tailnet; Traefik routes on the `apps` network
+- `traefik` runs in the `traefik-ts` Tailscale sidecar's network namespace
+  (`network_mode: service:traefik-ts`); the sidecar puts Traefik on the tailnet and on the `apps`
+  network (alias `traefik`)
 
 ## SSL Certificates
 
@@ -244,7 +246,7 @@ Detailed documentation is available in the `docs/` directory:
 - [tokenhop Setup](docs/services/tokenhop-setup.md) - AI gateway with native authentication and
   Traefik HTTPS routing
 - [Tailscale Integration](docs/features/tailscale-integration.md) - Secure remote access
-- [Sidecar Linking](docs/features/sidecar-linking.md) - Optional CLI sidecar expansion (disabled in this repo)
+- [Sidecar Linking](docs/features/sidecar-linking.md) - CLI sidecar expansion (pairs `traefik` with `traefik-ts`)
 - [Managed Image Update Command](packages/rfapps-cli/README.md#update) - Preview, review, apply,
   verify, and exact-image recovery
 - [Plan/Apply Workflow](docs/features/plan-apply-workflow.md) - Ordinary deployment plans and managed

@@ -80,7 +80,8 @@ The following probes are explicitly immutable in this rollout and must not be ch
 
 | Service             | Previous probe class | Target probe class | Exempt | Policy notes                                                   |
 | ------------------- | -------------------- | ------------------ | ------ | -------------------------------------------------------------- |
-| `traefik`           | root-fallback        | root-fallback      | no     | Dashboard root probe on `apps` network.                        |
+| `traefik-ts`        | sidecar-native       | sidecar-native     | no     | `tailscale status --json`; Traefik shares its namespace.       |
+| `traefik`           | root-fallback        | root-fallback      | no     | Dashboard root probe via the `traefik-ts` network namespace.   |
 | `docktail`          | no-check             | process-command    | no     | Reconciler daemon; verify via logs and tailnet service status. |
 | `authentik-server`  | dedicated-http       | dedicated-http     | yes    | Immutable exemption.                                           |
 | `authentik-worker`  | no-check             | process-command    | no     | Worker daemon process check.                                   |
