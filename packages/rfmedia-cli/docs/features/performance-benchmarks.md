@@ -31,7 +31,7 @@ relative speed within each group.
 | `copy.bench.ts`     | `executeAlbumCopy()` full album-mode copy                       | regular copy, hardlink, dry-run preview                                  |
 | `verify.bench.ts`   | `executeAlbumVerify()` against one inventory-backed destination | quick metadata, default stored fingerprint, deep fingerprint + bytes     |
 | `clean.bench.ts`    | clean scan phase                                                | `findEmptyAlbums` (default/unlimited depth), `findEmptyArtists` cascade  |
-| `tracking.bench.ts` | tracking backends: database vs legacy files                     | `recordCompleted()` write throughput, `loadTrackingState()` read latency |
+| `tracking.bench.ts` | SQLite completion tracking                                      | `recordCompleted()` write throughput, `loadTrackingState()` read latency |
 
 One benchmark iteration covers the whole fixture at that scale, so **files/sec = hz × scale** for
 the copy and verify groups.
@@ -65,11 +65,9 @@ Fixtures are real temp-directory trees (no mocks): an artist folder with albums 
 benchmarks run with `force: true` so every iteration performs identical overwrite work instead of
 skipping already-complete copies.
 
-### Database vs legacy tracking
+### SQLite tracking
 
-`tracking.bench.ts` compares the SQLite-backed tracking database (better-sqlite3, `operations` +
-`completed_sources` tables) against the legacy `.completed.*.txt` sidecar files at each scale, in
-both directions:
+`tracking.bench.ts` measures SQLite completion reads and writes at each scale.
 
 - **write**: `recordCompleted()` for N sources per iteration
 - **read**: `loadTrackingState()` over a pre-populated state of N entries

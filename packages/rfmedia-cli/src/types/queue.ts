@@ -41,10 +41,8 @@ export interface SerializableCopyOptions {
   paths?: string;
   /** Show visual progress bar with ETA (undefined = auto-detect based on TTY) */
   progress?: boolean;
-  /** Track completed sources in sidecar file for resume support */
+  /** Track completed sources in SQLite for resume support */
   trackCompleted?: boolean;
-  /** Custom path for the completed tracking file */
-  completedFile?: string;
   /** Clear existing tracking and restart fresh */
   resetCompleted?: boolean;
   /** Plex scan override: true=force scan, false=disable scan, undefined=use config */
@@ -59,8 +57,6 @@ export interface SerializableCopyOptions {
   plexPerSource?: boolean;
   /** Custom path to SQLite tracking database */
   trackingDatabase?: string;
-  /** Use legacy file-based tracking instead of database */
-  useLegacyTracking?: boolean;
   /** Disk space behavior: true=abort, false=skip check, undefined=warn only */
   requireDiskSpace?: boolean;
   /** Range explicitly provided via CLI --range option */
@@ -118,8 +114,6 @@ export interface SerializableDeleteOptions {
   keepTracking: boolean;
   /** Custom path to SQLite tracking database */
   trackingDatabase?: string;
-  /** Use legacy file-based tracking instead of database */
-  useLegacyTracking?: boolean;
   /** Range explicitly provided via CLI --range option */
   cliRange?: CopyRange;
   /** Default range from config file (lowest priority) */

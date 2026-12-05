@@ -72,7 +72,6 @@ export type {
   TrackingOptionsHash,
   TrackingConfig,
   TrackingState,
-  TrackingMetadata,
   TrackingStats,
   TimingStats,
 } from "./tracking.js";
@@ -85,9 +84,6 @@ export type {
   SyncOptions,
   SyncResult,
   SyncFailedOperation,
-  InventoryRecord,
-  InventorySourceRecord,
-  InventoryFileRecord,
   LoadedInventory,
   InventoryOptionsHash,
 } from "./inventory.js";

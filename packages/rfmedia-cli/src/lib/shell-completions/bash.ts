@@ -16,7 +16,7 @@ _rf_media_completions() {
   local cur prev words cword
   _init_completion || return
 
-  local commands="copy clean delete filter history init lidarr link-videos migrate migrate-tracking playlist plex plugin queue reconcile stats sync undo verify watch completion mcp"
+  local commands="copy clean delete filter history init lidarr link-videos playlist plex plugin queue reconcile stats sync undo verify watch completion mcp"
   local global_opts="--debug --json --output --use-op --help --version"
 
   # Output format choices
@@ -26,8 +26,8 @@ _rf_media_completions() {
   local copy_opts="--range --count --album-only --hardlink --force --file --paths --min-stars --min-rating
     --output-folder --preserve-structure --album-mode --min-duration --max-duration
     --min-bitrate --codec --min-plays --workers --convert --progress --no-progress --verbose --verify --no-verify
-    --track-completed --no-track-completed --completed-file --reset-completed
-    --tracking-database --use-legacy-tracking --no-use-legacy-tracking
+    --track-completed --no-track-completed --reset-completed
+    --tracking-database
     --plex-scan --no-plex-scan --plex-url --plex-token --plex-library --plex-per-source
     --require-space --no-require-space --filter --source-idx --source-name --artist --group --interactive
     --conflict-strategy --plan --plan-output --apply --yes --force-stale"
@@ -36,7 +36,7 @@ _rf_media_completions() {
   local delete_opts="--range --count --album-only --file --paths --min-stars --min-rating
     --output-folder --album-mode --min-duration --max-duration --min-bitrate --codec
     --min-plays --workers --convert --progress --no-progress --tracking-database
-    --use-legacy-tracking --no-use-legacy-tracking --trash --keep-tracking
+    --trash --keep-tracking
     --filter --source-idx --source-name --artist --group --plex-scan --no-plex-scan --plex-url
     --plex-token --plex-library --plex-per-source --yes --interactive"
 
@@ -63,7 +63,7 @@ _rf_media_completions() {
     --album-mode --reset-inventory --delete-downgraded --no-delete-downgraded --force
     --hardlink --convert --workers --progress --no-progress --plex-scan --no-plex-scan
     --plex-url --plex-token --plex-library --plex-per-source --file --paths --require-space --no-require-space
-    --tracking-database --use-legacy-tracking --no-use-legacy-tracking --source-idx --source-name --artist --group"
+    --tracking-database --source-idx --source-name --artist --group"
 
   # Watch command options
   local watch_opts="--mode --range --album-only --min-stars --min-rating --output-folder
@@ -76,7 +76,6 @@ _rf_media_completions() {
   local undo_opts="--last --session --list --force"
 
   # Migrate command options
-  local migrate_opts="--delete-old --force --tracking-only --history-only --history-path"
 
   # Stats command options
   local stats_opts="--tracking-database"
@@ -230,7 +229,7 @@ _rf_media_completions() {
 			((i++))
 		fi
 		;;
-      copy|clean|delete|filter|history|init|lidarr|link-videos|migrate|migrate-tracking|playlist|plex|plugin|queue|stats|sync|undo|verify|watch|completion|mcp)
+      copy|clean|delete|filter|history|init|lidarr|link-videos|playlist|plex|plugin|queue|stats|sync|undo|verify|watch|completion|mcp)
         cmd="\${words[i]}"
         ;;
       reconcile)
@@ -440,7 +439,7 @@ _rf_media_completions() {
         return
       fi
       ;;
-    --file|--completed-file|--path|--protect|--plan-file|--out|--tracking-database|--history-path|--paths|--from-folder|--plan-output|--apply)
+    --file|--path|--protect|--plan-file|--out|--tracking-database|--paths|--from-folder|--plan-output|--apply)
       if [[ "\$prev" == "--paths" ]]; then
         _filedir '@(yaml|yml)'
       else
@@ -615,9 +614,6 @@ _rf_media_completions() {
         ;;
       undo)
         COMPREPLY=(\$(compgen -W "\$undo_opts \$global_opts" -- "\$cur"))
-        ;;
-      migrate|migrate-tracking)
-        COMPREPLY=(\$(compgen -W "\$migrate_opts \$global_opts" -- "\$cur"))
         ;;
       stats)
         COMPREPLY=(\$(compgen -W "\$stats_opts \$global_opts" -- "\$cur"))

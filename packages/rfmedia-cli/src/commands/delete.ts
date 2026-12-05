@@ -157,7 +157,6 @@ interface RawDeleteOptions {
   convert?: string;
   progress?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   trash?: boolean;
   keepTracking?: boolean;
   // Metadata filtering options (filter mode)
@@ -273,7 +272,7 @@ function buildDeleteOptions(
         throw new OptionConflictError(
           "--filter",
           "--min-stars/--min-rating",
-          "Smart filters override all legacy rating options",
+          "Smart filters override all rating threshold options",
         );
       }
 
@@ -369,7 +368,6 @@ function buildDeleteOptions(
     file: rawOptions.file,
     progress: rawOptions.progress ?? copyConfig.progress,
     trackingDatabase: rawOptions.trackingDatabase,
-    useLegacyTracking: rawOptions.useLegacyTracking,
     useTrash: rawOptions.trash ?? false,
     keepTracking: rawOptions.keepTracking ?? false,
     cliRange,
@@ -472,8 +470,6 @@ export const deleteCommand = new Command("delete")
   .addOption(new Option("--no-progress", "Disable progress bar"))
   // Tracking options
   .addOption(new Option("--tracking-database <path>", "Path to SQLite tracking database"))
-  .addOption(new Option("--use-legacy-tracking", "Use legacy file-based tracking"))
-  .addOption(new Option("--no-use-legacy-tracking", "Use database-backed tracking"))
   // Delete-specific options
   .addOption(new Option("--trash", "Move to trash instead of permanent delete"))
   .addOption(

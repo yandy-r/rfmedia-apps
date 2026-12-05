@@ -20,7 +20,6 @@ This unified approach consolidates what was previously scattered across multiple
 - **Resume interrupted operations** - Pick up where processing left off
 - **Range expansion support** - Expand ranges without reprocessing completed suffixes
 - **Rating-aware tracking** - Different rating filters are tracked independently
-- **Dual-mode routing** - Supports both SQLite database and legacy file-based tracking
 - **Unified storage** - Single database file contains both tracking state and undo/history data
 
 ## Granular Range Expansion
@@ -186,8 +185,8 @@ flowchart TD
 
     %% Main flow
     Start --> CheckDb
-    CheckDb -->|No - Legacy Mode| S1
-    CheckDb -->|Yes - Database Mode| G1
+    CheckDb -->|No| Untracked[Process sources without tracking]
+    CheckDb -->|Yes| G1
 
     %% Source-level flow
     S1 --> S2
@@ -326,13 +325,13 @@ flowchart LR
 
 ### Key Files
 
-| File                           | Purpose                                                        |
-| ------------------------------ | -------------------------------------------------------------- |
-| `src/lib/completed-tracker.ts` | Core tracking logic, routing between database and legacy modes |
-| `src/lib/db.ts`                | Database CRUD operations for tracking tables                   |
-| `src/lib/schema.sql`           | SQLite schema including `completed_album_copies` table         |
-| `src/actions/copy-album.ts`    | Album copy action with granular tracking integration           |
-| `src/types/tracking.ts`        | TypeScript type definitions for tracking                       |
+| File                           | Purpose                                                |
+| ------------------------------ | ------------------------------------------------------ |
+| `src/lib/completed-tracker.ts` | SQLite completion tracking                             |
+| `src/lib/db.ts`                | Database CRUD operations for tracking tables           |
+| `src/lib/schema.sql`           | SQLite schema including `completed_album_copies` table |
+| `src/actions/copy-album.ts`    | Album copy action with granular tracking integration   |
+| `src/types/tracking.ts`        | TypeScript type definitions for tracking               |
 
 ### Key Functions
 
@@ -435,23 +434,10 @@ rfmedia copy /music/Artist /dest --min-stars=3 --range=001-005
 ```json
 {
   "tracking": {
-    "useLegacy": false,
     "database": "~/.rfmedia/tracking.db"
   }
 }
 ```
-
-### Use Legacy File-Based Tracking
-
-```json
-{
-  "tracking": {
-    "useLegacy": true
-  }
-}
-```
-
-Note: Granular album copy tracking is only available with database tracking. Legacy mode tracks at the source level only.
 
 ### Undo/History Configuration
 
@@ -489,4 +475,4 @@ See `src/lib/schema.sql` for the full schema definition.
 
 - [Centralized Tracking Database](centralized-tracking-db.doc.md) - Overview of the SQLite tracking system
 - [Undo/History System](undo-history-system.md) - Undo command and history recording
-- [CLAUDE.md](../../CLAUDE.md) - Tracking System Architecture section with dual-mode routing diagram
+- [CLAUDE.md](../../CLAUDE.md) - SQLite tracking architecture

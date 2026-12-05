@@ -40,8 +40,7 @@ const mocks = vi.hoisted(() => ({
   executeFilterCopyWithFileInput: vi.fn(),
   confirm: vi.fn(),
   requireFfmpeg: vi.fn(),
-  readRating: vi.fn(),
-  readRatingAndFormat: vi.fn(),
+  readExtendedMetadata: vi.fn(),
   logInfo: vi.fn(),
   logWarn: vi.fn(),
 }));
@@ -64,14 +63,10 @@ vi.mock("../lib/convert.js", async (importOriginal) => {
   return { ...original, requireFfmpeg: mocks.requireFfmpeg };
 });
 
-// Ratings are mocked for the fidelity test, which runs the REAL copy-filter.
-vi.mock("../lib/ratings.js", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../lib/ratings.js")>();
-  return {
-    ...original,
-    readRating: mocks.readRating,
-    readRatingAndFormat: mocks.readRatingAndFormat,
-  };
+// Synthetic metadata for the fidelity test, which runs the real copy action.
+vi.mock("../lib/metadata.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../lib/metadata.js")>();
+  return { ...original, readExtendedMetadata: mocks.readExtendedMetadata };
 });
 
 // Silence + observe human logging (stderr); everything else stays real.
@@ -222,8 +217,11 @@ describe("copy-plan actions", () => {
     mocks.executeFilterCopyWithFileInput.mockImplementation(async () => okResult());
     mocks.confirm.mockResolvedValue(true);
     mocks.requireFfmpeg.mockResolvedValue(undefined);
-    mocks.readRating.mockResolvedValue({ value: 1, source: "Vorbis" });
-    mocks.readRatingAndFormat.mockResolvedValue(null);
+    mocks.readExtendedMetadata.mockResolvedValue({
+      rating: { value: 1, source: "Vorbis" },
+      format: {},
+      common: {},
+    });
 
     tmpBase = await createTempTestDir("copy-plan-");
     planDir = join(tmpBase, "plans");
@@ -903,7 +901,6 @@ describe("copy-plan actions", () => {
       const actual = await vi.importActual<typeof import("./copy-filter.js")>("./copy-filter.js");
       await createTestFile(join(srcDir, "Album", "01.flac"), "alpha-audio");
       await createTestFile(join(srcDir, "Album", "02.flac"), "beta-audio-x");
-      mocks.readRating.mockResolvedValue({ value: 1, source: "Vorbis" });
 
       const options = filterOptions();
       mocks.executeFilterCopyWithFileInput.mockImplementation(

@@ -49,68 +49,55 @@ export const undoCommand = new Command("undo")
     // Lazy load action handler and dependencies
     const { executeUndo, listUndoableSessions } = await import("../actions/undo.js");
     const { logError, logSuccess } = await import("../lib/logger.js");
-    const { loadConfig } = await import("../lib/config.js");
-    const { shouldUseUndoLegacyMode, resolveUndoDatabasePath } = await import("../lib/config.js");
+    const { loadConfig, resolveUndoDatabasePath } = await import("../lib/config.js");
     const { initializeDatabase, closeDatabase } = await import("../lib/db.js");
 
     try {
-      // Initialize database for undo (if not using legacy mode)
       const config = await loadConfig();
-      const useLegacy = shouldUseUndoLegacyMode(config.config);
-      let db: Awaited<ReturnType<typeof initializeDatabase>> | undefined;
+      const db = await initializeDatabase(resolveUndoDatabasePath(config.config));
+      try {
+        if (options.list) {
+          // List mode - show available sessions
+          const sessions = await listUndoableSessions(db);
 
-      if (!useLegacy) {
-        const dbPath = resolveUndoDatabasePath(config.config);
-        db = await initializeDatabase(dbPath);
-      }
+          const format = globalOpts?.output ?? "text";
+          if (isMachineFormat(format)) {
+            const { formatOutput } = await import("../lib/formatters/index.js");
+            await formatOutput(format, {
+              success: true,
+              sessions: sessions.map((s) => ({
+                id: s.id,
+                command: s.header.command,
+                startedAt: s.header.startedAt,
+                operationCount: s.header.operationCount,
+                status: s.header.status,
+              })),
+            });
+          } else if (sessions.length === 0) {
+            logSuccess("No undoable sessions found");
+          }
 
-      if (options.list) {
-        // List mode - show available sessions
-        const sessions = await listUndoableSessions(db);
+          return;
+        }
 
-        const format = globalOpts?.output ?? "text";
-        if (isMachineFormat(format)) {
+        // Execute undo
+        const result = await executeUndo(options, db);
+
+        const resultFormat = globalOpts?.output ?? "text";
+        if (isMachineFormat(resultFormat)) {
           const { formatOutput } = await import("../lib/formatters/index.js");
-          await formatOutput(format, {
-            success: true,
-            sessions: sessions.map((s) => ({
-              id: s.id,
-              command: s.header.command,
-              startedAt: s.header.startedAt,
-              operationCount: s.header.operationCount,
-              status: s.header.status,
-            })),
+          await formatOutput(resultFormat, {
+            success: result.totalFailed === 0,
+            ...result,
           });
-        } else if (sessions.length === 0) {
-          logSuccess("No undoable sessions found");
         }
 
-        if (db) {
-          closeDatabase(db);
+        // Exit with error if any failures
+        if (result.totalFailed > 0) {
+          process.exitCode = 1;
         }
-
-        return;
-      }
-
-      // Execute undo
-      const result = await executeUndo(options, db);
-
-      if (db) {
+      } finally {
         closeDatabase(db);
-      }
-
-      const resultFormat = globalOpts?.output ?? "text";
-      if (isMachineFormat(resultFormat)) {
-        const { formatOutput } = await import("../lib/formatters/index.js");
-        await formatOutput(resultFormat, {
-          success: result.totalFailed === 0,
-          ...result,
-        });
-      }
-
-      // Exit with error if any failures
-      if (result.totalFailed > 0) {
-        process.exit(1);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

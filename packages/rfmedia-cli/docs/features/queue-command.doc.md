@@ -677,7 +677,6 @@ interface SerializableCopyOptions {
   paths?: string;
   progress?: boolean;
   trackCompleted?: boolean;
-  completedFile?: string;
   resetCompleted?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
@@ -685,7 +684,6 @@ interface SerializableCopyOptions {
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireDiskSpace?: boolean;
   cliRange?: CopyRange;
   configRange?: CopyRange;
@@ -729,7 +727,6 @@ interface SerializableDeleteOptions {
   useTrash: boolean;
   keepTracking: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   cliRange?: CopyRange;
   configRange?: CopyRange;
   count?: number;

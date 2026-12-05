@@ -640,7 +640,7 @@ export async function executeSyncWithFileInput(destination: string, options: Syn
   // ... setup code ...
 
   // Initialize database
-  if (!useLegacy && !dryRun) {
+  if (!dryRun) {
     db = await initializeDatabase(config?.tracking?.database);
     // Create operation record...
   }

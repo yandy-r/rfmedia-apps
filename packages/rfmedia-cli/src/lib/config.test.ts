@@ -3887,7 +3887,7 @@ tracking:
       expect(result.config.plex?.libraryName).toBe("Music");
       expect(result.config.copy?.workers).toBe(4);
       expect(result.config.copy?.hardlink).toBe(false);
-      expect(result.config.tracking?.useLegacy).toBe(false);
+      expect(result.config.tracking).not.toHaveProperty("useLegacy");
     });
 
     it("should preserve numeric values from templates", async () => {

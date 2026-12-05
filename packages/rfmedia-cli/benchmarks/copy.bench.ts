@@ -42,10 +42,6 @@ for (const scale of benchScales()) {
   const trackingDb = await initializeDatabase(path.join(root, "tracking.db"));
 
   const createTrackingBaselineConfig = (): TrackingConfig => ({
-    enabled: true,
-    completedFilePath: path.join(root, "baseline.completed.jsonl"),
-    failedFilePath: path.join(root, "baseline.failed.jsonl"),
-    reset: false,
     db: trackingDb,
     operationId: createOperation(trackingDb, {
       command: "copy-album",
@@ -58,10 +54,6 @@ for (const scale of benchScales()) {
     }),
   });
   const createTrackingConfig = (): TrackingConfig => ({
-    enabled: true,
-    completedFilePath: path.join(root, "completed.jsonl"),
-    failedFilePath: path.join(root, "failed.jsonl"),
-    reset: false,
     db: trackingDb,
     operationId: createOperation(trackingDb, {
       command: "copy-album",

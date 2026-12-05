@@ -1,7 +1,7 @@
 /**
  * Tests for inventory.ts - comprehensive coverage for Phase 4.
  *
- * Tests sync diff detection with database-backed inventory and legacy JSONL routing.
+ * Tests sync diff detection with SQLite inventory.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -15,8 +15,6 @@ import {
   computeAlbumSyncDiff,
   loadInventory,
   appendFileRecord,
-  initializeInventory,
-  resetInventory,
   createFileInventoryEntry,
   getFileMetadata,
 } from "./inventory.js";
@@ -977,16 +975,14 @@ describe("computeAlbumSyncDiff - Database Mode", () => {
   });
 });
 
-describe("Inventory Context Routing", () => {
+describe("SQLite inventory", () => {
   let tempDir: string;
   let dbPath: string;
-  let inventoryPath: string;
   let db: DbConnection;
 
   beforeEach(async () => {
     tempDir = await createTempTestDir("rfmedia-routing-test-");
     dbPath = join(tempDir, "tracking.db");
-    inventoryPath = join(tempDir, "inventory.jsonl");
 
     db = await initializeDatabase(dbPath);
   });
@@ -1019,7 +1015,6 @@ describe("Inventory Context Routing", () => {
       });
 
       const context: InventoryContext = {
-        inventoryPath,
         db,
         operationId,
       };
@@ -1027,38 +1022,6 @@ describe("Inventory Context Routing", () => {
       const inventory = await loadInventory(context);
 
       // Should load from database
-      expect(inventory.size).toBeGreaterThan(0);
-      const source = inventory.get("/music/Artist");
-      expect(source?.files.size).toBe(1);
-    });
-
-    it("should route to JSONL file when context lacks db", async () => {
-      // Create JSONL file
-      const content = [
-        JSON.stringify({ _header: true, createdAt: new Date().toISOString(), mode: "album" }),
-        JSON.stringify({ source: "/music/Artist", lastScan: Date.now() }),
-        JSON.stringify({
-          source: "/music/Artist",
-          file: {
-            relativePath: "Album/track.flac",
-            mtime: Date.now(),
-            size: 1024,
-            rating: 0.9,
-            destPath: "/dest/Album/track.flac",
-            copiedAt: Date.now(),
-          },
-        }),
-      ].join("\n");
-      await writeFile(inventoryPath, content, "utf-8");
-
-      const context: InventoryContext = {
-        inventoryPath,
-        // No db or operationId
-      };
-
-      const inventory = await loadInventory(context);
-
-      // Should load from JSONL file
       expect(inventory.size).toBeGreaterThan(0);
       const source = inventory.get("/music/Artist");
       expect(source?.files.size).toBe(1);
@@ -1095,46 +1058,10 @@ describe("Inventory Context Routing", () => {
         contentHash: null,
       });
 
-      const inventory = await loadInventory({ inventoryPath, db, operationId });
-      const files = inventory.get("/music/Artist")?.files;
+      const files = loadInventory({ db, operationId }).get("/music/Artist")?.files;
 
       expect(files?.get("Album/hashed.flac")?.contentHash).toBe(contentHash);
       expect(files?.get("Album/legacy.flac")).not.toHaveProperty("contentHash");
-    });
-
-    it("should preserve present, null, and omitted hashes from JSONL", async () => {
-      const contentHash = "d".repeat(64);
-      const baseEntry = {
-        mtime: 1,
-        size: 2,
-        rating: null,
-        destPath: "/dest/track.flac",
-        copiedAt: 3,
-      };
-      const content = [
-        {
-          source: "/music/Artist",
-          file: { ...baseEntry, relativePath: "present.flac", contentHash },
-        },
-        {
-          source: "/music/Artist",
-          file: { ...baseEntry, relativePath: "null.flac", contentHash: null },
-        },
-        {
-          source: "/music/Artist",
-          file: { ...baseEntry, relativePath: "omitted.flac" },
-        },
-      ]
-        .map((record) => JSON.stringify(record))
-        .join("\n");
-      await writeFile(inventoryPath, content, "utf-8");
-
-      const inventory = await loadInventory({ inventoryPath });
-      const files = inventory.get("/music/Artist")?.files;
-
-      expect(files?.get("present.flac")?.contentHash).toBe(contentHash);
-      expect(files?.get("null.flac")?.contentHash).toBeNull();
-      expect(files?.get("omitted.flac")).not.toHaveProperty("contentHash");
     });
   });
 
@@ -1151,7 +1078,6 @@ describe("Inventory Context Routing", () => {
       });
 
       const context: InventoryContext = {
-        inventoryPath,
         db,
         operationId,
       };
@@ -1169,28 +1095,6 @@ describe("Inventory Context Routing", () => {
       expect(entries[0]?.relative_path).toBe("Album/track.flac");
     });
 
-    it("should route to JSONL file when context lacks db", async () => {
-      // Initialize file first
-      await writeFile(inventoryPath, "", "utf-8");
-
-      const context: InventoryContext = {
-        inventoryPath,
-        // No db or operationId
-      };
-
-      const entry = createInventoryEntry("Album/track.flac", {
-        rating: 0.9,
-        destPath: "/dest/Album/track.flac",
-      });
-
-      await appendFileRecord(context, "/music/Artist", entry);
-
-      // Verify it was appended to file
-      const content = await readFile(inventoryPath, "utf-8");
-      expect(content).toContain("Album/track.flac");
-      expect(content).toContain("/music/Artist");
-    });
-
     it("should map present, null, and omitted portable hashes to database values", async () => {
       const operationId = createOperation(db, {
         command: "sync",
@@ -1201,9 +1105,9 @@ describe("Inventory Context Routing", () => {
         rangeKey: "001-010",
         convertKey: null,
       });
-      const context: InventoryContext = { inventoryPath, db, operationId };
       const contentHash = "e".repeat(64);
 
+      const context = { db, operationId };
       await appendFileRecord(context, "/music/Artist", {
         ...createInventoryEntry("present.flac"),
         contentHash,
@@ -1222,118 +1126,6 @@ describe("Inventory Context Routing", () => {
       expect(
         entries.find((entry) => entry.relative_path === "omitted.flac")?.content_hash,
       ).toBeNull();
-    });
-  });
-
-  describe("initializeInventory routing", () => {
-    it("should be no-op in database mode", async () => {
-      const operationId = createOperation(db, {
-        command: "copy",
-        mode: "album",
-        inputFile: "/test/sources.txt",
-        optionsHash: "album-001-010",
-        ratingKey: null,
-        rangeKey: "001-010",
-        convertKey: null,
-      });
-
-      const context: InventoryContext = {
-        inventoryPath,
-        db,
-        operationId,
-      };
-
-      const options: CopyOptions = {
-        mode: { type: "album", range: { start: 1, end: 10, padWidth: 3 } },
-        albumOnly: false,
-        hardlink: false,
-        force: false,
-        dryRun: false,
-        workers: 4,
-      };
-
-      await initializeInventory(context, "/test/sources.txt", options);
-
-      // Should NOT create JSONL file
-      const { access } = await import("node:fs/promises");
-      let fileExists = true;
-      try {
-        await access(inventoryPath);
-      } catch {
-        fileExists = false;
-      }
-      // File might exist from other operations, but database init is a no-op
-      expect(true).toBe(true); // Just verify no error
-    });
-
-    it("should create JSONL file header in legacy mode", async () => {
-      const context: InventoryContext = {
-        inventoryPath,
-        // No db or operationId
-      };
-
-      const options: CopyOptions = {
-        mode: { type: "album", range: { start: 1, end: 10, padWidth: 3 } },
-        albumOnly: false,
-        hardlink: false,
-        force: false,
-        dryRun: false,
-        workers: 4,
-      };
-
-      await initializeInventory(context, "/test/sources.txt", options);
-
-      // Should create file with header
-      const content = await readFile(inventoryPath, "utf-8");
-      expect(content).toContain("_header");
-      expect(content).toContain("album");
-    });
-  });
-
-  describe("resetInventory routing", () => {
-    it("should be no-op in database mode", async () => {
-      const operationId = createOperation(db, {
-        command: "copy",
-        mode: "album",
-        inputFile: "/test/sources.txt",
-        optionsHash: "album-001-010",
-        ratingKey: null,
-        rangeKey: "001-010",
-        convertKey: null,
-      });
-
-      const context: InventoryContext = {
-        inventoryPath,
-        db,
-        operationId,
-      };
-
-      await resetInventory(context);
-
-      // Should not throw, no-op
-      expect(true).toBe(true);
-    });
-
-    it("should delete JSONL file in legacy mode", async () => {
-      // Create JSONL file
-      await writeFile(inventoryPath, "test content", "utf-8");
-
-      const context: InventoryContext = {
-        inventoryPath,
-        // No db or operationId
-      };
-
-      await resetInventory(context);
-
-      // File should be deleted
-      const { access } = await import("node:fs/promises");
-      let fileExists = true;
-      try {
-        await access(inventoryPath);
-      } catch {
-        fileExists = false;
-      }
-      expect(fileExists).toBe(false);
     });
   });
 });

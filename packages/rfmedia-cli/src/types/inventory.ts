@@ -133,58 +133,18 @@ export interface SyncFailedOperation {
   code?: string;
 }
 
-/**
- * JSONL record types for inventory file format.
- * The inventory uses JSON Lines format for efficient streaming.
- */
-export type InventoryRecord = InventorySourceRecord | InventoryFileRecord;
-
-/**
- * Source metadata record in JSONL inventory.
- */
-export interface InventorySourceRecord {
-  /** Source directory path */
-  source: string;
-  /** Last scan timestamp */
-  lastScan: number;
-  /** Discriminator - file is undefined for source records */
-  file?: never;
-}
-
-/**
- * File entry record in JSONL inventory.
- */
-export interface InventoryFileRecord {
-  /** Source directory this file belongs to */
-  source: string;
-  /** File entry data */
-  file: FileInventoryEntry;
-  /** Discriminator - lastScan is undefined for file records */
-  lastScan?: never;
-}
-
-/**
- * Loaded inventory data from JSONL file.
- * Maps source paths to their inventories.
- */
+/** Maps source paths to their inventories. */
 export type LoadedInventory = Map<string, SourceInventory>;
 
-/**
- * Context for inventory operations, supporting both database and file-based modes.
- * Used to route inventory operations to the appropriate backend.
- */
+/** SQLite operation that owns the inventory. */
 export interface InventoryContext {
-  /** Path to the inventory file (for legacy file-based mode) */
-  inventoryPath: string;
-  /** Database connection (for database mode) */
-  db?: DbConnection;
-  /** Operation ID (for database mode) */
-  operationId?: number;
+  db: DbConnection;
+  operationId: number;
 }
 
 /**
- * Options hash for inventory file naming.
- * Used to create unique inventory files per configuration.
+ * Options hash for identifying a sync operation.
+ * Used to distinguish configurations.
  */
 export interface InventoryOptionsHash {
   /** Copy mode: 'album' or 'filter' */

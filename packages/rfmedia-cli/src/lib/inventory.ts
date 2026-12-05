@@ -1,17 +1,8 @@
-/**
- * Inventory management for rfmedia CLI sync command.
- *
- * Provides JSONL-based inventory tracking for incremental sync operations.
- * The inventory tracks which files have been copied and their metadata
- * at the time of copy, enabling detection of new and changed files.
- */
-
+/** SQLite inventory for incremental rfmedia sync. */
 import path from "node:path";
-import { readFile, writeFile, appendFile, unlink, stat } from "node:fs/promises";
-import readline from "node:readline";
-import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 
-import { logDebug, logWarn } from "./logger.js";
+import { logDebug } from "./logger.js";
 import { pathExists, normalizePath } from "./filesystem.js";
 import { formatSuffix } from "./range.js";
 import { findAudioFiles } from "./audio.js";
@@ -23,17 +14,14 @@ import type {
   SyncDiff,
   LoadedInventory,
   InventoryOptionsHash,
-  InventoryRecord,
-  InventorySourceRecord,
-  InventoryFileRecord,
   DowngradedFileInfo,
   InventoryContext,
 } from "../types/inventory.js";
 import type { DbConnection } from "../types/db.js";
-import { getInventory, getInventoryForSource, recordInventoryFile } from "./db.js";
+import { getInventory, recordInventoryFile } from "./db.js";
 
 /**
- * Builds an options hash from copy options for inventory file naming.
+ * Builds an options hash from copy options to identify inventory operations.
  *
  * The hash format is human-readable and deterministic:
  * - Album mode: `album-{range}` or `album` (no range)
@@ -76,7 +64,7 @@ export function buildInventoryOptionsHash(options: CopyOptions): InventoryOption
 }
 
 /**
- * Formats an options hash into a filename-safe string.
+ * Formats an options hash into a string.
  *
  * @param hash - Options hash to format
  * @returns Formatted string for use in filename
@@ -107,50 +95,6 @@ export function formatInventoryOptionsHash(hash: InventoryOptionsHash): string {
   }
 
   return parts.join("-");
-}
-
-/**
- * Resolves the inventory file path.
- *
- * Default location is next to the input file with the pattern:
- * `{inputBasename}.inventory.{optionsHash}.jsonl`
- *
- * @param inputFile - Path to the input file containing source paths
- * @param options - Copy options for building the options hash
- * @returns Absolute path to the inventory file
- */
-export function resolveInventoryPath(inputFile: string, options: CopyOptions): string {
-  const inputDir = path.dirname(inputFile);
-  const inputBasename = path.basename(inputFile, path.extname(inputFile));
-  const hash = buildInventoryOptionsHash(options);
-  const hashStr = formatInventoryOptionsHash(hash);
-
-  return path.join(inputDir, `${inputBasename}.inventory.${hashStr}.jsonl`);
-}
-
-/**
- * Generates the file header for an inventory file.
- *
- * @param inputFile - Original input file path
- * @param options - Copy options
- * @returns Header string (as JSONL comment line)
- */
-export function generateInventoryHeader(inputFile: string, options: CopyOptions): string {
-  const hash = buildInventoryOptionsHash(options);
-  const timestamp = new Date().toISOString();
-
-  // Use a special header record format
-  const header = {
-    _header: true,
-    inputFile: path.basename(inputFile),
-    createdAt: timestamp,
-    mode: hash.mode,
-    ratingKey: hash.ratingKey,
-    rangeKey: hash.rangeKey,
-    convertKey: hash.convertKey,
-  };
-
-  return JSON.stringify(header);
 }
 
 /**
@@ -249,216 +193,16 @@ function appendFileRecordToDb(
   });
 }
 
-/**
- * Loads inventory from database or JSONL file based on context.
- *
- * Routes to database or file-based inventory based on context configuration.
- *
- * @param context - Inventory context with path and optional database connection
- * @returns Loaded inventory map (source -> SourceInventory)
- */
-export async function loadInventory(context: InventoryContext): Promise<LoadedInventory> {
-  // Route to database mode if available
-  if (context.db && context.operationId !== undefined) {
-    return loadInventoryFromDb(context.db, context.operationId);
-  }
-
-  // Legacy file-based inventory
-  const inventory: LoadedInventory = new Map();
-
-  if (!(await pathExists(context.inventoryPath))) {
-    logDebug(`Inventory file not found, starting fresh: ${context.inventoryPath}`);
-    return inventory;
-  }
-
-  try {
-    const fileStream = createReadStream(context.inventoryPath);
-    const rl = readline.createInterface({
-      input: fileStream,
-      crlfDelay: Infinity,
-    });
-
-    let lineNumber = 0;
-    for await (const line of rl) {
-      lineNumber++;
-
-      // Skip empty lines
-      const trimmed = line.trim();
-      if (trimmed === "") {
-        continue;
-      }
-
-      try {
-        const record = JSON.parse(trimmed) as Record<string, unknown>;
-
-        // Skip header records
-        if (record["_header"]) {
-          continue;
-        }
-
-        // Parse as inventory record - need to check properties exist
-        if (!("source" in record) || typeof record["source"] !== "string") {
-          continue;
-        }
-
-        const source = normalizePath(record["source"]);
-
-        if ("lastScan" in record && typeof record["lastScan"] === "number") {
-          // Source metadata record
-          const lastScan = record["lastScan"];
-
-          if (!inventory.has(source)) {
-            inventory.set(source, {
-              source,
-              lastScan,
-              files: new Map(),
-            });
-          } else {
-            // Update lastScan if more recent
-            const existing = inventory.get(source)!;
-            if (lastScan > existing.lastScan) {
-              existing.lastScan = lastScan;
-            }
-          }
-        } else if ("file" in record && record["file"] !== undefined && record["file"] !== null) {
-          // File entry record
-          const entry = record["file"] as FileInventoryEntry;
-
-          // Ensure source inventory exists
-          if (!inventory.has(source)) {
-            inventory.set(source, {
-              source,
-              lastScan: 0,
-              files: new Map(),
-            });
-          }
-
-          const sourceInventory = inventory.get(source)!;
-          sourceInventory.files.set(entry.relativePath, entry);
-        }
-      } catch (parseError) {
-        // Log but continue on parse errors for individual lines
-        logDebug(`Invalid JSON at line ${lineNumber}: ${trimmed}`);
-      }
-    }
-
-    logDebug(`Loaded inventory: ${inventory.size} source(s) from ${context.inventoryPath}`);
-    let totalFiles = 0;
-    for (const sourceInv of inventory.values()) {
-      totalFiles += sourceInv.files.size;
-    }
-    logDebug(`Total tracked files: ${totalFiles}`);
-
-    return inventory;
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    logWarn(`Failed to load inventory file: ${msg}`);
-    logWarn("Starting with empty inventory");
-    return new Map();
-  }
+export function loadInventory(context: InventoryContext): LoadedInventory {
+  return loadInventoryFromDb(context.db, context.operationId);
 }
 
-/**
- * Initializes an inventory file with a header (file-based mode only).
- *
- * In database mode, this is a no-op since the operation record handles initialization.
- *
- * @param context - Inventory context
- * @param inputFile - Input file path for header
- * @param options - Copy options for header
- */
-export async function initializeInventory(
-  context: InventoryContext,
-  inputFile: string,
-  options: CopyOptions,
-): Promise<void> {
-  // In database mode, initialization is handled by operation creation
-  if (context.db && context.operationId !== undefined) {
-    logDebug(`Inventory initialization handled by database operation ${context.operationId}`);
-    return;
-  }
-
-  // Legacy file-based mode
-  const header = generateInventoryHeader(inputFile, options);
-  await writeFile(context.inventoryPath, header + "\n", "utf-8");
-  logDebug(`Created inventory file: ${context.inventoryPath}`);
-}
-
-/**
- * Resets inventory (file-based mode only).
- *
- * In database mode, this is a no-op since creating a new operation handles reset.
- *
- * @param context - Inventory context
- */
-export async function resetInventory(context: InventoryContext): Promise<void> {
-  // In database mode, reset is handled by creating a new operation
-  if (context.db && context.operationId !== undefined) {
-    logDebug("Inventory reset handled by database operation creation");
-    return;
-  }
-
-  // Legacy file-based mode
-  if (await pathExists(context.inventoryPath)) {
-    await unlink(context.inventoryPath);
-    logDebug(`Deleted inventory file: ${context.inventoryPath}`);
-  }
-}
-
-/**
- * Appends a source metadata record to the inventory file.
- *
- * In database mode, this is a no-op since source metadata is tracked via file entries.
- *
- * @param context - Inventory context
- * @param source - Source directory path
- * @param lastScan - Scan timestamp
- */
-export async function appendSourceRecord(
-  context: InventoryContext,
-  source: string,
-  lastScan: number,
-): Promise<void> {
-  // In database mode, source metadata is tracked via file entries (lastScan derived from copied_at)
-  if (context.db && context.operationId !== undefined) {
-    // No-op in database mode
-    return;
-  }
-
-  // Legacy file-based mode
-  const record: InventorySourceRecord = {
-    source: normalizePath(source),
-    lastScan,
-  };
-  await appendFile(context.inventoryPath, JSON.stringify(record) + "\n", "utf-8");
-}
-
-/**
- * Appends a file entry record to the inventory.
- *
- * Routes to database or file-based inventory based on context.
- *
- * @param context - Inventory context
- * @param source - Source directory path
- * @param entry - File inventory entry
- */
 export async function appendFileRecord(
   context: InventoryContext,
   source: string,
   entry: FileInventoryEntry,
 ): Promise<void> {
-  // Route to database mode
-  if (context.db && context.operationId !== undefined) {
-    appendFileRecordToDb(context.db, context.operationId, source, entry);
-    return;
-  }
-
-  // Legacy file-based mode
-  const record: InventoryFileRecord = {
-    source: normalizePath(source),
-    file: entry,
-  };
-  await appendFile(context.inventoryPath, JSON.stringify(record) + "\n", "utf-8");
+  appendFileRecordToDb(context.db, context.operationId, source, entry);
 }
 
 /**

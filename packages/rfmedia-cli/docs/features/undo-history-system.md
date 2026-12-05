@@ -1,6 +1,6 @@
 # Undo/History System
 
-This document describes the undo/history system in rfmedia-cli, which records filesystem operations for later reversal. Phase 2.5 introduced SQLite database storage as the primary backend, with legacy JSONL file support for backward compatibility.
+rfmedia records filesystem operations in SQLite for later undo.
 
 ## Overview
 
@@ -9,31 +9,17 @@ The undo/history system provides:
 - **Operation recording** - All filesystem operations (copy, hardlink, convert, mkdir, remove, trash) are logged during command execution
 - **Session-based tracking** - Each command invocation creates a session grouping all its operations
 - **LIFO undo** - Operations are reversed in last-in-first-out order to maintain filesystem consistency
-- **Dual-mode storage** - Supports both SQLite database (default) and legacy JSONL files
-- **Automatic migration** - Legacy JSONL files are automatically migrated when database mode is used
-
-### Phase 2.5 Migration
-
-Phase 2.5 introduced SQLite database storage for the undo/history system, aligning it with the tracking system's database architecture. Key improvements:
-
-| Feature           | Legacy (JSONL)            | Database (SQLite)         |
-| ----------------- | ------------------------- | ------------------------- |
-| Storage format    | Individual `.jsonl` files | Centralized `tracking.db` |
-| Query capability  | File parsing required     | SQL queries supported     |
-| Concurrent access | File locking issues       | SQLite transaction safety |
-| Session metadata  | Header line parsing       | Structured table columns  |
-| Migration path    | N/A                       | Automatic on first use    |
 
 ## Database Schema
 
 ### history_sessions Table
 
-Stores session metadata (replaces JSONL file headers):
+Stores session metadata.
 
 ```sql
 CREATE TABLE IF NOT EXISTS history_sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  session_id TEXT NOT NULL UNIQUE,        -- {timestamp}-{command}-{pid}
+  session_id TEXT NOT NULL UNIQUE,        -- {timestamp}-{command}-{uuid}
   version TEXT NOT NULL,                  -- Format version "1"
   command TEXT NOT NULL,                  -- 'copy', 'clean', etc.
   started_at TEXT NOT NULL,               -- ISO timestamp
@@ -132,93 +118,19 @@ erDiagram
 
 ### History Recording Flow
 
-Shows how operations are recorded from copy action through to database storage:
-
 ```mermaid
-flowchart TD
-    subgraph CopyAction["Copy Action (copy-album.ts / copy-filter.ts)"]
-        A1[executeAlbumCopyWithFileInput]
-        A2[Check history enabled]
-        A3{undo.enabled<br/>!= false?}
-        A4[createHistorySession]
-        A5[Process files]
-        A6[Copy/convert file]
-        A7[Record operation]
-        A8[Close session]
+sequenceDiagram
+    participant Action as Copy, clean, or delete
+    participant Recorder as HistoryRecorder
+    participant DB as SQLite
+    Action->>Recorder: createHistorySession(command, db)
+    Recorder->>DB: Insert history session
+    loop For each operation
+        Action->>Recorder: Record filesystem operation
+        Recorder->>DB: Insert history operation
     end
-
-    subgraph HistoryModule["History Module (history.ts)"]
-        H1[createHistorySession]
-        H2{Database<br/>mode?}
-        H3[Generate session_id]
-        H4[createHistorySessionInDb]
-        H5[Create JSONL file with header]
-        H6[Return HistoryRecorder]
-        H7[recordEntry]
-        H8{Database<br/>mode?}
-        H9[recordHistoryOperation]
-        H10[appendFile to JSONL]
-        H11[close]
-        H12{Database<br/>mode?}
-        H13[closeHistorySessionInDb]
-        H14[Update JSONL header]
-    end
-
-    subgraph Database["Database (db.ts)"]
-        D1[(history_sessions)]
-        D2[(history_operations)]
-        D3[INSERT session]
-        D4[INSERT operation]
-        D5[UPDATE session ended_at]
-    end
-
-    subgraph Legacy["Legacy JSONL"]
-        L1["{session_id}.jsonl"]
-        L2["Header line (JSON)"]
-        L3["Operation entries (JSONL)"]
-    end
-
-    %% Copy action flow
-    A1 --> A2 --> A3
-    A3 -->|Yes| A4
-    A3 -->|No| A5
-    A4 --> A5
-    A5 --> A6 --> A7 --> A5
-    A5 --> A8
-
-    %% Session creation
-    A4 --> H1
-    H1 --> H2
-    H2 -->|Yes| H3 --> H4 --> D3 --> D1
-    H2 -->|No| H5 --> L1 --> L2
-    H4 --> H6
-    H5 --> H6
-    H6 --> A5
-
-    %% Recording operations
-    A7 --> H7
-    H7 --> H8
-    H8 -->|Yes| H9 --> D4 --> D2
-    H8 -->|No| H10 --> L3
-
-    %% Closing session
-    A8 --> H11
-    H11 --> H12
-    H12 -->|Yes| H13 --> D5
-    H12 -->|No| H14
-
-    %% Styling
-    classDef action fill:#e3f2fd,stroke:#1565c0
-    classDef history fill:#e8f5e9,stroke:#2e7d32
-    classDef database fill:#f3e5f5,stroke:#7b1fa2
-    classDef legacy fill:#fff3e0,stroke:#ef6c00
-    classDef decision fill:#ffecb3,stroke:#ffa000
-
-    class A1,A2,A4,A5,A6,A7,A8 action
-    class H1,H3,H4,H5,H6,H7,H9,H10,H11,H13,H14 history
-    class D1,D2,D3,D4,D5 database
-    class L1,L2,L3 legacy
-    class A3,H2,H8,H12 decision
+    Action->>Recorder: close()
+    Recorder->>DB: Store end time and operation count
 ```
 
 ### Session Lifecycle
@@ -232,7 +144,7 @@ stateDiagram-v2
     Creating --> Initialized: initialize()
     note right of Creating
         Generate session_id
-        {timestamp}-{command}-{pid}
+        {timestamp}-{command}-{uuid}
     end note
 
     Initialized --> Recording: recordCopy/Hardlink/Convert/Mkdir()
@@ -266,91 +178,6 @@ stateDiagram-v2
 
     Undone --> [*]
     Partial --> [*]
-```
-
-### Dual-Mode Routing
-
-Decision tree for database vs legacy JSONL mode:
-
-```mermaid
-flowchart TD
-    subgraph Config["Configuration Check"]
-        Start[History operation requested]
-        C1{undo.useLegacy<br/>== true?}
-        C2{undo.database<br/>specified?}
-        C3{tracking.database<br/>exists?}
-    end
-
-    subgraph DbMode["Database Mode"]
-        D1[Use SQLite database]
-        D2[Path: undo.database OR tracking.database]
-        D3[Tables: history_sessions, history_operations]
-        D4[Full SQL query support]
-    end
-
-    subgraph LegacyMode["Legacy JSONL Mode"]
-        L1[Use JSONL files]
-        L2["Path: ~/.rfmedia/history/"]
-        L3["Files: {session_id}.jsonl"]
-        L4[File parsing required]
-    end
-
-    subgraph Functions["Function Routing"]
-        F1["listSessions(options, db?)"]
-        F2{db parameter<br/>provided?}
-        F3[listSessionsFromDb]
-        F4[Scan history directory]
-        F5["loadSession(sessionId, db?)"]
-        F6{db parameter<br/>provided?}
-        F7[loadSessionFromDb]
-        F8[Parse JSONL file]
-        F9["updateSessionStatus(id, status, db?)"]
-        F10{db parameter<br/>provided?}
-        F11[updateHistorySessionStatusInDb]
-        F12[Rewrite JSONL header]
-    end
-
-    %% Config flow
-    Start --> C1
-    C1 -->|Yes| L1
-    C1 -->|No| C2
-    C2 -->|Yes| D1
-    C2 -->|No| C3
-    C3 -->|Yes| D1
-    C3 -->|No| L1
-
-    D1 --> D2 --> D3 --> D4
-    L1 --> L2 --> L3 --> L4
-
-    %% Function routing
-    D4 --> F1
-    L4 --> F1
-    F1 --> F2
-    F2 -->|Yes| F3
-    F2 -->|No| F4
-
-    F1 --> F5
-    F5 --> F6
-    F6 -->|Yes| F7
-    F6 -->|No| F8
-
-    F5 --> F9
-    F9 --> F10
-    F10 -->|Yes| F11
-    F10 -->|No| F12
-
-    %% Styling
-    classDef config fill:#e3f2fd,stroke:#1565c0
-    classDef dbmode fill:#e8f5e9,stroke:#2e7d32
-    classDef legacy fill:#fff3e0,stroke:#ef6c00
-    classDef function fill:#f3e5f5,stroke:#7b1fa2
-    classDef decision fill:#ffecb3,stroke:#ffa000
-
-    class Start config
-    class D1,D2,D3,D4 dbmode
-    class L1,L2,L3,L4 legacy
-    class F1,F3,F4,F5,F7,F8,F9,F11,F12 function
-    class C1,C2,C3,F2,F6,F10 decision
 ```
 
 ### Undo Execution Flow
@@ -478,70 +305,15 @@ undo:
   enabled: true
   retentionDays: 30
   maxSizeMB: 100
-  historyPath: null
   database: null
-  useLegacy: false
 ```
 
-| Option          | Type    | Default              | Description                                               |
-| --------------- | ------- | -------------------- | --------------------------------------------------------- |
-| `enabled`       | boolean | `true`               | Enable/disable history recording                          |
-| `retentionDays` | number  | `30`                 | Days to retain history before cleanup                     |
-| `maxSizeMB`     | number  | `100`                | Maximum history directory size in MB                      |
-| `historyPath`   | string  | `~/.rfmedia/history` | Custom history directory path (legacy mode)               |
-| `database`      | string  | `null`               | Path to SQLite database (defaults to `tracking.database`) |
-| `useLegacy`     | boolean | `false`              | Use JSONL files instead of database                       |
-
-### Mode Selection Logic
-
-```typescript
-// Pseudo-code for mode selection
-if (config.undo?.useLegacy === true) {
-  // Legacy JSONL mode
-  mode = "legacy";
-} else if (config.undo?.database) {
-  // Explicit database path
-  mode = "database";
-  dbPath = config.undo.database;
-} else if (config.tracking?.database) {
-  // Share tracking database
-  mode = "database";
-  dbPath = config.tracking.database;
-} else {
-  // Default to legacy mode if no database configured
-  mode = "legacy";
-}
-```
-
-### Example Configurations
-
-**Database mode (recommended):**
-
-```yaml
-tracking:
-  database: "~/.rfmedia/tracking.db"
-undo:
-  enabled: true
-  retentionDays: 30
-```
-
-**Explicit undo database:**
-
-```yaml
-undo:
-  enabled: true
-  database: "~/.rfmedia/history.db"
-  retentionDays: 60
-```
-
-**Legacy JSONL mode:**
-
-```yaml
-undo:
-  enabled: true
-  useLegacy: true
-  historyPath: "~/.rfmedia/history"
-```
+| Option          | Type    | Default | Description                                               |
+| --------------- | ------- | ------- | --------------------------------------------------------- |
+| `enabled`       | boolean | `true`  | Enable/disable history recording                          |
+| `retentionDays` | number  | `30`    | Days to retain history before cleanup                     |
+| `maxSizeMB`     | number  | `100`   | Maximum history directory size in MB                      |
+| `database`      | string  | `null`  | Path to SQLite database (defaults to `tracking.database`) |
 
 ## Usage Examples
 
@@ -630,41 +402,11 @@ WHERE hs.started_at > datetime('now', '-30 days')
 
 ## Implementation Details
 
-### HistoryRecorder Class Structure
+### HistoryRecorder
 
-The `HistoryRecorder` class manages session-based operation logging:
-
-```typescript
-class HistoryRecorder {
-  // Private fields
-  private readonly sessionId: string; // Generated session ID
-  private readonly filePath: string; // JSONL file path (legacy)
-  private readonly command: string; // Command name
-  private operationCount: number = 0; // Operations recorded
-  private closed: boolean = false; // Session closed flag
-  private readonly enabled: boolean; // History enabled flag
-  private readonly db?: DbConnection; // Database connection (optional)
-  private readonly dbSessionId?: number; // Database session ID (optional)
-
-  // Public methods
-  constructor(command: string, options?: { db?: DbConnection; dbSessionId?: number });
-  getId(): string;
-  getFilePath(): string;
-  async initialize(): Promise<void>;
-  async recordCopy(src: string, dest: string): Promise<void>;
-  async recordHardlink(src: string, dest: string): Promise<void>;
-  async recordConvert(src: string, dest: string, format: ConvertFormat): Promise<void>;
-  async recordMkdir(path: string, wasCreated: boolean): Promise<void>;
-  async recordRemove(path: string): Promise<void>;
-  async recordTrash(path: string): Promise<void>;
-  async close(): Promise<void>;
-  getOperationCount(): number;
-
-  // Private methods
-  private async recordEntry(entry: HistoryEntry): Promise<void>;
-  private recordEntryToDb(entry: HistoryEntry): void;
-}
-```
+`createHistorySession(command, db)` inserts the session and returns its recorder.
+The recorder saves each operation against that session and records its end time
+and operation count when it closes.
 
 ### Database CRUD Operations
 
@@ -683,41 +425,15 @@ function recordHistoryOperation(db: DbConnection, params: RecordHistoryOperation
 function getHistoryOperations(db: DbConnection, sessionId: number): DbHistoryOperation[];
 ```
 
-### Mode Selection Logic
-
-In `src/lib/history.ts`:
-
-```typescript
-export async function createHistorySession(command: string, db?: DbConnection): Promise<HistoryRecorder> {
-  let dbSessionId: number | undefined;
-
-  // Database mode: create session record in database first
-  if (db) {
-    const sessionId = generateSessionId(command);
-    dbSessionId = createHistorySessionInDb(db, {
-      sessionId,
-      version: HISTORY_VERSION,
-      command,
-      startedAt: new Date().toISOString(),
-      cwd: process.cwd(),
-    });
-  }
-
-  const recorder = new HistoryRecorder(command, { db, dbSessionId });
-  await recorder.initialize();
-  return recorder;
-}
-```
-
 ### Integration with Copy Actions
 
 The history recorder is integrated into copy actions:
 
 ```typescript
 // In copy-album.ts or copy-filter.ts
-async function executeCopyWithHistory(options: CopyOptions, db?: DbConnection) {
+async function executeCopyWithHistory(options: CopyOptions, db: DbConnection) {
   // Create history session
-  const history = await createHistorySession("copy", db);
+  const history = createHistorySession("copy", db);
 
   try {
     // Process files
@@ -725,78 +441,11 @@ async function executeCopyWithHistory(options: CopyOptions, db?: DbConnection) {
       const destPath = await copyFile(file.source, file.dest);
       await history.recordCopy(file.source, destPath);
     }
-
-    // Close session on success
+  } finally {
     await history.close();
-  } catch (error) {
-    // Session auto-closes on error, preserving recorded operations
-    throw error;
   }
 }
 ```
-
-## Migration Notes
-
-### Legacy JSONL Migration
-
-When switching from legacy JSONL mode to database mode:
-
-1. **Existing JSONL files remain untouched by the mode switch** - They are not deleted or modified
-2. **New sessions go to the database** - All new history is stored in SQLite
-3. **Manual migration is available** - Use `rfmedia migrate --history-only` for explicit control
-4. **Undo can migrate automatically** - In database mode, `rfmedia undo` imports legacy history
-   before processing
-
-Each session is fully validated before import, committed atomically, and read back for exact
-equivalence. An already-equivalent database session is also a successful migration outcome.
-Malformed, incomplete, or conflicting JSONL files are retained.
-
-### Auto-Migration During Undo
-
-The undo command includes automatic migration:
-
-```typescript
-export async function executeUndo(options: UndoOptions, db?: DbConnection): Promise<UndoResult> {
-  // Auto-migrate legacy history files if using database
-  if (db) {
-    await autoMigrateHistoryIfNeeded(db);
-  }
-  // ... rest of undo logic
-}
-```
-
-### Manual Migration and Cleanup
-
-Use one explicit history root for discovery and import:
-
-```bash
-# Use the configured/default history directory
-rfmedia migrate --history-only
-
-# Discover and import from this exact directory
-rfmedia migrate --history-only --history-path=/path/to/history
-
-# Remove only JSONL files proven imported or already equivalent
-rfmedia migrate --history-only --history-path=/path/to/history --delete-old
-```
-
-`--delete-old` evaluates each proven file independently. Failed or unproven files remain available
-for repair and retry, even when safe siblings are deleted. `--force` skips only the cleanup
-confirmation; it cannot bypass durable equivalence, root containment, regular-file identity, or
-symlink checks. Dry-run performs no database initialization, prompt, or deletion.
-
-### What Gets Migrated
-
-- Session headers (version, command, timestamps, status, cwd, operation count)
-- All operation entries (type, timestamps, paths, format)
-- Session status preserved (pending, undone, partial)
-
-### What Does NOT Get Migrated
-
-- Original JSONL files are not deleted unless `--delete-old` receives durable per-file proof
-- Malformed, partial, conflicting, changed, or unsafe JSONL files are not deleted
-- File modification times are not preserved
-- Custom metadata outside the standard schema
 
 ## Troubleshooting
 
@@ -822,7 +471,7 @@ sqlite3 ~/.rfmedia/tracking.db \
 
 #### 2. "Session not found"
 
-**Cause:** Session ID is incorrect or session is in legacy JSONL format while using database mode.
+Check that the session ID and database path match the copy operation.
 
 **Solutions:**
 
@@ -830,11 +479,6 @@ sqlite3 ~/.rfmedia/tracking.db \
 # List all session IDs
 rfmedia undo --list
 
-# Check legacy history directory
-ls -la ~/.rfmedia/history/
-
-# Force legacy mode for old sessions
-# Edit .rfmedia.json: "undo": { "useLegacy": true }
 ```
 
 #### 3. "Failed to undo operation: ENOENT"
@@ -876,20 +520,6 @@ PRAGMA foreign_key_check;
 
 # Check database integrity
 PRAGMA integrity_check;
-```
-
-### Debugging Mode Selection
-
-Add debug logging to see which mode is being used:
-
-```bash
-# Run with debug flag
-rfmedia undo --list --debug
-
-# Look for log messages like:
-# [DEBUG] History session initialized in database mode: 2026-01-18T10-30-45Z-copy-12345
-# or
-# [DEBUG] Created history session: 2026-01-18T10-30-45Z-copy-12345
 ```
 
 ### Recovery from Corrupted Database

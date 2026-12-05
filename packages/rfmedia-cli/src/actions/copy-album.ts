@@ -37,11 +37,9 @@ import {
 import { collectPreviewResult, formatPreviewOutput } from "../lib/preview.js";
 import { formatCopySummaryTable } from "../lib/table-format.js";
 import {
-  createTrackingConfig,
   createTrackingStats,
   loadTrackingState,
   initializeTracking,
-  filterPendingSources,
   recordCompleted,
   recordCompletedAlbumCopy,
   recordFailed,
@@ -50,7 +48,7 @@ import {
   getPendingSuffixes,
   buildOptionsHash,
 } from "../lib/completed-tracker.js";
-import type { TrackingConfig, TrackingState, TrackingStats } from "../types/tracking.js";
+import type { TrackingConfig, TrackingStats } from "../types/tracking.js";
 import {
   initializeDatabase,
   closeDatabase,
@@ -58,7 +56,6 @@ import {
   updateOperationStatus,
   updateOperationCounts,
 } from "../lib/db.js";
-import type { DbConnection } from "../types/db.js";
 import { processInParallel } from "../lib/parallel.js";
 import { withSpinner } from "../lib/progress.js";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
@@ -70,7 +67,7 @@ import { isAudioFile } from "../lib/audio.js";
 import { convertFile, getConvertedFilename, getFormatDescription } from "../lib/convert.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
-import { shouldUseUndoLegacyMode, resolveUndoDatabasePath } from "../lib/config.js";
+import { resolveUndoDatabasePath } from "../lib/config.js";
 import {
   detectConflict,
   generateUniquePath,
@@ -1277,7 +1274,7 @@ export async function executeAlbumCopy(
   const ratingKey = optionsHash.ratingKey ?? null;
 
   let completedAlbumCopies: Map<string, Set<string>> | undefined;
-  if (trackingConfig?.db && trackingConfig.operationId !== undefined) {
+  if (trackingConfig) {
     completedAlbumCopies = loadCompletedAlbumCopiesForSource(
       trackingConfig.db,
       trackingConfig.operationId,
@@ -1444,84 +1441,72 @@ export async function executeAlbumCopyWithFileInput(
 
   let sourcePaths = sourceEntries.map((entry) => entry.path);
 
-  const config = getLoadedConfig();
-  const trackingUseLegacy = options.useLegacyTracking ?? config?.tracking?.useLegacy ?? false;
-  const undoUseLegacy = shouldUseUndoLegacyMode(config);
-  let db: DbConnection | undefined;
-
-  const needsDb = (!trackingUseLegacy || !undoUseLegacy) && !options.dryRun;
-  if (needsDb) {
-    const dbPath = options.trackingDatabase ?? resolveUndoDatabasePath(config);
-    db = await initializeDatabase(dbPath);
-  }
-
-  // Setup graceful interruption
   const { getGlobalSignal, registerGlobalCleanup, unregisterGlobalCleanup } =
     await import("../lib/signal-handler.js");
-  const localAbortController = new AbortController();
-  const globalSignal = getGlobalSignal();
-  const inProgressFiles = new Set<string>();
+  const config = getLoadedConfig();
+  const trackCompleted = options.trackCompleted !== false;
+  const recordHistory = !options.dryRun && isHistoryEnabled();
+  const db =
+    !options.dryRun && (trackCompleted || recordHistory)
+      ? await initializeDatabase(options.trackingDatabase ?? resolveUndoDatabasePath(config))
+      : undefined;
 
-  if (globalSignal) {
-    globalSignal.addEventListener("abort", () => {
-      localAbortController.abort();
-    });
-  }
+  const aggregatedResult: CopyResult = {
+    source: options.file ?? source ?? "",
+    created: 0,
+    skipped: 0,
+    filtered: 0,
+    failed: [],
+    conflictResolutions: [],
+  };
 
-  registerGlobalCleanup({
-    priority: 10,
-    name: "copy-album-abort",
-    cleanup: () => {
-      if (!localAbortController.signal.aborted) {
-        localAbortController.abort();
-      }
-    },
-  });
+  const failedSources: string[] = [];
 
-  registerGlobalCleanup({
-    priority: 15,
-    name: "copy-album-partial-files",
-    cleanup: async () => {
-      const { cleanupPartialFile } = await import("../lib/filesystem.js");
-      for (const filePath of inProgressFiles) {
-        await cleanupPartialFile(filePath);
-      }
-    },
-  });
-
-  const trackingEnabled = options.trackCompleted !== false;
   let trackingConfig: TrackingConfig | undefined;
-  let trackingState: TrackingState | undefined;
   let trackingStats: TrackingStats | undefined;
+  let recorder: HistoryRecorder | undefined;
+  let processingStarted = false;
+  const localAbortController = new AbortController();
+  let scan: ReturnType<typeof resolveOptionalScanAdapter>;
 
-  if (trackingEnabled) {
-    const trackingIdentifier = options.file ?? options.paths ?? destination;
+  try {
+    // Setup graceful interruption
+    const globalSignal = getGlobalSignal();
+    const inProgressFiles = new Set<string>();
 
-    trackingConfig = createTrackingConfig(trackingIdentifier, options, {
-      enabled: true,
-      customPath: options.completedFile,
-      reset: options.resetCompleted,
+    if (globalSignal) {
+      globalSignal.addEventListener("abort", () => {
+        localAbortController.abort();
+      });
+    }
+
+    registerGlobalCleanup({
+      priority: 10,
+      name: "copy-album-abort",
+      cleanup: () => {
+        if (!localAbortController.signal.aborted) {
+          localAbortController.abort();
+        }
+      },
     });
 
-    if (db) {
-      trackingConfig.db = db;
-    }
+    registerGlobalCleanup({
+      priority: 15,
+      name: "copy-album-partial-files",
+      cleanup: async () => {
+        const { cleanupPartialFile } = await import("../lib/filesystem.js");
+        for (const filePath of inProgressFiles) {
+          await cleanupPartialFile(filePath);
+        }
+      },
+    });
 
-    // Don't modify tracking files in dry-run mode
-    if (!options.dryRun) {
-      await initializeTracking(trackingConfig, trackingIdentifier, options);
-    }
+    if (db && trackCompleted) {
+      const trackingIdentifier = options.file ?? options.paths ?? destination;
+      trackingConfig = await initializeTracking(db, trackingIdentifier, options);
+      const trackingState = await loadTrackingState(trackingConfig);
+      trackingStats = createTrackingStats(sourcePaths.length);
 
-    trackingState = await loadTrackingState(trackingConfig);
-    trackingStats = createTrackingStats(sourcePaths.length, trackingConfig.completedFilePath);
-
-    // Determine if we're using granular tracking (database mode)
-    // With granular tracking, we don't filter sources at the source level
-    // because range expansion requires processing sources even if they were
-    // "completed" with a smaller range before
-    const useGranularTracking = db !== undefined && !options.dryRun;
-
-    if (useGranularTracking) {
       const entriesToProcess: PathEntry[] = [];
       let skipped = 0;
 
@@ -1555,81 +1540,58 @@ export async function executeAlbumCopyWithFileInput(
 
       sourceEntries = entriesToProcess;
       sourcePaths = entriesToProcess.map((e) => e.path);
-    } else {
-      const { pending, skipped } = filterPendingSources(sourcePaths, trackingState);
-      trackingStats.skippedCompleted = skipped;
 
-      if (skipped > 0) {
-        logInfo(`Skipping ${skipped} already completed source(s)`);
+      if (sourcePaths.length === 0) {
+        outputSuccess("All sources already completed!");
+        return {
+          source: trackingIdentifier,
+          created: 0,
+          skipped: 0,
+          filtered: 0,
+          failed: [],
+        };
       }
-
-      const pendingSet = new Set(pending);
-      sourceEntries = sourceEntries.filter((entry) => pendingSet.has(entry.path));
-      sourcePaths = pending;
     }
 
-    if (sourcePaths.length === 0) {
-      outputSuccess("All sources already completed!");
-      return {
-        source: trackingIdentifier,
-        created: 0,
-        skipped: 0,
-        filtered: 0,
-        failed: [],
-      };
+    if (db && recordHistory) {
+      recorder = await createHistorySession("copy", db);
+      logDebug(`History session started: ${recorder.getId()}`);
+      options.onHistorySession?.(recorder.getId());
+
+      registerGlobalCleanup({
+        priority: 50,
+        name: "copy-album-history",
+        cleanup: async () => {
+          if (recorder) {
+            await recorder.close();
+          }
+        },
+      });
     }
-  }
 
-  let recorder: HistoryRecorder | undefined;
-  if (!options.dryRun && isHistoryEnabled()) {
-    const undoDb = undoUseLegacy ? undefined : db;
-    recorder = await createHistorySession("copy", undoDb);
-    logDebug(`History session started: ${recorder.getId()}`);
-    options.onHistorySession?.(recorder.getId());
+    if (db) {
+      registerGlobalCleanup({
+        priority: 70,
+        name: "copy-album-database",
+        cleanup: () => {
+          if (db) {
+            closeDatabase(db);
+          }
+        },
+      });
+    }
 
-    registerGlobalCleanup({
-      priority: 50,
-      name: "copy-album-history",
-      cleanup: async () => {
-        if (recorder) {
-          await recorder.close();
-        }
-      },
+    scan = resolveOptionalScanAdapter({
+      plexUrl: options.plexUrl,
+      plexToken: options.plexToken,
+      plexLibrary: options.plexLibrary,
+      plexScan: options.plexScan,
+      plexPerSource: options.plexPerSource,
     });
-  }
 
-  if (db) {
-    registerGlobalCleanup({
-      priority: 70,
-      name: "copy-album-database",
-      cleanup: () => {
-        if (db) {
-          closeDatabase(db);
-        }
-      },
-    });
-  }
+    const { adapter: mediaServerAdapter, scanPerSource } = scan;
 
-  const { adapter: mediaServerAdapter, scanPerSource } = resolveOptionalScanAdapter({
-    plexUrl: options.plexUrl,
-    plexToken: options.plexToken,
-    plexLibrary: options.plexLibrary,
-    plexScan: options.plexScan,
-    plexPerSource: options.plexPerSource,
-  });
-
-  const aggregatedResult: CopyResult = {
-    source: options.file ?? source ?? "",
-    created: 0,
-    skipped: 0,
-    filtered: 0,
-    failed: [],
-    conflictResolutions: [],
-  };
-
-  const failedSources: string[] = [];
-
-  try {
+    processingStarted = true;
     for (const entry of sourceEntries) {
       const sourcePath = entry.path;
 
@@ -1766,34 +1728,38 @@ export async function executeAlbumCopyWithFileInput(
     unregisterGlobalCleanup("copy-album-history");
     unregisterGlobalCleanup("copy-album-database");
 
-    if (recorder) {
-      await recorder.close();
-      logDebug(
-        `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
-      );
-    }
+    try {
+      if (recorder) {
+        await recorder.close();
+        logDebug(
+          `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
+        );
+      }
 
-    if (db && trackingConfig?.operationId !== undefined) {
-      const processedCount = trackingStats?.processed ?? 0;
-      const failedCount = trackingStats?.failed ?? failedSources.length;
-      const totalCount = trackingStats?.totalSources ?? sourceEntries.length;
+      if (processingStarted && db && trackingConfig) {
+        const processedCount = trackingStats?.processed ?? 0;
+        const failedCount = trackingStats?.failed ?? failedSources.length;
+        const totalCount = trackingStats?.totalSources ?? sourceEntries.length;
 
-      const status: "completed" | "failed" | "partial" =
-        failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
+        const status: "completed" | "failed" | "partial" =
+          failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
 
-      updateOperationCounts(db, trackingConfig.operationId, {
-        totalSources: totalCount,
-        completedCount: processedCount,
-        failedCount: failedCount,
-      });
-      updateOperationStatus(db, trackingConfig.operationId, status);
-      logDebug(`Updated operation #${trackingConfig.operationId} status to: ${status}`);
-    }
-
-    if (db) {
-      closeDatabase(db);
+        updateOperationCounts(db, trackingConfig.operationId, {
+          totalSources: totalCount,
+          completedCount: processedCount,
+          failedCount: failedCount,
+        });
+        updateOperationStatus(db, trackingConfig.operationId, status);
+        logDebug(`Updated operation #${trackingConfig.operationId} status to: ${status}`);
+      }
+    } finally {
+      if (db) {
+        closeDatabase(db);
+      }
     }
   }
+
+  const { adapter: mediaServerAdapter, scanPerSource } = scan;
 
   if (trackingStats) {
     trackingStats.endTime = Date.now();
@@ -1808,14 +1774,7 @@ export async function executeAlbumCopyWithFileInput(
       // Enhanced summary with tracking info
       const timing = calculateTimingStats(trackingStats);
 
-      let trackingInfo: string | undefined;
-      if (trackingConfig) {
-        if (trackingConfig.db && trackingConfig.operationId !== undefined) {
-          trackingInfo = `Database (operation #${trackingConfig.operationId})`;
-        } else if (trackingStats.trackingFile) {
-          trackingInfo = path.basename(trackingStats.trackingFile);
-        }
-      }
+      const trackingInfo = trackingConfig && `Database (operation #${trackingConfig.operationId})`;
 
       const summaryOutput = formatCopySummaryTable({
         totalSources: trackingStats.totalSources,

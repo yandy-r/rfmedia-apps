@@ -1,12 +1,12 @@
 /**
- * Tracking-layer benchmarks: database mode vs legacy file mode (issue #57).
+ * Tracking-layer benchmarks: SQLite throughput and latency.
  *
- * Compares the two completed-source tracking backends at each scale:
+ * Measures SQLite completed-source tracking at each scale:
  * - write throughput: recordCompleted() for N sources per iteration
  * - read latency: loadTrackingState() over a pre-populated state of N entries
  *
  * Database mode routes through better-sqlite3 (operations + completed_sources
- * tables); legacy mode appends to / parses `.completed.*.txt` sidecar files.
+ * tables).
  *
  * Fixtures are built with top-level await because vitest benchmark mode
  * does not run beforeAll/afterAll hooks; cleanup happens on process exit.
@@ -34,18 +34,8 @@ silenceCliOutput();
 
 let operationCounter = 0;
 
-/** Builds a legacy (file-based) tracking config rooted in the bench dir. */
-function legacyConfig(root: string, name: string): TrackingConfig {
-  return {
-    enabled: true,
-    completedFilePath: path.join(root, `${name}.completed.bench.txt`),
-    failedFilePath: path.join(root, `${name}.failed.bench.txt`),
-    reset: false,
-  };
-}
-
 /** Builds a database-backed tracking config with its own operation. */
-function dbConfig(root: string, db: DbConnection, scale: number): TrackingConfig {
+function dbConfig(db: DbConnection, scale: number): TrackingConfig {
   const operationId = createOperation(db, {
     command: "copy-album",
     mode: "album",
@@ -58,10 +48,6 @@ function dbConfig(root: string, db: DbConnection, scale: number): TrackingConfig
   });
 
   return {
-    enabled: true,
-    completedFilePath: path.join(root, "unused.completed.bench.txt"),
-    failedFilePath: path.join(root, "unused.failed.bench.txt"),
-    reset: false,
     db,
     operationId,
   };
@@ -69,8 +55,7 @@ function dbConfig(root: string, db: DbConnection, scale: number): TrackingConfig
 
 /**
  * Write benchmarks intentionally append to the same fixture across
- * iterations: legacy tracking is an O(1) appendFile regardless of file size,
- * and SQLite b-tree insert cost grows only logarithmically over the few
+ * iterations. SQLite b-tree insert cost grows logarithmically over the few
  * thousand rows accumulated in a run. Resetting the fixture inside the
  * measured function would dominate the cost being measured.
  */
@@ -81,34 +66,21 @@ for (const scale of benchScales()) {
   const db = await initializeDatabase(path.join(root, "tracking.db"));
   registerBenchCleanup(() => db.close());
 
-  const dbWrite = dbConfig(root, db, scale);
-  const dbRead = dbConfig(root, db, scale);
-  const legacyWrite = legacyConfig(root, "write");
-  const legacyRead = legacyConfig(root, "read");
+  const dbWrite = dbConfig(db, scale);
+  const dbRead = dbConfig(db, scale);
 
   // Pre-populate the read fixtures with exactly `scale` entries
   for (let index = 0; index < scale; index++) {
     const sourcePath = `/bench/library/artist-${index}`;
-    await recordCompleted(dbRead, sourcePath);
-    await recordCompleted(legacyRead, sourcePath);
+    recordCompleted(dbRead, sourcePath);
   }
 
   describe(`tracking ${scale} entries`, () => {
     bench(
       `database: record ${scale} completions`,
-      async () => {
+      () => {
         for (let index = 0; index < scale; index++) {
-          await recordCompleted(dbWrite, `/bench/library/db-write-${writeCounter++}`);
-        }
-      },
-      benchOptionsFor(scale),
-    );
-
-    bench(
-      `legacy: record ${scale} completions`,
-      async () => {
-        for (let index = 0; index < scale; index++) {
-          await recordCompleted(legacyWrite, `/bench/library/legacy-write-${writeCounter++}`);
+          recordCompleted(dbWrite, `/bench/library/db-write-${writeCounter++}`);
         }
       },
       benchOptionsFor(scale),
@@ -116,16 +88,8 @@ for (const scale of benchScales()) {
 
     bench(
       "database: load tracking state",
-      async () => {
-        await loadTrackingState(dbRead);
-      },
-      benchOptionsFor(scale),
-    );
-
-    bench(
-      "legacy: load tracking state",
-      async () => {
-        await loadTrackingState(legacyRead);
+      () => {
+        loadTrackingState(dbRead);
       },
       benchOptionsFor(scale),
     );

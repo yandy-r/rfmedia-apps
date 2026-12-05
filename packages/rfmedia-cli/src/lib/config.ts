@@ -3168,16 +3168,8 @@ function validateUndoConfig(raw: Record<string, unknown>, configPath: string): U
     config.maxSizeMB = validatePositiveInteger(raw["maxSizeMB"], "undo.maxSizeMB", configPath);
   }
 
-  if ("historyPath" in raw && raw["historyPath"] !== undefined) {
-    config.historyPath = validateString(raw["historyPath"], "undo.historyPath", configPath);
-  }
-
   if ("database" in raw && raw["database"] !== undefined) {
     config.database = validateString(raw["database"], "undo.database", configPath);
-  }
-
-  if ("useLegacy" in raw && raw["useLegacy"] !== undefined) {
-    config.useLegacy = validateBoolean(raw["useLegacy"], "undo.useLegacy", configPath);
   }
 
   return config;
@@ -3230,10 +3222,6 @@ function validateTrackingConfig(
 
   if ("database" in raw && raw["database"] !== undefined) {
     config.database = validateString(raw["database"], "tracking.database", configPath);
-  }
-
-  if ("useLegacy" in raw && raw["useLegacy"] !== undefined) {
-    config.useLegacy = validateBoolean(raw["useLegacy"], "tracking.useLegacy", configPath);
   }
 
   return config;
@@ -4883,11 +4871,9 @@ export function buildConfigTemplate(): ConfigFile {
       enabled: true,
       retentionDays: 30,
       maxSizeMB: 100,
-      historyPath: null as unknown as undefined,
     },
     tracking: {
       database: null as unknown as undefined,
-      useLegacy: false,
     },
     // Example smart filter - users can add their own named filters
     filters: {
@@ -5280,16 +5266,6 @@ export function resolveUndoDatabasePath(config: ConfigFile): string {
 
   // Priority 3: Default path from db module (searches XDG then legacy)
   return getDefaultDatabasePath();
-}
-
-/**
- * Determines if legacy JSONL mode should be used for undo/history.
- *
- * @param config - Configuration file
- * @returns True if legacy mode should be used
- */
-export function shouldUseUndoLegacyMode(config: ConfigFile): boolean {
-  return config.undo?.useLegacy ?? false;
 }
 
 /**

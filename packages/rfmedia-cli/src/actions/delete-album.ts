@@ -40,7 +40,7 @@ import {
   updateOperationCounts,
 } from "../lib/db.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
-import { shouldUseUndoLegacyMode, resolveUndoDatabasePath } from "../lib/config.js";
+import { resolveUndoDatabasePath } from "../lib/config.js";
 import { buildOptionsHash, formatOptionsHash } from "../lib/completed-tracker.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import type { DbConnection } from "../types/db.js";
@@ -395,44 +395,6 @@ export async function executeAlbumDeleteWithFileInput(
     throw new Error("Either source argument or --file option is required");
   }
 
-  // Initialize database if needed for tracking removal
-  const config = getLoadedConfig();
-  const undoUseLegacy = shouldUseUndoLegacyMode(config);
-  let db: DbConnection | undefined;
-  let operationId: number | undefined;
-
-  // Database is needed if we want to remove tracking entries
-  const needsDb = !options.useLegacyTracking && !options.dryRun && !options.keepTracking;
-  if (needsDb) {
-    const dbPath = options.trackingDatabase ?? resolveUndoDatabasePath(config);
-    db = await initializeDatabase(dbPath);
-    logDebug("Database initialized for tracking removal");
-
-    // Create operation record for tracking
-    const inputFile = options.file ?? "cli";
-    const optionsHash = `delete-album-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : options.count ? `count-${options.count}` : "all"}`;
-
-    operationId = createOperation(db, {
-      command: "delete",
-      mode: "album",
-      inputFile,
-      optionsHash,
-      ratingKey: null,
-      rangeKey: options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : null,
-      convertKey: null,
-      totalSources: sourceEntries.length,
-    });
-    logDebug(`Created operation record #${operationId}`);
-  }
-
-  // Create history recorder if enabled and not dry-run
-  let recorder: HistoryRecorder | undefined;
-  if (!options.dryRun && isHistoryEnabled()) {
-    const undoDb = undoUseLegacy ? undefined : db;
-    recorder = await createHistorySession("delete", undoDb);
-    logDebug(`History session started: ${recorder.getId()}`);
-  }
-
   // Aggregated result
   const aggregatedResult: DeleteResult = {
     source: options.file ?? source ?? "",
@@ -486,7 +448,40 @@ export async function executeAlbumDeleteWithFileInput(
     }
   }
 
+  const config = getLoadedConfig();
+  const recordHistory = !options.dryRun && isHistoryEnabled();
+  const updateTracking = !options.dryRun && !options.keepTracking;
+  const db =
+    recordHistory || updateTracking
+      ? await initializeDatabase(options.trackingDatabase ?? resolveUndoDatabasePath(config))
+      : undefined;
+  let operationId: number | undefined;
+  let recorder: HistoryRecorder | undefined;
+
   try {
+    if (db && updateTracking) {
+      // Create operation record for tracking
+      const inputFile = options.file ?? "cli";
+      const optionsHash = `delete-album-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : options.count ? `count-${options.count}` : "all"}`;
+
+      operationId = createOperation(db, {
+        command: "delete",
+        mode: "album",
+        inputFile,
+        optionsHash,
+        ratingKey: null,
+        rangeKey: options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : null,
+        convertKey: null,
+        totalSources: sourceEntries.length,
+      });
+      logDebug(`Created operation record #${operationId}`);
+    }
+
+    if (db && recordHistory) {
+      recorder = await createHistorySession("delete", db);
+      logDebug(`History session started: ${recorder.getId()}`);
+    }
+
     for (const entry of sourceEntries) {
       try {
         // Build effective options for this entry (with per-source overrides)
@@ -520,35 +515,36 @@ export async function executeAlbumDeleteWithFileInput(
       }
     }
   } finally {
-    // Close history recorder
-    if (recorder) {
-      await recorder.close();
-      logDebug(
-        `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
-      );
-    }
+    try {
+      // Close history recorder
+      if (recorder) {
+        await recorder.close();
+        logDebug(
+          `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
+        );
+      }
 
-    // Update operation status before closing database
-    if (db && operationId !== undefined) {
-      // Determine final status based on results
-      const failedCount = aggregatedResult.failed.length;
-      const processedCount = sourceEntries.length - failedCount;
+      // Update operation status before closing database
+      if (db && operationId !== undefined) {
+        // Determine final status based on results
+        const failedCount = aggregatedResult.failed.length;
+        const processedCount = sourceEntries.length - failedCount;
 
-      const status: "completed" | "failed" | "partial" =
-        failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
+        const status: "completed" | "failed" | "partial" =
+          failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
 
-      updateOperationCounts(db, operationId, {
-        totalSources: sourceEntries.length,
-        completedCount: processedCount,
-        failedCount: failedCount,
-      });
-      updateOperationStatus(db, operationId, status);
-      logDebug(`Updated operation #${operationId} status to: ${status}`);
-    }
-
-    // Close database
-    if (db) {
-      closeDatabase(db);
+        updateOperationCounts(db, operationId, {
+          totalSources: sourceEntries.length,
+          completedCount: processedCount,
+          failedCount: failedCount,
+        });
+        updateOperationStatus(db, operationId, status);
+        logDebug(`Updated operation #${operationId} status to: ${status}`);
+      }
+    } finally {
+      if (db) {
+        closeDatabase(db);
+      }
     }
   }
 

@@ -2,18 +2,13 @@
  * Undo action for rfmedia CLI.
  *
  * Implements the logic to reverse filesystem operations recorded
- * in history files. Operations are undone in LIFO (reverse) order.
+ * in SQLite. Operations are undone in LIFO (reverse) order.
  */
 
 import { readdir, rmdir, unlink } from "node:fs/promises";
 import pc from "picocolors";
 
-import {
-  listSessions,
-  loadSession,
-  updateSessionStatus,
-  autoMigrateHistoryIfNeeded,
-} from "../lib/history.js";
+import { listSessions, loadSession, updateSessionStatus } from "../lib/history.js";
 import { formatDryRun, logDebug, logError, logInfo, logSuccess, logWarn } from "../lib/logger.js";
 import { pathExists } from "../lib/filesystem.js";
 import { confirm } from "../lib/prompt.js";
@@ -30,11 +25,11 @@ import type {
 /**
  * Lists undoable sessions (status = 'pending').
  *
- * @param db - Optional database connection (enables database mode)
+ * @param db - SQLite database connection
  * @returns Array of sessions that can be undone
  */
-export async function listUndoableSessions(db?: DbConnection): Promise<HistorySession[]> {
-  const sessions = await listSessions({ status: "pending" }, db);
+export async function listUndoableSessions(db: DbConnection): Promise<HistorySession[]> {
+  const sessions = listSessions(db, { status: "pending" });
 
   // Display sessions if not in JSON mode
   if (sessions.length > 0) {
@@ -135,13 +130,13 @@ async function undoEntry(entry: HistoryEntry, dryRun: boolean): Promise<void> {
  *
  * @param session - Session to undo
  * @param dryRun - If true, preview without executing
- * @param db - Optional database connection (enables database mode)
+ * @param db - SQLite database connection
  * @returns Result with counts and failures
  */
 async function undoSession(
   session: HistorySession,
   dryRun: boolean,
-  db?: DbConnection,
+  db: DbConnection,
 ): Promise<UndoSessionResult> {
   const failures: UndoFailure[] = [];
   let undoneCount = 0;
@@ -175,7 +170,7 @@ async function undoSession(
           ? "pending" // All failed - keep as pending
           : "partial";
 
-    await updateSessionStatus(session.id, status, db);
+    updateSessionStatus(db, session.id, status);
   }
 
   // Determine overall status
@@ -215,23 +210,18 @@ function formatSessionForConfirmation(session: HistorySession): string {
  * Executes the undo operation.
  *
  * @param options - Undo options
- * @param db - Optional database connection (enables database mode)
+ * @param db - SQLite database connection
  * @returns Overall result with all session results
  */
-export async function executeUndo(options: UndoOptions, db?: DbConnection): Promise<UndoResult> {
+export async function executeUndo(options: UndoOptions, db: DbConnection): Promise<UndoResult> {
   const { last, session: sessionId, dryRun, force } = options;
-
-  // Auto-migrate legacy history files if using database
-  if (db) {
-    await autoMigrateHistoryIfNeeded(db);
-  }
 
   // Get sessions to undo
   let sessionsToUndo: HistorySession[];
 
   if (sessionId) {
     // Load specific session
-    const session = await loadSession(sessionId, db);
+    const session = loadSession(db, sessionId);
 
     if (session.header.status !== "pending") {
       logWarn(`Session ${sessionId} has already been undone (status: ${session.header.status})`);
@@ -246,7 +236,7 @@ export async function executeUndo(options: UndoOptions, db?: DbConnection): Prom
     sessionsToUndo = [session];
   } else {
     // Get last N pending sessions
-    const pendingSessions = await listSessions({ status: "pending", limit: last }, db);
+    const pendingSessions = listSessions(db, { status: "pending", limit: last });
 
     if (pendingSessions.length === 0) {
       logInfo("No undoable sessions found");
@@ -261,7 +251,7 @@ export async function executeUndo(options: UndoOptions, db?: DbConnection): Prom
     // Load full sessions with entries
     sessionsToUndo = [];
     for (const sessionInfo of pendingSessions) {
-      const fullSession = await loadSession(sessionInfo.id, db);
+      const fullSession = loadSession(db, sessionInfo.id);
       sessionsToUndo.push(fullSession);
     }
   }

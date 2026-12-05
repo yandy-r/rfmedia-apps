@@ -217,30 +217,28 @@ rfmedia completion zsh --json
 
 All current rfmedia commands are completed at the top level:
 
-| Command            | Purpose                                              |
-| ------------------ | ---------------------------------------------------- |
-| `copy`             | Copy albums or filtered tracks                       |
-| `clean`            | Delete empty album folders                           |
-| `delete`           | Delete previously copied content                     |
-| `filter`           | List and inspect smart filters                       |
-| `history`          | Query operation history                              |
-| `init`             | Generate a configuration template                    |
-| `lidarr`           | Run Lidarr management commands                       |
-| `link-videos`      | Hardlink music videos to matching audio tracks       |
-| `migrate`          | Migrate legacy tracking and history                  |
-| `migrate-tracking` | Migrate legacy tracking and history                  |
-| `playlist`         | Manage M3U playlists                                 |
-| `plex`             | Run Plex operations                                  |
-| `plugin`           | Manage installed rfmedia plugins                     |
-| `queue`            | Manage queued copy jobs                              |
-| `reconcile`        | Reconcile file, inventory, and media-server metadata |
-| `stats`            | Show operation and storage statistics                |
-| `sync`             | Sync previously copied sources                       |
-| `undo`             | Undo copy or clean operations                        |
-| `verify`           | Verify copied album or filtered-track destinations   |
-| `watch`            | Watch directories and process new content            |
-| `completion`       | Generate Bash, Zsh, or Fish completion scripts       |
-| `mcp`              | Run the rfmedia MCP server                           |
+| Command       | Purpose                                              |
+| ------------- | ---------------------------------------------------- |
+| `copy`        | Copy albums or filtered tracks                       |
+| `clean`       | Delete empty album folders                           |
+| `delete`      | Delete previously copied content                     |
+| `filter`      | List and inspect smart filters                       |
+| `history`     | Query operation history                              |
+| `init`        | Generate a configuration template                    |
+| `lidarr`      | Run Lidarr management commands                       |
+| `link-videos` | Hardlink music videos to matching audio tracks       |
+| `playlist`    | Manage M3U playlists                                 |
+| `plex`        | Run Plex operations                                  |
+| `plugin`      | Manage installed rfmedia plugins                     |
+| `queue`       | Manage queued copy jobs                              |
+| `reconcile`   | Reconcile file, inventory, and media-server metadata |
+| `stats`       | Show operation and storage statistics                |
+| `sync`        | Sync previously copied sources                       |
+| `undo`        | Undo copy or clean operations                        |
+| `verify`      | Verify copied album or filtered-track destinations   |
+| `watch`       | Watch directories and process new content            |
+| `completion`  | Generate Bash, Zsh, or Fish completion scripts       |
+| `mcp`         | Run the rfmedia MCP server                           |
 
 ### Global Options
 
@@ -414,7 +412,7 @@ Directory and file paths are completed where appropriate:
 
 - **Directory arguments**: `copy <source>`, `clean <directory>`,
   `reconcile scan|apply <source-path>`, etc.
-- **File options**: `--file`, `--completed-file`, `--path`
+- **File options**: `--file`, `--path`
 
 ## Completion Flow
 
