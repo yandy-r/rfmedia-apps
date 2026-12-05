@@ -347,8 +347,9 @@ docker compose ps
 ### 1. Use Service Groups for Logical Deployments
 
 The `rfapps` CLI supports service groups for deploying related services together. Sidecar linking
-is enabled for one pair (`traefik` → `traefik-ts`); `plex` and other media services have no
-sidecar and reach the tailnet through tsdproxy hosts:
+is enabled for one pair (`traefik` → `traefik-ts`). No other service has a sidecar; `plex`,
+`plex-music`, and `jellyfin` reach the tailnet directly through tsdproxy hosts, and the other
+`media-stack` services (Sonarr, Radarr, Lidarr, Bazarr, and so on) are reached through Traefik:
 
 ```bash
 # Deploy plex

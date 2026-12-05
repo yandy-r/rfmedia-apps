@@ -258,8 +258,8 @@ flowchart TB
 1. **Public Internet via Cloudflare Tunnel**: `cloudflared` forwards to Traefik on `apps`
 2. **Tailnet via `traefik-ts`**: Traefik runs in the `traefik-ts` sidecar's network namespace and
    reaches the tailnet as the `traefik` node
-3. **Tailnet via tsdproxy**: Shareable hosts `git` (Forgejo), `plex`, `plex-music`, `jellyfin`, and
-   `images` (Immich)
+3. **Tailnet via tsdproxy**: Shareable hosts `git` (Forgejo), `plex`, `plex-music`, `jellyfin`,
+   `images` (Immich), `tokenhop`, and `headroom`
 
 **Internal Communication:**
 

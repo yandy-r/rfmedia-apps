@@ -2448,7 +2448,8 @@ to opt out per command:
 # Deploys traefik and traefik-ts
 rfapps deploy -s traefik --yes
 
-# Explicit opt-out: traefik only
+# Opt out of CLI expansion: rfapps targets traefik only. Compose may still start a stopped
+# traefik-ts through depends_on, but it is not force-recreated with traefik
 rfapps deploy -s traefik --no-sidecars --yes
 
 # plex has no mapping, so this deploys plex only

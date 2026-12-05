@@ -9,11 +9,13 @@ vice versa).
 **This repository has one active sidecar mapping: `traefik` → `traefik-ts`.** Traefik runs with
 `network_mode: service:traefik-ts`, so it shares the sidecar's network namespace and reaches the
 tailnet as the `traefik` node. Recreating one container without the other leaves Traefik attached
-to a stale namespace, so `rfapps` always operates on the pair. `rfapps.config.yaml` sets
+to a stale namespace, so while sidecar expansion is enabled `rfapps` operates on the pair.
+`--no-sidecars` (or `RFAPPS_SIDECARS_ENABLED=false`) turns that off: rebuilding `traefik-ts` alone
+then leaves Traefik on the old namespace until `traefik` is recreated too. `rfapps.config.yaml` sets
 `sidecars.enabled: true` with that single mapping.
 
 Every other tailnet-facing service uses the `apps` network plus a tsdproxy host (`git`, `plex`,
-`plex-music`, `jellyfin`, `images`) and has no sidecar. Docktail is deployed but carries no
+`plex-music`, `jellyfin`, `images`, `tokenhop`, `headroom`) and has no sidecar. Docktail is deployed but carries no
 service labels today.
 
 ## Current Deployment
@@ -46,7 +48,9 @@ When sidecars are configured in `.rfapps.yaml` or `rfapps.config.yaml`:
 
 1. Targeting `traefik` also selects `traefik-ts`
 2. Targeting `traefik-ts` also selects `traefik`
-3. `--force-recreate` is auto-enabled when sidecars expand (prevents stale network state)
+3. `--force-recreate` is auto-enabled when expansion adds a sidecar (prevents stale network
+   state). If you select both services yourself (`--services traefik,traefik-ts`), expansion adds
+   nothing, so pass `--force-recreate` explicitly
 4. Use `--no-sidecars` to disable expansion
 
 Applies to: `pull`, `build`, `deploy`, `rebuild`, `delete`, `prune`, `plan`, `apply`.

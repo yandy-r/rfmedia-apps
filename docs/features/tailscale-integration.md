@@ -10,7 +10,7 @@ put services on the tailnet:
   Traefik-routed hostname.
 - **tsdproxy-rfapps** — registers shareable Tailscale **hosts** for services that must be
   device-shared across tailnets (Forgejo as `git`, Plex as `plex` and `plex-music`, Jellyfin as
-  `jellyfin`, Immich as `images`).
+  `jellyfin`, Immich as `images`, plus `tokenhop` and `headroom`).
 - **Docktail** — deployed and able to turn `docktail.service.*` labels into native Tailscale
   Services. No service in `compose.yml` carries Docktail labels today, and it does not advertise
   `traefik`.
@@ -67,8 +67,11 @@ traefik:
 
 Because Traefik shares the sidecar's network namespace, recreating `traefik-ts` without also
 recreating `traefik` leaves Traefik attached to a stale namespace. `rfapps.config.yaml` maps
-`traefik: traefik-ts` under `sidecars.mapping` with `sidecars.enabled: true`, so `rfapps` always
-operates on the pair and auto-enables `--force-recreate`. See [Sidecar Linking](sidecar-linking.md).
+`traefik: traefik-ts` under `sidecars.mapping` with `sidecars.enabled: true`, so targeting either
+service makes `rfapps` add the other and auto-enable `--force-recreate`. That protection applies
+only while expansion is on: `--no-sidecars` skips it, and selecting both services yourself adds
+nothing to expand, so pass `--force-recreate` explicitly in that case. See
+[Sidecar Linking](sidecar-linking.md).
 
 ### Data Flow
 

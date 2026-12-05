@@ -481,8 +481,9 @@ flowchart LR
 ```
 
 Traefik shares the `traefik-ts` network namespace (`network_mode: service:traefik-ts`), which is why
-the pair is always recreated together. Other tailnet-facing services (`plex`, `plex-music`,
-`jellyfin`, `immich-server`, `forgejo`) use tsdproxy hosts, not sidecars.
+the pair is recreated together while expansion is enabled (`--no-sidecars` skips it). Other
+tailnet-facing services (`plex`, `plex-music`, `jellyfin`, `immich-server`, `forgejo`, `tokenhop`,
+`headroom`) use tsdproxy hosts, not sidecars.
 
 ## Configuration Loading Flow
 

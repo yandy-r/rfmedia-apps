@@ -370,11 +370,13 @@ profiles:
 
 2. Add a sidecar mapping only if the service runs inside a Tailscale sidecar's network namespace
    (`network_mode: service:<name>-ts`), as `traefik` does with `traefik-ts`. Most services use
-   tsdproxy labels instead and need no mapping:
+   tsdproxy labels instead and need no mapping. A `sidecars.mapping` in a higher-precedence layer
+   replaces the shipped mapping as a whole, so keep the `traefik` entry when you add one:
 
 ```yaml
 sidecars:
   mapping:
+    traefik: traefik-ts
     mynewservice: mynewservice-ts
 ```
 

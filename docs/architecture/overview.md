@@ -131,8 +131,8 @@ Networking uses a hybrid approach with Docker bridge as the primary network:
 - **apps Bridge Network**: Primary internal communication between all services
 - **traefik-ts**: Tailscale sidecar; Traefik runs in its network namespace and reaches the tailnet
   as the `traefik` node
-- **tsdproxy-rfapps**: Shareable tailnet hosts for `git`, `plex`, `plex-music`, `jellyfin`, and
-  `images`
+- **tsdproxy-rfapps**: Shareable tailnet hosts for `git`, `plex`, `plex-music`, `jellyfin`,
+  `images`, `tokenhop`, and `headroom`
 - **Docktail**: Deployed for Tailscale Services; no service carries Docktail labels today
 
 ## Package Architecture

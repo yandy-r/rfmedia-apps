@@ -352,16 +352,17 @@ Jellyfin (`jellyfin`), and Immich (`images`) use `tsdproxy-rfapps`. Populate
 
 ### Sidecar Environment (`traefik-ts`)
 
-`traefik-ts` sets these directly in `compose.yml` (they are not read from `.env.local`). The removed
-media sidecars (`plex-ts`, `jellyfin-ts`, `immich-ts`) used the same variables. The defaults below
-are the generic values from that era; see `compose.yml` for what `traefik-ts` sets today (for
-example `TS_ACCEPT_DNS: false` and `TS_HOSTNAME: traefik`):
+These are the container-side Tailscale variables. `traefik-ts` sets them directly in `compose.yml`
+(they are not read from `.env.local`), except `TS_SERVE_CONFIG`, which only the removed media
+sidecars (`plex-ts`, `jellyfin-ts`, `immich-ts`) used; no Tailscale Serve configuration is active.
+The defaults below are the generic values from that era; see `compose.yml` for what `traefik-ts`
+sets today (for example `TS_ACCEPT_DNS: false` and `TS_HOSTNAME: traefik`):
 
 | Variable          | Description                    | Default                                                                           |
 | ----------------- | ------------------------------ | --------------------------------------------------------------------------------- |
 | `TS_STATE_DIR`    | Tailscale state directory      | `/var/lib/tailscale`                                                              |
 | `TS_USERSPACE`    | Userspace networking mode      | `false`                                                                           |
-| `TS_SERVE_CONFIG` | Path to serve configuration    | `/config/config.json`                                                             |
+| `TS_SERVE_CONFIG` | **Legacy** — serve config path | `/config/config.json` (not set by `traefik-ts`)                                   |
 | `TS_ACCEPT_DNS`   | Accept DNS from Tailscale      | `true` (dns-enabled) / `false` (dns-disabled)                                     |
 | `TS_EXTRA_ARGS`   | Additional Tailscale arguments | `--accept-routes=false --accept-dns=true --advertise-tags=tag:docker,tag:network` |
 | `TS_HOSTNAME`     | Hostname in Tailnet            | Service-specific                                                                  |
