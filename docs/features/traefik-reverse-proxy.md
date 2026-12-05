@@ -134,17 +134,19 @@ Traefik automatically manages SSL certificates using Let's Encrypt:
 
 ## Network Integration
 
-### Tailscale Integration (Docktail)
+### Tailscale Integration (`traefik-ts` sidecar)
 
-Traefik connects directly to the `apps` Docker bridge network. **Docktail** advertises Traefik HTTPS
-over the tailnet using `docktail.service.*` labels (same pattern as `uptime-kuma`).
+Traefik runs with `network_mode: service:traefik-ts`. The `traefik-ts` Tailscale sidecar joins the
+tailnet as the `traefik` node and attaches to the `apps` network with the alias `traefik`, so Traefik
+is reachable both from tailnet clients and from containers on `apps` (including `cloudflared` at
+`https://traefik:443`).
 
-- **docktail** - Tailscale Services reconciler (host daemon mode)
-- **traefik** - Reverse proxy on `apps`; reached by tailnet clients via Docktail
+- **traefik-ts** - Tailscale sidecar; owns the network namespace Traefik listens in
+- **traefik** - Reverse proxy; recreate it together with `traefik-ts` (`rfapps` sidecar linking does
+  this automatically)
 
-Direct media and photo services are advertised on the tailnet in addition to Traefik host routing:
-`plex` and `plex-music` via tsdproxy hosts, and `jellyfin` / `immich-server` (`images`) via Docktail
-labels.
+Direct media and photo services are exposed on the tailnet in addition to Traefik host routing:
+`plex`, `plex-music`, `jellyfin`, and `immich-server` (`images`) via tsdproxy hosts.
 
 ### Docker Network
 
@@ -446,9 +448,11 @@ Authentik runs on the `apps` bridge network. Traefik middlewares reference Docke
 
 ### Tailscale Usage
 
-Tailnet web ingress flows through **Docktail-advertised Traefik** on the `apps` network. Direct
-tailnet access uses tsdproxy hosts for `plex` and `plex-music`, and Docktail labels for `jellyfin`
-and `images`. Other services remain on the standard Docker bridge network.
+Tailnet web ingress flows through the **`traefik-ts`** Tailscale sidecar: Traefik runs with
+`network_mode: service:traefik-ts`, so it shares the sidecar's tailnet node (`traefik`) and its
+`apps` network attachment (alias `traefik`). Direct tailnet access uses tsdproxy hosts for `plex`,
+`plex-music`, `jellyfin`, and `images`. Other services remain on the standard Docker bridge
+network.
 
 ### Platform Integration
 
@@ -463,7 +467,7 @@ This configuration represents the completion of Traefik integration across the p
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
 - [Authentik Integration](authentik-integration.md) - SSO and authentication setup
-- [Tailscale Integration](tailscale-integration.md) - Docktail tailnet access pattern
+- [Tailscale Integration](tailscale-integration.md) - `traefik-ts` sidecar and tsdproxy hosts
 - [Docker Compose Extensions](docker-compose-extensions.md) - Reusable service patterns
-- [Sidecar Linking](sidecar-linking.md) - Optional sidecar management with rfapps CLI (disabled in this repo)
+- [Sidecar Linking](sidecar-linking.md) - Pairs `traefik` with `traefik-ts` in the rfapps CLI
 - [Troubleshooting Guide](../guides/troubleshooting.md) - Common issues and recovery

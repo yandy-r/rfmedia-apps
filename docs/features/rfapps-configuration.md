@@ -28,10 +28,12 @@ Later configurations override earlier ones using a merge strategy.
 composePath: compose.yml
 envFile: .env.local
 
-# Service-to-sidecar mappings (disabled in shipped rfapps.config.yaml)
+# Service-to-sidecar mappings (Tailscale containers)
+# traefik runs behind the traefik-ts sidecar (network_mode: service:traefik-ts).
 sidecars:
-  enabled: false
-  mapping: {}
+  enabled: true
+  mapping:
+    traefik: traefik-ts
 
 # Predefined service groups for batch operations
 groups:
@@ -240,9 +242,9 @@ The `init` command intelligently assigns services to profiles based on naming pa
 | `immich*`                                                                             | `photos`         |
 | Everything else                                                                       | `all`            |
 
-Sidecar linking is disabled in the shipped `rfapps.config.yaml` (`sidecars.enabled: false`, empty
-mapping). Tailnet ingress uses Docktail labels on `traefik`, `plex`, `jellyfin`, and
-`immich-server`.
+Sidecar linking is enabled in the shipped `rfapps.config.yaml` with one mapping,
+`traefik: traefik-ts`. Traefik reaches the tailnet through that sidecar; `plex`, `plex-music`,
+`jellyfin`, `immich-server`, and `forgejo` use tsdproxy hosts instead.
 
 ## Readiness and Compose Healthchecks
 
@@ -366,9 +368,9 @@ profiles:
     mynewservice: infrastructure
 ```
 
-2. Add sidecar mapping only if you are running a custom fork with `sidecars.enabled: true` and
-   the service truly needs a Tailscale sidecar (not applicable in this repo — sidecars are
-   disabled):
+2. Add a sidecar mapping only if the service runs inside a Tailscale sidecar's network namespace
+   (`network_mode: service:<name>-ts`), as `traefik` does with `traefik-ts`. Most services use
+   tsdproxy labels instead and need no mapping:
 
 ```yaml
 sidecars:

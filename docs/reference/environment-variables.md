@@ -329,7 +329,7 @@ from the tokenhop container.
 
 ## Tailscale Variables
 
-Configuration for Docktail-managed Tailscale Services (active) and legacy sidecar variables.
+Configuration for the `traefik-ts` sidecar, Docktail, and `tsdproxy-rfapps`.
 
 | Variable                        | Description                                      | Required | Default         | Example               |
 | ------------------------------- | ------------------------------------------------ | -------- | --------------- | --------------------- |
@@ -339,20 +339,23 @@ Configuration for Docktail-managed Tailscale Services (active) and legacy sideca
 | `DOCKTAIL_DEFAULT_SERVICE_TAGS` | Default tags Docktail assigns to created service | No       | `tag:container` | `tag:container`       |
 | `DOCKTAIL_LOG_LEVEL`            | Docktail log level                               | No       | `info`          | `info`                |
 | `DOCKTAIL_RECONCILE_INTERVAL`   | Docktail reconciliation interval                 | No       | `60s`           | `60s`                 |
-| `TS_AUTHKEY`                    | **Legacy** — former sidecar authentication key   | No       | -               | `tskey-auth-xxxx`     |
+| `TS_AUTHKEY`                    | `traefik-ts` sidecar node authentication key     | Yes      | -               | `tskey-auth-xxxx`     |
 | `TSDPROXY_AUTHKEY`              | Auth key for `tsdproxy-rfapps` config file       | No       | -               | `tskey-auth-xxxx`     |
 
 Docktail uses the host-running-Tailscale mode and mounts `/var/run/tailscale` from the host. The
 host Tailscale node must be allowed to advertise Tailscale Services for the configured Docktail
-service tag. Docktail advertises Traefik, `jellyfin`, `images` (Immich), and `uptime` among other
-labeled services. Forgejo (`git`) and both Plex instances (`plex`, `plex-music`) use
-`tsdproxy-rfapps` instead — populate `${DOCKER_DIR}/tsdproxy-rfapps/config/tsdproxy.yaml` with
-`TSDPROXY_AUTHKEY`.
+service tag. No service in `compose.yml` carries Docktail labels today, and Docktail does not
+advertise Traefik. Traefik reaches the tailnet through the `traefik-ts` sidecar, which
+authenticates with `TS_AUTHKEY`. Forgejo (`git`), both Plex instances (`plex`, `plex-music`),
+Jellyfin (`jellyfin`), and Immich (`images`) use `tsdproxy-rfapps`. Populate
+`${DOCKER_DIR}/tsdproxy-rfapps/config/tsdproxy.yaml` with `TSDPROXY_AUTHKEY`.
 
-### Legacy Sidecar Environment (removed from this deployment)
+### Sidecar Environment (`traefik-ts`)
 
-These variables applied to the removed Tailscale sidecar containers (`plex-ts`, `jellyfin-ts`,
-`immich-ts`). Retained for reference when using sidecars in custom forks:
+`traefik-ts` sets these directly in `compose.yml` (they are not read from `.env.local`). The removed
+media sidecars (`plex-ts`, `jellyfin-ts`, `immich-ts`) used the same variables. The defaults below
+are the generic values from that era; see `compose.yml` for what `traefik-ts` sets today (for
+example `TS_ACCEPT_DNS: false` and `TS_HOSTNAME: traefik`):
 
 | Variable          | Description                    | Default                                                                           |
 | ----------------- | ------------------------------ | --------------------------------------------------------------------------------- |

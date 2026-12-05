@@ -40,6 +40,7 @@ flowchart TB
     subgraph Infrastructure["Infrastructure & Reverse Proxy"]
         direction TB
         docktail[docktail]
+        traefik-ts[traefik-ts]
         traefik[traefik]
         cloudflared[cloudflared]
     end
@@ -116,9 +117,9 @@ This diagram illustrates the dependency relationships between services, includin
 ```mermaid
 flowchart TD
     subgraph TraefikStack["Core Ingress"]
-        docktail((docktail))
+        traefik-ts((traefik-ts))
         traefik[traefik]
-        docktail --> traefik
+        traefik --> traefik-ts
     end
 
     subgraph AuthentikStack["Authentik Stack"]
@@ -190,7 +191,7 @@ flowchart TD
 
 | Symbol     | Meaning                                       |
 | ---------- | --------------------------------------------- |
-| `((name))` | Tailnet ingress service (e.g. docktail)       |
+| `((name))` | Tailnet ingress service (e.g. traefik-ts)     |
 | `[(name)]` | Database service (PostgreSQL, MariaDB, Redis) |
 | `[name]`   | Application service                           |
 | `-->`      | Depends on / requires                         |
@@ -212,9 +213,9 @@ flowchart TB
     subgraph TraefikLayer["Traefik Routing Layer"]
         direction LR
         cloudflared[cloudflared]
-        docktail[docktail<br/>Tailnet Ingress]
+        traefikts[traefik-ts<br/>Tailscale Sidecar]
         traefik[Traefik<br/>Reverse Proxy]
-        docktail --> traefik
+        traefikts -->|shared netns| traefik
         cloudflared --> traefik
     end
 
@@ -243,7 +244,7 @@ flowchart TB
     end
 
     Internet --> cloudflared
-    TailscaleNet --> docktail
+    TailscaleNet --> traefikts
 
     TraefikLayer --> AuthentikLayer
     TraefikLayer --> AppsNetwork
@@ -255,8 +256,10 @@ flowchart TB
 **External Access Paths:**
 
 1. **Public Internet via Cloudflare Tunnel**: `cloudflared` forwards to Traefik on `apps`
-2. **Tailnet via Docktail**: Docktail advertises Traefik, Jellyfin, Immich (`images`), and other labeled services
-3. **Tailnet via tsdproxy**: Shareable hosts `git` (Forgejo), `plex`, and `plex-music`
+2. **Tailnet via `traefik-ts`**: Traefik runs in the `traefik-ts` sidecar's network namespace and
+   reaches the tailnet as the `traefik` node
+3. **Tailnet via tsdproxy**: Shareable hosts `git` (Forgejo), `plex`, `plex-music`, `jellyfin`, and
+   `images` (Immich)
 
 **Internal Communication:**
 

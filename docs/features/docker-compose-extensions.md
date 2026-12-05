@@ -112,9 +112,10 @@ x-tsdproxy-rfapps: &tsdproxy-rfapps
 ### Tailscale Sidecar Extensions (removed)
 
 The `x-tailscale-sidecar-base`, `x-ts-env-dns-enabled`, and `x-ts-env-dns-disabled` extensions were
-removed when media/photo services migrated to Docktail-only tailnet ingress. Tailnet exposure now
-uses `docktail.service.*` labels on `traefik` and shareable `tsdproxy.*` hosts (`git`, `plex`,
-`plex-music`, `jellyfin`, `images`) pinned with `tsdproxy.proxyprovider: rfapps`.
+removed when the media/photo sidecars were retired. Tailnet exposure now uses the `traefik-ts`
+sidecar (defined inline in `compose.yml`, without an extension) for Traefik, and shareable
+`tsdproxy.*` hosts (`git`, `plex`, `plex-music`, `jellyfin`, `images`) pinned with
+`tsdproxy.proxyprovider: rfapps`.
 
 ## Service Profiles
 
@@ -430,7 +431,7 @@ Add resource limits and security:
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
 - [Compose Profiles](compose-profiles.md) - Service deployment strategy
-- [Tailscale Integration](tailscale-integration.md) - Sidecar pattern architecture
+- [Tailscale Integration](tailscale-integration.md) - `traefik-ts` sidecar and tsdproxy hosts
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md) - Routing and SSL configuration
 - [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
 

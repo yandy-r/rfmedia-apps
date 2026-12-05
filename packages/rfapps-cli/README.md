@@ -100,10 +100,11 @@ The configuration file defines service mappings, groups, and profiles:
 composePath: compose.yml
 envFile: .env.local
 
-# Service-to-sidecar mappings (disabled in default rfapps.config.yaml)
+# Service-to-sidecar mappings (traefik runs in traefik-ts's network namespace)
 sidecars:
-  enabled: false
-  mapping: {}
+  enabled: true
+  mapping:
+    traefik: traefik-ts
 
 # Predefined service groups for batch operations
 groups:
@@ -2439,16 +2440,19 @@ subtree. See [rfapps Tag Selector](../../docs/features/rfapps-tag-selector.md).
 
 ### Sidecar Linking
 
-When `sidecars.enabled: true` (disabled in this repo — see `rfapps.config.yaml`), the CLI
-automatically expands service targets to include mapped sidecar pairs. Use `--no-sidecars` to
-opt out per command:
+When `sidecars.enabled: true` (this repo maps `traefik: traefik-ts` — see `rfapps.config.yaml`),
+the CLI automatically expands service targets to include mapped sidecar pairs. Use `--no-sidecars`
+to opt out per command:
 
 ```bash
-# Deploys plex only (sidecars.enabled: false in this repo)
-rfapps deploy -s plex --yes
+# Deploys traefik and traefik-ts
+rfapps deploy -s traefik --yes
 
-# Explicit opt-out (equivalent when sidecars are already disabled)
-rfapps deploy -s plex --no-sidecars --yes
+# Explicit opt-out: traefik only
+rfapps deploy -s traefik --no-sidecars --yes
+
+# plex has no mapping, so this deploys plex only
+rfapps deploy -s plex --yes
 ```
 
 ### Force Recreate
@@ -2508,9 +2512,10 @@ Predefined groups for common operations:
 | `auth-stack`     | authentik-server, authentik-worker, authentik-db, authentik-redis, authentik-media |
 | `immich-stack`   | immich-server, immich-ml, immich-redis, immich-postgres                            |
 
-**Note:** This repo ships with `sidecars.enabled: false` in `rfapps.config.yaml`. Tailnet exposure
-is handled by `docktail` and `docktail.service.*` labels — there are no `*-ts` sidecar containers.
-The sidecar linking feature remains available for custom forks that set `sidecars.enabled: true`.
+**Note:** This repo ships with `sidecars.enabled: true` and one mapping, `traefik: traefik-ts`.
+Traefik runs with `network_mode: service:traefik-ts`, so the pair must be recreated together.
+Other tailnet-facing services (`plex`, `plex-music`, `jellyfin`, `immich-server`, `forgejo`) use
+tsdproxy hosts and have no sidecar.
 
 ## Examples
 

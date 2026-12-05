@@ -2,37 +2,82 @@
 
 ## Overview
 
-This project uses Tailscale for secure remote access to containerized services. **Docktail** advertises
-most Docker services on the `apps` bridge network as native Tailscale Services. **tsdproxy-rfapps**
-registers shareable Tailscale **hosts** for services that must be device-shared across tailnets
-(Forgejo as host `git`, and both Plex instances as hosts `plex` and `plex-music`). There are no
-active Tailscale sidecar containers in this deployment.
+This project uses Tailscale for secure remote access to containerized services. Three components
+put services on the tailnet:
+
+- **`traefik-ts`** — a Tailscale sidecar container that joins the tailnet as the `traefik` node.
+  Traefik runs inside the sidecar's network namespace, so it is the tailnet entry point for every
+  Traefik-routed hostname.
+- **tsdproxy-rfapps** — registers shareable Tailscale **hosts** for services that must be
+  device-shared across tailnets (Forgejo as `git`, Plex as `plex` and `plex-music`, Jellyfin as
+  `jellyfin`, Immich as `images`).
+- **Docktail** — deployed and able to turn `docktail.service.*` labels into native Tailscale
+  Services. No service in `compose.yml` carries Docktail labels today, and it does not advertise
+  `traefik`.
+
+`traefik-ts` is the only Tailscale sidecar container in this deployment. The per-service media
+sidecars (`plex-ts`, `jellyfin-ts`, `immich-ts`) are gone.
 
 ## Architecture
 
 ### Network Model
 
 1. **Docker Bridge Network (`apps`)** — Primary network for inter-service communication
-2. **Docktail** — Reconciles `docktail.service.*` labels into Tailscale Services on the tailnet
-3. **tsdproxy-rfapps** — Discovers `tsdproxy.*` labels with `tsdproxy.proxyprovider: rfapps` and
+2. **`traefik-ts`** — Tailscale sidecar on `apps` (network alias `traefik`) that joins the tailnet
+   with `TS_HOSTNAME: traefik`
+3. **Traefik** — Reverse proxy with `network_mode: service:traefik-ts`; it shares the sidecar's
+   network stack, so it listens on both `apps` and the tailnet
+4. **tsdproxy-rfapps** — Discovers `tsdproxy.*` labels with `tsdproxy.proxyprovider: rfapps` and
    registers shareable Tailscale hosts
-4. **Traefik** — Reverse proxy on `apps`; primary HTTPS entry for host-based routing
-5. **Cloudflared** — Optional public ingress to Traefik (when enabled)
+5. **Docktail** — Reconciles `docktail.service.*` labels into Tailscale Services (none today)
+6. **Cloudflared** — Optional public ingress to Traefik (when enabled)
 
 All application containers, including `plex`, `plex-music`, `jellyfin`, and `immich-server`, connect
-directly to the `apps` network with explicit hostnames. Shareable tsdproxy hosts cover Forgejo,
-both Plex instances, Jellyfin, and Immich. Docktail advertises Traefik as the tailnet reverse-proxy
-entry point.
+directly to the `apps` network with explicit hostnames. Traefik is the exception: it has no
+`networks` block of its own and is reachable on `apps` as `traefik` through the sidecar's alias.
+
+### Traefik Sidecar (`traefik-ts`)
+
+```yaml
+traefik-ts:
+  hostname: traefik-ts
+  networks:
+    apps:
+      aliases:
+        - traefik # keeps https://traefik:443 working for cloudflared and peers
+  devices:
+    - /dev/net/tun:/dev/net/tun
+  cap_add:
+    - net_admin
+  environment:
+    TS_AUTHKEY: ${TS_AUTHKEY}
+    TS_STATE_DIR: /var/lib/tailscale
+    TS_HOSTNAME: traefik
+  volumes:
+    - ${DOCKER_DIR}/traefik-ts:/var/lib/tailscale
+  image: tailscale/tailscale:latest
+
+traefik:
+  network_mode: service:traefik-ts
+  depends_on:
+    - traefik-ts
+```
+
+(Abridged; see `compose.yml` for the full definitions, healthchecks, and `TS_EXTRA_ARGS`.)
+
+Because Traefik shares the sidecar's network namespace, recreating `traefik-ts` without also
+recreating `traefik` leaves Traefik attached to a stale namespace. `rfapps.config.yaml` maps
+`traefik: traefik-ts` under `sidecars.mapping` with `sidecars.enabled: true`, so `rfapps` always
+operates on the pair and auto-enables `--force-recreate`. See [Sidecar Linking](sidecar-linking.md).
 
 ### Data Flow
 
-**Tailnet (Docktail + tsdproxy-rfapps):**
+**Tailnet (`traefik-ts` + tsdproxy-rfapps):**
 
-1. **Tailnet request** → Docktail-advertised Tailscale Service → backend on `apps`
+1. **Traefik-routed services** → `https://<host>` resolved to the `traefik` tailnet node →
+   `traefik-ts` network namespace → Traefik → backend on `apps`
 2. **Shareable host** → tsdproxy host (`git`, `plex`, `plex-music`, `jellyfin`, `images`) →
    labeled container ports on `apps`
-3. **Traefik-routed services** → `https://traefik` (or `svc:traefik`) → Traefik → backend
-4. **Direct media/photo** → tsdproxy `plex` / `plex-music` / `jellyfin` / `images`
 
 **Inter-service (Docker bridge):**
 
@@ -48,15 +93,12 @@ entry point.
 Docktail runs on the `apps` bridge network and uses the host Tailscale daemon socket at
 `/var/run/tailscale` to advertise labeled services.
 
-| Compose service | Tailnet service name | Internal target         | Notes                     |
-| --------------- | -------------------- | ----------------------- | ------------------------- |
-| `traefik`       | `traefik`            | TCP 443 → `traefik:443` | Reverse proxy entry point |
+No service in `compose.yml` currently carries `docktail.service.*` labels. Traefik is **not**
+advertised through Docktail: its tailnet presence comes from the `traefik-ts` sidecar (see above).
+Forgejo, Plex, Jellyfin, and Immich use `tsdproxy-rfapps` instead (see below).
 
-Forgejo, Plex, Jellyfin, and Immich are **not** advertised via Docktail. They use `tsdproxy-rfapps`
-instead (see below).
-
-Tailnet clients reach Traefik at `https://traefik.${TS_DOMAIN}` (or the configured Docktail service
-name). Traefik-routed hostnames continue to work once traffic reaches Traefik.
+Tailnet clients reach Traefik at `https://traefik.${TS_DOMAIN}` (the `traefik-ts` node).
+Traefik-routed hostnames continue to work once traffic reaches Traefik.
 
 Deploy Docktail with core infrastructure:
 
@@ -67,12 +109,12 @@ docker compose logs docktail --tail 50
 
 ### Docktail Label Pattern
 
-Follow the same label pattern as `traefik`:
+To advertise a new service through Docktail, add labels like these (example service name `myapp`):
 
 ```yaml
 labels:
   docktail.service.enable: true
-  docktail.service.name: traefik
+  docktail.service.name: myapp
   docktail.service.port: 443
   docktail.service.protocol: tcp
   docktail.service.service-port: 443
@@ -148,10 +190,11 @@ See [Forgejo Setup](../services/forgejo-setup.md) for cutover and device-sharing
 
 ## Environment Variables
 
-### Active (Docktail)
+### Active
 
 | Variable                        | Purpose                                       |
 | ------------------------------- | --------------------------------------------- |
+| `TS_AUTHKEY`                    | `traefik-ts` sidecar node authentication key  |
 | `TAILSCALE_OAUTH_CLIENT_ID`     | Docktail OAuth client ID                      |
 | `TAILSCALE_OAUTH_CLIENT_SECRET` | Docktail OAuth client secret                  |
 | `DOCKTAIL_DEFAULT_SERVICE_TAGS` | Default tags for created services (optional)  |
@@ -167,25 +210,25 @@ Set `tailscale.providers.rfapps.authKey` from `TSDPROXY_AUTHKEY` or paste the ke
 Data directory: `${DOCKER_DIR}/tsdproxy-rfapps/data`. Node identity lives under
 `data/rfapps/<hostname>/`.
 
-### Legacy (sidecar era)
+### Legacy (media sidecar era)
 
-These variables applied to the removed Tailscale sidecar containers and are no longer required for
-this deployment:
+These variables applied to the removed per-service media sidecars and are not used by `traefik-ts`:
 
 | Variable          | Former purpose                          |
 | ----------------- | --------------------------------------- |
-| `TS_AUTHKEY`      | Sidecar node authentication key         |
 | `TS_SERVE_CONFIG` | Per-sidecar `tailscale serve` JSON path |
 | `TS_CERT_DOMAIN`  | Sidecar HTTPS certificate domain        |
 
-Per-service Tailscale state under `${DOCKER_DIR}/*-ts` is also legacy and can be removed after
-migration.
+Tailscale state under `${DOCKER_DIR}/plex-ts`, `jellyfin-ts`, and `immich-ts` is legacy and can be
+removed. Keep `${DOCKER_DIR}/traefik-ts`: it holds the live `traefik` node identity, and deleting it
+re-registers the node.
 
 ## Services on Docker Bridge
 
-All services use `networks: apps: {}` with explicit `hostname` where needed. Examples:
+Services use `networks: apps: {}` with explicit `hostname` where needed. Traefik joins `apps`
+through `traefik-ts` instead. Examples:
 
-- **Infrastructure**: `traefik`, `docktail`, `tsdproxy-rfapps`, `authentik-server`, `uptime-kuma`, `forgejo`
+- **Infrastructure**: `traefik-ts` (+ `traefik`), `docktail`, `tsdproxy-rfapps`, `authentik-server`, `uptime-kuma`, `forgejo`
 - **Media**: `plex`, `plex-music`, `jellyfin`, `sonarr`, `radarr`, `tautulli`, `kometa`
 - **Photos**: `immich-server`, `immich-ml`, `immich-postgres`, `immich-redis`
 - **Downloads**: `sabnzbd`, `nzbget`, `slskd`, `prowlarr`
@@ -211,7 +254,15 @@ After deploy:
 
 ## Migration History
 
-### Plex tsdproxy hosts (current)
+### Traefik sidecar restored (current)
+
+- Restored `traefik-ts`; Traefik runs with `network_mode: service:traefik-ts`
+- `traefik-ts` keeps the `apps` network alias `traefik`, so `cloudflared`'s origin
+  `https://traefik:443` is unchanged
+- Docktail stays deployed but no longer advertises `traefik`
+- `rfapps.config.yaml`: `sidecars.enabled: true`, mapping `traefik: traefik-ts`
+
+### Plex tsdproxy hosts
 
 - Moved `plex` from Docktail Tailscale Services to a shareable tsdproxy host (`plex`)
 - Added `plex-music` as a second Plex instance with tsdproxy host `plex-music`
@@ -226,12 +277,14 @@ After deploy:
 - Removed `x-tailscale-sidecar-base` and `x-ts-env-*` Compose extensions
 - Added Docktail labels on `plex`, `jellyfin`, and `immich-server` (Plex later moved to tsdproxy)
 - Preserved tailnet-facing names: `plex`, `jellyfin`, `images`
-- `rfapps.config.yaml`: `sidecars.enabled: false`, empty mapping
+- `rfapps.config.yaml`: `sidecars.enabled: false`, empty mapping (later re-enabled for
+  `traefik-ts`, above)
 
-### Prior: Traefik sidecar removal
+### Prior: Traefik sidecar removal (reverted)
 
-- Removed `traefik-ts`; Traefik connects directly to `apps`
-- Docktail advertises Traefik as the tailnet reverse-proxy entry point
+- Removed `traefik-ts`; Traefik connected directly to `apps`
+- Docktail advertised Traefik as the tailnet reverse-proxy entry point
+- Reverted by the Traefik sidecar restoration above
 
 ### Prior: Architecture simplification
 
@@ -240,7 +293,7 @@ media/photo sidecars until the Docktail-only migration above.
 
 ## Security Considerations
 
-1. **Controlled entry points** — Tailnet traffic enters via Docktail Services and tsdproxy hosts
+1. **Controlled entry points** — Tailnet traffic enters via the `traefik-ts` node and tsdproxy hosts
 2. **Forward authentication** — Authentik middleware on Traefik routes where configured
 3. **Network isolation** — Backends reachable on `apps` and via explicit ingress paths
 4. **Funnel disabled** — Services not exposed to the public internet via Tailscale Funnel
@@ -255,6 +308,14 @@ docker network inspect apps | jq '.[0].Containers'
 docker exec traefik ping -c 1 service-name
 docker logs traefik 2>&1 | grep service-name
 ```
+
+### Traefik unreachable on the tailnet
+
+1. Confirm the sidecar is healthy: `rfapps status -s traefik-ts --health`
+2. Check its node state: `docker exec traefik-ts tailscale status`
+3. Review logs: `docker compose logs traefik-ts --tail 100`
+4. After recreating `traefik-ts`, recreate the pair (`rfapps rebuild -s traefik --yes`); a lone
+   `traefik-ts` recreate leaves Traefik in a stale network namespace
 
 ### Docktail not advertising a service
 
@@ -276,15 +337,15 @@ docker logs traefik 2>&1 | grep service-name
 
 ## Implementation Files
 
-- `compose.yml` — Service definitions, Docktail labels, and tsdproxy labels
+- `compose.yml` — Service definitions, `traefik-ts` sidecar, and tsdproxy labels
 - `config/traefik/middlewares.yml` — Traefik middleware configuration
-- `rfapps.config.yaml` — CLI groups/profiles (sidecars disabled)
+- `rfapps.config.yaml` — CLI groups/profiles and sidecar mapping (`traefik: traefik-ts`)
 
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md)
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md)
-- [Sidecar Linking](sidecar-linking.md) — CLI feature (inactive in this repo)
+- [Sidecar Linking](sidecar-linking.md) — CLI pairing of `traefik` with `traefik-ts`
 - [Docker Compose Extensions](docker-compose-extensions.md)
 - [Troubleshooting Guide](../guides/troubleshooting.md)
 - [Plex Setup](../services/plex-setup.md)

@@ -170,7 +170,7 @@ docker compose logs --tail 50 [service_name] | grep -i "start\|ready\|listen"
 # Monitor health check status over time
 watch -n 2 'docker inspect --format="{{json .State.Health}}" [container_name] | jq'
 
-# Check if a Docktail-advertised service is healthy (example: plex)
+# Check if a tailnet-exposed service is healthy (example: plex)
 rfapps status -s plex --health
 ```
 
@@ -576,8 +576,9 @@ docker inspect plex --format '{{json .Config.Labels}}' | jq 'with_entries(select
 **Diagnostic Commands**:
 
 ```bash
-# Docktail-advertised service: check reconciler logs
-docker compose logs docktail | grep -iE 'traefik'
+# Traefik: check its Tailscale sidecar
+docker compose logs traefik-ts --tail 50
+docker exec traefik-ts tailscale status
 
 # tsdproxy hosts
 docker compose logs tsdproxy-rfapps | grep -iE 'plex|plex-music|git|jellyfin|images'
@@ -868,13 +869,17 @@ graph TB
    docker network connect apps [container_name]
    ```
 
-2. **Docktail tailnet**: Services requiring tailnet access use Docktail labels on the `apps` network;
-   there are no `network_mode: service:` sidecar containers in this repo
+2. **Tailnet ingress**: Traefik runs in the `traefik-ts` sidecar's network namespace
+   (`network_mode: service:traefik-ts`); media services use tsdproxy hosts on the `apps` network.
+   If Traefik is unreachable after `traefik-ts` was recreated on its own, recreate the pair
 
    ```bash
-   # Verify plex is running and Docktail labels are present
-   docker compose ps plex
-   rfapps rebuild -s docktail --yes
+   # Check the sidecar, then recreate traefik + traefik-ts together
+   docker exec traefik-ts tailscale status
+   rfapps rebuild -s traefik --yes
+
+   # Media hosts (plex, jellyfin, images) come from tsdproxy-rfapps
+   docker compose ps plex tsdproxy-rfapps
    ```
 
 3. **Network not created**: Recreate the network

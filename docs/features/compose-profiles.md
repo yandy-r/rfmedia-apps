@@ -4,21 +4,24 @@
 
 This document describes the service deployment strategy for the rfmedia-apps platform. While Docker
 Compose natively supports profiles for selective service deployment, this project uses an
-alternative approach through the `rfapps` CLI due to architectural constraints specific to the
-Tailscale sidecar pattern.
+alternative approach through the `rfapps` CLI. The CLI adds service groups, profile
+auto-detection, and sidecar pairing (`traefik` with its `traefik-ts` Tailscale sidecar).
 
 ## Why Not Docker Compose Profiles?
 
 Docker Compose profiles were evaluated during the compose.yml refactoring effort but were not
 implemented due to several architectural constraints:
 
-### 1. Docktail and Traefik on `apps`
+### 1. Traefik and its `traefik-ts` sidecar
 
-Traefik connects directly to the `apps` bridge network. **Docktail** advertises Traefik over the
-tailnet. Deploy both for core ingress:
+Traefik runs inside the `traefik-ts` Tailscale sidecar's network namespace
+(`network_mode: service:traefik-ts`); the sidecar puts it on the tailnet and on the `apps` network
+(alias `traefik`). The two containers must be deployed and recreated together, which Compose
+profiles cannot enforce but `rfapps` sidecar linking does:
 
 ```bash
-rfapps deploy --services docktail,traefik --yes
+# traefik-ts is added automatically through sidecars.mapping
+rfapps deploy -s traefik --yes
 ```
 
 ### 2. Cross-Profile Middleware References
@@ -343,9 +346,9 @@ docker compose ps
 
 ### 1. Use Service Groups for Logical Deployments
 
-The `rfapps` CLI supports service groups for deploying related services together. In this repo,
-`sidecars.enabled: false` — Tailscale sidecar linking is not active; tailnet exposure is handled
-by Docktail labels on the `apps` network instead:
+The `rfapps` CLI supports service groups for deploying related services together. Sidecar linking
+is enabled for one pair (`traefik` → `traefik-ts`); `plex` and other media services have no
+sidecar and reach the tailnet through tsdproxy hosts:
 
 ```bash
 # Deploy plex
@@ -402,7 +405,7 @@ rfapps prune -s plex --yes
 Use predefined service groups for common operations:
 
 ```bash
-# Deploy the arr-stack (sonarr, radarr, lidarr, bazarr, prowlarr + sidecars)
+# Deploy the arr-stack (sonarr, radarr, lidarr, bazarr, prowlarr, praxrr)
 rfapps deploy -g arr-stack --yes
 
 # Deploy the media-stack (plex, sonarr, radarr, lidarr, bazarr)
@@ -452,11 +455,11 @@ rfapps rebuild -g auth-stack --yes
 Verify tailnet and sidecar connectivity:
 
 ```bash
-# Docktail reconciler
-docker compose logs docktail --tail 30
+# Traefik's Tailscale sidecar
+docker exec traefik-ts tailscale status
 
-# Media sidecar example
-docker exec tailscale status
+# Shareable tsdproxy hosts (plex, jellyfin, images, git)
+docker compose logs tsdproxy-rfapps --tail 30
 ```
 
 ## Related Documentation
@@ -464,6 +467,6 @@ docker exec tailscale status
 - [Quick Reference](quick-reference.md) - One-page command reference card
 - [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
 - [Docker Compose Extensions](docker-compose-extensions.md) - Reusable configuration templates
-- [Tailscale Integration](tailscale-integration.md) - Sidecar pattern architecture
+- [Tailscale Integration](tailscale-integration.md) - `traefik-ts` sidecar and tsdproxy hosts
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md) - Routing and SSL configuration
 - [Sidecar Linking](sidecar-linking.md) - Automatic sidecar management

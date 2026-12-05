@@ -61,7 +61,7 @@ flowchart TB
 
     subgraph NetworkLayer["Network Layer"]
         APPS_NET["apps Bridge Network"]
-        TAILSCALE["Tailscale Sidecars (4)"]
+        TAILSCALE["Tailscale: traefik-ts sidecar + tsdproxy hosts"]
     end
 
     CLI1 --> RFAPPS
@@ -129,8 +129,11 @@ Three categories of containerized services:
 Networking uses a hybrid approach with Docker bridge as the primary network:
 
 - **apps Bridge Network**: Primary internal communication between all services
-- **Docktail**: Tailnet ingress; advertises Traefik and labeled services as Tailscale Services
-- **Docktail**: Tailnet ingress; advertises Traefik, media, and labeled services as Tailscale Services
+- **traefik-ts**: Tailscale sidecar; Traefik runs in its network namespace and reaches the tailnet
+  as the `traefik` node
+- **tsdproxy-rfapps**: Shareable tailnet hosts for `git`, `plex`, `plex-music`, `jellyfin`, and
+  `images`
+- **Docktail**: Deployed for Tailscale Services; no service carries Docktail labels today
 
 ## Package Architecture
 

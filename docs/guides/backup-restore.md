@@ -13,7 +13,7 @@ The platform manages multiple types of data that require different backup strate
 | Database Data             | `${DOCKER_DATA_DIR}/[service-db]` | Critical        | PostgreSQL, MariaDB, Redis data             |
 | Media Files               | `${DATA_DIR}/media`               | Important       | Photos, videos, media library               |
 | SSL Certificates          | `${DOCKER_DIR}/traefik/acme`      | Important       | Let's Encrypt certificates                  |
-| Tailscale Sidecar State   | `${DOCKER_DIR}/`, etc.            | Moderate        | Can be regenerated with auth key            |
+| Tailscale Sidecar State   | `${DOCKER_DIR}/traefik-ts`        | Moderate        | Can be regenerated with auth key            |
 | Docktail / Host Tailscale | Host `tailscaled` state           | Moderate        | OAuth + host daemon; not in `${DOCKER_DIR}` |
 | Docker Volumes            | Named volumes                     | Varies          | Application-specific persistent data        |
 

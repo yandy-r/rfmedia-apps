@@ -250,24 +250,25 @@ rfapps rollback -s sonarr --to-deployment 42 --json --yes
 
 When `sidecars.enabled: true` in `rfapps.config.yaml` and a service has a mapped sidecar, both
 the main service and its sidecar are automatically recreated to ensure network connectivity remains
-intact. This repo ships with `sidecars.enabled: false`, so the examples below apply only to custom
-forks that have enabled sidecar mapping.
+intact. This repo ships with `sidecars.enabled: true` and one mapping (`traefik: traefik-ts`), so
+rolling back `traefik` also recreates `traefik-ts`. `plex` has no mapping, so rolling it back
+recreates `plex` only.
 
 ```bash
-# Rolling back plex also recreates mapped sidecar (when sidecars.enabled: true)
-$ rfapps rollback -s plex --dry-run
+# Rolling back traefik also recreates its mapped traefik-ts sidecar
+$ rfapps rollback -s traefik --dry-run
 
 Rollback Target:
-  Service: plex
+  Service: traefik
   Target Deployment: #40
   Timestamp: 2026-01-29T14:00:00.000Z
   Original Action: deploy
-  Image: lscr.io/linuxserver/plex:latest
-  Sidecars:
+  Image: traefik:v3
+  Sidecars: traefik-ts
 
-[DRY-RUN] Would rollback plex to deployment #40
-  Image: lscr.io/linuxserver/plex:latest
-  Will also recreate sidecars:
+[DRY-RUN] Would rollback traefik to deployment #40
+  Image: traefik:v3
+  Will also recreate sidecars: traefik-ts
 ```
 
 The sidecar expansion uses `--force-recreate` to prevent stale network state between the main
@@ -587,6 +588,6 @@ rfapps history -s service-name --limit 50
 - [Deployment History](deployment-history.md) - View and query deployment records
 - [Plan/Apply Workflow](plan-apply-workflow.md) - Preview and apply deployment plans
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
-- [Sidecar Linking](sidecar-linking.md) - Optional sidecar management (disabled in this repo)
+- [Sidecar Linking](sidecar-linking.md) - Sidecar pairing (`traefik` with `traefik-ts`)
 - [JSON Output Mode](json-output.md) - Machine-readable output for scripting
 - [Quick Reference](quick-reference.md) - One-page command reference card

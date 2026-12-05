@@ -2,86 +2,93 @@
 
 ## Overview
 
-The `rfapps` CLI includes an optional sidecar linking subsystem: when `sidecars.enabled` is true and
+The `rfapps` CLI includes a sidecar linking subsystem: when `sidecars.enabled` is true and
 mappings are defined, targeting a main service automatically includes its Tailscale sidecar (and
 vice versa).
 
-**This repository does not use active sidecar mappings.** Tailnet ingress is handled by Docktail
-labels on `jellyfin`, `immich-server`, `traefik`, and other labeled services, plus tsdproxy hosts
-for `plex`, `plex-music`, and Forgejo (`git`). `rfapps.config.yaml` sets `sidecars.enabled: false`
-with an empty `mapping`.
+**This repository has one active sidecar mapping: `traefik` → `traefik-ts`.** Traefik runs with
+`network_mode: service:traefik-ts`, so it shares the sidecar's network namespace and reaches the
+tailnet as the `traefik` node. Recreating one container without the other leaves Traefik attached
+to a stale namespace, so `rfapps` always operates on the pair. `rfapps.config.yaml` sets
+`sidecars.enabled: true` with that single mapping.
 
-The CLI feature remains available for backward compatibility and custom deployments that still use
-sidecars. The `--no-sidecars` flag is unchanged.
+Every other tailnet-facing service uses the `apps` network plus a tsdproxy host (`git`, `plex`,
+`plex-music`, `jellyfin`, `images`) and has no sidecar. Docktail is deployed but carries no
+service labels today.
 
-## Current Deployment (Docktail-only)
+## Current Deployment
 
-| Concern                  | This repo behavior                                     |
-| ------------------------ | ------------------------------------------------------ |
-| Tailnet ingress          | Docktail services + tsdproxy hosts                     |
-| `plex` / `plex-music`    | `apps` network + tsdproxy hosts (`plex`, `plex-music`) |
-| `jellyfin`               | `apps` network + Docktail (`jellyfin` service)         |
-| `immich-server`          | `apps` network + Docktail (`images` service name)      |
-| Sidecar expansion        | Disabled (`sidecars.enabled: false`)                   |
-| `rfapps rebuild -s plex` | Operates on `plex` only — no `plex-ts`                 |
+| Concern                     | This repo behavior                                      |
+| --------------------------- | ------------------------------------------------------- |
+| Tailnet ingress             | `traefik-ts` sidecar (Traefik) + tsdproxy hosts         |
+| `traefik`                   | `network_mode: service:traefik-ts`; mapped sidecar pair |
+| `plex` / `plex-music`       | `apps` network + tsdproxy hosts (`plex`, `plex-music`)  |
+| `jellyfin`                  | `apps` network + tsdproxy host (`jellyfin`)             |
+| `immich-server`             | `apps` network + tsdproxy host (`images`)               |
+| Sidecar expansion           | Enabled (`sidecars.enabled: true`)                      |
+| `rfapps rebuild -s traefik` | Operates on `traefik` and `traefik-ts`                  |
+| `rfapps rebuild -s plex`    | Operates on `plex` only (no mapping, no `plex-ts`)      |
 
 ```bash
-# Deploy Plex — no sidecar auto-linking
-rfapps rebuild -s plex --yes
+# Rebuild Traefik: traefik-ts is added automatically, --force-recreate is auto-enabled
+rfapps rebuild -s traefik --yes
 
-# Deploy core infra including Docktail
+# Deploy core infra: the group is expanded with traefik's traefik-ts sidecar
 rfapps deploy -g infra-stack --yes
+
+# Plex has no mapping, so this touches plex only
+rfapps rebuild -s plex --yes
 ```
 
-## How Sidecar Linking Works (when enabled)
+## How Sidecar Linking Works
 
 When sidecars are configured in `.rfapps.yaml` or `rfapps.config.yaml`:
 
-1. Targeting `plex` also selects `plex-ts` (if mapped)
-2. Targeting `plex-ts` also selects `plex`
+1. Targeting `traefik` also selects `traefik-ts`
+2. Targeting `traefik-ts` also selects `traefik`
 3. `--force-recreate` is auto-enabled when sidecars expand (prevents stale network state)
 4. Use `--no-sidecars` to disable expansion
 
 Applies to: `pull`, `build`, `deploy`, `rebuild`, `delete`, `prune`, `plan`, `apply`.
 
-### Example (custom deployment with sidecars)
-
 ```bash
-# With sidecars.enabled: true and plex: plex-ts in mapping:
-rfapps rebuild -s plex --yes        # includes plex-ts
-rfapps rebuild -s plex --no-sidecars --yes  # plex only
+rfapps rebuild -s traefik --yes                # traefik + traefik-ts
+rfapps rebuild -s traefik --no-sidecars --yes  # traefik only (namespace may go stale)
 ```
 
 ## Service Groups Reference
 
-Groups in `rfapps.config.yaml` list main services only (no `*-ts` entries):
+Groups in `rfapps.config.yaml` list main services only (no `*-ts` entries). Sidecars are added at
+selection time:
 
-| Group            | Services Included                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `infra-stack`    | docktail, traefik, cloudflared, homarr, uptime-kuma, stirling-pdf, speedtest-tracker, ofelia                                       |
-| `forgejo-stack`  | forgejo, forgejo-postgres, forgejo-runner(-2/-3), forgejo-itcn-runner(-2/-3)                                                       |
-| `vpn-stack`      | slskd                                                                                                                              |
-| `download-stack` | unpackerr, autobrr, sabnzbd, slskd, nzbget                                                                                         |
-| `arr-stack`      | sonarr, radarr, lidarr, bazarr, prowlarr                                                                                           |
-| `media-stack`    | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate, sonarr, radarr, lidarr, bazarr |
-| `auth-stack`     | authentik-server, authentik-worker, authentik-db, authentik-redis, authentik-media                                                 |
-| `photo-stack`    | immich-server, immich-ml, immich-redis, immich-postgres                                                                            |
+| Group            | Services Included                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `infra-stack`    | docktail, tsdproxy-rfapps, traefik (+ traefik-ts), cloudflared, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia |
+| `forgejo-stack`  | forgejo, forgejo-postgres, forgejo-runner(-2/-3), forgejo-itcn-runner(-2/-3)                                                                     |
+| `vpn-stack`      | slskd, qbittorrent                                                                                                                               |
+| `download-stack` | unpackerr, autobrr, sabnzbd, slskd, nzbget, qbittorrent                                                                                          |
+| `arr-stack`      | sonarr, radarr, lidarr, bazarr, prowlarr, praxrr                                                                                                 |
+| `media-stack`    | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate, sonarr, radarr, lidarr, bazarr               |
+| `auth-stack`     | authentik-server, authentik-worker, authentik-db, authentik-redis, authentik-media                                                               |
+| `photo-stack`    | immich-server, immich-ml, immich-redis, immich-postgres                                                                                          |
 
 ## Configuration
 
 ```yaml
 # rfapps.config.yaml (this repo)
 sidecars:
-  enabled: false
-  mapping: {}
+  enabled: true
+  mapping:
+    traefik: traefik-ts
 ```
 
-To enable sidecars in a custom fork:
+To add another pair, extend `mapping`:
 
 ```yaml
 sidecars:
   enabled: true
   mapping:
+    traefik: traefik-ts
     myapp: myapp-ts
 ```
 
@@ -98,7 +105,7 @@ CLI source.
 
 ## Related Documentation
 
-- [Tailscale Integration](tailscale-integration.md) — Docktail-only tailnet ingress
+- [Tailscale Integration](tailscale-integration.md) — `traefik-ts` sidecar and tsdproxy hosts
 - [rfapps Configuration](rfapps-configuration.md) — CLI configuration system
 - [Docker Compose Profiles](compose-profiles.md) — Service deployment strategy
 - [Dry-Run Mode](dry-run-mode.md) — Preview operations
