@@ -1,6 +1,6 @@
 # Cloudflare Tunnel (remotely managed) + proxied DNS for public hostnames.
 # Every hostname routes to Traefik, which owns TLS, routing, and auth middleware.
-# Run via npm scripts (`npm run tf:plan:cloudflare`), which resolve op:// secrets with 1Password (scripts/with-secrets.sh).
+# Run via npm scripts (`npm run tf:plan cloudflare`), which resolve op:// secrets with 1Password (scripts/with-secrets.sh).
 
 terraform {
   required_version = ">= 1.6"
