@@ -268,20 +268,6 @@ export interface DeletionResult {
 }
 
 /**
- * Result from the migrate-tracking command execution.
- */
-export interface MigrateResult {
-  /** Tracking migration results */
-  tracking: TrackingMigrationResult;
-  /** History migration results */
-  history: HistoryMigrationResult;
-  /** Number of legacy files deleted */
-  filesDeleted: number;
-  /** Errors encountered during migration or deletion */
-  errors: FailedOperation[];
-}
-
-/**
  * Operation statistics grouped by command type.
  */
 export interface OperationStats {

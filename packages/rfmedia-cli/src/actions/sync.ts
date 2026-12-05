@@ -22,17 +22,12 @@ import type {
   SyncResult,
   SyncFailedOperation,
   SyncDiff,
-  LoadedInventory,
   SourceInventory,
   DowngradedFileInfo,
   InventoryContext,
 } from "../types/inventory.js";
 import {
-  resolveInventoryPath,
   loadInventory,
-  initializeInventory,
-  resetInventory,
-  appendSourceRecord,
   appendFileRecord,
   computeFilterSyncDiff,
   computeAlbumSyncDiff,
@@ -206,7 +201,7 @@ async function syncFile(
   source: string,
   destination: string,
   options: CopyOptions,
-  inventoryContext: InventoryContext,
+  inventoryContext: InventoryContext | undefined,
   dryRun: boolean,
   classification: "new" | "updated",
   signal?: AbortSignal,
@@ -336,6 +331,10 @@ async function syncFile(
         result.created++;
       }
       return result;
+    }
+
+    if (!inventoryContext) {
+      throw new Error("SQLite inventory is required for sync");
     }
 
     const transactionId = randomUUID();
@@ -606,7 +605,7 @@ async function resolveDowngradeDeletionTarget(
  * @param destination - Destination directory
  * @param sourceInventory - Existing inventory for this source
  * @param options - Copy options
- * @param inventoryPath - Path to inventory file
+ * @param inventoryContext - SQLite inventory for this sync operation
  * @param deleteDowngraded - Whether to delete downgraded files
  * @returns Partial sync result for this source
  */
@@ -615,7 +614,7 @@ async function syncFilterSource(
   destination: string,
   sourceInventory: SourceInventory | undefined,
   options: CopyOptions,
-  inventoryContext: InventoryContext,
+  inventoryContext: InventoryContext | undefined,
   deleteDowngraded: boolean,
   signal?: AbortSignal,
   inProgressFiles?: Set<string>,
@@ -666,11 +665,6 @@ async function syncFilterSource(
   if (totalChanges === 0 && !hasDowngrades) {
     result.unchanged = diff.unchangedFiles.length;
     return result;
-  }
-
-  // Record source scan time (before copying)
-  if (!options.dryRun) {
-    await appendSourceRecord(inventoryContext, source, Date.now());
   }
 
   // Process files to sync
@@ -760,7 +754,7 @@ async function syncFilterSource(
  * @param destination - Destination directory
  * @param sourceInventory - Existing inventory for this source
  * @param options - Copy options
- * @param inventoryPath - Path to inventory file
+ * @param inventoryContext - SQLite inventory for this sync operation
  * @returns Partial sync result for this source
  */
 async function syncAlbumSource(
@@ -768,7 +762,7 @@ async function syncAlbumSource(
   destination: string,
   sourceInventory: SourceInventory | undefined,
   options: CopyOptions,
-  inventoryContext: InventoryContext,
+  inventoryContext: InventoryContext | undefined,
   signal?: AbortSignal,
   inProgressFiles?: Set<string>,
 ): Promise<{
@@ -805,11 +799,6 @@ async function syncAlbumSource(
   if (totalChanges === 0) {
     result.unchanged = diff.unchangedFiles.length;
     return result;
-  }
-
-  // Record source scan time
-  if (!options.dryRun) {
-    await appendSourceRecord(inventoryContext, source, Date.now());
   }
 
   // Process files to sync
@@ -892,7 +881,7 @@ export async function executeSyncWithFileInput(
   destination: string,
   options: SyncOptions,
 ): Promise<SyncResult> {
-  const { copyOptions, dryRun, force, resetInventory: shouldReset } = options;
+  const { copyOptions, dryRun, force } = options;
 
   // Determine source entries from --paths (cliSourceEntries) or --file
   let sourceEntries: PathEntry[];
@@ -942,13 +931,12 @@ export async function executeSyncWithFileInput(
   let completedSourceCount = 0;
   let failedSourceCount = 0;
 
-  // Initialize database for inventory (if not using legacy mode)
+  // Initialize SQLite for inventory updates.
   const config = getLoadedConfig();
-  const useLegacy = options.copyOptions.useLegacyTracking ?? config?.tracking?.useLegacy ?? false;
   let db: DbConnection | undefined;
   let operationId: number | undefined;
 
-  if (!useLegacy && !dryRun) {
+  if (!dryRun) {
     const dbPath = options.copyOptions.trackingDatabase ?? config?.tracking?.database;
     db = await initializeDatabase(dbPath);
   }
@@ -982,35 +970,10 @@ export async function executeSyncWithFileInput(
       });
     }
 
-    // Resolve inventory path
-    const inventoryPath = resolveInventoryPath(inputFile, copyOptions);
-    logDebug(`Inventory file: ${inventoryPath}`);
-
-    // Build inventory context
-    const inventoryContext: InventoryContext = {
-      inventoryPath,
-      db,
-      operationId,
-    };
-
-    // Reset inventory if requested
-    if (shouldReset && !dryRun) {
-      await resetInventory(inventoryContext);
-    }
-
-    // Load or initialize inventory
-    let inventory: LoadedInventory;
-    if (db && operationId !== undefined) {
-      // Database mode - always load from database
-      inventory = await loadInventory(inventoryContext);
-    } else if (await pathExists(inventoryPath)) {
-      inventory = await loadInventory(inventoryContext);
-    } else {
-      inventory = new Map();
-      if (!dryRun) {
-        await initializeInventory(inventoryContext, inputFile, copyOptions);
-      }
-    }
+    const inventoryContext = db && operationId !== undefined ? { db, operationId } : undefined;
+    const inventory = inventoryContext
+      ? await loadInventory(inventoryContext)
+      : new Map<string, SourceInventory>();
 
     // Setup graceful interruption
     const { getGlobalSignal, registerGlobalCleanup, unregisterGlobalCleanup } =

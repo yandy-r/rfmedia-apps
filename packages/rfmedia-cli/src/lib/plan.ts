@@ -264,14 +264,12 @@ function canonicalizeExecution(execution: PlanExecutionOptions): PlanExecutionOp
     paths: orUndef(execution.paths),
     progress: orUndef(execution.progress),
     trackCompleted: orUndef(execution.trackCompleted),
-    completedFile: orUndef(execution.completedFile),
     resetCompleted: orUndef(execution.resetCompleted),
     plexScan: orUndef(execution.plexScan),
     plexUrl: orUndef(execution.plexUrl),
     plexLibrary: orUndef(execution.plexLibrary),
     plexPerSource: orUndef(execution.plexPerSource),
     trackingDatabase: orUndef(execution.trackingDatabase),
-    useLegacyTracking: orUndef(execution.useLegacyTracking),
     requireDiskSpace: orUndef(execution.requireDiskSpace),
     cliRange: execution.cliRange == null ? undefined : canonicalizeCopyRange(execution.cliRange),
     configRange:
@@ -661,14 +659,12 @@ function assertExecution(value: unknown, path: string): void {
       "paths",
       "progress",
       "trackCompleted",
-      "completedFile",
       "resetCompleted",
       "plexScan",
       "plexUrl",
       "plexLibrary",
       "plexPerSource",
       "trackingDatabase",
-      "useLegacyTracking",
       "requireDiskSpace",
       "cliRange",
       "configRange",
@@ -707,14 +703,12 @@ function assertExecution(value: unknown, path: string): void {
   checkOptional(execution["paths"], `${path}.paths`, requireString);
   checkOptional(execution["progress"], `${path}.progress`, requireBoolean);
   checkOptional(execution["trackCompleted"], `${path}.trackCompleted`, requireBoolean);
-  checkOptional(execution["completedFile"], `${path}.completedFile`, requireString);
   checkOptional(execution["resetCompleted"], `${path}.resetCompleted`, requireBoolean);
   checkOptional(execution["plexScan"], `${path}.plexScan`, requireBoolean);
   checkOptional(execution["plexUrl"], `${path}.plexUrl`, requireString);
   checkOptional(execution["plexLibrary"], `${path}.plexLibrary`, requireString);
   checkOptional(execution["plexPerSource"], `${path}.plexPerSource`, requireBoolean);
   checkOptional(execution["trackingDatabase"], `${path}.trackingDatabase`, requireString);
-  checkOptional(execution["useLegacyTracking"], `${path}.useLegacyTracking`, requireBoolean);
   checkOptional(execution["requireDiskSpace"], `${path}.requireDiskSpace`, requireBoolean);
   if (!isAbsent(execution["cliRange"])) assertCopyRange(execution["cliRange"], `${path}.cliRange`);
   if (!isAbsent(execution["configRange"])) {
@@ -901,14 +895,12 @@ export function toPlanExecutionOptions(options: CopyOptions): PlanExecutionOptio
     paths: options.paths,
     progress: options.progress,
     trackCompleted: options.trackCompleted,
-    completedFile: options.completedFile,
     resetCompleted: options.resetCompleted,
     plexScan: options.plexScan,
     plexUrl: options.plexUrl,
     plexLibrary: options.plexLibrary,
     plexPerSource: options.plexPerSource,
     trackingDatabase: options.trackingDatabase,
-    useLegacyTracking: options.useLegacyTracking,
     requireDiskSpace: options.requireDiskSpace,
     cliRange: options.cliRange,
     configRange: options.configRange,

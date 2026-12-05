@@ -30,18 +30,16 @@ Default-path search order:
 2. Existing `~/.rfmedia/tracking.db` (legacy location)
 3. `~/.config/rfmedia/tracking.db` when a write-capable command needs a new database
 
-Configure a different path or select legacy tracking in `.rfmedia.yaml`:
+Configure a different path in `.rfmedia.yaml`:
 
 ```yaml
 tracking:
   database: /custom/path/tracking.db
-  useLegacy: false
 ```
 
-| Option               | Type      | Default             | Description                                      |
-| -------------------- | --------- | ------------------- | ------------------------------------------------ |
-| `tracking.database`  | `string`  | Default-path search | Path to the SQLite database                      |
-| `tracking.useLegacy` | `boolean` | `false`             | Use legacy file-based tracking instead of SQLite |
+| Option              | Type     | Default             | Description                 |
+| ------------------- | -------- | ------------------- | --------------------------- |
+| `tracking.database` | `string` | Default-path search | Path to the SQLite database |
 
 Copy tracking can also be disabled with `copy.trackCompleted: false` or
 `--no-track-completed`. Disabling tracking does not initialize a hidden database solely to store
@@ -272,10 +270,6 @@ The migration deliberately does not scan destination files or backfill historica
 then creates the Lidarr resilience tables at version 10 and `bridge_identity_snapshots` at version
 11 using idempotent schema DDL. Reopening a version-11 database performs no schema churn.
 
-Legacy `.completed.*` and `.failed.*` files can still be imported when database tracking is selected.
-The original files are preserved. Selecting `tracking.useLegacy: true` continues using sidecar files
-and does not create or migrate SQLite solely for fingerprint storage.
-
 ## Data Flow
 
 ```text
@@ -284,8 +278,6 @@ copy-album / copy-filter / sync
   +-- dry-run --------------------------> preview only
   |
   +-- tracking disabled ----------------> filesystem action only
-  |
-  +-- legacy tracking ------------------> sidecar completion/inventory routing
   |
   `-- database tracking
        -> preflight and open schema v11

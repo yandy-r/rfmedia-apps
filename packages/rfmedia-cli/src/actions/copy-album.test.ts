@@ -195,7 +195,6 @@ vi.mock("../lib/loaded-config.js", () => ({
       requireDiskSpace: false,
     },
     tracking: {
-      useLegacy: false,
       database: undefined,
     },
     undo: {
@@ -238,7 +237,6 @@ vi.mock("../lib/plugin-runner.js", () => ({
 
 // Mock config module
 vi.mock("../lib/config.js", () => ({
-  shouldUseUndoLegacyMode: vi.fn().mockReturnValue(true),
   resolveUndoDatabasePath: vi.fn().mockReturnValue("/tmp/tracking.db"),
 }));
 
@@ -272,12 +270,6 @@ vi.mock("../lib/db.js", () => ({
 
 // Mock tracking module
 vi.mock("../lib/completed-tracker.js", () => ({
-  createTrackingConfig: vi.fn().mockReturnValue({
-    enabled: false,
-    completedFilePath: "/tmp/completed.txt",
-    failedFilePath: "/tmp/failed.txt",
-    reset: false,
-  }),
   createTrackingStats: vi.fn().mockReturnValue({
     total: 0,
     completed: 0,
@@ -288,7 +280,7 @@ vi.mock("../lib/completed-tracker.js", () => ({
     completed: new Set(),
     failed: new Set(),
   }),
-  initializeTracking: vi.fn().mockResolvedValue(undefined),
+  initializeTracking: vi.fn((db) => ({ db, operationId: 1 })),
   filterPendingSources: vi
     .fn()
     .mockImplementation((entries) => ({ pending: entries, alreadyCompleted: [] })),
@@ -730,10 +722,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("should persist destination content hash when tracking database is available", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -758,10 +746,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
       ["hardlink", true],
     ])("persists inventory before completing a %s suffix", async (_label, hardlink) => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -788,10 +772,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("clears first suffix tracking before reporting an inventory persistence failure", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -821,10 +801,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("clears first suffix tracking before reporting a completion persistence failure", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -852,10 +828,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("hashes a converted destination before inventory and completion", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -880,10 +852,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("reports parallel inventory failure without completing or counting the suffix", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -918,10 +886,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
       ],
     ])("does not complete a suffix after %s failure", async (failure, arrangeFailure) => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };
@@ -945,10 +909,6 @@ describe("executeAlbumCopy - Conflict Resolution", () => {
 
     it("does not hash, inventory, or complete during dry-run", async () => {
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db: {} as TrackingConfig["db"],
         operationId: 123,
       };

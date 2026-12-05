@@ -48,10 +48,6 @@ for (const scale of benchScales()) {
   // rows below are read-only and reuse this unchanged database snapshot.
   const database = await initializeDatabase(trackingDatabase);
   const trackingConfig: TrackingConfig = {
-    enabled: true,
-    completedFilePath: path.join(root, "completed.jsonl"),
-    failedFilePath: path.join(root, "failed.jsonl"),
-    reset: false,
     db: database,
     operationId: createOperation(database, {
       command: "copy-album",

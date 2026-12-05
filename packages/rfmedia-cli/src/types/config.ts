@@ -493,14 +493,10 @@ export interface UndoConfigOptions {
   enabled?: boolean;
   /** History retention in days (default: 30) */
   retentionDays?: number;
-  /** Maximum history directory size in MB (default: 100) */
+  /** Maximum history size in MB (default: 100) */
   maxSizeMB?: number;
-  /** Custom history directory path (default: ~/.rfmedia/history) */
-  historyPath?: string;
-  /** Path to SQLite database (defaults to tracking.database). Phase 2.5: database mode */
+  /** Path to SQLite database (defaults to tracking.database) */
   database?: string;
-  /** Use JSONL files instead of database (default: false). Phase 2.5: legacy mode */
-  useLegacy?: boolean;
 }
 
 /**
@@ -522,8 +518,6 @@ export interface LinkVideosConfigOptions {
 export interface TrackingConfigOptions {
   /** Path to SQLite database file (default: ~/.rfmedia/tracking.db) */
   database?: string;
-  /** Use legacy file-based tracking instead of database (default: false) */
-  useLegacy?: boolean;
 }
 
 /**

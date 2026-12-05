@@ -42,14 +42,12 @@ export interface PlanExecutionOptions {
   paths?: string;
   progress?: boolean;
   trackCompleted?: boolean;
-  completedFile?: string;
   resetCompleted?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireDiskSpace?: boolean;
   cliRange?: CopyRange;
   configRange?: CopyRange;

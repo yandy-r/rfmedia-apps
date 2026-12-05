@@ -69,7 +69,7 @@ _rf_media() {
     local word
     for word in "\${words[@]}"; do
       case "\$word" in
-        copy|clean|delete|filter|history|init|link-videos|migrate|migrate-tracking|playlist|plex|queue|stats|sync|undo|verify|watch|completion|mcp)
+        copy|clean|delete|filter|history|init|link-videos|playlist|plex|queue|stats|sync|undo|verify|watch|completion|mcp)
           current_cmd="\$word"
           break
           ;;
@@ -99,8 +99,6 @@ _rf_media() {
     'init:Generate a configuration file template'
     'lidarr:Lidarr music-management operations'
     'link-videos:Create hardlinks from music videos to their matching audio tracks'
-    'migrate:Migrate legacy tracking and history files to SQLite database'
-    'migrate-tracking:Migrate legacy tracking and history files to SQLite database'
     'playlist:Manage M3U playlist generation from filters and Plex playlists'
     'plex:Plex Media Server operations'
     'plugin:Manage rfmedia plugins'
@@ -120,7 +118,7 @@ _rf_media() {
     local word
     for word in "\${words[@]}"; do
       case \$word in
-		copy|clean|delete|filter|history|init|lidarr|link-videos|migrate|migrate-tracking|playlist|plex|plugin|queue|reconcile|stats|sync|undo|verify|watch|completion|mcp)
+		copy|clean|delete|filter|history|init|lidarr|link-videos|playlist|plex|plugin|queue|reconcile|stats|sync|undo|verify|watch|completion|mcp)
           echo "\$word"
           return
           ;;
@@ -172,11 +170,8 @@ _rf_media() {
             '--no-verify[Disable file integrity verification]' \\
             '--track-completed[Track completed sources for resume]' \\
             '--no-track-completed[Disable completed tracking]' \\
-            '--completed-file[Custom tracking file path]:file:_files' \\
             '--reset-completed[Clear tracking and restart fresh]' \\
             '--tracking-database[Path to SQLite tracking database]:file:_files' \\
-            '--use-legacy-tracking[Use legacy file-based tracking]' \\
-            '--no-use-legacy-tracking[Use database-backed tracking]' \\
             '--plex-scan[Trigger Plex library scan after copy]' \\
             '--no-plex-scan[Disable Plex library scan]' \\
             '--plex-url[Plex server URL]:url:' \\
@@ -233,8 +228,6 @@ _rf_media() {
             '--progress[Show visual progress bar]' \\
             '--no-progress[Disable progress bar]' \\
             '--tracking-database[Path to SQLite tracking database]:file:_files' \\
-            '--use-legacy-tracking[Use legacy file-based tracking]' \\
-            '--no-use-legacy-tracking[Use database-backed tracking]' \\
             '--trash[Move to trash instead of permanent delete]' \\
             '--keep-tracking[Keep database tracking entries]' \\
             '--filter[Match copies created with named smart filter]:filter:__rfmedia_complete_filter_names' \\
@@ -301,8 +294,6 @@ _rf_media() {
             '--require-space[Abort if insufficient disk space]' \\
             '--no-require-space[Skip disk space check]' \\
             '--tracking-database[Path to SQLite tracking database]:file:_files' \\
-            '--use-legacy-tracking[Use legacy file-based tracking]' \\
-            '--no-use-legacy-tracking[Use database-backed tracking]' \\
             '--source-idx[Select sources by index (1-based, e.g., "1,3" or "2-5")]:indices:' \\
             '--source-name[Select sources by name (unified search: groups, artist, basename)]:names:' \\
             '--artist[Select sources by artist]:names:' \\
@@ -331,15 +322,6 @@ _rf_media() {
             '(-s --session)'{-s,--session}'[Undo specific session by ID]:session:' \\
             '--list[List undoable sessions without undoing]' \\
             '--force[Skip confirmation prompt]' \\
-            ${globalOpts}
-          ;;
-        migrate|migrate-tracking)
-          _arguments \\
-            '--delete-old[Remove legacy files after successful migration]' \\
-            '(-f --force)'{-f,--force}'[Skip confirmation prompts]' \\
-            '--tracking-only[Only migrate tracking files (skip history)]' \\
-            '--history-only[Only migrate history files (skip tracking)]' \\
-            '--history-path[Custom history directory]:path:_files -/' \\
             ${globalOpts}
           ;;
         stats)

@@ -1,7 +1,7 @@
 /**
  * Type definitions for operation history tracking and undo functionality.
  *
- * The history system logs filesystem operations to JSONL files for later undo.
+ * The history system logs filesystem operations to SQLite for later undo.
  * Each session represents a single command invocation with its operations.
  */
 
@@ -108,11 +108,11 @@ export type HistoryEntry =
   | TrashHistoryEntry;
 
 /**
- * Session header stored as the first line of a JSONL history file.
+ * Session metadata.
  * Contains metadata about the command session.
  */
 export interface HistorySessionHeader {
-  /** Marker to identify this as a header line */
+  /** Session header marker */
   _header: true;
   /** History format version for compatibility */
   version: string;
@@ -132,19 +132,16 @@ export interface HistorySessionHeader {
 
 /**
  * Parsed history session with all entries loaded.
- * Supports both legacy (JSONL file) and database modes.
  */
 export interface HistorySession {
-  /** Session ID (derived from filename or database session_id) */
+  /** Session ID */
   id: string;
-  /** Absolute path to the session file (legacy mode only) */
-  filePath?: string;
   /** Session header with metadata */
   header: HistorySessionHeader;
   /** All recorded operations in order */
   entries: HistoryEntry[];
-  /** Database session ID (database mode only) */
-  dbSessionId?: number;
+  /** Database row ID */
+  dbSessionId: number;
 }
 
 /**

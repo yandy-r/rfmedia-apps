@@ -547,7 +547,7 @@ flowchart TB
 
     subgraph ConfigSections["Config Sections"]
         COPY["copy:<br/>range, hardlink, etc."]
-        TRACKING["tracking:<br/>useLegacy, database"]
+        TRACKING["tracking:<br/>database"]
         UNDO["undo:<br/>enabled, retentionDays"]
         PLEX["plex:<br/>url, token, libraries"]
     end
@@ -567,88 +567,29 @@ flowchart TB
 
 ## Tracking System Data Flow
 
-### Dual-Mode Tracking
-
-The tracking system supports both database and legacy file modes:
+### Completed Source Tracking
 
 ```mermaid
-flowchart TB
-    subgraph Entry["Copy Action Entry"]
-        CHECK_MODE{{"useLegacy?"}}
-    end
-
-    subgraph DatabaseMode["Database Mode"]
-        INIT_DB["initializeDatabase()"]
-        CREATE_OP["createOperation()"]
-        LOAD_STATE["loadTrackingStateFromDb()"]
-        RECORD_DB["recordCompletedInDb()"]
-    end
-
-    subgraph LegacyMode["Legacy Mode"]
-        CREATE_FILE["Create .completed.txt"]
-        LOAD_FILE["Parse .completed.txt"]
-        APPEND_FILE["appendFile()"]
-    end
-
-    subgraph TrackingState["TrackingState"]
-        COMPLETED["completed: Set<string>"]
-        FAILED["failed: Set<string>"]
-    end
-
-    CHECK_MODE -->|No| INIT_DB
-    CHECK_MODE -->|Yes| CREATE_FILE
-
-    INIT_DB --> CREATE_OP
-    CREATE_OP --> LOAD_STATE
-    LOAD_STATE --> TrackingState
-
-    CREATE_FILE --> LOAD_FILE
-    LOAD_FILE --> TrackingState
-
-    TrackingState -->|Filter sources| PROCESS["Process pending"]
-
-    PROCESS -->|Success| RECORD_DB
-    PROCESS -->|Success| APPEND_FILE
-
-    RECORD_DB --> DB[(SQLite)]
-    APPEND_FILE --> FILE[(.completed.txt)]
+flowchart LR
+    Start["Initialize or resume operation"] --> Read["Load completed and failed sources"]
+    Read --> Process["Process pending sources"]
+    Process --> Save["Record each source outcome"]
+    Save --> DB[(SQLite)]
 ```
 
 ### History Recording Flow
 
 ```mermaid
 sequenceDiagram
-    participant Action as Copy Action
+    participant Action as Copy, clean, or delete
     participant Recorder as HistoryRecorder
     participant DB as SQLite
-    participant File as JSONL File
-
-    Action->>Recorder: createHistorySession("copy", db?)
-
-    alt Database Mode
-        Recorder->>DB: INSERT INTO history_sessions
-        DB-->>Recorder: session_id
-    else Legacy Mode
-        Recorder->>File: Create JSONL with header
-    end
-
-    loop For each operation
-        Action->>Recorder: recordCopy(src, dest)
-
-        alt Database Mode
-            Recorder->>DB: INSERT INTO history_operations
-        else Legacy Mode
-            Recorder->>File: Append JSONL entry
-        end
-    end
-
+    Action->>Recorder: createHistorySession(command, db)
+    Recorder->>DB: Insert history session
+    Action->>Recorder: Record filesystem operation
+    Recorder->>DB: Insert history operation
     Action->>Recorder: close()
-
-    alt Database Mode
-        Recorder->>DB: UPDATE sessions SET ended_at, operation_count
-    else Legacy Mode
-        Recorder->>File: Update header with final count
-    end
+    Recorder->>DB: Store end time and operation count
 ```
 
 ## Signal Handling Flow

@@ -72,7 +72,6 @@ export interface CopyAlbumToolArgs {
   workers?: number;
   progress?: boolean;
   trackCompleted?: boolean;
-  completedFile?: string;
   resetCompleted?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
@@ -80,7 +79,6 @@ export interface CopyAlbumToolArgs {
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireDiskSpace?: boolean;
   verify?: boolean;
   verbose?: boolean;
@@ -115,7 +113,6 @@ export interface CopyFilterToolArgs {
   workers?: number;
   progress?: boolean;
   trackCompleted?: boolean;
-  completedFile?: string;
   resetCompleted?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
@@ -123,7 +120,6 @@ export interface CopyFilterToolArgs {
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireDiskSpace?: boolean;
   verify?: boolean;
   verbose?: boolean;
@@ -154,7 +150,6 @@ export interface SyncToolArgs {
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireDiskSpace?: boolean;
 }
 
@@ -353,7 +348,6 @@ const copyAlbumInputSchema = schemaObject({
   workers: schemaOptional(schemaNumber({ integer: true, minimum: 1 })),
   progress: schemaOptional(schemaBoolean()),
   trackCompleted: schemaOptional(schemaBoolean()),
-  completedFile: schemaOptional(schemaString()),
   resetCompleted: schemaOptional(schemaBoolean()),
   plexScan: schemaOptional(schemaBoolean()),
   plexUrl: schemaOptional(schemaString()),
@@ -361,7 +355,6 @@ const copyAlbumInputSchema = schemaObject({
   plexLibrary: schemaOptional(schemaString()),
   plexPerSource: schemaOptional(schemaBoolean()),
   trackingDatabase: schemaOptional(schemaString()),
-  useLegacyTracking: schemaOptional(schemaBoolean()),
   requireDiskSpace: schemaOptional(schemaBoolean()),
   verify: schemaOptional(schemaBoolean()),
   verbose: schemaOptional(schemaBoolean()),
@@ -396,7 +389,6 @@ const copyFilterInputSchema = schemaObject({
   workers: schemaOptional(schemaNumber({ integer: true, minimum: 1 })),
   progress: schemaOptional(schemaBoolean()),
   trackCompleted: schemaOptional(schemaBoolean()),
-  completedFile: schemaOptional(schemaString()),
   resetCompleted: schemaOptional(schemaBoolean()),
   plexScan: schemaOptional(schemaBoolean()),
   plexUrl: schemaOptional(schemaString()),
@@ -404,7 +396,6 @@ const copyFilterInputSchema = schemaObject({
   plexLibrary: schemaOptional(schemaString()),
   plexPerSource: schemaOptional(schemaBoolean()),
   trackingDatabase: schemaOptional(schemaString()),
-  useLegacyTracking: schemaOptional(schemaBoolean()),
   requireDiskSpace: schemaOptional(schemaBoolean()),
   verify: schemaOptional(schemaBoolean()),
   verbose: schemaOptional(schemaBoolean()),
@@ -435,7 +426,6 @@ const syncInputSchema = schemaObject({
   plexLibrary: schemaOptional(schemaString()),
   plexPerSource: schemaOptional(schemaBoolean()),
   trackingDatabase: schemaOptional(schemaString()),
-  useLegacyTracking: schemaOptional(schemaBoolean()),
   requireDiskSpace: schemaOptional(schemaBoolean()),
 });
 

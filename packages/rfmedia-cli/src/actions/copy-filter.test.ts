@@ -40,8 +40,6 @@ import { allocateUniqueDestinationPaths, getExpectedDestFilename } from "../lib/
 const mocks = vi.hoisted(() => ({
   findAudioFiles: vi.fn().mockResolvedValue([]),
   readExtendedMetadata: vi.fn().mockResolvedValue(null),
-  readRating: vi.fn().mockResolvedValue(null),
-  readRatingAndFormat: vi.fn().mockResolvedValue(null),
   getFileSize: vi.fn().mockResolvedValue(10485760), // 10MB default
   getFilesStats: vi.fn().mockResolvedValue({ totalBytes: 10485760, totalFiles: 1 }),
   copyOrLink: vi.fn().mockResolvedValue(undefined),
@@ -95,16 +93,6 @@ vi.mock("../lib/metadata.js", () => ({
   ),
 }));
 
-// Mock the ratings module for rating-only checks
-vi.mock("../lib/ratings.js", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../lib/ratings.js")>();
-  return {
-    ...original,
-    readRating: mocks.readRating,
-    readRatingAndFormat: mocks.readRatingAndFormat,
-  };
-});
-
 // Mock filesystem operations
 vi.mock("../lib/filesystem.js", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/filesystem.js")>();
@@ -152,8 +140,6 @@ vi.mock("../lib/conflict-resolver.js", () => ({
 // Export mocks for use in tests
 const mockFindAudioFiles = mocks.findAudioFiles;
 const mockReadExtendedMetadata = mocks.readExtendedMetadata;
-const mockReadRating = mocks.readRating;
-const mockReadRatingAndFormat = mocks.readRatingAndFormat;
 const mockGetFileSize = mocks.getFileSize;
 const mockGetFilesStats = mocks.getFilesStats;
 const mockCopyOrLink = mocks.copyOrLink;
@@ -239,7 +225,6 @@ vi.mock("../lib/loaded-config.js", () => ({
       requireDiskSpace: false,
     },
     tracking: {
-      useLegacy: false,
       database: undefined,
     },
     undo: {
@@ -311,10 +296,6 @@ async function createTrackingTestContext(
     convertKey: options.convertKey ?? null,
   });
   const trackingConfig: TrackingConfig = {
-    enabled: true,
-    completedFilePath: join(tempDir, "completed.jsonl"),
-    failedFilePath: join(tempDir, "failed.jsonl"),
-    reset: false,
     db,
     operationId,
   };
@@ -415,7 +396,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       const db = await initializeDatabase(join(tempDir, "tracking.db"));
       const operationId = createOperation(db, {
@@ -428,10 +413,6 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
         convertKey: null,
       });
       const trackingConfig: TrackingConfig = {
-        enabled: true,
-        completedFilePath: join(tempDir, "completed.jsonl"),
-        failedFilePath: join(tempDir, "failed.jsonl"),
-        reset: false,
         db,
         operationId,
       };
@@ -466,7 +447,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
       mocks.pathExists.mockImplementation(async (candidate: string) => {
         return candidate.startsWith(sourceDir) || candidate === expectedDest;
       });
@@ -508,7 +493,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
       mocks.pathExists.mockImplementation(async (candidate: string) => {
         return candidate.startsWith(sourceDir) || candidate === originalDest;
       });
@@ -553,7 +542,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
       mockCopyOrLink.mockResolvedValue("hardlink");
       mocks.pathExists.mockImplementation(async (candidate: string) => {
         return candidate.startsWith(sourceDir) || candidate === expectedDest;
@@ -595,7 +588,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       const { db, operationId, trackingConfig } = await createTrackingTestContext(tempDir, {
         rangeKey: "001-001",
@@ -633,7 +630,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
       mocks.calculateHash.mockRejectedValueOnce(new Error("simulated hash failure"));
 
       const { db, operationId, trackingConfig } = await createTrackingTestContext(tempDir, {
@@ -671,7 +672,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
       mocks.calculateHash.mockResolvedValueOnce("INVALID");
 
       const { db, operationId, trackingConfig } = await createTrackingTestContext(tempDir, {
@@ -831,7 +836,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
   });
 
   describe("Backward Compatibility with --min-stars", () => {
-    it("should work with legacy minStars option", async () => {
+    it("should work with minStars option", async () => {
       // Setup
       const trackPath = join(sourceDir, "Album", "track1.flac");
       await createTestFile(trackPath);
@@ -839,13 +844,17 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       // Mock audio file discovery
       mockFindAudioFiles.mockResolvedValue([trackPath]);
 
-      // Mock readRating for legacy mode
-      mockReadRating.mockResolvedValue({
-        value: 0.8, // 4 stars
-        source: "Vorbis",
+      // Mock rated metadata
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.8, // 4 stars
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
-      // Legacy filter using minStars (no smartFilter)
+      // Filter using minStars
       const filter = createRatingFilter({
         minStars: 3.5,
       });
@@ -867,13 +876,17 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       // Mock audio file discovery
       mockFindAudioFiles.mockResolvedValue([trackPath]);
 
-      // Mock readRating with low rating
-      mockReadRating.mockResolvedValue({
-        value: 0.4, // 2 stars
-        source: "Vorbis",
+      // Mock metadata with low rating
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.4, // 2 stars
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
-      // Legacy filter with high threshold
+      // Filter with a high threshold
       const filter = createRatingFilter({
         minStars: 4.0,
       });
@@ -895,8 +908,8 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       // Mock audio file discovery
       mockFindAudioFiles.mockResolvedValue([trackPath]);
 
-      // Mock readRating returning null (unrated)
-      mockReadRating.mockResolvedValue(null);
+      // Mock metadata returning null (unrated)
+      mockReadExtendedMetadata.mockResolvedValue({ rating: null, format: {}, common: {} });
 
       const filter = createRatingFilter({
         minStars: 3.0,
@@ -921,10 +934,14 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       // Mock audio file discovery
       mockFindAudioFiles.mockResolvedValue([trackPath]);
 
-      // Mock readRating
-      mockReadRating.mockResolvedValue({
-        value: 0.9,
-        source: "Vorbis",
+      // Mock metadata
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.9,
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
       const filter = createRatingFilter({ minStars: 3.0 });
@@ -1001,9 +1018,13 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({
-        value: 0.9,
-        source: "Vorbis",
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.9,
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
       const captures: PlanPreviewCapture[] = [];
@@ -1145,10 +1166,14 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       mockFindAudioFiles.mockResolvedValue([track1, track2, track3]);
 
       // Mock different ratings
-      mockReadRating
-        .mockResolvedValueOnce({ value: 0.9, source: "Vorbis" }) // 4.5 stars - pass
-        .mockResolvedValueOnce({ value: 0.5, source: "Vorbis" }) // 2.5 stars - fail
-        .mockResolvedValueOnce({ value: 0.8, source: "Vorbis" }); // 4 stars - pass
+      mockReadExtendedMetadata
+        .mockResolvedValueOnce({ rating: { value: 0.9, source: "Vorbis" }, format: {}, common: {} }) // 4.5 stars - pass
+        .mockResolvedValueOnce({ rating: { value: 0.5, source: "Vorbis" }, format: {}, common: {} }) // 2.5 stars - fail
+        .mockResolvedValueOnce({
+          rating: { value: 0.8, source: "Vorbis" },
+          format: {},
+          common: {},
+        }); // 4 stars - pass
 
       const filter = createRatingFilter({ minStars: 3.5 });
       const options = createFilterCopyOptions(filter);
@@ -1173,7 +1198,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await Promise.all(tracks.map((track) => createTestFile(track)));
 
       mockFindAudioFiles.mockResolvedValue(tracks);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       const outputDir = join(destDir, "source", "liked-songs");
       const verifyDestinations = allocateUniqueDestinationPaths(
@@ -1206,7 +1235,11 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       await Promise.all(tracks.map((track) => createTestFile(track)));
 
       mockFindAudioFiles.mockResolvedValue(tracks);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       const outputDir = join(destDir, "source", "liked-songs");
       const verifyDestinations = allocateUniqueDestinationPaths(
@@ -1267,7 +1300,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
       expect(mockReadExtendedMetadata).toHaveBeenCalled();
-      expect(mockReadRating).not.toHaveBeenCalled();
+
       expect(result.created).toBe(1);
       expect(result.filtered).toBe(0);
     });
@@ -1299,21 +1332,25 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
       expect(mockReadExtendedMetadata).toHaveBeenCalled();
-      expect(mockReadRating).not.toHaveBeenCalled();
+
       expect(result.created).toBe(0);
       expect(result.filtered).toBe(1);
     });
   });
 
-  describe("Reader Selection Branches", () => {
-    it("should use readRating for legacy minStars in non-album mode", async () => {
+  describe("Copy metadata evaluation", () => {
+    it("should evaluate minStars from metadata in non-album mode", async () => {
       const trackPath = join(sourceDir, "Album", "track1.flac");
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({
-        value: 0.8,
-        source: "Vorbis",
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.8,
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
       const filter = createRatingFilter({ minStars: 3.5 });
@@ -1321,19 +1358,22 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
 
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
-      expect(mockReadRating).toHaveBeenCalled();
-      expect(mockReadExtendedMetadata).not.toHaveBeenCalled();
+      expect(mockReadExtendedMetadata).toHaveBeenCalledOnce();
       expect(result.created).toBe(1);
     });
 
-    it("should use readRating for legacy minRating in non-album mode", async () => {
+    it("should evaluate minRating from metadata in non-album mode", async () => {
       const trackPath = join(sourceDir, "Album", "track1.flac");
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({
-        value: 0.9,
-        source: "POPM",
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.9,
+          source: "POPM",
+        },
+        format: {},
+        common: {},
       });
 
       const filter = createRatingFilter({ minRating: 80 });
@@ -1341,8 +1381,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
 
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
-      expect(mockReadRating).toHaveBeenCalled();
-      expect(mockReadExtendedMetadata).not.toHaveBeenCalled();
+      expect(mockReadExtendedMetadata).toHaveBeenCalledOnce();
       expect(result.created).toBe(1);
     });
 
@@ -1389,7 +1428,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
       expect(mockReadExtendedMetadata).toHaveBeenCalled();
-      expect(mockReadRating).not.toHaveBeenCalled();
+
       expect(result.created).toBe(1);
       expect(result.filtered).toBe(1);
     });
@@ -1437,7 +1476,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
       expect(mockReadExtendedMetadata).toHaveBeenCalled();
-      expect(mockReadRating).not.toHaveBeenCalled();
+
       expect(result.created).toBe(1);
       expect(result.filtered).toBe(1);
 
@@ -1472,7 +1511,7 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       const result = await executeFilterCopy(sourceDir, destDir, options);
 
       expect(mockReadExtendedMetadata).toHaveBeenCalled();
-      expect(mockReadRating).not.toHaveBeenCalled();
+
       expect(result.created).toBe(1);
     });
   });
@@ -1486,9 +1525,13 @@ describe("executeFilterCopy - Smart Filter Integration", () => {
       // Mock audio file discovery
       mockFindAudioFiles.mockResolvedValue([trackPath]);
 
-      mockReadRating.mockResolvedValue({
-        value: 0.9,
-        source: "Vorbis",
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: {
+          value: 0.9,
+          source: "Vorbis",
+        },
+        format: {},
+        common: {},
       });
 
       const filter = createRatingFilter({
@@ -1619,7 +1662,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // Mock that the destination file already exists
       mocks.pathExists.mockImplementation(async (p: string) => {
@@ -1648,7 +1695,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // Mock that the destination file already exists
       mocks.pathExists.mockImplementation(async (p: string) => {
@@ -1677,7 +1728,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // Mock that the destination file already exists
       mocks.pathExists.mockImplementation(async (p: string) => {
@@ -1705,7 +1760,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // Mock that the destination file already exists
       mocks.pathExists.mockImplementation(async (p: string) => {
@@ -1738,7 +1797,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // Mock that the destination file already exists initially
       mocks.pathExists.mockImplementation(async (p: string) => {
@@ -1765,7 +1828,11 @@ describe("executeFilterCopy - Conflict Resolution", () => {
       await createTestFile(trackPath);
 
       mockFindAudioFiles.mockResolvedValue([trackPath]);
-      mockReadRating.mockResolvedValue({ value: 0.9, source: "Vorbis" });
+      mockReadExtendedMetadata.mockResolvedValue({
+        rating: { value: 0.9, source: "Vorbis" },
+        format: {},
+        common: {},
+      });
 
       // No conflicts - destination doesn't exist
       mocks.pathExists.mockImplementation(async (p: string) => {

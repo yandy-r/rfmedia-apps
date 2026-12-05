@@ -1968,7 +1968,7 @@ printf '%s\\n' "\${COMPREPLY[@]}"
       '--max-batch)\n      COMPREPLY=($(compgen -W "$lidarr_max_batches" -- "$cur"))',
     );
     expect(bashScript).toContain(
-      "--file|--completed-file|--path|--protect|--plan-file|--out|--tracking-database|--history-path|--paths|--from-folder|--plan-output|--apply)",
+      "--file|--path|--protect|--plan-file|--out|--tracking-database|--paths|--from-folder|--plan-output|--apply)",
     );
     expect(bashScript).toContain(
       'elif [[ "$subcmd" == "apply" ]]; then\n          if [[ "$cur" == -* ]]; then',
@@ -2449,7 +2449,7 @@ printf '%s\\n' "\${COMPREPLY[@]}"
     const fishScript = generateFishCompletion();
 
     expect(bashScript).toContain(
-      "--file|--completed-file|--path|--protect|--plan-file|--out|--tracking-database|--history-path|--paths|--from-folder|--plan-output|--apply)",
+      "--file|--path|--protect|--plan-file|--out|--tracking-database|--paths|--from-folder|--plan-output|--apply)",
     );
     expect(bashScript).toContain('available_verify_opts="${available_verify_opts/--deep/}"');
     expect(bashScript).toContain('available_verify_opts="${available_verify_opts/--quick/}"');

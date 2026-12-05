@@ -24,7 +24,7 @@ A TypeScript CLI tool for music library management. This tool replaces the legac
   writes and exact trackfile filtering
 - **Smart Playlists**: Generate M3U playlist files from smart filters or Plex playlists with update support
 - **Undo/Rollback**: Reverse recent copy and clean operations with SQLite-backed history
-- **Operation Tracking**: SQLite-based tracking for resumable operations with automatic legacy migration
+- **Operation Tracking**: SQLite-based tracking for resumable operations
 - **Metadata Reconciliation**: Three-plane reporting across file tags, SQLite inventory, and the
   media server, with preview-first rating and inventory-stat repair
 - **Table-Based Output**: Clean tables for previews, summaries, stats, and history
@@ -1302,8 +1302,7 @@ rfmedia delete --paths=sources.yml --source-name "divas" --interactive
 ### `rfmedia sync`
 
 Incrementally sync previously copied sources, detecting new files and rating changes. Database mode
-uses SQLite inventory rows whose content-hash shape was introduced in schema version 9; legacy mode
-uses JSONL inventory files. Only changed files are synchronized.
+uses SQLite inventory rows whose content-hash shape was introduced in schema version 9.
 
 The sync command operates in the same two modes as copy:
 
@@ -1377,22 +1376,14 @@ rfmedia sync --paths paths.yml --dry-run
 
 **How Sync Works:**
 
-1. **Inventory Tracking**: Database mode creates or reuses inventory rows for the existing operation.
-   Legacy mode creates or reuses `.inventory.{hash}.jsonl` next to the input file. Inventory tracks:
+1. **Inventory Tracking**: Sync records output in SQLite for the current operation. Inventory tracks:
    - File paths, modification times, and sizes
    - Rating at time of copy
    - Destination paths
    - A lowercase SHA-256 fingerprint of successful final destination bytes when available
 
-2. **Change Detection**:
-   - **New Files**: Files not in inventory that meet the rating threshold
-   - **Rating Upgrades**: Files whose ratings increased above the threshold since last copy
-   - **Rating Downgrades**: Files whose ratings dropped below the threshold (deleted from destination)
-   - **Missing Destinations**: Previously copied files whose destinations were deleted
-
-3. **Incremental Updates**: Only files that need syncing are processed, making repeated operations fast.
-
-4. **Downgrade Deletion**: By default, sync deletes destination files when their source rating falls below the threshold. This keeps your filtered collection in sync with your ratings. Use `--no-delete-downgraded` to disable this behavior.
+2. **Source Scan**: Sync scans the selected sources and applies the requested mode and rating filter.
+3. **Existing Destinations**: Sync skips previously copied destinations unless overwrite is enabled.
 
 For ranged output, sync preserves its existing one-row-per-source-file inventory model. The row
 represents one destination; content fingerprinting does not create an artifact row for every suffix.
@@ -1935,21 +1926,14 @@ rfmedia undo --force
 
 **How It Works:**
 
-1. **Operation Logging**: Every copy and clean operation is logged to the SQLite database (`~/.rfmedia/tracking.db`)
+1. **Operation Logging**: Copy, clean, and delete record operations in SQLite when history is enabled
 2. **Session Tracking**: Each command execution creates a session in the `history_sessions` table with all filesystem operations recorded in `history_operations`
 3. **Reverse Operations**: Undo reverses operations in LIFO (Last In, First Out) order:
    - Copy/hardlink/convert -> Removes the destination file
    - Mkdir -> Removes the directory if empty and was created by the operation
    - Remove/trash -> Cannot be restored (warning displayed)
 
-**Storage Modes:**
-
-The undo/history system supports two storage backends:
-
-| Mode                   | Storage                      | Description                                                             |
-| ---------------------- | ---------------------------- | ----------------------------------------------------------------------- |
-| **Database** (default) | `~/.rfmedia/tracking.db`     | SQLite database with `history_sessions` and `history_operations` tables |
-| **Legacy**             | `~/.rfmedia/history/*.jsonl` | JSONL files (for backward compatibility)                                |
+History uses the SQLite `history_sessions` and `history_operations` tables.
 
 **Session List Output:**
 
@@ -1970,7 +1954,6 @@ Undo behavior can be configured in your config file:
     "enabled": true,
     "retentionDays": 30,
     "maxSizeMB": 100,
-    "useLegacy": false,
     "database": null
   }
 }
@@ -1981,7 +1964,6 @@ Undo behavior can be configured in your config file:
 | `enabled`       | boolean | `true`  | Enable operation history logging                         |
 | `retentionDays` | number  | `30`    | Days to retain history before cleanup                    |
 | `maxSizeMB`     | number  | `100`   | Maximum history size in MB                               |
-| `useLegacy`     | boolean | `false` | Use legacy JSONL files instead of SQLite database        |
 | `database`      | string  | -       | Custom database path (default: `~/.rfmedia/tracking.db`) |
 
 **Database Schema:**
@@ -2030,16 +2012,10 @@ sqlite3 ~/.rfmedia/tracking.db "SELECT operation_type, COUNT(*) FROM history_ope
 
 ## Operation Tracking
 
+SQLite stores completed sources, sync inventory, and undo history. rfmedia leaves tracking
+and history files created by older versions intact.
+
 rfmedia tracks copy and sync operations to enable resumable processing. If an operation is interrupted, you can resume from where it left off instead of starting over.
-
-### Tracking Modes
-
-The tracking system supports two modes:
-
-| Mode                   | Storage                            | Description                                                 |
-| ---------------------- | ---------------------------------- | ----------------------------------------------------------- |
-| **Database** (default) | `~/.rfmedia/tracking.db`           | SQLite database for efficient queries and atomic operations |
-| **Legacy**             | `.completed.*` / `.failed.*` files | File-based tracking (for backward compatibility)            |
 
 ### Tracking is Enabled by Default
 
@@ -2080,7 +2056,7 @@ new successful completion with an unknown hash.
 The fingerprint is not immediate destination read-back proof and does not replace
 `rfmedia copy --verify`. It is the baseline consumed later by the default and deep tiers of
 `rfmedia verify`. Dry-run performs no destination write, hash read, schema migration, inventory
-write, or completion write. Disabling completed tracking or selecting legacy tracking does not
+write, or completion write. Disabling completed tracking does not
 initialize a hidden SQLite lifecycle solely for fingerprints.
 
 ### Tracking Identifier Logic
@@ -2164,8 +2140,6 @@ When granular tracking is active, you'll see these messages:
 | `Source has completed suffixes but processing for range expansion` | Source was previously completed but has new suffixes to process |
 | `Tracking: Database (operation #N)`                                | Using database mode with operation ID                           |
 
-**Note:** Granular tracking is only available in database mode. Legacy file-based tracking uses source-level tracking only.
-
 ### Configuration
 
 Configure tracking behavior in `.rfmedia.yaml`:
@@ -2173,16 +2147,14 @@ Configure tracking behavior in `.rfmedia.yaml`:
 ```json
 {
   "tracking": {
-    "database": "~/.rfmedia/tracking.db",
-    "useLegacy": false
+    "database": "~/.rfmedia/tracking.db"
   }
 }
 ```
 
-| Option      | Type    | Default                  | Description                    |
-| ----------- | ------- | ------------------------ | ------------------------------ |
-| `database`  | string  | `~/.rfmedia/tracking.db` | Custom path to SQLite database |
-| `useLegacy` | boolean | `false`                  | Use legacy file-based tracking |
+| Option     | Type   | Default                  | Description                    |
+| ---------- | ------ | ------------------------ | ------------------------------ |
+| `database` | string | `~/.rfmedia/tracking.db` | Custom path to SQLite database |
 
 ### Resume Capability
 
@@ -2198,18 +2170,7 @@ rfmedia copy --file=artists.txt /dest --range=001-005
 # Output: Skipped 50 already completed, processing 50 remaining
 ```
 
-### Automatic Legacy Migration
-
-When running with database mode (default), existing legacy tracking files are automatically migrated:
-
-1. The system detects `.completed.*` and `.failed.*` files
-2. Data is imported into the SQLite database
-3. Legacy files are preserved (not deleted)
-4. Future operations use the database
-
-This migration happens transparently on first run with no user action required.
-
-### Database Mode Examples
+### SQLite Tracking Examples
 
 ```bash
 # Standard copy with database tracking (default)
@@ -2229,36 +2190,6 @@ sqlite3 ~/.rfmedia/tracking.db "SELECT * FROM operations ORDER BY created_at DES
 # View granular album copy tracking
 sqlite3 ~/.rfmedia/tracking.db "SELECT source_path, album_name, suffix FROM completed_album_copies WHERE operation_id = 1;"
 ```
-
-### Legacy Mode Examples
-
-To use file-based tracking (for compatibility or preference):
-
-```yaml
-tracking:
-  useLegacy: true
-```
-
-Or in JSON:
-
-```json
-{
-  "tracking": {
-    "useLegacy": true
-  }
-}
-```
-
-```bash
-# With legacy mode enabled, creates sidecar files next to input:
-# /path/to/artists.txt
-# /path/to/.completed.artists.album-001-005.txt
-# /path/to/.failed.artists.album-001-005.txt
-
-rfmedia copy --file=/path/to/artists.txt /dest --range=001-005
-```
-
-**Note:** Legacy mode does not support granular album-suffix tracking. Range expansion will reprocess entire sources.
 
 ### Tracking with Direct Source Paths
 
@@ -2293,7 +2224,7 @@ The summary shows:
 - **Sources**: How many source directories were processed
 - **Files**: How many individual album copies were created/skipped
 - **Time**: Elapsed time and processing rate
-- **Tracking**: The tracking mode and operation ID (database) or file path (legacy)
+- **Tracking**: The SQLite operation ID
 
 ## Graceful Interruption
 
@@ -2463,7 +2394,7 @@ failure marks the affected file or source as failed and prevents a new completio
 
 **Explanation**: Album copy, filter copy, and sync populate inventory when SQLite tracking is active.
 An empty table after one of those operations usually means the run was a dry-run, completed tracking
-was disabled, legacy tracking was selected, no file reached successful inventory persistence, or a
+was disabled, no file reached successful inventory persistence, or a
 different database path was used.
 
 | Table                    | Used By                 | Purpose                                                        |
@@ -2482,7 +2413,7 @@ sqlite3 ~/.rfmedia/tracking.db \
 ```
 
 Historical rows may show `NULL`: schema version 9 deliberately does not read destination files to
-backfill hashes for older databases or legacy inventories.
+backfill hashes for older databases.
 
 ### Range Expansion Not Working
 
@@ -2490,12 +2421,11 @@ backfill hashes for older databases or legacy inventories.
 
 **Possible Causes and Solutions**:
 
-| Cause                  | Solution                                                                   |
-| ---------------------- | -------------------------------------------------------------------------- |
-| Legacy mode enabled    | Set `tracking.useLegacy: false` (granular tracking requires database mode) |
-| Tracking disabled      | Enable tracking with `copy.trackCompleted: true`                           |
-| Different operation ID | Check that input file path and options match the original operation        |
-| Database empty         | Verify `completed_album_copies` table has records                          |
+| Cause                  | Solution                                                            |
+| ---------------------- | ------------------------------------------------------------------- |
+| Tracking disabled      | Enable tracking with `copy.trackCompleted: true`                    |
+| Different operation ID | Check that input file path and options match the original operation |
+| Database empty         | Verify `completed_album_copies` table has records                   |
 
 **Check granular tracking records**:
 
@@ -2516,7 +2446,7 @@ sqlite3 ~/.rfmedia/tracking.db \
 
 If you don't see these messages, granular tracking is not active. Check that:
 
-1. Database mode is enabled (not legacy mode)
+1. Completed tracking is enabled
 2. The operation ID matches (same input file and options)
 3. The source path matches exactly (paths are case-sensitive)
 
@@ -2563,34 +2493,6 @@ rfmedia copy --file=sources.txt /dest --range=001-010
 # Operation 3: filter-r80 (different mode)
 rfmedia copy --file=sources.txt /dest --min-rating=80
 ```
-
-### Legacy Mode vs Database Mode
-
-**Symptom**: Seeing `.completed.*` and `.failed.*` files instead of database entries.
-
-**Explanation**: Legacy mode is enabled when `tracking.useLegacy` is `true` in your configuration.
-
-**Check your configuration**:
-
-```json
-{
-  "tracking": {
-    "useLegacy": false,
-    "database": "~/.rfmedia/tracking.db"
-  }
-}
-```
-
-| Setting              | Behavior                              |
-| -------------------- | ------------------------------------- |
-| `"useLegacy": false` | Uses SQLite database (default)        |
-| `"useLegacy": true`  | Uses sidecar files next to input file |
-
-**To migrate from legacy to database mode**:
-
-1. Set `"useLegacy": false` in your config
-2. Run your next operation - legacy files are automatically imported
-3. Legacy files are preserved (manual cleanup optional)
 
 ### Database Location Issues
 
@@ -2697,12 +2599,11 @@ This section covers common issues with the undo/history system.
 
 **Possible Causes and Solutions**:
 
-| Cause                              | Solution                                       |
-| ---------------------------------- | ---------------------------------------------- |
-| Undo disabled in config            | Set `undo.enabled: true` in `.rfmedia.json`    |
-| Dry-run mode                       | History is not recorded in dry-run mode        |
-| Permission issues                  | Ensure write access to `~/.rfmedia/` directory |
-| Legacy mode with missing directory | Create `~/.rfmedia/history/` directory         |
+| Cause                   | Solution                                       |
+| ----------------------- | ---------------------------------------------- |
+| Undo disabled in config | Set `undo.enabled: true` in `.rfmedia.json`    |
+| Dry-run mode            | History is not recorded in dry-run mode        |
+| Permission issues       | Ensure write access to `~/.rfmedia/` directory |
 
 **Check if undo is enabled**:
 
@@ -2776,44 +2677,6 @@ sqlite3 -header -column ~/.rfmedia/tracking.db \
    ORDER BY started_at DESC;"
 ```
 
-#### Legacy vs Database Mode Issues
-
-**Symptom**: Sessions appearing in one mode but not the other.
-
-**Check which mode is active**:
-
-```bash
-# Check config
-cat .rfmedia.json | jq '.undo.useLegacy'
-
-# null or false = database mode (default)
-# true = legacy mode (JSONL files)
-```
-
-**List legacy JSONL files**:
-
-```bash
-ls -la ~/.rfmedia/history/*.jsonl 2>/dev/null
-```
-
-**List database sessions**:
-
-```bash
-sqlite3 ~/.rfmedia/tracking.db "SELECT session_id, command FROM history_sessions LIMIT 10;"
-```
-
-**Migrate legacy history to database**:
-
-When switching from legacy to database mode, existing JSONL files are automatically migrated on first run. To verify migration:
-
-```bash
-# Check if database has migrated sessions
-sqlite3 ~/.rfmedia/tracking.db \
-  "SELECT COUNT(*) as sessions,
-          (SELECT COUNT(*) FROM history_operations) as operations
-   FROM history_sessions;"
-```
-
 #### Clearing History
 
 **Clear all history sessions** (use with caution):
@@ -2825,12 +2688,6 @@ sqlite3 ~/.rfmedia/tracking.db "DELETE FROM history_operations; DELETE FROM hist
 # Or reset the entire database (also clears tracking data)
 rm ~/.rfmedia/tracking.db
 # Next operation will create a fresh database
-```
-
-**Clear legacy JSONL files**:
-
-```bash
-rm -rf ~/.rfmedia/history/*.jsonl
 ```
 
 ### `rfmedia verify`
@@ -3157,166 +3014,6 @@ A `notApplicable` coverage note alone does not cause exit code `1`.
 - [Centralized Tracking Database](docs/features/centralized-tracking-db.doc.md)
 - [File Integrity Verification](../../docs/features/file-integrity-verification.md)
 
-### `rfmedia migrate-tracking`
-
-Migrate legacy tracking and history files to the SQLite database. This command provides manual
-control over migration from file-based tracking to modern SQLite storage.
-
-```bash
-rfmedia migrate-tracking [options]
-rfmedia migrate [options]
-```
-
-**Alias:** `migrate`
-
-**Options:**
-
-| Option                  | Description                                                                |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `--delete-old`          | Remove only files whose durable database equivalent is proven              |
-| `-f, --force`           | Skip the cleanup confirmation; does not bypass migration proof             |
-| `--tracking-only`       | Only migrate tracking files (skip history)                                 |
-| `--history-only`        | Only migrate history files (skip tracking)                                 |
-| `--history-path <path>` | Use one history discovery/import directory (default: `~/.rfmedia/history`) |
-
-**What Gets Migrated:**
-
-The command migrates two types of legacy files:
-
-1. **Tracking Files** - Located next to your input files:
-   - `{input-basename}.completed.{options-hash}.txt` - Successfully processed sources
-   - `{input-basename}.failed.{options-hash}.txt` - Sources that failed during processing
-
-2. **History Files** - Located in `~/.rfmedia/history/` or the supplied `--history-path`:
-   - `*.jsonl` - Session-based operation history for undo functionality
-
-**Durability and Cleanup Safety:**
-
-- Migration success requires committed database rows that read back as equivalent. A legacy file
-  that already has an exact database equivalent is also considered proven.
-- `legacyFiles` in command output describes discovered files; it is not an authorization list for
-  deletion.
-- `--delete-old` removes each proven file independently. Malformed, conflicting, unproven, changed,
-  or unsafe files are retained and reported, while safe siblings can still be removed.
-- `--force` only bypasses the cleanup confirmation. It never bypasses durable proof, root
-  containment, regular-file checks, or symlink protection.
-- A custom history directory is resolved once and used for both discovery and import.
-- `--dry-run` performs discovery and counting only. It does not open the database, prompt, or
-  delete files.
-
-**Examples:**
-
-```bash
-# Preview migration (dry-run)
-rfmedia migrate --dry-run
-
-# Basic migration (migrates both tracking and history)
-rfmedia migrate
-
-# Migrate and delete only legacy files with durable proof
-rfmedia migrate --delete-old
-
-# Skip cleanup confirmation without weakening migration proof
-rfmedia migrate --delete-old --force
-
-# Migrate only tracking files (skip history)
-rfmedia migrate --tracking-only
-
-# Migrate only history files (skip tracking)
-rfmedia migrate --history-only
-
-# Migrate history from a custom directory
-rfmedia migrate --history-path=/path/to/custom/history
-
-# JSON output for scripting
-rfmedia migrate --json
-```
-
-**Migration Output:**
-
-```
-=== Migration Summary ===
-
-Tracking Files:
-  Operations: 3
-  Completed sources: 156
-  Legacy files found: 6
-    - /music/artists.completed.album-001-005.txt (45 entries)
-    - /music/artists.failed.album-001-005.txt (2 entries)
-    - /music/artists.completed.filter-r80.txt (89 entries)
-    - ...
-
-History Files:
-  Sessions: 12
-  Operations: 1,234
-  Legacy files found: 12
-    - ~/.rfmedia/history/2026-01-15T10-30-00Z-copy-12345.jsonl (copy, 89 ops)
-    - ~/.rfmedia/history/2026-01-16T14-22-10Z-clean-67890.jsonl (clean, 12 ops)
-    - ...
-
-Status: Migration complete
-```
-
-**When to Use This Command:**
-
-- **After upgrading** from an older version of rfmedia that used file-based tracking
-- **To consolidate** tracking data from multiple directories into a single database
-- **Before cleaning up** legacy files that are no longer needed
-- **When switching** from legacy mode (`tracking.useLegacy: true`) to database mode
-
-**Automatic Migration:**
-
-Rfmedia also performs automatic tracking migration when copy or sync runs in database mode. That
-path preserves legacy files. Use this command when you want explicit migration control or
-proof-gated cleanup.
-
-**JSON Output:**
-
-```json
-{
-  "command": "migrate-tracking",
-  "result": {
-    "tracking": {
-      "operations": 3,
-      "sources": 156,
-      "legacyFiles": [
-        {
-          "path": "/music/artists.completed.album-001-005.txt",
-          "type": "completed",
-          "hash": "album-001-005",
-          "entryCount": 45,
-          "inputFile": "/music/artists"
-        }
-      ]
-    },
-    "history": {
-      "sessions": 12,
-      "operations": 1234,
-      "legacyFiles": [
-        {
-          "path": "~/.rfmedia/history/2026-01-15T10-30-00Z-copy-12345.jsonl",
-          "sessionId": "2026-01-15T10-30-00Z-copy-12345",
-          "operationCount": 89,
-          "command": "copy",
-          "startedAt": "2026-01-15T10:30:00Z"
-        }
-      ]
-    },
-    "filesDeleted": 0,
-    "errors": []
-  }
-}
-```
-
-Legacy filenames preserve the input basename but not its original extension. The `inputFile`
-identity therefore combines the sidecar directory with that captured basename so equal option
-hashes from different input lists remain separate.
-
-**Exit Codes:**
-
-- `0`: Migration completed successfully (or no files to migrate)
-- `1`: Migration encountered errors (partial migration may have occurred)
-
 ### `rfmedia stats`
 
 Display operation statistics and storage usage from the tracking database. This command provides insights into your copy/sync operations, success rates, and storage distribution by rating.
@@ -3447,7 +3144,7 @@ Storage by Rating
 **Notes:**
 
 - The inventory table is populated by database-tracked album copy, filter copy, and sync operations.
-  Dry-run, disabled completed tracking, and legacy tracking do not populate SQLite inventory.
+  Dry-run and disabled completed tracking do not populate SQLite inventory.
 - Statistics are read directly from the database - no files are scanned.
 - Success rate is calculated as (completed / total) \* 100.
 
@@ -4914,11 +4611,9 @@ undo:
   enabled: true
   retentionDays: 30
   maxSizeMB: 100
-  useLegacy: false
   database: null
 tracking:
   database: null
-  useLegacy: false
 filters:
   high-rated:
     match: all
@@ -5059,17 +4754,15 @@ when that behavior is not appropriate.
 | `enabled`       | boolean | `true`  | Enable operation history logging                         |
 | `retentionDays` | number  | `30`    | Days to retain history before automatic cleanup          |
 | `maxSizeMB`     | number  | `100`   | Maximum history size in MB                               |
-| `useLegacy`     | boolean | `false` | Use legacy JSONL files instead of SQLite database        |
 | `database`      | string  | -       | Custom database path (default: `~/.rfmedia/tracking.db`) |
 
 See [rfmedia undo](#rfmedia-undo) for detailed documentation on the undo/history system.
 
 #### Tracking Options (`tracking`)
 
-| Option      | Type    | Default                  | Description                                      |
-| ----------- | ------- | ------------------------ | ------------------------------------------------ |
-| `database`  | string  | `~/.rfmedia/tracking.db` | Path to SQLite tracking database                 |
-| `useLegacy` | boolean | `false`                  | Use legacy file-based tracking instead of SQLite |
+| Option     | Type   | Default                  | Description                      |
+| ---------- | ------ | ------------------------ | -------------------------------- |
+| `database` | string | `~/.rfmedia/tracking.db` | Path to SQLite tracking database |
 
 See [Operation Tracking](#operation-tracking) for detailed documentation.
 
@@ -6079,7 +5772,7 @@ npm run test:run -- --grep "granular tracking"
 
 | File                                | Tests | Description                                                                    |
 | ----------------------------------- | ----- | ------------------------------------------------------------------------------ |
-| `src/lib/inventory.test.ts`         | 42    | Sync diff detection, database and legacy inventory routing                     |
+| `src/lib/inventory.test.ts`         | 42    | Sync diff detection, SQLite inventory                                          |
 | `src/lib/completed-tracker.test.ts` | 40    | Granular tracking, range expansion, options hash generation                    |
 | `src/lib/ratings.test.ts`           | 45+   | Smart filter evaluation: leaf rules, groups, nested logic, edge cases          |
 | `src/actions/copy-filter.test.ts`   | 16    | Smart filter integration: end-to-end workflow, backward compatibility, dry-run |
@@ -6129,7 +5822,7 @@ beforeEach(async () => {
 vi.mock("../lib/loaded-config.js", () => ({
   getLoadedConfig: vi.fn().mockReturnValue({
     copy: { trackCompleted: false },
-    tracking: { useLegacy: false, database: undefined },
+    tracking: { database: undefined },
     undo: { enabled: false },
   }),
 }));

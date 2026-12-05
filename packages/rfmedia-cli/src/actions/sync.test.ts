@@ -19,7 +19,6 @@ import type { SyncDiff, SyncOptions } from "../types/inventory.js";
 
 const mocks = vi.hoisted(() => ({
   appendFileRecord: vi.fn(),
-  appendSourceRecord: vi.fn(),
   calculateHash: vi.fn(),
   cleanupPartialFile: vi.fn(),
   closeDatabase: vi.fn(),
@@ -33,7 +32,6 @@ const mocks = vi.hoisted(() => ({
   getFileSize: vi.fn(),
   getStats: vi.fn(),
   initializeDatabase: vi.fn(),
-  initializeInventory: vi.fn(),
   loadInventory: vi.fn(),
   normalizePathResolved: vi.fn(),
   pathExists: vi.fn(),
@@ -42,7 +40,6 @@ const mocks = vi.hoisted(() => ({
   rename: vi.fn(),
   registerGlobalCleanup: vi.fn(),
   remove: vi.fn(),
-  resetInventory: vi.fn(),
   resolveOptionalScanAdapter: vi.fn(),
   unregisterGlobalCleanup: vi.fn(),
   updateOperationCounts: vi.fn(),
@@ -61,17 +58,13 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 vi.mock("../lib/inventory.js", () => ({
   appendFileRecord: mocks.appendFileRecord,
-  appendSourceRecord: mocks.appendSourceRecord,
   buildInventoryOptionsHash: vi.fn(() => ({ mode: "album" })),
   computeAlbumSyncDiff: mocks.computeAlbumSyncDiff,
   computeFilterSyncDiff: mocks.computeFilterSyncDiff,
   createFileInventoryEntry: mocks.createFileInventoryEntry,
   formatInventoryOptionsHash: vi.fn(() => "album-001-002"),
   getFileMetadata: vi.fn(),
-  initializeInventory: mocks.initializeInventory,
   loadInventory: mocks.loadInventory,
-  resetInventory: mocks.resetInventory,
-  resolveInventoryPath: vi.fn(() => "/tracking/sync.inventory.jsonl"),
 }));
 
 vi.mock("../lib/db.js", () => ({
@@ -179,7 +172,6 @@ function createOptions(overrides: Partial<SyncOptions> = {}): SyncOptions {
       dryRun: false,
       workers: 1,
       cliSourceEntries: [{ path: source }],
-      useLegacyTracking: true,
     },
     dryRun: false,
     force: false,
@@ -218,7 +210,6 @@ describe("executeSyncWithFileInput", () => {
     mocks.computeAlbumSyncDiff.mockResolvedValue(emptyDiff({ newFiles: [sourceFile] }));
     mocks.computeFilterSyncDiff.mockResolvedValue(emptyDiff());
     mocks.appendFileRecord.mockResolvedValue(undefined);
-    mocks.appendSourceRecord.mockResolvedValue(undefined);
     mocks.copyOrLink.mockResolvedValue("copy");
     mocks.calculateHash.mockResolvedValue(fingerprint);
     mocks.getFileSize.mockResolvedValue(128);
@@ -527,9 +518,6 @@ describe("executeSyncWithFileInput", () => {
     mocks.pathExists.mockImplementation(
       async (candidate: string) => candidate === source || candidate === updatedDestination,
     );
-    mocks.appendSourceRecord.mockImplementation(async () => {
-      events.push("source");
-    });
     mocks.copyOrLink.mockImplementation(async (_sourcePath: string, destPath: string) => {
       events.push(`write:${destPath}`);
       return "copy";
@@ -550,7 +538,7 @@ describe("executeSyncWithFileInput", () => {
       false,
       expect.any(AbortSignal),
     );
-    expect(events[0]).toBe("source");
+    expect(events[0]).toContain("write:");
     expect(mocks.appendFileRecord).toHaveBeenCalledTimes(2);
   });
 
@@ -903,7 +891,6 @@ describe("executeSyncWithFileInput", () => {
   ])("owns the database lifecycle for a $name sync", async (testCase) => {
     const db = { database: "sync-test" };
     const options = createSingleRangeOptions();
-    options.copyOptions.useLegacyTracking = false;
     options.copyOptions.cliSourceEntries = testCase.paths.map((sourcePath) => ({
       path: sourcePath,
     }));
@@ -963,7 +950,6 @@ describe("executeSyncWithFileInput", () => {
   ])("closes the database exactly once after $name failure", async (testCase) => {
     const db = { database: "sync-test" };
     const options = createSingleRangeOptions();
-    options.copyOptions.useLegacyTracking = false;
     mocks.initializeDatabase.mockResolvedValue(db);
     testCase.fail();
 
@@ -979,7 +965,6 @@ describe("executeSyncWithFileInput", () => {
   it("does not close the database twice when registered cleanup runs before finalization", async () => {
     const db = { database: "sync-test" };
     const options = createSingleRangeOptions();
-    options.copyOptions.useLegacyTracking = false;
     mocks.initializeDatabase.mockResolvedValue(db);
     mocks.copyOrLink.mockImplementation(async () => {
       const databaseCleanup = mocks.registerGlobalCleanup.mock.calls.find(
@@ -1000,7 +985,6 @@ describe("executeSyncWithFileInput", () => {
     const firstFile = "/music/Artist/Album/first.flac";
     const secondFile = "/music/Artist/Album/second.flac";
     const options = createSingleRangeOptions();
-    options.copyOptions.useLegacyTracking = false;
     mocks.initializeDatabase.mockResolvedValue(db);
     mocks.computeAlbumSyncDiff.mockResolvedValue(emptyDiff({ newFiles: [firstFile, secondFile] }));
     mocks.copyOrLink.mockRejectedValue(new Error("copy failed"));
@@ -1037,9 +1021,9 @@ describe("executeSyncWithFileInput", () => {
   });
 
   it.each([
-    { dryRun: false, expectedResets: 1 },
-    { dryRun: true, expectedResets: 0 },
-  ])("resets persistent inventory only outside dry-run (dryRun=$dryRun)", async (testCase) => {
+    { dryRun: false, expectedOperations: 1 },
+    { dryRun: true, expectedOperations: 0 },
+  ])("creates a fresh SQLite inventory only outside dry-run (dryRun=$dryRun)", async (testCase) => {
     const result = await executeSyncWithFileInput(
       destination,
       createSingleRangeOptions({
@@ -1049,8 +1033,8 @@ describe("executeSyncWithFileInput", () => {
     );
 
     expect(result.failedFiles).toBe(0);
-    expect(mocks.resetInventory).toHaveBeenCalledTimes(testCase.expectedResets);
-    if (testCase.dryRun) expect(mocks.initializeInventory).not.toHaveBeenCalled();
+    expect(mocks.createOperation).toHaveBeenCalledTimes(testCase.expectedOperations);
+    if (testCase.dryRun) expect(mocks.loadInventory).not.toHaveBeenCalled();
   });
 
   it("runs registered abort and partial-file cleanup against an interrupted destination", async () => {
@@ -1102,7 +1086,6 @@ describe("executeSyncWithFileInput", () => {
     }
 
     const options = createSingleRangeOptions({ dryRun: testCase.dryRun });
-    if (testCase.dryRun) options.copyOptions.useLegacyTracking = false;
     const result = await executeSyncWithFileInput(destination, options);
 
     expect(triggerSource).toHaveBeenCalledTimes(testCase.scans ? 1 : 0);

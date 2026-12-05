@@ -11,6 +11,9 @@ import path, { join } from "node:path";
 import pc from "picocolors";
 
 import { findAudioFilesInDir } from "../lib/audio.js";
+import { resolveUndoDatabasePath } from "../lib/config.js";
+import { closeDatabase, initializeDatabase } from "../lib/db.js";
+import { getLoadedConfig } from "../lib/loaded-config.js";
 import { moveToTrash, normalizePath, pathExists, remove } from "../lib/filesystem.js";
 import { createHistorySession, isHistoryEnabled, type HistoryRecorder } from "../lib/history.js";
 import {
@@ -557,12 +560,10 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     }
   }
 
-  // Create history recorder if enabled
+  const db = isHistoryEnabled()
+    ? await initializeDatabase(resolveUndoDatabasePath(getLoadedConfig()))
+    : undefined;
   let recorder: HistoryRecorder | undefined;
-  if (isHistoryEnabled()) {
-    recorder = await createHistorySession("clean");
-    logDebug(`History session started: ${recorder.getId()}`);
-  }
 
   // Delete or trash function for albums and artists
   const action = options.useTrash ? "trash" : "delete";
@@ -622,76 +623,83 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     }
   };
 
-  // Delete with progress tracking when not in JSON mode
-  if (!isJsonMode()) {
-    interface DeleteContext {
-      albumsToDelete: string[];
-      artistsToDelete: string[];
+  try {
+    if (db) {
+      recorder = await createHistorySession("clean", db);
+      logDebug(`History session started: ${recorder.getId()}`);
     }
 
-    const taskVerb = options.useTrash ? "Moving" : "Deleting";
-    const taskNoun = options.useTrash ? "trash" : "delete";
+    // Delete with progress tracking when not in JSON mode
+    if (!isJsonMode()) {
+      interface DeleteContext {
+        albumsToDelete: string[];
+        artistsToDelete: string[];
+      }
 
-    await runTasks<DeleteContext>(
-      [
-        {
-          title: `${taskVerb} empty albums`,
-          task: async (taskCtx, task) => {
-            const total = taskCtx.albumsToDelete.length;
-            for (let i = 0; i < total; i++) {
-              const album = taskCtx.albumsToDelete[i];
-              if (album !== undefined) {
-                task.title = `${taskVerb} empty albums (${i + 1}/${total})`;
-                await deleteAlbum(album);
+      const taskVerb = options.useTrash ? "Moving" : "Deleting";
+      const taskNoun = options.useTrash ? "trash" : "delete";
+
+      await runTasks<DeleteContext>(
+        [
+          {
+            title: `${taskVerb} empty albums`,
+            task: async (taskCtx, task) => {
+              const total = taskCtx.albumsToDelete.length;
+              for (let i = 0; i < total; i++) {
+                const album = taskCtx.albumsToDelete[i];
+                if (album !== undefined) {
+                  task.title = `${taskVerb} empty albums (${i + 1}/${total})`;
+                  await deleteAlbum(album);
+                }
               }
-            }
-            task.title = `${taskVerb} empty albums (${total}/${total})`;
+              task.title = `${taskVerb} empty albums (${total}/${total})`;
+            },
           },
-        },
-        {
-          title: `${taskVerb} empty artists`,
-          skip: (taskCtx) => {
-            if (taskCtx.artistsToDelete.length === 0) {
-              return `No artist folders to ${taskNoun}`;
-            }
-            return false;
-          },
-          task: async (taskCtx, task) => {
-            const total = taskCtx.artistsToDelete.length;
-            for (let i = 0; i < total; i++) {
-              const artist = taskCtx.artistsToDelete[i];
-              if (artist !== undefined) {
-                task.title = `${taskVerb} empty artists (${i + 1}/${total})`;
-                await deleteArtist(artist);
+          {
+            title: `${taskVerb} empty artists`,
+            skip: (taskCtx) => {
+              if (taskCtx.artistsToDelete.length === 0) {
+                return `No artist folders to ${taskNoun}`;
               }
-            }
-            task.title = `${taskVerb} empty artists (${total}/${total})`;
+              return false;
+            },
+            task: async (taskCtx, task) => {
+              const total = taskCtx.artistsToDelete.length;
+              for (let i = 0; i < total; i++) {
+                const artist = taskCtx.artistsToDelete[i];
+                if (artist !== undefined) {
+                  task.title = `${taskVerb} empty artists (${i + 1}/${total})`;
+                  await deleteArtist(artist);
+                }
+              }
+              task.title = `${taskVerb} empty artists (${total}/${total})`;
+            },
+          },
+        ],
+        {
+          ctx: {
+            albumsToDelete: emptyAlbums,
+            artistsToDelete: emptyArtists,
           },
         },
-      ],
-      {
-        ctx: {
-          albumsToDelete: emptyAlbums,
-          artistsToDelete: emptyArtists,
-        },
-      },
-    );
-  } else {
-    // JSON mode - no progress display
-    for (const album of emptyAlbums) {
-      await deleteAlbum(album);
+      );
+    } else {
+      // JSON mode - no progress display
+      for (const album of emptyAlbums) {
+        await deleteAlbum(album);
+      }
+      for (const artist of emptyArtists) {
+        await deleteArtist(artist);
+      }
     }
-    for (const artist of emptyArtists) {
-      await deleteArtist(artist);
+  } finally {
+    try {
+      await recorder?.close();
+    } finally {
+      if (db) {
+        closeDatabase(db);
+      }
     }
-  }
-
-  // Close history recorder
-  if (recorder) {
-    await recorder.close();
-    logDebug(
-      `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
-    );
   }
 
   // Final summary

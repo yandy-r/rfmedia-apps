@@ -33,7 +33,6 @@ rfmedia-cli/
 │   │   ├── clean.ts        # Empty directory cleanup command
 │   │   ├── watch.ts        # Directory watch command
 │   │   ├── undo.ts         # Undo/rollback command
-│   │   ├── migrate.ts      # Migrate legacy tracking/history files to SQLite
 │   │   ├── stats.ts        # Stats command with console formatting (Phase 5)
 │   │   ├── history.ts      # History command with console formatting (Phase 5)
 │   │   ├── playlist.ts     # Smart playlist management command
@@ -47,7 +46,6 @@ rfmedia-cli/
 │   │   ├── clean.ts        # Empty folder detection and removal
 │   │   ├── watch.ts        # Watch mode implementation
 │   │   ├── undo.ts         # Undo execution logic
-│   │   ├── migrate-tracking.ts # Legacy file migration to SQLite database
 │   │   ├── stats.ts        # Statistics query implementation (Phase 5)
 │   │   ├── history.ts      # History query with date parsing (Phase 5)
 │   │   ├── playlist.ts     # Smart playlist create/update/list/show/delete
@@ -55,7 +53,7 @@ rfmedia-cli/
 │   │   └── completion.ts   # Shell completion script generation
 │   ├── lib/                # Shared utilities
 │   │   ├── audio.ts        # Audio file detection
-│   │   ├── completed-tracker.ts # Tracking routing (database/legacy modes)
+│   │   ├── completed-tracker.ts # SQLite operation tracking
 │   │   ├── convert.ts      # FFmpeg-based audio conversion
 │   │   ├── db.ts           # SQLite database initialization and CRUD
 │   │   ├── disk.ts         # Disk space checking utilities
@@ -693,16 +691,15 @@ npm run test:coverage       # Coverage report
 
 **Key Test Files:**
 
-| File                                | Tests | Coverage Area                                                       |
-| ----------------------------------- | ----- | ------------------------------------------------------------------- |
-| `src/lib/inventory.test.ts`         | 42    | Sync diff detection, database/legacy routing, inventory context     |
-| `src/lib/completed-tracker.test.ts` | 40    | Granular tracking, range expansion, legacy migration, state routing |
+| File                                | Tests | Coverage Area                                        |
+| ----------------------------------- | ----- | ---------------------------------------------------- |
+| `src/lib/inventory.test.ts`         | 42    | Sync diff detection and SQLite inventory             |
+| `src/lib/completed-tracker.test.ts` | 40    | Granular tracking, range expansion, and SQLite state |
 
 **Test Patterns:**
 
 - Tests use temporary directories via `src/test-utils/filesystem.ts` helpers for isolation
 - SQLite databases are created per-test and cleaned up in `afterEach()`
-- Dual-mode routing (database vs legacy) is tested for all tracking operations
 - Tests verify both TypeScript source and compiled JavaScript output
 
 ### Test Infrastructure
@@ -2176,269 +2173,13 @@ interface CopyOptions {
 
 ## Undo/History System
 
-The CLI records all filesystem operations for undo support. Phase 2.5 introduced SQLite database storage as the default backend, with JSONL files available as legacy mode.
-
-### Architecture Overview (Phase 2.5)
-
-The undo/history system uses a **dual-mode routing pattern** that supports both:
-
-1. **Database mode** (default) - Sessions and operations stored in SQLite
-2. **Legacy mode** - Sessions stored as JSONL files in `~/.rfmedia/history/`
-
-**Mode selection** is determined by `undo.useLegacy` configuration:
-
-```typescript
-// src/lib/config.ts, line 945
-export function shouldUseUndoLegacyMode(config: ConfigFile): boolean {
-  return config.undo?.useLegacy ?? false;
-}
-```
-
-### Configuration
-
-Add to `.rfmedia.yaml`:
-
-```yaml
-undo:
-  enabled: true
-  retentionDays: 30
-  maxSizeMB: 100
-  historyPath: null
-  database: "~/.rfmedia/tracking.db"
-  useLegacy: false
-```
-
-| Option          | Type    | Default                  | Description                                  |
-| --------------- | ------- | ------------------------ | -------------------------------------------- |
-| `enabled`       | boolean | `true`                   | Enable operation history logging             |
-| `retentionDays` | number  | `30`                     | History retention in days                    |
-| `maxSizeMB`     | number  | `100`                    | Maximum history directory size in MB         |
-| `historyPath`   | string  | `~/.rfmedia/history`     | Custom JSONL history directory (legacy mode) |
-| `database`      | string  | `~/.rfmedia/tracking.db` | SQLite database path (database mode)         |
-| `useLegacy`     | boolean | `false`                  | Use JSONL files instead of database          |
-
-**Database path resolution** (`src/lib/config.ts`, lines 924-937):
-
-```typescript
-export function resolveUndoDatabasePath(config: ConfigFile): string {
-  // Priority 1: undo.database
-  if (config.undo?.database) {
-    return expandPath(config.undo.database);
-  }
-  // Priority 2: tracking.database (shared database)
-  if (config.tracking?.database) {
-    return expandPath(config.tracking.database);
-  }
-  // Priority 3: Default path
-  return join(homedir(), ".rfmedia", "tracking.db");
-}
-```
-
-### CLI Options
-
-- `rfmedia undo` - Undo the most recent operation
-- `rfmedia undo --last=N` - Undo the last N sessions
-- `rfmedia undo --list` - List undoable sessions
-- `rfmedia undo --session=<id>` - Undo a specific session
-
-### Database Schema: History Tables
-
-Located in `src/lib/schema.sql`, lines 99-131:
-
-**`history_sessions` table** - Replaces JSONL file headers:
-
-| Column            | Type    | Description                                              |
-| ----------------- | ------- | -------------------------------------------------------- |
-| `id`              | INTEGER | Primary key (auto-increment)                             |
-| `session_id`      | TEXT    | Unique session identifier: `{timestamp}-{command}-{pid}` |
-| `version`         | TEXT    | Format version (currently "1")                           |
-| `command`         | TEXT    | Command name: `copy`, `clean`, etc.                      |
-| `started_at`      | TEXT    | ISO timestamp                                            |
-| `ended_at`        | TEXT    | ISO timestamp (nullable, set on close)                   |
-| `status`          | TEXT    | `pending`, `undone`, or `partial`                        |
-| `cwd`             | TEXT    | Working directory                                        |
-| `operation_count` | INTEGER | Total operations (updated on close)                      |
-
-**`history_operations` table** - Replaces JSONL entries:
-
-| Column           | Type    | Description                                               |
-| ---------------- | ------- | --------------------------------------------------------- |
-| `id`             | INTEGER | Primary key (auto-increment)                              |
-| `session_id`     | INTEGER | FK to `history_sessions.id`                               |
-| `operation_type` | TEXT    | `copy`, `hardlink`, `convert`, `mkdir`, `remove`, `trash` |
-| `occurred_at`    | TEXT    | ISO timestamp                                             |
-| `source_path`    | TEXT    | Source file (nullable for mkdir/remove/trash)             |
-| `dest_path`      | TEXT    | Destination file/directory                                |
-| `created_dir`    | INTEGER | Boolean: 1 if mkdir created dir                           |
-| `convert_format` | TEXT    | Target format for convert ops                             |
-
-### HistoryRecorder Class (Dual-Mode)
-
-The `HistoryRecorder` class (`src/lib/history.ts`, lines 122-397) handles session-based operation logging with dual-mode routing:
-
-**Constructor** (lines 141-148):
-
-```typescript
-constructor(command: string, options?: { db?: DbConnection; dbSessionId?: number }) {
-  this.command = command;
-  this.sessionId = generateSessionId(command);
-  this.filePath = getSessionFilePath(this.sessionId);
-  this.enabled = isHistoryEnabled();
-  this.db = options?.db;
-  this.dbSessionId = options?.dbSessionId;
-}
-```
-
-**Recording operations** (lines 290-310):
-
-```typescript
-private async recordEntry(entry: HistoryEntry): Promise<void> {
-  if (!this.enabled || this.closed) return;
-
-  try {
-    // Database mode: route to database
-    if (this.db && this.dbSessionId !== undefined) {
-      this.recordEntryToDb(entry);
-      this.operationCount++;
-      return;
-    }
-    // Legacy mode: append to JSONL file
-    await appendFile(this.filePath, JSON.stringify(entry) + '\n', 'utf-8');
-    this.operationCount++;
-  } catch (err) { /* ... */ }
-}
-```
-
-### Session Lifecycle
-
-1. **Start session**: Copy actions call `createHistorySession(command, db?)` (`src/lib/history.ts`, lines 406-427)
-2. **Record operations**: `HistoryRecorder` methods (`recordCopy`, `recordHardlink`, `recordConvert`, `recordMkdir`, etc.)
-3. **Finish session**: `HistoryRecorder.close()` updates `ended_at` and `operation_count`
-
-**Database mode initialization in copy actions** (`src/actions/copy-album.ts`, lines 831-843):
-
-```typescript
-const config = getLoadedConfig();
-const trackingUseLegacy = config?.tracking?.useLegacy ?? false;
-const undoUseLegacy = shouldUseUndoLegacyMode(config);
-let db: DbConnection | undefined;
-
-// Initialize database if either tracking or undo need it
-const needsDb = (!trackingUseLegacy || !undoUseLegacy) && !options.dryRun;
-if (needsDb) {
-  const dbPath = resolveUndoDatabasePath(config);
-  db = await initializeDatabase(dbPath);
-}
-```
-
-**Creating history session** (`src/actions/copy-album.ts`, lines 952-957):
-
-```typescript
-if (!options.dryRun && isHistoryEnabled()) {
-  const undoDb = undoUseLegacy ? undefined : db;
-  recorder = await createHistorySession("copy", undoDb);
-  logDebug(`History session started: ${recorder.getId()}`);
-}
-```
-
-### Dual-Mode API Functions
-
-All history API functions support both database and legacy modes:
-
-| Function                               | File           | Database Mode      | Legacy Mode           |
-| -------------------------------------- | -------------- | ------------------ | --------------------- |
-| `createHistorySession(cmd, db?)`       | history.ts:406 | Creates DB session | Creates JSONL file    |
-| `listSessions(opts?, db?)`             | history.ts:524 | Queries DB         | Parses JSONL headers  |
-| `loadSession(id, db?)`                 | history.ts:630 | Loads from DB      | Reads full JSONL      |
-| `updateSessionStatus(id, status, db?)` | history.ts:693 | Updates DB         | Rewrites JSONL header |
-
-### Legacy History File Format
-
-Sessions stored as JSONL files in `~/.rfmedia/history/`:
-
-```
-{ISO-timestamp}-{command}-{pid}.jsonl
-```
-
-Each file contains a header line followed by operation entries:
-
-```jsonl
-{"_header":true,"version":"1","command":"copy","startedAt":"...","status":"pending","cwd":"/path"}
-{"op":"copy","at":"...","src":"/source/file.flac","dest":"/dest/file.flac"}
-{"op":"mkdir","at":"...","dest":"/dest/album","created":true}
-```
-
-### Automatic Legacy Migration
-
-The `migrateLegacyHistory(db)` function (`src/lib/history.ts`, lines 810-904) migrates JSONL files to database:
-
-```typescript
-export async function autoMigrateHistoryIfNeeded(db: DbConnection): Promise<boolean> {
-  // Check for legacy JSONL files
-  const hasLegacyFiles = entries.some((e) => e.isFile() && e.name.endsWith(".jsonl"));
-  if (!hasLegacyFiles) return false;
-
-  // Check if database already has sessions
-  const existingSessions = getHistorySessions(db, { limit: 1 });
-  if (existingSessions.length > 0) return false; // Already migrated
-
-  logDebug("Detected legacy history files, running automatic migration...");
-  const result = await migrateLegacyHistory(db);
-  return true;
-}
-```
-
-### Key Type Definitions
-
-**DbHistorySession** (`src/types/db.ts`, lines 122-133):
-
-```typescript
-interface DbHistorySession {
-  id: number;
-  session_id: string;
-  version: string;
-  command: string;
-  started_at: string;
-  ended_at: string | null;
-  status: "pending" | "undone" | "partial";
-  cwd: string;
-  operation_count: number;
-}
-```
-
-**DbHistoryOperation** (`src/types/db.ts`, lines 137-147):
-
-```typescript
-interface DbHistoryOperation {
-  id: number;
-  session_id: number;
-  operation_type: "copy" | "hardlink" | "convert" | "mkdir" | "remove" | "trash";
-  occurred_at: string;
-  source_path: string | null;
-  dest_path: string;
-  created_dir: number;
-  convert_format: string | null;
-}
-```
-
-### Implementation Files
-
-| File                         | Responsibility                                              |
-| ---------------------------- | ----------------------------------------------------------- |
-| `src/lib/history.ts`         | HistoryRecorder class, dual-mode API functions              |
-| `src/lib/db.ts`              | Database CRUD for history_sessions/history_operations       |
-| `src/lib/schema.sql`         | Schema definition (lines 99-131)                            |
-| `src/lib/config.ts`          | `shouldUseUndoLegacyMode()`, `resolveUndoDatabasePath()`    |
-| `src/types/db.ts`            | `DbHistorySession`, `DbHistoryOperation`, params interfaces |
-| `src/types/history.ts`       | `HistoryEntry`, `HistorySession`, `HistorySessionHeader`    |
-| `src/commands/undo.ts`       | CLI command, initializes database for undo                  |
-| `src/actions/undo.ts`        | Undo execution logic                                        |
-| `src/actions/copy-album.ts`  | Initializes DB, creates history session (lines 831-957)     |
-| `src/actions/copy-filter.ts` | Initializes DB, creates history session (lines 1548-1629)   |
+Copy, clean, and delete use the SQLite history recorder when `undo.enabled` is true.
+Actions own the database connection and close the history session before closing the database.
+See [Undo and History](docs/features/undo-history-system.md) for configuration and schema details.
 
 ## Tracking System Architecture
 
-The CLI includes a comprehensive tracking system for resumable operations, using SQLite as the primary backend with dual-mode support for backward compatibility.
+The CLI includes a comprehensive tracking system for resumable operations, using SQLite.
 
 ### Overview
 
@@ -2449,244 +2190,11 @@ The tracking system provides:
 - Database-backed persistence with automatic legacy file migration
 - File inventory tracking for incremental sync operations
 
-### Dual-Mode Routing
+### SQLite Tracking
 
-The tracking system supports two backends:
-
-| Mode                   | Backend       | Configuration               |
-| ---------------------- | ------------- | --------------------------- |
-| **Database** (default) | SQLite        | `tracking.useLegacy: false` |
-| **Legacy**             | Sidecar files | `tracking.useLegacy: true`  |
-
-**Routing logic in `src/lib/completed-tracker.ts`:**
-
-```typescript
-// Database mode: TrackingConfig has db and operationId
-if (config.db && config.operationId !== undefined) {
-  return loadTrackingStateFromDb(config.db, config.operationId);
-}
-// Legacy mode: falls through to file-based tracking
-```
-
-### Architecture Diagram
-
-The following diagram illustrates the complete tracking system flow with dual-mode routing:
-
-```mermaid
-flowchart TD
-    subgraph Entry["Entry Points"]
-        A1[copy-album.ts]
-        A2[copy-filter.ts]
-        A3[sync.ts]
-    end
-
-    subgraph Init["Initialization Phase"]
-        B1{useLegacy?}
-        B2[initializeDatabase]
-        B3[createTrackingConfig]
-        B4[initializeTracking]
-    end
-
-    subgraph DbInit["Database Initialization"]
-        C1[DbConnection]
-        C2[initializeTrackingInDb]
-        C3{findOperation<br/>exists?}
-        C4[Reuse existing<br/>operation ID]
-        C5[createOperation]
-        C6[Set config.operationId]
-        C7{Legacy files<br/>exist?}
-        C8[migrateLegacyTracking]
-    end
-
-    subgraph LegacyInit["Legacy Initialization"]
-        D1{reset flag?}
-        D2[Delete existing<br/>tracking files]
-        D3[Create .completed file<br/>with header]
-    end
-
-    subgraph Load["Load Tracking State"]
-        E1[loadTrackingState]
-        E2{config.db &&<br/>operationId?}
-        E3[loadTrackingStateFromDb]
-        E4[Load from<br/>.completed/.failed files]
-        E5[TrackingState<br/>completed Set + failed Set]
-    end
-
-    subgraph Process["Process Sources"]
-        F1[filterPendingSources]
-        F2[Process each source]
-        F3{Source<br/>succeeded?}
-    end
-
-    subgraph Record["Record Results"]
-        G1[recordCompleted]
-        G2{config.db &&<br/>operationId?}
-        G3[recordCompletedInDb]
-        G4[appendFile to<br/>.completed.txt]
-        G5[recordFailed]
-        G6{config.db &&<br/>operationId?}
-        G7[recordFailedInDb]
-        G8[appendFile to<br/>.failed.txt]
-    end
-
-    subgraph DbOps["Database Operations"]
-        H1[(operations)]
-        H2[(completed_sources)]
-        H3[(failed_sources)]
-        H4[(inventory)]
-    end
-
-    subgraph FileOps["Legacy File Operations"]
-        I1[.completed.hash.txt]
-        I2[.failed.hash.txt]
-        I3[.inventory.hash.jsonl]
-    end
-
-    %% Entry to Init
-    A1 --> B1
-    A2 --> B1
-    A3 --> B1
-
-    %% Config check
-    B1 -->|No| B2
-    B1 -->|Yes| B3
-    B2 --> C1
-    C1 --> B3
-    B3 --> B4
-
-    %% Database init path
-    B4 -->|db exists| C2
-    C2 --> C3
-    C3 -->|Yes| C4
-    C3 -->|No| C5
-    C4 --> C6
-    C5 --> H1
-    C5 --> C6
-    C6 --> C7
-    C7 -->|Yes| C8
-    C7 -->|No| E1
-    C8 --> H2
-    C8 --> H3
-    C8 --> E1
-
-    %% Legacy init path
-    B4 -->|no db| D1
-    D1 -->|Yes| D2
-    D1 -->|No| D3
-    D2 --> D3
-    D3 --> I1
-    D3 --> E1
-
-    %% Load state
-    E1 --> E2
-    E2 -->|Yes| E3
-    E2 -->|No| E4
-    E3 --> H2
-    E3 --> H3
-    E3 --> E5
-    E4 --> I1
-    E4 --> I2
-    E4 --> E5
-
-    %% Processing
-    E5 --> F1
-    F1 --> F2
-    F2 --> F3
-
-    %% Record completed
-    F3 -->|Yes| G1
-    G1 --> G2
-    G2 -->|Yes| G3
-    G2 -->|No| G4
-    G3 --> H2
-    G4 --> I1
-
-    %% Record failed
-    F3 -->|No| G5
-    G5 --> G6
-    G6 -->|Yes| G7
-    G6 -->|No| G8
-    G7 --> H3
-    G8 --> I2
-
-    %% Styling
-    classDef entry fill:#e1f5fe,stroke:#01579b
-    classDef decision fill:#fff3e0,stroke:#e65100
-    classDef dbop fill:#e8f5e9,stroke:#2e7d32
-    classDef fileop fill:#fce4ec,stroke:#880e4f
-    classDef process fill:#f3e5f5,stroke:#6a1b9a
-
-    class A1,A2,A3 entry
-    class B1,C3,C7,D1,E2,F3,G2,G6 decision
-    class H1,H2,H3,H4 dbop
-    class I1,I2,I3 fileop
-    class F1,F2 process
-```
-
-**Diagram Key:**
-
-| Color  | Meaning                         |
-| ------ | ------------------------------- |
-| Blue   | Entry points (action files)     |
-| Orange | Decision points (routing logic) |
-| Green  | Database tables                 |
-| Pink   | Legacy sidecar files            |
-| Purple | Processing operations           |
-
-**Flow Summary:**
-
-1. **Entry**: Actions (`copy-album.ts`, `copy-filter.ts`, `sync.ts`) start the tracking flow
-2. **Config Check**: `useLegacy` flag determines whether to initialize database
-3. **Database Mode**: Creates/finds operation, migrates legacy files if present
-4. **Legacy Mode**: Creates `.completed.{hash}.txt` sidecar file
-5. **Load State**: Routing reads from database or files based on config
-6. **Process**: Sources filtered by completed state, processed in parallel
-7. **Record**: Results routed to database `INSERT` or file `appendFile`
-
-### Configuration
-
-Add to `.rfmedia.yaml`:
-
-```yaml
-tracking:
-  useLegacy: false
-  database: "~/.rfmedia/tracking.db"
-```
-
-| Option      | Type    | Default                  | Description                                 |
-| ----------- | ------- | ------------------------ | ------------------------------------------- |
-| `useLegacy` | boolean | `false`                  | Use file-based tracking instead of database |
-| `database`  | string  | `~/.rfmedia/tracking.db` | Path to SQLite database                     |
-
-### Configuration Loading and Validation
-
-The tracking system behavior is controlled by configuration file settings. Understanding how configuration is loaded and validated is critical to avoid unexpected tracking behavior.
-
-**Config File Resolution Order:**
-
-1. Searches for `.rfmedia.yaml` / `.yml` / `.json` in the current working directory
-2. Searches up the directory tree
-3. Uses the first file found
-4. If no config file exists, uses built-in defaults
-
-**Default Values When No Config Exists:**
-
-```typescript
-{
-  trackCompleted: true,        // Tracking enabled by default
-  tracking: {
-    useLegacy: false,          // Database mode by default
-    database: "~/.rfmedia/tracking.db"
-  }
-}
-```
-
-**Verification Commands:**
-
-```bash
-# Check if tracking is enabled in config
-rfmedia copy --debug  # Shows loaded config path
-```
+`initializeTracking(db, inputFile, options)` finds the matching copy operation or starts
+a fresh operation for `--reset-completed`. `loadTrackingState` reads completed and failed
+sources from SQLite. Copy and sync dry runs skip persistence.
 
 ### Tracking Identifier Logic
 
@@ -2795,8 +2303,8 @@ Located in `src/lib/schema.sql`.
 | ------------------------------ | ----------------------------------------------------------------------------- |
 | `src/lib/db.ts`                | Database initialization, connection management, CRUD operations               |
 | `src/lib/schema.sql`           | SQLite schema definition (tracking + history tables)                          |
-| `src/lib/completed-tracker.ts` | Tracking routing logic between database and legacy modes                      |
-| `src/lib/history.ts`           | HistoryRecorder class, dual-mode undo/history API                             |
+| `src/lib/completed-tracker.ts` | SQLite tracking and completion helpers                                        |
+| `src/lib/history.ts`           | SQLite operation history recorder                                             |
 | `src/lib/inventory.ts`         | Inventory routing with `InventoryContext`                                     |
 | `src/lib/config.ts`            | `shouldUseUndoLegacyMode()`, `resolveUndoDatabasePath()` (lines 924-947)      |
 | `src/types/db.ts`              | `DbConnection`, `DbOperation`, `DbHistorySession`, `DbHistoryOperation` types |
@@ -2824,27 +2332,6 @@ The options hash creates unique identifiers for different option combinations:
 - Filter mode with rating: `filter-r80`
 - Filter mode with rating and conversion: `filter-s3-001-005-mp3`
 
-### Automatic Legacy Migration
-
-When using database mode, legacy tracking files are automatically imported:
-
-1. On `initializeTracking()`, the system checks for legacy files:
-   - `.completed.{hash}.txt` files
-   - `.failed.{hash}.txt` files
-2. If found, entries are imported into the database operation
-3. Legacy files are **NOT deleted** after migration (manual cleanup required)
-4. Migration happens transparently during first database run
-
-**Migration flow:**
-
-```typescript
-// In initializeTracking()
-if (hasCompleted || hasFailed) {
-  logInfo("Detected legacy tracking files, migrating to database...");
-  await migrateLegacyTracking(db, operationId, completedPath, failedPath);
-}
-```
-
 ### Usage Examples
 
 ```bash
@@ -2861,40 +2348,10 @@ rfmedia copy --file=sources.txt /dest --range=001-005 --reset
 rfmedia copy --file=sources.txt /dest --range=001-005 --dry-run
 ```
 
-### InventoryContext Pattern
+### Tracking and Inventory Contexts
 
-The `InventoryContext` interface enables routing for inventory operations:
-
-```typescript
-interface InventoryContext {
-  inventoryPath: string; // Legacy file path
-  db?: DbConnection; // Database connection (optional)
-  operationId?: number; // Operation ID (optional)
-}
-
-// Usage in inventory functions
-async function loadInventory(context: InventoryContext): Promise<LoadedInventory> {
-  if (context.db && context.operationId !== undefined) {
-    return loadInventoryFromDb(context.db, context.operationId);
-  }
-  // Fall through to legacy file-based loading
-}
-```
-
-### TrackingConfig Pattern
-
-The `TrackingConfig` interface includes optional database fields:
-
-```typescript
-interface TrackingConfig {
-  enabled: boolean;
-  completedFilePath: string; // Legacy file path
-  failedFilePath: string; // Legacy file path
-  reset: boolean;
-  db?: DbConnection; // Database mode
-  operationId?: number; // Database mode
-}
-```
+`TrackingConfig` and `InventoryContext` pair a database connection with its operation ID.
+An absent context means the action skips persistence.
 
 ### Granular Tracking System
 
@@ -3455,190 +2912,6 @@ The analytics commands query the following tables:
 | `operations`        | stats, history | Operation aggregation and history entries |
 | `inventory`         | stats          | Storage size and file counts by rating    |
 | `completed_sources` | history        | Duplicate source detection                |
-
-## Migrate-Tracking Command
-
-The `migrate-tracking` command (alias: `migrate`) provides manual migration of legacy tracking and history files to the SQLite database. While automatic migration occurs during normal operations, this command enables explicit control over the migration process.
-
-### Command Syntax
-
-```bash
-rfmedia migrate-tracking [options]
-rfmedia migrate [options]  # Alias
-```
-
-### CLI Options
-
-| Option                  | Description                                              |
-| ----------------------- | -------------------------------------------------------- |
-| `--delete-old`          | Remove legacy files after successful migration           |
-| `-f, --force`           | Skip confirmation prompts (use with `--delete-old`)      |
-| `--tracking-only`       | Only migrate tracking files (skip history)               |
-| `--history-only`        | Only migrate history files (skip tracking)               |
-| `--history-path <path>` | Custom history directory (default: `~/.rfmedia/history`) |
-| `--dry-run`             | Preview migration without making changes                 |
-
-**Note**: `--tracking-only` and `--history-only` are mutually exclusive.
-
-### File Locations
-
-| File                              | Responsibility                                                 |
-| --------------------------------- | -------------------------------------------------------------- |
-| `src/commands/migrate.ts`         | Command definition, CLI option parsing, JSON output formatting |
-| `src/actions/migrate-tracking.ts` | Three-tier action implementation (Entry -> Core -> Helpers)    |
-
-### Architecture Overview
-
-The migrate-tracking action follows the three-tier pattern used throughout rfmedia-cli:
-
-**Tier 1: Entry Function** (`executeMigrate`)
-
-- Initializes database connection
-- Orchestrates tracking and history migration
-- Handles legacy file cleanup with confirmation
-- Returns aggregated `MigrateResult`
-
-**Tier 2: Core Functions**
-
-- `migrateTrackingFiles()` - Discovers and migrates `.completed.*.txt` and `.failed.*.txt` files
-- `migrateHistoryFiles()` - Discovers and migrates `~/.rfmedia/history/*.jsonl` files
-
-**Tier 3: Helper Functions**
-
-- `discoverLegacyTrackingFiles()` - Uses fast-glob to find tracking sidecar files
-- `discoverLegacyHistoryFiles()` - Scans history directory for JSONL sessions
-- `parseTrackingFilename()` - Extracts hash and type from tracking filenames
-- `countTrackingFileEntries()` - Counts non-comment lines in tracking files
-- `groupTrackingFilesByOperation()` - Groups completed/failed pairs by hash
-- `deleteLegacyFiles()` - Removes legacy files with error collection
-
-### Migration Process Flow
-
-1. **Database Initialization**: Opens SQLite database at configured path
-2. **Tracking Discovery**: Finds `.completed.*.txt` and `.failed.*.txt` files in current directory tree
-3. **Tracking Migration**: Groups files by operation hash, imports to `completed_sources` and `failed_sources` tables
-4. **History Discovery**: Scans `~/.rfmedia/history/` for `*.jsonl` session files
-5. **History Migration**: Calls existing `migrateLegacyHistory()` function from `src/lib/history.ts`
-6. **Cleanup (optional)**: With `--delete-old`, prompts to delete migrated legacy files
-7. **Summary**: Logs migration statistics and any errors
-
-### Legacy File Patterns
-
-**Tracking Files** (discovered via fast-glob):
-
-```
-**/{*.completed.*.txt,*.failed.*.txt}
-```
-
-Example: `sources.completed.a1b2c3d4.txt`, `sources.failed.a1b2c3d4.txt`
-
-**History Files** (in history directory):
-
-```
-{timestamp}-{command}-{pid}.jsonl
-```
-
-Example: `2024-01-15T10-30-00-000Z-copy-12345.jsonl`
-
-### Integration with Existing Migration Functions
-
-The command leverages existing migration infrastructure:
-
-- **History migration**: Uses `migrateLegacyHistory(db)` from `src/lib/history.ts` (lines 810-904)
-- **Tracking migration**: Uses `migrateLegacyTracking()` from `src/lib/completed-tracker.ts`
-
-These functions are also called automatically during normal operations when legacy files are detected, but the `migrate-tracking` command provides explicit control and cleanup capabilities.
-
-### Usage Examples
-
-```bash
-# Preview migration (no changes)
-rfmedia migrate-tracking --dry-run
-
-# Migrate tracking files only
-rfmedia migrate-tracking --tracking-only
-
-# Migrate history files only
-rfmedia migrate-tracking --history-only
-
-# Migrate and delete legacy files (with confirmation)
-rfmedia migrate-tracking --delete-old
-
-# Migrate and delete without prompts
-rfmedia migrate-tracking --delete-old --force
-
-# Use custom history directory
-rfmedia migrate-tracking --history-path=/custom/path/history
-
-# Full migration with cleanup in dry-run mode
-rfmedia migrate-tracking --delete-old --dry-run
-```
-
-### JSON Output
-
-When the `--json` global flag is set, the command outputs structured JSON:
-
-```json
-{
-  "command": "migrate-tracking",
-  "result": {
-    "tracking": {
-      "operations": 3,
-      "sources": 150,
-      "legacyFiles": [
-        {
-          "path": "/path/to/sources.completed.a1b2c3d4.txt",
-          "type": "completed",
-          "hash": "a1b2c3d4",
-          "entryCount": 50,
-          "inputFile": "sources"
-        }
-      ]
-    },
-    "history": {
-      "sessions": 5,
-      "operations": 120,
-      "legacyFiles": [
-        {
-          "path": "/home/user/.rfmedia/history/2024-01-15T10-30-00-000Z-copy-12345.jsonl",
-          "sessionId": "2024-01-15T10-30-00-000Z-copy-12345",
-          "operationCount": 25,
-          "command": "copy",
-          "startedAt": "2024-01-15T10:30:00.000Z"
-        }
-      ]
-    },
-    "filesDeleted": 8,
-    "errors": []
-  }
-}
-```
-
-### Type Definitions
-
-**MigrateOptions** (`src/types/options.ts`):
-
-```typescript
-interface MigrateOptions {
-  deleteOld: boolean; // Remove legacy files after migration
-  force: boolean; // Skip confirmation prompts
-  trackingOnly: boolean; // Only migrate tracking files
-  historyOnly: boolean; // Only migrate history files
-  historyPath?: string; // Custom history directory path
-  dryRun: boolean; // Preview mode (no changes)
-}
-```
-
-**MigrateResult** (`src/types/results.ts`):
-
-```typescript
-interface MigrateResult {
-  tracking: TrackingMigrationResult;
-  history: HistoryMigrationResult;
-  filesDeleted: number;
-  errors: FailedOperation[];
-}
-```
 
 ## Queue Command
 

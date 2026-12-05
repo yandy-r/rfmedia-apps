@@ -2,7 +2,7 @@
  * Type definitions for completed source tracking in rfmedia CLI.
  *
  * Enables idempotent copy operations by tracking which sources have been
- * successfully processed. Uses option-aware sidecar files to support
+ * successfully processed. Uses SQLite to support
  * resuming operations after interruptions.
  */
 
@@ -10,7 +10,7 @@ import type { DbConnection } from "./db.js";
 
 /**
  * Hash components derived from copy options.
- * Used to create unique tracking filenames for different option combinations.
+ * Used to create unique operation identities for different option combinations.
  *
  * @example
  * // Album mode with range:
@@ -37,18 +37,8 @@ export interface TrackingOptionsHash {
  * Configuration for the tracking system.
  */
 export interface TrackingConfig {
-  /** Whether tracking is enabled for this operation */
-  enabled: boolean;
-  /** Path to the completed sources file */
-  completedFilePath: string;
-  /** Path to the failed sources file */
-  failedFilePath: string;
-  /** Whether to reset (clear) existing tracking before starting */
-  reset: boolean;
-  /** Database connection (for database-backed tracking mode) */
-  db?: DbConnection;
-  /** Operation ID (for database-backed tracking mode) */
-  operationId?: number;
+  db: DbConnection;
+  operationId: number;
 }
 
 /**
@@ -59,39 +49,12 @@ export interface TrackingState {
   completed: Set<string>;
   /** Set of failed source paths (normalized) */
   failed: Set<string>;
-  /** Metadata from the tracking file header */
-  metadata?: TrackingMetadata;
   /**
    * Granular album copy tracking state.
    * Maps: source_path -> album_name -> Set<suffix>
    * Used for per-path range expansion support.
    */
   completedAlbumCopies?: Map<string, Map<string, Set<string>>>;
-}
-
-/**
- * Information about pending suffixes for an album.
- * Used when determining which suffixes still need to be processed.
- */
-export interface PendingSuffixInfo {
-  /** Album folder name */
-  albumName: string;
-  /** Suffixes that are already completed */
-  completedSuffixes: Set<string>;
-  /** Suffixes that still need processing */
-  pendingSuffixes: string[];
-}
-
-/**
- * Metadata stored in tracking file headers.
- */
-export interface TrackingMetadata {
-  /** Original input file path */
-  inputFile: string;
-  /** ISO timestamp when file was generated */
-  generatedAt: string;
-  /** Options hash used for this tracking file */
-  options: TrackingOptionsHash;
 }
 
 /**
@@ -110,8 +73,6 @@ export interface TrackingStats {
   startTime: number;
   /** End time of the operation */
   endTime?: number;
-  /** Path to the tracking file (for display) */
-  trackingFile?: string;
 }
 
 /**

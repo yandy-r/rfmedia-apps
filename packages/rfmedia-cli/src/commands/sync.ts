@@ -118,7 +118,6 @@ interface RawSyncOptions {
   plexLibrary?: string;
   plexPerSource?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   requireSpace?: boolean;
   // Source selection options (for --paths)
   sourceIdx?: string;
@@ -234,7 +233,6 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
     plexLibrary: rawOptions.plexLibrary,
     plexPerSource: rawOptions.plexPerSource,
     trackingDatabase: rawOptions.trackingDatabase,
-    useLegacyTracking: rawOptions.useLegacyTracking,
     requireDiskSpace: rawOptions.requireSpace,
   };
 }
@@ -308,8 +306,6 @@ export const syncCommand = new Command("sync")
   .addOption(new Option("--plex-library <name>", "Plex library name to scan"))
   .addOption(new Option("--plex-per-source", "Scan Plex after each source (not at end)"))
   .addOption(new Option("--tracking-database <path>", "Path to SQLite tracking database"))
-  .addOption(new Option("--use-legacy-tracking", "Use legacy file-based tracking"))
-  .addOption(new Option("--no-use-legacy-tracking", "Use database-backed tracking"))
   .addOption(new Option("--require-space", "Abort if insufficient disk space"))
   .addOption(new Option("--no-require-space", "Skip disk space check"))
   // Source selection options (for --paths)

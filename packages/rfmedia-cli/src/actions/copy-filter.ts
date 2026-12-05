@@ -26,22 +26,17 @@ import {
   updateOperationStatus,
   updateOperationCounts,
 } from "../lib/db.js";
-import type { DbConnection } from "../types/db.js";
 import { formatSuffix, detectHighestSuffix, buildAutoRange } from "../lib/range.js";
 import {
-  readRating,
   meetsThreshold,
   meetsPlayCountThreshold,
-  readRatingAndFormat,
   meetsMetadataFilters,
-  hasMetadataFilters,
   evaluateSmartFilter,
   evaluateSmartFilterVerbose,
-  countSmartFilterRules,
   formatFilterRule,
   type RuleEvaluationResult,
 } from "../lib/ratings.js";
-import { readExtendedMetadata, hasExtendedFilters } from "../lib/metadata.js";
+import { readExtendedMetadata } from "../lib/metadata.js";
 import { findAudioFiles } from "../lib/audio.js";
 import {
   copyOrLink,
@@ -69,7 +64,6 @@ import {
 import { extractPathInfo, detectLibraryRoot } from "../lib/path-info.js";
 import { applyInteractiveSelectionFilter } from "../lib/interactive.js";
 import {
-  createTrackingConfig,
   createTrackingStats,
   loadTrackingState,
   initializeTracking,
@@ -91,7 +85,7 @@ import { convertFile, getConvertedFilename, getFormatDescription } from "../lib/
 import { allocateUniqueDestinationPaths } from "../lib/verify.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
-import { shouldUseUndoLegacyMode, resolveUndoDatabasePath } from "../lib/config.js";
+import { resolveUndoDatabasePath } from "../lib/config.js";
 import { collectFilterPreview, formatFilterPreviewOutput, formatBytes } from "../lib/preview.js";
 import { formatAlbumModePreviewTable, formatCopySummaryTable } from "../lib/table-format.js";
 import {
@@ -211,23 +205,57 @@ interface PreScanResult {
   filteredFiles: string[];
 }
 
-/**
- * Pre-scans audio files to determine which meet the rating and metadata thresholds.
- *
- * This is used for accurate progress bar initialization in standard filter mode,
- * allowing us to know the exact number of files that will be copied before
- * starting the actual copy operations.
- *
- * Supports two evaluation modes:
- * - Smart filter: Uses readExtendedMetadata() + evaluateSmartFilter() for nested boolean logic
- * - Legacy filter: Uses readRatingAndFormat() + meetsThreshold() for flat threshold checks
- *
- * Single-pass optimization: Each file is read exactly once regardless of evaluation mode.
- *
- * @param audioFiles - Array of audio file paths to scan
- * @param filter - Rating filter configuration (includes metadata filters and optional smartFilter)
- * @returns Object with liked files and filtered files
- */
+/** Reads and evaluates copy filters consistently across output layouts. */
+async function evaluateCopyFilter(
+  filePath: string,
+  filter: RatingFilter,
+  options?: { signal?: AbortSignal; verbose?: boolean },
+): Promise<{ passed: boolean; rating: number | null }> {
+  const metadata = await readExtendedMetadata(filePath);
+  if (!metadata) return { passed: false, rating: null };
+
+  const { rating, format } = metadata;
+  const value = rating?.value ?? null;
+  if (filter.smartFilter) {
+    const manager = getPluginManager();
+    if (options && manager.isInitialized()) {
+      const context: ProcessFileContext = { filePath, metadata, signal: options.signal };
+      await runProcessFileHooks([...manager.getPlugins()], context, { signal: options.signal });
+    }
+
+    if (options?.verbose) {
+      const verbose = evaluateSmartFilterVerbose(metadata, filter.smartFilter);
+      logDebug(formatVerboseFilterOutput(path.basename(filePath), verbose.ruleResults));
+      if (verbose.failingRule) {
+        logDebug(`  -> Failed on: ${formatFilterRule(verbose.failingRule)}`);
+      }
+      return { passed: verbose.passed, rating: metadata.rating?.value ?? null };
+    }
+
+    return {
+      passed: evaluateSmartFilter(metadata, filter.smartFilter),
+      rating: metadata.rating?.value ?? null,
+    };
+  }
+
+  if (value === null || !meetsThreshold(value, filter)) {
+    return { passed: false, rating: value };
+  }
+  if (!meetsPlayCountThreshold(rating?.counter, filter.minPlays)) {
+    logDebug(
+      `Filtered ${path.basename(filePath)} by play count: ${rating?.counter ?? 0} < ${filter.minPlays}`,
+    );
+    return { passed: false, rating: value };
+  }
+
+  const formatResult = meetsMetadataFilters(format, filter);
+  if (!formatResult.passes) {
+    logDebug(`Filtered ${path.basename(filePath)}: ${formatResult.reason}`);
+  }
+  return { passed: formatResult.passes, rating: value };
+}
+
+/** Pre-scans audio files to initialize progress with an accurate file count. */
 async function preScanRatings(
   audioFiles: string[],
   filter: RatingFilter,
@@ -236,142 +264,32 @@ async function preScanRatings(
   const likedFiles: string[] = [];
   const likedFileRatings = new Map<string, number | null>();
   const filteredFiles: string[] = [];
+  const verbose = isDebugMode();
 
-  const smartFilter = filter.smartFilter;
-  const useSmartFilter = hasExtendedFilters(filter);
-  const checkMetadata = hasMetadataFilters(filter);
-
-  const verboseMode = isDebugMode();
-
-  if (useSmartFilter && smartFilter !== undefined) {
-    const ruleCount = countSmartFilterRules(smartFilter);
-    const filterName = filter.filterName ?? "unnamed";
-    logDebug(`Evaluating smart filter: ${filterName}`);
-
-    if (verboseMode && audioFiles.length > VERBOSE_WARNING_THRESHOLD) {
-      logWarn(
-        `Verbose mode with ${audioFiles.length} files may produce extensive output. ` +
-          `Consider using with smaller test sets or disabling debug mode.`,
-      );
-    }
-  } else {
-    logDebug(
-      `Evaluating legacy filter (minStars: ${filter.minStars}, minRating: ${filter.minRating})`,
+  if (filter.smartFilter && verbose && audioFiles.length > VERBOSE_WARNING_THRESHOLD) {
+    logWarn(
+      `Verbose mode with ${audioFiles.length} files may produce extensive output. ` +
+        "Consider using with smaller test sets or disabling debug mode.",
     );
   }
 
-  let passCount = 0;
-  let failCount = 0;
-
   for (const filePath of audioFiles) {
     try {
-      if (useSmartFilter && smartFilter !== undefined) {
-        const metadata = await readExtendedMetadata(filePath);
-
-        if (metadata === null) {
-          filteredFiles.push(filePath);
-          failCount++;
-          continue;
-        }
-
-        const manager = getPluginManager();
-        if (manager.isInitialized()) {
-          const processContext: ProcessFileContext = { filePath, metadata, signal };
-          await runProcessFileHooks([...manager.getPlugins()], processContext, { signal });
-        }
-
-        if (verboseMode) {
-          const verboseResult = evaluateSmartFilterVerbose(metadata, smartFilter);
-          const filename = path.basename(filePath);
-
-          logDebug(formatVerboseFilterOutput(filename, verboseResult.ruleResults));
-
-          if (verboseResult.passed) {
-            likedFiles.push(filePath);
-            likedFileRatings.set(filePath, metadata.rating?.value ?? null);
-            passCount++;
-          } else {
-            filteredFiles.push(filePath);
-            failCount++;
-            if (verboseResult.failingRule) {
-              logDebug(`  -> Failed on: ${formatFilterRule(verboseResult.failingRule)}`);
-            }
-          }
-        } else {
-          const passes = evaluateSmartFilter(metadata, smartFilter);
-
-          if (passes) {
-            likedFiles.push(filePath);
-            likedFileRatings.set(filePath, metadata.rating?.value ?? null);
-            passCount++;
-          } else {
-            filteredFiles.push(filePath);
-            failCount++;
-          }
-        }
-      } else if (checkMetadata) {
-        const result = await readRatingAndFormat(filePath);
-
-        if (result === null) {
-          filteredFiles.push(filePath);
-          failCount++;
-          continue;
-        }
-
-        const { rating, format } = result;
-
-        if (rating === null || !meetsThreshold(rating.value, filter)) {
-          filteredFiles.push(filePath);
-          failCount++;
-          continue;
-        }
-
-        if (!meetsPlayCountThreshold(rating?.counter, filter.minPlays)) {
-          logDebug(`Filtered by play count: ${rating?.counter ?? 0} < ${filter.minPlays}`);
-          filteredFiles.push(filePath);
-          failCount++;
-          continue;
-        }
-
-        const metaResult = meetsMetadataFilters(format, filter);
-        if (!metaResult.passes) {
-          logDebug(`Filtered ${path.basename(filePath)}: ${metaResult.reason}`);
-          filteredFiles.push(filePath);
-          failCount++;
-          continue;
-        }
-
+      const evaluation = await evaluateCopyFilter(filePath, filter, { signal, verbose });
+      if (evaluation.passed) {
         likedFiles.push(filePath);
-        likedFileRatings.set(filePath, rating.value);
-        passCount++;
+        likedFileRatings.set(filePath, evaluation.rating);
       } else {
-        const rating = await readRating(filePath);
-
-        if (rating === null) {
-          filteredFiles.push(filePath);
-          failCount++;
-        } else if (meetsThreshold(rating.value, filter)) {
-          likedFiles.push(filePath);
-          likedFileRatings.set(filePath, rating.value);
-          passCount++;
-        } else {
-          filteredFiles.push(filePath);
-          failCount++;
-        }
+        filteredFiles.push(filePath);
       }
     } catch {
       filteredFiles.push(filePath);
-      failCount++;
     }
   }
 
-  if (useSmartFilter) {
-    const filterName = filter.filterName ?? "unnamed";
-    logDebug(`Filter "${filterName}" complete: ${passCount} passed, ${failCount} filtered`);
-  } else {
-    logDebug(`Filter evaluation complete: ${passCount} passed, ${failCount} filtered`);
-  }
-
+  logDebug(
+    `Filter evaluation complete: ${likedFiles.length} passed, ${filteredFiles.length} filtered`,
+  );
   return { likedFiles, likedFileRatings, filteredFiles };
 }
 
@@ -673,26 +591,6 @@ async function processAlbumMode(
 
   // Phase 1: Scan and group liked tracks by artist/album (parallel rating reads)
   logDebug(`Reading ratings for ${audioFiles.length} files with ${workers} workers`);
-  const checkMetadata = hasMetadataFilters(filter);
-
-  const smartFilter = filter.smartFilter;
-  const useSmartFilter = hasExtendedFilters(filter);
-
-  if (useSmartFilter && smartFilter !== undefined && !dryRun) {
-    const ruleCount = countSmartFilterRules(smartFilter);
-  }
-
-  interface RatingResult {
-    filePath: string;
-    rating: number | null;
-    meetsThreshold: boolean;
-    meetsMetadata: boolean;
-    meetsPlayCount: boolean;
-    filterReason?: string;
-    artistName: string;
-    albumName: string;
-  }
-
   const ratingResults = await processInParallel(
     audioFiles,
     async (filePath) => {
@@ -703,90 +601,8 @@ async function processAlbumMode(
         isLibraryRoot,
       );
 
-      if (useSmartFilter && smartFilter !== undefined) {
-        const metadata = await readExtendedMetadata(filePath);
-        if (metadata === null) {
-          return {
-            filePath,
-            rating: null,
-            meetsThreshold: false,
-            meetsMetadata: false,
-            meetsPlayCount: true,
-            artistName,
-            albumName,
-          };
-        }
-
-        const passes = evaluateSmartFilter(metadata, smartFilter);
-        if (!passes) {
-          logDebug(`Smart filter rejected: ${path.basename(filePath)}`);
-        }
-        return {
-          filePath,
-          rating: metadata.rating?.value ?? null,
-          meetsThreshold: passes,
-          meetsMetadata: true,
-          meetsPlayCount: true,
-          artistName,
-          albumName,
-        };
-      } else if (checkMetadata) {
-        const result = await readRatingAndFormat(filePath);
-        if (result === null) {
-          return {
-            filePath,
-            rating: null,
-            meetsThreshold: false,
-            meetsMetadata: false,
-            meetsPlayCount: true,
-            artistName,
-            albumName,
-          };
-        }
-
-        const { rating, format } = result;
-        const meetsRating = rating !== null && meetsThreshold(rating.value, filter);
-
-        if (!meetsRating) {
-          return {
-            filePath,
-            rating: rating?.value ?? null,
-            meetsThreshold: false,
-            meetsMetadata: true,
-            meetsPlayCount: true,
-            artistName,
-            albumName,
-          };
-        }
-
-        const meetsPlays = meetsPlayCountThreshold(rating?.counter, filter.minPlays);
-
-        const metaResult = meetsMetadataFilters(format, filter);
-        return {
-          filePath,
-          rating: rating.value,
-          meetsThreshold: true,
-          meetsMetadata: metaResult.passes,
-          meetsPlayCount: meetsPlays,
-          filterReason: !meetsPlays
-            ? `play count ${rating?.counter ?? 0} < ${filter.minPlays}`
-            : metaResult.reason,
-          artistName,
-          albumName,
-        };
-      } else {
-        const rating = await readRating(filePath);
-        const meets = rating !== null && meetsThreshold(rating.value, filter);
-        return {
-          filePath,
-          rating: rating?.value ?? null,
-          meetsThreshold: meets,
-          meetsMetadata: true,
-          meetsPlayCount: true,
-          artistName,
-          albumName,
-        };
-      }
+      const evaluation = await evaluateCopyFilter(filePath, filter);
+      return { filePath, artistName, albumName, ...evaluation };
     },
     {
       workers,
@@ -813,34 +629,8 @@ async function processAlbumMode(
       continue;
     }
 
-    const {
-      filePath,
-      rating,
-      meetsThreshold: meets,
-      meetsMetadata,
-      meetsPlayCount,
-      filterReason,
-      artistName,
-      albumName,
-    } = ratingResult.value;
-
-    if (!meets) {
-      filteredCount++;
-      continue;
-    }
-
-    if (!meetsPlayCount) {
-      if (filterReason) {
-        logDebug(`Filtered ${path.basename(filePath)}: ${filterReason}`);
-      }
-      filteredCount++;
-      continue;
-    }
-
-    if (!meetsMetadata) {
-      if (filterReason) {
-        logDebug(`Filtered ${path.basename(filePath)}: ${filterReason}`);
-      }
+    const { filePath, rating, passed, artistName, albumName } = ratingResult.value;
+    if (!passed) {
       filteredCount++;
       continue;
     }
@@ -1655,66 +1445,15 @@ export async function executeFilterCopy(
   const processFile = async (filePath: string): Promise<void> => {
     const filename = path.basename(filePath);
     const fileSize = await getFileSize(filePath);
-    let inventoryRating: number | null = null;
 
     try {
-      if (hasExtendedFilters(filter)) {
-        const smartFilter = filter.smartFilter;
-        if (smartFilter === undefined) {
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-
-        const metadata = await readExtendedMetadata(filePath);
-        if (metadata === null) {
-          logDebug(`Failed to read metadata, skipping: ${filePath}`);
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-
-        const manager = getPluginManager();
-        if (manager.isInitialized()) {
-          const processContext: ProcessFileContext = { filePath, metadata, signal };
-          await runProcessFileHooks([...manager.getPlugins()], processContext, { signal });
-        }
-
-        const passes = evaluateSmartFilter(metadata, smartFilter);
-        if (!passes) {
-          logDebug(`Smart filter rejected: ${filePath}`);
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-        inventoryRating = metadata.rating?.value ?? null;
-      } else {
-        const rating = await readRating(filePath);
-
-        if (rating === null) {
-          logDebug(`Unrated track, skipping: ${filePath}`);
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-
-        if (!meetsThreshold(rating.value, filter)) {
-          logDebug(`Below threshold (${rating.value.toFixed(2)}), skipping: ${filePath}`);
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-
-        if (!meetsPlayCountThreshold(rating.counter, filter.minPlays)) {
-          logDebug(
-            `Below play count threshold (${rating.counter ?? 0} < ${filter.minPlays}), skipping: ${filePath}`,
-          );
-          result.filtered++;
-          progressBar?.updateFile(fileSize);
-          return;
-        }
-        inventoryRating = rating.value;
+      const evaluation = await evaluateCopyFilter(filePath, filter, { signal });
+      if (!evaluation.passed) {
+        result.filtered++;
+        progressBar?.updateFile(fileSize);
+        return;
       }
+      const inventoryRating = evaluation.rating;
 
       const { artistName: extractedArtist, albumName } = extractPathInfo(
         filePath,
@@ -2169,7 +1908,7 @@ export async function executeFilterCopy(
   const useProgressBar = !dryRun && isProgressEnabled(options);
 
   let trackingContext: AlbumTrackingContext | undefined;
-  if (trackingConfig?.db && trackingConfig.operationId !== undefined && !dryRun) {
+  if (trackingConfig && !dryRun) {
     const optionsHash = buildOptionsHash(options);
     const ratingKey = optionsHash.ratingKey ?? null;
 
@@ -2534,8 +2273,6 @@ async function filterSourcesWithRangeAwareness(
   let skipped = 0;
 
   const useGranularCheck =
-    trackingConfig.db &&
-    trackingConfig.operationId !== undefined &&
     options.mode.type === "filter" &&
     (options.cliRange !== undefined || // CLI --range
       sourceEntries.some((e) => e.range !== undefined) || // Per-path ranges
@@ -2567,8 +2304,8 @@ async function filterSourcesWithRangeAwareness(
     }
 
     const hasPendingWork = await hasSourcePendingWorkForRange(
-      trackingConfig.db!,
-      trackingConfig.operationId!,
+      trackingConfig.db,
+      trackingConfig.operationId,
       sourcePath,
       effectiveRange,
       ratingKey,
@@ -2669,137 +2406,15 @@ export async function executeFilterCopyWithFileInput(
 
   let sourcePaths = sourceEntries.map((entry) => entry.path);
 
-  const config = getLoadedConfig();
-  const trackingUseLegacy = options.useLegacyTracking ?? config?.tracking?.useLegacy ?? false;
-  const undoUseLegacy = shouldUseUndoLegacyMode(config);
-  let db: DbConnection | undefined;
-
-  const needsDb = (!trackingUseLegacy || !undoUseLegacy) && !options.dryRun;
-  if (needsDb) {
-    const dbPath = options.trackingDatabase ?? resolveUndoDatabasePath(config);
-    db = await initializeDatabase(dbPath);
-  }
-
-  // Setup graceful interruption
   const { getGlobalSignal, registerGlobalCleanup, unregisterGlobalCleanup } =
     await import("../lib/signal-handler.js");
-  const localAbortController = new AbortController();
-  const globalSignal = getGlobalSignal();
-  const inProgressFiles = new Set<string>();
-
-  if (globalSignal) {
-    globalSignal.addEventListener("abort", () => {
-      localAbortController.abort();
-    });
-  }
-
-  registerGlobalCleanup({
-    priority: 10,
-    name: "copy-filter-abort",
-    cleanup: () => {
-      if (!localAbortController.signal.aborted) {
-        localAbortController.abort();
-      }
-    },
-  });
-
-  registerGlobalCleanup({
-    priority: 15,
-    name: "copy-filter-partial-files",
-    cleanup: async () => {
-      const { cleanupPartialFile } = await import("../lib/filesystem.js");
-      for (const filePath of inProgressFiles) {
-        await cleanupPartialFile(filePath);
-      }
-    },
-  });
-
-  const trackingEnabled = options.trackCompleted !== false;
-  let trackingConfig: TrackingConfig | undefined;
-  let trackingState: TrackingState | undefined;
-  let trackingStats: TrackingStats | undefined;
-
-  if (trackingEnabled) {
-    const trackingIdentifier = options.file ?? options.paths ?? destination;
-
-    trackingConfig = createTrackingConfig(trackingIdentifier, options, {
-      enabled: true,
-      customPath: options.completedFile,
-      reset: options.resetCompleted,
-    });
-
-    if (db) {
-      trackingConfig.db = db;
-    }
-
-    // Don't modify tracking files in dry-run mode
-    if (!options.dryRun) {
-      await initializeTracking(trackingConfig, trackingIdentifier, options);
-    }
-
-    trackingState = await loadTrackingState(trackingConfig);
-    trackingStats = createTrackingStats(sourcePaths.length, trackingConfig.completedFilePath);
-
-    const { pending, skipped } = await filterSourcesWithRangeAwareness(
-      sourceEntries, // Use sourceEntries instead of sourcePaths to preserve ranges
-      trackingState,
-      trackingConfig,
-      options,
-    );
-    trackingStats.skippedCompleted = skipped;
-
-    sourceEntries = pending;
-    sourcePaths = pending.map((e) => e.path);
-
-    if (sourcePaths.length === 0) {
-      outputSuccess("All sources already completed!");
-      return {
-        source: trackingIdentifier,
-        created: 0,
-        skipped: 0,
-        filtered: 0,
-        failed: [],
-      };
-    }
-  }
-
-  let recorder: HistoryRecorder | undefined;
-  if (!options.dryRun && isHistoryEnabled()) {
-    const undoDb = undoUseLegacy ? undefined : db;
-    recorder = await createHistorySession("copy", undoDb);
-    logDebug(`History session started: ${recorder.getId()}`);
-    options.onHistorySession?.(recorder.getId());
-
-    registerGlobalCleanup({
-      priority: 50,
-      name: "copy-filter-history",
-      cleanup: async () => {
-        if (recorder) {
-          await recorder.close();
-        }
-      },
-    });
-  }
-
-  if (db) {
-    registerGlobalCleanup({
-      priority: 70,
-      name: "copy-filter-database",
-      cleanup: () => {
-        if (db) {
-          closeDatabase(db);
-        }
-      },
-    });
-  }
-
-  const { adapter: mediaServerAdapter, scanPerSource } = resolveOptionalScanAdapter({
-    plexUrl: options.plexUrl,
-    plexToken: options.plexToken,
-    plexLibrary: options.plexLibrary,
-    plexScan: options.plexScan,
-    plexPerSource: options.plexPerSource,
-  });
+  const config = getLoadedConfig();
+  const trackCompleted = options.trackCompleted !== false;
+  const recordHistory = !options.dryRun && isHistoryEnabled();
+  const db =
+    !options.dryRun && (trackCompleted || recordHistory)
+      ? await initializeDatabase(options.trackingDatabase ?? resolveUndoDatabasePath(config))
+      : undefined;
 
   const aggregatedResult: CopyResult = {
     source: options.file ?? source ?? "",
@@ -2811,7 +2426,113 @@ export async function executeFilterCopyWithFileInput(
 
   const failedSources: string[] = [];
 
+  let trackingConfig: TrackingConfig | undefined;
+  let trackingStats: TrackingStats | undefined;
+  let recorder: HistoryRecorder | undefined;
+  let processingStarted = false;
+  const localAbortController = new AbortController();
+  let scan: ReturnType<typeof resolveOptionalScanAdapter>;
+
   try {
+    // Setup graceful interruption
+    const globalSignal = getGlobalSignal();
+    const inProgressFiles = new Set<string>();
+
+    if (globalSignal) {
+      globalSignal.addEventListener("abort", () => {
+        localAbortController.abort();
+      });
+    }
+
+    registerGlobalCleanup({
+      priority: 10,
+      name: "copy-filter-abort",
+      cleanup: () => {
+        if (!localAbortController.signal.aborted) {
+          localAbortController.abort();
+        }
+      },
+    });
+
+    registerGlobalCleanup({
+      priority: 15,
+      name: "copy-filter-partial-files",
+      cleanup: async () => {
+        const { cleanupPartialFile } = await import("../lib/filesystem.js");
+        for (const filePath of inProgressFiles) {
+          await cleanupPartialFile(filePath);
+        }
+      },
+    });
+
+    if (db && trackCompleted) {
+      const trackingIdentifier = options.file ?? options.paths ?? destination;
+      trackingConfig = await initializeTracking(db, trackingIdentifier, options);
+      const trackingState = await loadTrackingState(trackingConfig);
+      trackingStats = createTrackingStats(sourcePaths.length);
+
+      const { pending, skipped } = await filterSourcesWithRangeAwareness(
+        sourceEntries, // Use sourceEntries instead of sourcePaths to preserve ranges
+        trackingState,
+        trackingConfig,
+        options,
+      );
+      trackingStats.skippedCompleted = skipped;
+
+      sourceEntries = pending;
+      sourcePaths = pending.map((e) => e.path);
+
+      if (sourcePaths.length === 0) {
+        outputSuccess("All sources already completed!");
+        return {
+          source: trackingIdentifier,
+          created: 0,
+          skipped: 0,
+          filtered: 0,
+          failed: [],
+        };
+      }
+    }
+
+    if (db && recordHistory) {
+      recorder = await createHistorySession("copy", db);
+      logDebug(`History session started: ${recorder.getId()}`);
+      options.onHistorySession?.(recorder.getId());
+
+      registerGlobalCleanup({
+        priority: 50,
+        name: "copy-filter-history",
+        cleanup: async () => {
+          if (recorder) {
+            await recorder.close();
+          }
+        },
+      });
+    }
+
+    if (db) {
+      registerGlobalCleanup({
+        priority: 70,
+        name: "copy-filter-database",
+        cleanup: () => {
+          if (db) {
+            closeDatabase(db);
+          }
+        },
+      });
+    }
+
+    scan = resolveOptionalScanAdapter({
+      plexUrl: options.plexUrl,
+      plexToken: options.plexToken,
+      plexLibrary: options.plexLibrary,
+      plexScan: options.plexScan,
+      plexPerSource: options.plexPerSource,
+    });
+
+    const { adapter: mediaServerAdapter, scanPerSource } = scan;
+
+    processingStarted = true;
     for (const entry of sourceEntries) {
       const sourcePath = entry.path;
 
@@ -2992,34 +2713,38 @@ export async function executeFilterCopyWithFileInput(
     unregisterGlobalCleanup("copy-filter-history");
     unregisterGlobalCleanup("copy-filter-database");
 
-    if (recorder) {
-      await recorder.close();
-      logDebug(
-        `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
-      );
-    }
+    try {
+      if (recorder) {
+        await recorder.close();
+        logDebug(
+          `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
+        );
+      }
 
-    if (db && trackingConfig?.operationId !== undefined) {
-      const processedCount = trackingStats?.processed ?? 0;
-      const failedCount = trackingStats?.failed ?? failedSources.length;
-      const totalCount = trackingStats?.totalSources ?? sourceEntries.length;
+      if (processingStarted && db && trackingConfig) {
+        const processedCount = trackingStats?.processed ?? 0;
+        const failedCount = trackingStats?.failed ?? failedSources.length;
+        const totalCount = trackingStats?.totalSources ?? sourceEntries.length;
 
-      const status: "completed" | "failed" | "partial" =
-        failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
+        const status: "completed" | "failed" | "partial" =
+          failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
 
-      updateOperationCounts(db, trackingConfig.operationId, {
-        totalSources: totalCount,
-        completedCount: processedCount,
-        failedCount: failedCount,
-      });
-      updateOperationStatus(db, trackingConfig.operationId, status);
-      logDebug(`Updated operation #${trackingConfig.operationId} status to: ${status}`);
-    }
-
-    if (db) {
-      closeDatabase(db);
+        updateOperationCounts(db, trackingConfig.operationId, {
+          totalSources: totalCount,
+          completedCount: processedCount,
+          failedCount: failedCount,
+        });
+        updateOperationStatus(db, trackingConfig.operationId, status);
+        logDebug(`Updated operation #${trackingConfig.operationId} status to: ${status}`);
+      }
+    } finally {
+      if (db) {
+        closeDatabase(db);
+      }
     }
   }
+
+  const { adapter: mediaServerAdapter, scanPerSource } = scan;
 
   if (trackingStats) {
     trackingStats.endTime = Date.now();
@@ -3034,14 +2759,7 @@ export async function executeFilterCopyWithFileInput(
       // Enhanced summary with tracking info
       const timing = calculateTimingStats(trackingStats);
 
-      let trackingInfo: string | undefined;
-      if (trackingConfig) {
-        if (trackingConfig.db && trackingConfig.operationId !== undefined) {
-          trackingInfo = `Database (operation #${trackingConfig.operationId})`;
-        } else if (trackingStats.trackingFile) {
-          trackingInfo = path.basename(trackingStats.trackingFile);
-        }
-      }
+      const trackingInfo = trackingConfig && `Database (operation #${trackingConfig.operationId})`;
 
       const summaryOutput = formatCopySummaryTable({
         totalSources: trackingStats.totalSources,

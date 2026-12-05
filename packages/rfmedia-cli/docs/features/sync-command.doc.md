@@ -1,19 +1,7 @@
 # Sync Command
 
-This document describes incremental synchronization of previously inventoried album and filtered
-music copies.
-
-## Overview
-
-`rfmedia sync` compares current source state with an inventory and processes only changes:
-
-- new files that meet the selected mode;
-- modified files and missing destinations;
-- rating upgrades that now meet a filter threshold;
-- rating downgrades that should be removed from the destination.
-
-Database mode stores inventory in the schema-version-9 SQLite tracking database. Legacy mode keeps
-using per-configuration JSONL inventory files.
+Sync copies album or filtered music files from a list of sources and records output
+in SQLite for each run.
 
 ## Command Line Usage
 
@@ -88,8 +76,8 @@ rfmedia sync /dest --file=paths.txt --range=001-005 --convert=mp3
 
 ## Inventory and Operation Identity
 
-Database inventory belongs to the existing operation selected by mode, input identifier, rating,
-range, and conversion options. Sync does not introduce a second hash-specific identity.
+Sync records inventory in SQLite. Each sync run creates an operation with its input
+identifier, mode, rating, range, and conversion options.
 
 Each source file has one inventory row per operation, keyed by:
 
@@ -103,18 +91,6 @@ row for every ranged artifact.
 
 The row contains source snapshot data (`mtime`, `size`, rating and available media metadata), the
 represented `dest_path`, the write timestamp, and `content_hash`.
-
-### Legacy JSONL Inventory
-
-With `tracking.useLegacy: true`, sync routes inventory through a per-configuration JSONL file such as:
-
-- `paths.inventory.album-001-010.jsonl`;
-- `paths.inventory.filter-r50.jsonl`;
-- `paths.inventory.filter-s4-mp3.jsonl`.
-
-Legacy records remain portable through `contentHash?: string | null`. Older records may omit the
-field or contain `null`; those values mean unknown and are not automatically backfilled. Selecting
-legacy mode does not initialize or migrate SQLite solely to persist a fingerprint.
 
 ## Content Fingerprints
 
@@ -151,18 +127,9 @@ the existing sync failure aggregation behavior.
 
 ## Change Detection
 
-Sync loads the operation inventory and classifies each source file:
-
-| Classification | Typical condition                                                          |
-| -------------- | -------------------------------------------------------------------------- |
-| New            | No inventory row and the file meets the selected mode                      |
-| Updated        | Source metadata changed, rating became eligible, or destination is missing |
-| Unchanged      | Source snapshot and rating match and destination exists                    |
-| Downgraded     | Previously eligible rating now falls below the threshold                   |
-| Removed        | Inventoried source path no longer exists                                   |
-
-When downgrade deletion is enabled, the represented destination is removed and its inventory state
-is updated. Different rating, range, or conversion configurations remain separate operations.
+Each run starts with a fresh SQLite inventory. Sync scans the selected sources and
+checks the destination before copying. Use `--force` when existing destinations
+should be overwritten.
 
 ## Dry-Run Behavior
 
@@ -172,7 +139,7 @@ not:
 - copy, link, convert, or delete files;
 - read destination bytes to compute fingerprints;
 - create or migrate the tracking database;
-- write SQLite or JSONL inventory;
+- write SQLite inventory;
 - record completion.
 
 The summary is still displayed, and a Plex scan is not triggered.

@@ -188,10 +188,8 @@ interface RawCopyOptions {
   convert?: string;
   progress?: boolean;
   trackCompleted?: boolean;
-  completedFile?: string;
   resetCompleted?: boolean;
   trackingDatabase?: string;
-  useLegacyTracking?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
   plexToken?: string;
@@ -340,7 +338,7 @@ function buildCopyOptions(
         throw new OptionConflictError(
           "--filter",
           "--min-stars/--min-rating",
-          "Smart filters override all legacy rating options",
+          "Smart filters override all rating threshold options",
         );
       }
 
@@ -471,10 +469,8 @@ function buildCopyOptions(
     paths: rawOptions.paths,
     progress: rawOptions.progress ?? copyConfig.progress,
     trackCompleted: rawOptions.trackCompleted ?? copyConfig.trackCompleted,
-    completedFile: rawOptions.completedFile,
     resetCompleted: rawOptions.resetCompleted,
     trackingDatabase: rawOptions.trackingDatabase,
-    useLegacyTracking: rawOptions.useLegacyTracking,
     plexScan: rawOptions.plexScan,
     plexUrl: rawOptions.plexUrl,
     plexToken: rawOptions.plexToken,
@@ -582,14 +578,11 @@ export const copyCommand = new Command("copy")
   .addOption(new Option("-v, --verbose", "Show detailed file-level preview in dry-run mode"))
   // Tracking options for idempotent operations (with --file)
   .addOption(
-    new Option("--track-completed", "Track completed sources in sidecar file for resume support"),
+    new Option("--track-completed", "Track completed sources in SQLite for resume support"),
   )
   .addOption(new Option("--no-track-completed", "Disable completed source tracking"))
-  .addOption(new Option("--completed-file <path>", "Custom path for completed tracking file"))
   .addOption(new Option("--reset-completed", "Clear existing tracking and restart fresh"))
   .addOption(new Option("--tracking-database <path>", "Path to SQLite tracking database"))
-  .addOption(new Option("--use-legacy-tracking", "Use legacy file-based tracking"))
-  .addOption(new Option("--no-use-legacy-tracking", "Use database-backed tracking"))
   // Plex integration options
   .addOption(new Option("--plex-scan", "Trigger Plex library scan after copy"))
   .addOption(new Option("--no-plex-scan", "Disable Plex library scan"))

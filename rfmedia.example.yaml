@@ -253,7 +253,6 @@ undo:
 # Tracking database configuration
 # tracking:
 #   database: ~/.rfmedia/tracking.db
-#   useLegacy: false
 
 # ============================================================================
 # PLEX FILTERS

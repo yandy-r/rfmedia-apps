@@ -105,10 +105,8 @@ export interface CopyOptions {
   paths?: string;
   /** Show visual progress bar with ETA (undefined = auto-detect based on TTY) */
   progress?: boolean;
-  /** Track completed sources in sidecar file for resume support */
+  /** Track completed sources in SQLite for resume support */
   trackCompleted?: boolean;
-  /** Custom path for the completed tracking file */
-  completedFile?: string;
   /** Clear existing tracking and restart fresh */
   resetCompleted?: boolean;
   /** Plex scan override: true=force scan, false=disable scan, undefined=use config */
@@ -123,8 +121,6 @@ export interface CopyOptions {
   plexPerSource?: boolean;
   /** Custom path to SQLite tracking database */
   trackingDatabase?: string;
-  /** Use legacy file-based tracking instead of database */
-  useLegacyTracking?: boolean;
   /** Disk space behavior: true=abort, false=skip check, undefined=warn only */
   requireDiskSpace?: boolean;
   /**
@@ -439,24 +435,6 @@ export interface ParsedPathsYaml {
 }
 
 /**
- * Options for the migrate-tracking command.
- */
-export interface MigrateOptions {
-  /** Remove legacy files after successful migration */
-  deleteOld: boolean;
-  /** Skip confirmation prompts */
-  force: boolean;
-  /** Only migrate tracking files (skip history) */
-  trackingOnly: boolean;
-  /** Only migrate history files (skip tracking) */
-  historyOnly: boolean;
-  /** Custom history directory (default: ~/.rfmedia/history) */
-  historyPath?: string;
-  /** Preview actions without making filesystem changes */
-  dryRun: boolean;
-}
-
-/**
  * Date filter string for history queries.
  * Supports ISO date format or relative dates like "7 days ago".
  */
@@ -585,8 +563,6 @@ export interface DeleteOptions {
   keepTracking: boolean;
   /** Custom path to SQLite tracking database */
   trackingDatabase?: string;
-  /** Use legacy file-based tracking instead of database */
-  useLegacyTracking?: boolean;
   /**
    * Range explicitly provided via CLI --range option.
    * Specifies which suffixes to delete (e.g., 008-010).

@@ -24,8 +24,6 @@ complete -c rfmedia -n "__fish_use_subcommand" -a "history" -d "Query operation 
 complete -c rfmedia -n "__fish_use_subcommand" -a "init" -d "Generate a configuration file template"
 complete -c rfmedia -n "__fish_use_subcommand" -a "lidarr" -d "Lidarr music-management operations"
 complete -c rfmedia -n "__fish_use_subcommand" -a "link-videos" -d "Create hardlinks from music videos to their matching audio tracks"
-complete -c rfmedia -n "__fish_use_subcommand" -a "migrate" -d "Migrate legacy tracking and history files to SQLite database"
-complete -c rfmedia -n "__fish_use_subcommand" -a "migrate-tracking" -d "Migrate legacy tracking and history files to SQLite database"
 complete -c rfmedia -n "__fish_use_subcommand" -a "playlist" -d "Manage M3U playlist generation from filters and Plex playlists"
 complete -c rfmedia -n "__fish_use_subcommand" -a "plex" -d "Plex Media Server operations"
 complete -c rfmedia -n "__fish_use_subcommand" -a "plugin" -d "Manage rfmedia plugins"
@@ -209,11 +207,8 @@ complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l verify -d "Verify f
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l no-verify -d "Disable file integrity verification"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l track-completed -d "Track completed sources for resume"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l no-track-completed -d "Disable completed tracking"
-complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l completed-file -d "Custom tracking file path" -r
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l reset-completed -d "Clear tracking and restart fresh"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l tracking-database -d "Path to SQLite tracking database" -r
-complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l use-legacy-tracking -d "Use legacy file-based tracking"
-complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l no-use-legacy-tracking -d "Use database-backed tracking"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l plex-scan -d "Trigger Plex library scan after copy"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l no-plex-scan -d "Disable Plex library scan"
 complete -c rfmedia -n "__fish_seen_subcommand_from copy" -l plex-url -d "Plex server URL"
@@ -266,8 +261,6 @@ complete -c rfmedia -n "__fish_seen_subcommand_from delete" -s c -l convert -d "
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l progress -d "Show visual progress bar"
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l no-progress -d "Disable progress bar"
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l tracking-database -d "Path to SQLite tracking database" -r
-complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l use-legacy-tracking -d "Use legacy file-based tracking"
-complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l no-use-legacy-tracking -d "Use database-backed tracking"
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l trash -d "Move to trash instead of permanent delete"
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l keep-tracking -d "Keep database tracking entries"
 complete -c rfmedia -n "__fish_seen_subcommand_from delete" -l filter -d "Match copies created with named smart filter" -xa "(__fish_rfmedia_get_filter_names)"
@@ -327,8 +320,6 @@ complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l plex-per-source -d 
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l require-space -d "Abort if insufficient disk space"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l no-require-space -d "Skip disk space check"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l tracking-database -d "Path to SQLite tracking database" -r
-complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l use-legacy-tracking -d "Use legacy file-based tracking"
-complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l no-use-legacy-tracking -d "Use database-backed tracking"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l source-idx -d "Select sources by index (1-based, e.g., 1,3 or 2-5)"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l source-name -d "Select sources by name (unified search: groups, artist, basename)"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l artist -d "Select sources by artist"
@@ -353,12 +344,6 @@ complete -c rfmedia -n "__fish_seen_subcommand_from undo" -s s -l session -d "Un
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -l list -d "List undoable sessions without undoing"
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -l force -d "Skip confirmation prompt"
 
-# Migrate command options
-complete -c rfmedia -n "__fish_seen_subcommand_from migrate migrate-tracking" -l delete-old -d "Remove legacy files after successful migration"
-complete -c rfmedia -n "__fish_seen_subcommand_from migrate migrate-tracking" -s f -l force -d "Skip confirmation prompts"
-complete -c rfmedia -n "__fish_seen_subcommand_from migrate migrate-tracking" -l tracking-only -d "Only migrate tracking files (skip history)"
-complete -c rfmedia -n "__fish_seen_subcommand_from migrate migrate-tracking" -l history-only -d "Only migrate history files (skip tracking)"
-complete -c rfmedia -n "__fish_seen_subcommand_from migrate migrate-tracking" -l history-path -d "Custom history directory" -r
 
 # Stats command options
 complete -c rfmedia -n "__fish_seen_subcommand_from stats" -l tracking-database -d "Path to SQLite tracking database" -r
