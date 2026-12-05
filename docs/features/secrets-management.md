@@ -610,8 +610,8 @@ default `.env.local`) through `scripts/with-secrets.sh --no-masking`. `op://` re
 via `op run`; plain values load as-is.
 
 ```bash
-npm run tf:plan:cloudflare
-npm run tf:apply:cloudflare
+npm run tf:plan cloudflare
+npm run tf:apply cloudflare
 ```
 
 After a successful apply, each output listed in `infra/terraform/<stack>/env-outputs`

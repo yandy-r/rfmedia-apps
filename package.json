@@ -48,10 +48,7 @@
     "bench:rfmedia": "npm run bench -w packages/rfmedia-cli",
     "tf:plan": "bash scripts/tf.sh plan",
     "tf:apply": "bash scripts/tf.sh apply",
-    "tf:plan:apply": "bash scripts/tf.sh plan-apply",
-    "tf:plan:cloudflare": "bash scripts/tf.sh plan cloudflare",
-    "tf:apply:cloudflare": "bash scripts/tf.sh apply cloudflare",
-    "tf:plan:apply:cloudflare": "bash scripts/tf.sh plan-apply cloudflare"
+    "tf:plan:apply": "bash scripts/tf.sh plan-apply"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",

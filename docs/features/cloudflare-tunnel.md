@@ -109,9 +109,9 @@ reference points at. The field must already exist. See
 are also available as:
 
 ```bash
-npm run tf:plan:cloudflare
-npm run tf:apply:cloudflare
-npm run tf:plan:apply:cloudflare
+npm run tf:plan cloudflare
+npm run tf:apply cloudflare
+npm run tf:plan:apply cloudflare
 ```
 
 `tf:plan` initializes and saves `tfplan`; `tf:apply` applies saved `tfplan`; `tf:plan:apply` shows
