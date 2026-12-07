@@ -258,7 +258,7 @@ vi.mock("../lib/parallel.js", () => ({
   processInParallel: mockParallel.processInParallel,
 }));
 
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   withSpinner: mockProgress.withSpinner,
 }));
 

@@ -32,8 +32,6 @@ export type {
   PruneOptions,
   StatusOptions,
   HealthOptions,
-  EnvTool,
-  OutputFormat,
   Profile,
   EnvToolExecConfig,
 } from "./options.js";

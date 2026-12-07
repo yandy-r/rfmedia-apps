@@ -26,7 +26,7 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { matchesAnyPattern, readProtectionPatterns } from "../lib/patterns.js";
-import { runTasks } from "../lib/progress.js";
+import { runTasks } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import type { CleanOptions } from "../types/options.js";
 import type { CleanResult, FailedOperation } from "../types/results.js";

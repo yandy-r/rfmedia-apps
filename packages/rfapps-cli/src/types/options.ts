@@ -7,9 +7,6 @@ import type { EnvTool, OutputFormat } from "@rfmedia/common";
 import type { RfappsConfig } from "./config.js";
 import type { StagedFailurePolicy } from "./staged.js";
 
-// Re-export EnvTool and OutputFormat for backwards compatibility
-export type { EnvTool, OutputFormat } from "@rfmedia/common";
-
 /**
  * Common options shared across all commands
  */

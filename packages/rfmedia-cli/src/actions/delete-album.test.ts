@@ -23,7 +23,7 @@ vi.mock("../lib/logger.js", () => ({
 }));
 
 // Mock progress.js
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   withSpinner: vi.fn(async (_msg: string, fn: () => Promise<unknown>) => fn()),
 }));
 

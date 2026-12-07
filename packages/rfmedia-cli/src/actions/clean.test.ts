@@ -26,7 +26,7 @@ vi.mock("../lib/logger.js", () => ({
 }));
 
 // Mock progress.js - runTasks must execute the task functions
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   runTasks: vi.fn(
     async <T>(
       tasks: Array<{

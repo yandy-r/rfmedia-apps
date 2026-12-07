@@ -20,7 +20,7 @@ vi.mock("../lib/logger.js", () => ({
   isJsonMode: vi.fn(() => false),
 }));
 
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   withSpinner: vi.fn(async (_message: string, fn: () => Promise<unknown>) => fn()),
 }));
 
