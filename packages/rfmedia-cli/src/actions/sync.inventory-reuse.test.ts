@@ -27,6 +27,7 @@ vi.mock("../lib/logger.js", () => ({
 }));
 
 import { executeSyncWithFileInput } from "./sync.js";
+import { buildSyncInventoryKey } from "../lib/inventory.js";
 
 let root: string;
 let sourceDir: string;
@@ -34,7 +35,12 @@ let dbPath: string;
 
 function syncOptions(
   destination: string,
-  overrides: { dryRun?: boolean; resetInventory?: boolean; end?: number } = {},
+  overrides: {
+    dryRun?: boolean;
+    resetInventory?: boolean;
+    end?: number;
+    force?: boolean;
+  } = {},
 ): { destination: string; options: SyncOptions } {
   const dryRun = overrides.dryRun ?? false;
   return {
@@ -44,14 +50,14 @@ function syncOptions(
         mode: { type: "album", range: { start: 1, end: overrides.end ?? 1, padWidth: 3 } },
         albumOnly: false,
         hardlink: false,
-        force: false,
+        force: overrides.force ?? false,
         dryRun,
         workers: 1,
         cliSourceEntries: [{ path: sourceDir }],
         trackingDatabase: dbPath,
       },
       dryRun,
-      force: false,
+      force: overrides.force ?? false,
       resetInventory: overrides.resetInventory ?? false,
       deleteDowngraded: true,
     },
@@ -131,6 +137,44 @@ describe("sync inventory reuse", () => {
     const again = await run(destination);
     expect(again.unchangedFilesSkipped).toBe(1);
     expect(again.newFilesCopied).toBe(0);
+  });
+
+  it("scopes the inventory key to the filter output layout and criteria", () => {
+    const destination = path.join(root, "dest");
+    const filterKey = (rating: Record<string, unknown>): string =>
+      buildSyncInventoryKey(
+        {
+          ...syncOptions(destination).options.copyOptions,
+          mode: {
+            type: "filter",
+            rating: { minRating: 80, outputFolder: "liked", preserveStructure: false, ...rating },
+          },
+        },
+        destination,
+      );
+
+    const base = filterKey({});
+    expect(filterKey({})).toBe(base);
+    expect(base.startsWith("filter-r80@scope-")).toBe(true);
+    expect(filterKey({ outputFolder: "favorites" })).not.toBe(base);
+    expect(filterKey({ preserveStructure: true })).not.toBe(base);
+    expect(filterKey({ albumMode: true })).not.toBe(base);
+    expect(filterKey({ minDuration: 120 })).not.toBe(base);
+    // Key order in the options object never changes the key.
+    expect(filterKey({ preserveStructure: false, outputFolder: "liked", minRating: 80 })).toBe(
+      base,
+    );
+  });
+
+  it("re-copies unchanged files under --force while reusing the operation", async () => {
+    const destination = path.join(root, "dest");
+    await run(destination);
+
+    const forced = await run(destination, { force: true });
+    expect(forced.unchangedFilesSkipped).toBe(0);
+    expect(forced.newFilesCopied).toBe(1);
+    expect(forced.failed).toEqual([]);
+    expect(countRows("operations")).toBe(1);
   });
 
   it("starts from fresh inventory when reset is requested", async () => {

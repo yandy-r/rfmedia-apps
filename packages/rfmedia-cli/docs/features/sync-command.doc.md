@@ -77,13 +77,16 @@ rfmedia sync /dest --file=paths.txt --range=001-005 --convert=mp3
 ## Inventory and Operation Identity
 
 Sync records inventory in SQLite under an operation identified by the input (`--file` path, or
-`yaml-paths` for `--paths`), the mode, the rating/range/conversion options, and the destination. The
-operation's `options_hash` is the readable options hash suffixed with a digest of the resolved
-destination, for example `album-001-010@dest-3f9c2a1b7d4e5f60`.
+`yaml-paths` for `--paths`), the mode, and a scope: the resolved destination, the full mode (filter
+criteria and output layout such as `--output-folder`, `--preserve-structure`, `--album-mode`, and the
+range), and the conversion format. The operation's `options_hash` is the readable options hash
+suffixed with a digest of that scope, for example `album-001-010@scope-3f9c2a1b7d4e5f60`.
 
 A run reuses the most recent operation with the same identity, so its inventory carries over. A
 different destination or option set gets its own operation and never sees another's inventory.
-`--reset-inventory` skips the lookup and starts a new, empty operation.
+`--reset-inventory` skips the lookup and starts a new, empty operation. `--force` keeps the reused
+operation but classifies every file as new, so existing destinations are re-copied and their
+inventory rows refreshed.
 
 Each source file has one inventory row per operation, keyed by:
 

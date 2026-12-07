@@ -64,7 +64,7 @@ vi.mock("../lib/inventory.js", () => ({
   computeAlbumSyncDiff: mocks.computeAlbumSyncDiff,
   computeFilterSyncDiff: mocks.computeFilterSyncDiff,
   createFileInventoryEntry: mocks.createFileInventoryEntry,
-  buildSyncInventoryKey: vi.fn(() => "album-001-002@dest-0000000000000000"),
+  buildSyncInventoryKey: vi.fn(() => "album-001-002@scope-0000000000000000"),
   getFileMetadata: vi.fn(),
   loadInventory: mocks.loadInventory,
 }));

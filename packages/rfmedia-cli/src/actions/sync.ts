@@ -991,9 +991,13 @@ export async function executeSyncWithFileInput(
     }
 
     const priorOperation = db && operationId !== undefined ? { db, operationId } : undefined;
-    const inventory = priorOperation
-      ? await loadInventory(priorOperation)
-      : new Map<string, SourceInventory>();
+    // --force re-copies everything: classify against empty inventory (every file
+    // is new and `syncFile` overwrites existing destinations) while still writing
+    // into the reused operation.
+    const inventory =
+      priorOperation && !force
+        ? await loadInventory(priorOperation)
+        : new Map<string, SourceInventory>();
     // Dry-run never writes: it gets the loaded inventory but no write context.
     const inventoryContext = dryRun ? undefined : priorOperation;
 

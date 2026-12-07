@@ -98,24 +98,46 @@ export function formatInventoryOptionsHash(hash: InventoryOptionsHash): string {
   return parts.join("-");
 }
 
+/** JSON with object keys sorted, so equal values always serialize identically. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  }
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
 /**
  * Builds the `options_hash` that identifies a reusable sync inventory.
  *
- * Inventory is only compatible across runs that share the destination and the
- * option set, so the readable options hash is suffixed with a digest of the
- * resolved destination: `album-001-010@dest-<16 hex>`.
+ * Inventory is only compatible across runs that write the same destination
+ * paths for the same selection, so the readable options hash is suffixed with a
+ * digest of the resolved destination, the full mode (filter criteria and output
+ * layout: `outputFolder`, `preserveStructure`, `albumMode`, range), and the
+ * conversion format: `album-001-010@scope-<16 hex>`.
  *
  * @param options - Copy options for this sync
  * @param destination - Sync destination directory
- * @returns Options hash scoped to the destination
+ * @returns Options hash scoped to the destination and layout
  */
 export function buildSyncInventoryKey(options: CopyOptions, destination: string): string {
   const optionsHash = formatInventoryOptionsHash(buildInventoryOptionsHash(options));
-  const destinationDigest = createHash("sha256")
-    .update(normalizePath(path.resolve(destination)))
+  const scopeDigest = createHash("sha256")
+    .update(
+      canonicalJson({
+        destination: normalizePath(path.resolve(destination)),
+        mode: options.mode,
+        convertFormat: options.convertFormat,
+      }),
+    )
     .digest("hex")
     .slice(0, 16);
-  return `${optionsHash}@dest-${destinationDigest}`;
+  return `${optionsHash}@scope-${scopeDigest}`;
 }
 
 /**
