@@ -873,7 +873,6 @@ async function processAlbum(
           logWarn(`  Overwriting: ${albumName}-${task.suffix}`);
           await remove(task.destPath);
         } else if (resolution === "rename") {
-          // For rename, we generate a unique path and create a new copy there
           const newDestPath = generateUniquePath(task.destPath, localConflictContext.usedNames);
           logInfo(
             `  Renaming conflict: ${albumName}-${task.suffix} -> ${path.basename(newDestPath)}`,
@@ -1837,7 +1836,6 @@ export async function executeAlbumCopyWithFileInput(
     }
   }
 
-  // Clean up empty conflict resolutions array
   if (aggregatedResult.conflictResolutions?.length === 0) {
     aggregatedResult.conflictResolutions = undefined;
   }

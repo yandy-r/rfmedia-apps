@@ -39,22 +39,18 @@ import type {
  * @returns History result with filtered entries and optional duplicates
  */
 export async function executeHistory(options: HistoryOptions): Promise<HistoryResult> {
-  // Resolve database path
   const config = getLoadedConfig();
   const dbPath = options.trackingDatabase ?? resolveUndoDatabasePath(config);
   logDebug(`Using database: ${dbPath}`);
 
-  // Initialize database connection
   const db = await initializeDatabase(dbPath);
 
   try {
-    // Parse date filters
     const fromDate = options.from ? parseDate(options.from) : undefined;
     const toDate = options.to ? parseDate(options.to) : undefined;
 
     logDebug(`Date range: ${fromDate ?? "none"} to ${toDate ?? "none"}`);
 
-    // Query total count before limit
     const totalCount = queryHistoryCount(db, {
       from: fromDate,
       to: toDate,
@@ -65,7 +61,6 @@ export async function executeHistory(options: HistoryOptions): Promise<HistoryRe
 
     logDebug(`Total matching operations: ${totalCount}`);
 
-    // Query history entries
     const entries = queryHistory(db, {
       from: fromDate,
       to: toDate,
@@ -77,7 +72,6 @@ export async function executeHistory(options: HistoryOptions): Promise<HistoryRe
 
     logDebug(`Retrieved ${entries.length} entries (limit: ${options.limit})`);
 
-    // Query duplicates if requested
     let duplicates: DuplicateGroup[] | undefined;
     let duplicateSources: DuplicateSource[] | undefined;
 
@@ -116,13 +110,11 @@ export async function executeHistory(options: HistoryOptions): Promise<HistoryRe
  * @throws Error if date format is invalid
  */
 function parseDate(dateStr: string): string {
-  // Try ISO date parsing first
   const isoDate = new Date(dateStr);
   if (!isNaN(isoDate.getTime())) {
     return isoDate.toISOString();
   }
 
-  // Try relative date parsing
   const relativePattern = /^(\d+)\s+(days?|weeks?|months?)\s+ago$/i;
   const match = dateStr.match(relativePattern);
 

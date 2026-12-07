@@ -33,28 +33,22 @@ import type { StatsResult, OperationStats, StorageByRating } from "../types/resu
  * @returns Statistics result with aggregated data
  */
 export async function executeStats(options: StatsOptions): Promise<StatsResult> {
-  // Resolve database path
   const config = getLoadedConfig();
   const dbPath = options.trackingDatabase ?? resolveUndoDatabasePath(config);
   logDebug(`Using database: ${dbPath}`);
 
-  // Initialize database connection
   const db = await initializeDatabase(dbPath);
 
   try {
-    // Query operation statistics
     const operations = queryOperationStats(db);
     logDebug(`Found ${operations.length} operation type(s) with statistics`);
 
-    // Query success rate by mode
     const successRateByMode = querySuccessRateByMode(db);
     logDebug(`Success rates by mode: ${JSON.stringify(successRateByMode)}`);
 
-    // Query total storage
     const { totalFiles, totalSize } = queryTotalStorage(db);
     logDebug(`Total storage: ${totalFiles} files, ${totalSize} bytes`);
 
-    // Query storage by rating
     const storageByRating = queryStorageByRating(db);
     logDebug(`Storage grouped into ${storageByRating.length} rating range(s)`);
 

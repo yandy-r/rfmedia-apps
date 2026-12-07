@@ -456,7 +456,6 @@ async function writeFlacRating(
     logDebug(`Wrote Vorbis RATING=${ratingValue} to ${filePath}`);
     return { success: true, message: "Rating written", format: "flac" };
   } catch (error) {
-    // Clean up temp file on error
     try {
       await unlink(tempPath);
     } catch {

@@ -229,14 +229,12 @@ function buildDeleteOptions(
   const hasAlbumMode = hasAlbumModeOptions(rawOptions, hasCliSourceEntries);
   const hasFilterMode = hasFilterModeOptions(rawOptions);
 
-  // Validate that at least one mode is specified
   if (!hasAlbumMode && !hasFilterMode) {
     throw new MissingRequiredArgumentError(
       "Must specify either album mode (--range or --count) or filter mode (--min-stars or --min-rating)",
     );
   }
 
-  // Parse config range if present
   let configRange: CopyRange | undefined;
   if (copyConfig.range) {
     const parsed = tryParseRange(copyConfig.range);
@@ -246,10 +244,8 @@ function buildDeleteOptions(
     }
   }
 
-  // Track CLI-provided range
   const cliRange = rawOptions.range;
 
-  // Validate count if provided
   if (rawOptions.count !== undefined) {
     if (rawOptions.count < 1) {
       throw new InvalidNumericArgumentError("--count", rawOptions.count, "must be at least 1", 1);
@@ -263,7 +259,6 @@ function buildDeleteOptions(
   if (hasFilterMode) {
     const config = getLoadedConfig();
 
-    // Handle --filter option for smart filters
     let smartFilter: SmartFilter | undefined;
     let filterName: string | undefined;
 
@@ -299,7 +294,6 @@ function buildDeleteOptions(
     const minStars = rawOptions.minStars ?? copyConfig.minStars;
     const minRating = rawOptions.minRating ?? copyConfig.minRating;
 
-    // Parse duration strings to seconds
     const minDuration = rawOptions.minDuration
       ? parseDuration(rawOptions.minDuration)
       : copyConfig.minDuration;
@@ -336,7 +330,6 @@ function buildDeleteOptions(
     };
   }
 
-  // Determine worker count
   const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
   const workers = validateWorkers(requestedWorkers);
   logDebug(`Using ${workers} parallel workers`);
@@ -510,7 +503,6 @@ export const deleteCommand = new Command("delete")
   // Interactive selection option
   .addOption(new Option("-i, --interactive", "Interactively select album copies to delete"))
   .action(async (paths: string[], options: RawDeleteOptions, command: Command) => {
-    // Validate source selection options require --paths
     if (
       (options.sourceIdx || options.sourceName || options.artist || options.group) &&
       !options.paths
@@ -520,7 +512,6 @@ export const deleteCommand = new Command("delete")
       );
     }
 
-    // Parse source and destination based on input method
     let sourceEntries: PathEntry[] | undefined;
     let destination: string;
 
@@ -582,15 +573,12 @@ export const deleteCommand = new Command("delete")
       sourceEntries = sourcePaths.map(parsePathWithRange);
     }
 
-    // Get global options from parent command
     const globalOpts = command.parent?.opts() ?? {};
     const globalDryRun = Boolean(globalOpts["dryRun"]);
 
-    // Build fully typed DeleteOptions from raw CLI options
     const hasCliSourceEntries = sourceEntries !== undefined && sourceEntries.length > 0;
     let deleteOptions = buildDeleteOptions(options, globalDryRun, hasCliSourceEntries);
 
-    // Set force from --yes flag
     deleteOptions = {
       ...deleteOptions,
       force: options.yes ?? false,
@@ -608,14 +596,12 @@ export const deleteCommand = new Command("delete")
     const { shouldShowInteractiveSelection } = await import("../lib/interactive-check.js");
 
     if (shouldShowInteractiveSelection(options.interactive)) {
-      // Validate we have source entries to scan from
       if (!sourceEntries || sourceEntries.length === 0) {
         throw new MissingRequiredArgumentError(
           "--interactive requires source paths (use --paths, --file, or positional sources)",
         );
       }
 
-      // Get interactive config for page sizes
       const { getInteractiveConfig } = await import("../lib/config.js");
       const interactiveConfig = getInteractiveConfig(getLoadedConfig());
 
@@ -634,10 +620,8 @@ export const deleteCommand = new Command("delete")
         return;
       }
 
-      // Filter sourceEntries to selected sources only
       sourceEntries = sourceEntries.filter((e) => selection.selectedSources.includes(e.path));
 
-      // Update deleteOptions with filtered sources and selection data
       deleteOptions = {
         ...deleteOptions,
         cliSourceEntries: sourceEntries,
@@ -653,12 +637,10 @@ export const deleteCommand = new Command("delete")
       const { executeAlbumDeleteWithFileInput } = await import("../actions/delete-album.js");
       result = await executeAlbumDeleteWithFileInput(undefined, destination, deleteOptions);
     } else {
-      // Filter mode: delete filtered track copies
       const { executeFilterDeleteWithFileInput } = await import("../actions/delete-filter.js");
       result = await executeFilterDeleteWithFileInput(undefined, destination, deleteOptions);
     }
 
-    // Build structured JSON output
     const jsonOutput: DeleteJsonOutput = {
       command: "delete",
       mode: deleteOptions.mode.type,

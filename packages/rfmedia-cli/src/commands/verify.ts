@@ -397,7 +397,6 @@ export function buildVerifyOptions(
   const hasAlbumMode = hasAlbumModeOptions(rawOptions, hasCliSourceEntries);
   const hasFilterMode = hasFilterModeOptions(rawOptions);
 
-  // Validate that exactly one mode is specified
   if (!hasAlbumMode && !hasFilterMode) {
     throw new Error(
       "Must specify either album mode (--range) or filter mode (--min-stars or --min-rating)",
@@ -423,11 +422,9 @@ export function buildVerifyOptions(
 
   // Filter mode takes precedence when both --range and filter options are specified
   if (hasFilterMode) {
-    // Use CLI value ?? config value for rating thresholds
     const minStars = rawOptions.minStars ?? copyConfig.minStars;
     const minRating = rawOptions.minRating ?? copyConfig.minRating;
 
-    // Parse duration strings to seconds (CLI > config)
     const minDuration = rawOptions.minDuration
       ? parseDuration(rawOptions.minDuration)
       : copyConfig.minDuration;
@@ -474,12 +471,10 @@ export function buildVerifyOptions(
     };
   }
 
-  // Determine worker count: CLI > config > auto-detect
   const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
   const workers = validateWorkers(requestedWorkers);
   logDebug(`Using ${workers} parallel workers`);
 
-  // Validate and parse conversion format: CLI > config
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
   let convertFormat: ConvertFormat | undefined;
   if (convertValue) {
@@ -493,7 +488,6 @@ export function buildVerifyOptions(
     logDebug(`Expected audio conversion format: ${convertFormat}`);
   }
 
-  // Validate and parse conflict strategy
   const validStrategies = ["skip", "overwrite", "rename", "ask"] as const;
   let conflictStrategy: ConflictStrategy | undefined;
   if (rawOptions.conflictStrategy) {
@@ -642,7 +636,6 @@ export const verifyCommand = new Command("verify")
       .default("ask"),
   )
   .action(async (paths: string[], options: RawVerifyOptions, command: Command) => {
-    // Parse source and destination from paths array based on --file usage
     let sourceEntries: PathEntry[] | undefined;
     let destination: string;
 
@@ -662,7 +655,6 @@ export const verifyCommand = new Command("verify")
       // Last path is destination (cannot have range suffix)
       destination = paths[paths.length - 1]!;
 
-      // Validate destination doesn't have range suffix
       if (hasRangeSuffix(destination)) {
         throw new Error(
           "Destination path cannot have a range suffix (found comma-separated range). " +
@@ -673,15 +665,12 @@ export const verifyCommand = new Command("verify")
       // All other paths are sources (may have range suffixes)
       const sourcePaths = paths.slice(0, -1);
 
-      // Parse each source path for optional range suffix
       sourceEntries = sourcePaths.map(parsePathWithRange);
     }
 
-    // Get global options from parent command
     const globalOpts = command.parent?.opts() ?? {};
     const globalDryRun = Boolean(globalOpts["dryRun"]);
 
-    // Build fully typed VerifyOptions from raw CLI options and add CLI source entries if present
     const hasCliSourceEntries = sourceEntries !== undefined && sourceEntries.length > 0;
     let verifyOptions = buildVerifyOptions(options, globalDryRun, hasCliSourceEntries);
     if (hasCliSourceEntries) {
@@ -708,7 +697,6 @@ export const verifyCommand = new Command("verify")
       const { executeAlbumVerifyWithFileInput } = await import("../actions/verify-album.js");
       result = await executeAlbumVerifyWithFileInput(sourcePath, destination, verifyOptions);
     } else {
-      // Filter mode: verify filtered tracks exist
       const { executeFilterVerifyWithFileInput } = await import("../actions/verify-filter.js");
       result = await executeFilterVerifyWithFileInput(sourcePath, destination, verifyOptions);
     }

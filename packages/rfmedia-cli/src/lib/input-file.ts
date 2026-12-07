@@ -33,19 +33,15 @@ import type { PathEntry } from "../types/index.js";
  * @returns PathEntry with path and optional range or count
  */
 function parseLine(line: string): PathEntry {
-  // Find the last comma in the line
   const lastCommaIdx = line.lastIndexOf(",");
 
-  // If no comma found, it's just a path
   if (lastCommaIdx === -1) {
     return { path: line };
   }
 
-  // Extract the potential suffix string (text after the last comma)
   const potentialSuffix = line.substring(lastCommaIdx + 1);
   const pathPart = line.substring(0, lastCommaIdx);
 
-  // Try range first (existing logic)
   if (isValidRange(potentialSuffix)) {
     const range = tryParseRange(potentialSuffix);
     if (range) {
@@ -54,7 +50,6 @@ function parseLine(line: string): PathEntry {
     }
   }
 
-  // Try count (pure digits)
   const trimmedSuffix = potentialSuffix.trim();
   if (/^\d+$/.test(trimmedSuffix)) {
     const count = parseInt(trimmedSuffix, 10);
@@ -107,12 +102,10 @@ export async function readSourcePaths(filePath: string): Promise<PathEntry[]> {
     // Trim leading/trailing whitespace
     let line = rawLine.trim();
 
-    // Skip empty lines
     if (line === "") {
       continue;
     }
 
-    // Skip comments (lines starting with #)
     if (line.startsWith("#")) {
       logDebug(`Skipping comment: ${line}`);
       continue;
@@ -122,7 +115,6 @@ export async function readSourcePaths(filePath: string): Promise<PathEntry[]> {
     // This handles paths like: /path/to/'Dir (with parens)'/file
     line = line.replaceAll("'", "");
 
-    // Parse the line for path and optional range
     const entry = parseLine(line);
     entries.push(entry);
     logDebug(

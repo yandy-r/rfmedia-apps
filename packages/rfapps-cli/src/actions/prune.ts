@@ -101,9 +101,7 @@ export async function executePrune(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build typed options
   const options: PruneOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -124,7 +122,6 @@ export async function executePrune(
 
   logDebug(`Prune options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -136,7 +133,6 @@ export async function executePrune(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -162,7 +158,6 @@ export async function executePrune(
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Pruning services: ${services.length > 0 ? services.join(", ") : "all"}`);
 
-  // Resolve output format
   const format = globalOptions.output ?? "text";
 
   // Dry run mode
@@ -205,7 +200,6 @@ export async function executePrune(
     }
   }
 
-  // Initialize result
   const result: PruneResult = {
     services: [],
     failed: [],
@@ -217,7 +211,6 @@ export async function executePrune(
   };
 
   try {
-    // Get compose config to identify images for each service
     const composeConfig = await getComposeConfig(finalConfig.composePath, { profiles, envTool });
 
     if (!composeConfig) {
@@ -236,7 +229,6 @@ export async function executePrune(
       return;
     }
 
-    // Build map of service -> image
     const serviceImageMap = new Map<string, string>();
     const allServiceImages = new Set<string>();
 
@@ -247,7 +239,6 @@ export async function executePrune(
       }
     }
 
-    // Determine which services we're pruning
     const servicesToPrune =
       services.length > 0
         ? services.filter((s) => serviceImageMap.has(s))
@@ -347,7 +338,6 @@ export async function executePrune(
         continue;
       }
 
-      // Check if image exists
       const exists = await imageExists(image, { envTool });
       if (!exists) {
         logDebug(`Skipping ${image}: image not found locally`);
@@ -364,7 +354,6 @@ export async function executePrune(
       }
     }
 
-    // Log skipped shared images
     for (const image of imagesShared) {
       logInfo(`  Skipping ${image}: shared by other services`);
       result.imagesSkipped++;
@@ -407,7 +396,6 @@ export async function executePrune(
         const db = await initializeDatabase();
         const timestamp = new Date().toISOString();
 
-        // Build config snapshot with prune details
         const pruneSnapshot = JSON.stringify({
           imagesRemoved: Array.from(imagesToRemove),
           imagesSkipped: Array.from(imagesShared),

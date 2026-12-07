@@ -108,9 +108,7 @@ export async function executeRebuild(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build options
   const options: RebuildOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -142,7 +140,6 @@ export async function executeRebuild(
 
   logDebug(`Rebuild options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -167,7 +164,6 @@ export async function executeRebuild(
       ? options.workers
       : finalConfig.parallel.workers;
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -200,7 +196,6 @@ export async function executeRebuild(
     const parallelNote = useParallel ? ` [parallel, workers: ${workerCount}]` : "";
     logInfo(formatDryRun(`rebuild services: ${serviceList}${pullNote}${parallelNote}`));
 
-    // Show parallel execution plan in dry-run mode
     if (useParallel && services.length > 0) {
       const graph = await computeExecutionPhases(
         finalConfig.composePath,
@@ -258,7 +253,6 @@ export async function executeRebuild(
     }
   }
 
-  // Execute rebuild
   const result: RebuildResult = {
     services: [],
     failed: [],
@@ -273,7 +267,6 @@ export async function executeRebuild(
     // Parallel execution path
     // -------------------------------------------------------------------------
     try {
-      // Build dependency graph for phased execution
       const graph = await computeExecutionPhases(
         finalConfig.composePath,
         finalConfig,
@@ -433,7 +426,6 @@ export async function executeRebuild(
       result.services = services;
       result.rebuilt = startResult.succeeded.length;
 
-      // Set exit code if any service failed
       if (result.failed.length > 0) {
         process.exitCode = 1;
         for (const failure of result.failed) {
@@ -800,7 +792,6 @@ export async function executeRebuild(
         logWarn("Dependency readiness checks unavailable. Continuing with startup verification.");
       }
 
-      // Get running containers
       const containersResult = await getRunningContainers(finalConfig.composePath, {
         profiles,
         envTool,
@@ -867,7 +858,6 @@ export async function executeRebuild(
           // Get container info to capture image tags with retry logic
           const serviceImageMap = await inspectContainersWithRetry(rebuiltServices);
 
-          // Build batch entries for recording
           const rebuildEntries = rebuiltServices.map((service) => ({
             timestamp,
             service,

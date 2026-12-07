@@ -185,12 +185,10 @@ export async function resolveServicesWithInteractive(
       services.push(...groupServices);
     }
 
-    // Add single service if provided
     if (rawOptions.service !== undefined) {
       services.push(rawOptions.service);
     }
 
-    // Add multiple services if provided
     if (rawOptions.services !== undefined) {
       services.push(...rawOptions.services);
     }
@@ -244,7 +242,6 @@ export async function resolveServicesWithInteractive(
       }
     }
   } else if (shouldShowInteractiveSelection({ ...rawOptions })) {
-    // Show interactive selection UI
     const selected = await selectServicesInteractive(composePath, projectDir, {
       ...(options.envTool === undefined ? {} : { envTool: options.envTool }),
       ...(options.env === undefined ? {} : { env: options.env }),

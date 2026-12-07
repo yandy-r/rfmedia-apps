@@ -28,10 +28,8 @@ export const undoCommand = new Command("undo")
   .option("--list", "List undoable sessions without undoing")
   .option("-f, --force", "Skip confirmation prompt")
   .action(async (opts, command) => {
-    // Get global options from parent command
     const globalOpts = command.optsWithGlobals() as { dryRun?: boolean; output?: OutputFormat };
 
-    // Parse options
     const options: UndoOptions = {
       last: parseInt(opts["last"] as string, 10) || 1,
       session: opts["session"] as string | undefined,
@@ -40,7 +38,6 @@ export const undoCommand = new Command("undo")
       force: (opts["force"] as boolean) ?? false,
     };
 
-    // Validate options
     if (options.session && options.last !== 1) {
       console.error("Error: Cannot use --session with --last");
       process.exit(1);
@@ -80,7 +77,6 @@ export const undoCommand = new Command("undo")
           return;
         }
 
-        // Execute undo
         const result = await executeUndo(options, db);
 
         const resultFormat = globalOpts?.output ?? "text";

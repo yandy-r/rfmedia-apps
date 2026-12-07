@@ -72,12 +72,10 @@ export function getVideoExtension(filePath: string): VideoExtension | null {
  * // Returns: "...Baby One More Time"
  */
 export function extractVideoSongTitle(filename: string): string {
-  // Get basename without extension
   const basename = path.basename(filename);
   const ext = path.extname(basename);
   let title = basename.slice(0, -ext.length);
 
-  // Apply each pattern to strip suffixes
   for (const pattern of VIDEO_TITLE_PATTERNS) {
     const newTitle = title.replace(pattern, "");
     if (newTitle !== title) {
@@ -98,7 +96,6 @@ export function extractVideoSongTitle(filename: string): string {
  * @returns Array of absolute paths to video files
  */
 export async function findVideoFiles(dir: string, artist?: string): Promise<string[]> {
-  // Build glob patterns for all video extensions
   const patterns = VIDEO_EXTENSIONS.map((ext) => {
     if (artist) {
       // Search only within artist subdirectory
@@ -133,7 +130,6 @@ export async function scanVideoFiles(videoSource: string, artist?: string): Prom
     const relativePath = path.relative(videoSource, filePath);
     const pathParts = relativePath.split(path.sep);
 
-    // Extract artist from first directory component
     const artistName = pathParts[0];
     if (!artistName) {
       logDebug(`Skipping video without artist directory: ${relativePath}`);

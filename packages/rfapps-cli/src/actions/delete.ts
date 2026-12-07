@@ -93,9 +93,7 @@ export async function executeDelete(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build typed options
   const options: DeleteOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -116,7 +114,6 @@ export async function executeDelete(
 
   logDebug(`Delete options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -128,7 +125,6 @@ export async function executeDelete(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -154,7 +150,6 @@ export async function executeDelete(
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Deleting services: ${services.length > 0 ? services.join(", ") : "all"}`);
 
-  // Resolve output format
   const format = globalOptions.output ?? "text";
 
   // Dry run mode
@@ -195,7 +190,6 @@ export async function executeDelete(
     }
   }
 
-  // Initialize result
   const result: DeleteResult = {
     services: [],
     failed: [],
@@ -251,7 +245,6 @@ export async function executeDelete(
       return;
     }
 
-    // Mark containers as deleted
     result.services = services.length > 0 ? services : ["all"];
     result.deleted = services.length > 0 ? services.length : 1;
 

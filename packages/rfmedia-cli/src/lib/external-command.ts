@@ -97,14 +97,12 @@ export async function executeExternalCommand(
   args: string[],
   options: ExternalCommandOptions = {},
 ): Promise<ExternalCommandResult> {
-  // Check command exists first
   const exists = await commandExists(command);
   if (!exists) {
     throw new ExternalCommandError(command, `Command not found: ${command}`, undefined);
   }
 
   return new Promise((resolve, reject) => {
-    // Set up timeout via AbortController
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const localController = new AbortController();
 
@@ -122,7 +120,6 @@ export async function executeExternalCommand(
       options.signal.addEventListener("abort", abortHandler, { once: true });
     }
 
-    // Set up timeout
     if (options.timeout !== undefined && options.timeout > 0) {
       timeoutId = setTimeout(() => {
         localController.abort();
@@ -157,7 +154,6 @@ export async function executeExternalCommand(
       }
     });
 
-    // Handle abort
     localController.signal.addEventListener("abort", () => {
       if (!killed) {
         killed = true;
@@ -165,14 +161,11 @@ export async function executeExternalCommand(
       }
     });
 
-    // Handle process completion
     proc.on("close", (code) => {
-      // Clean up timeout
       if (timeoutId !== undefined) {
         clearTimeout(timeoutId);
       }
 
-      // Clean up signal listener
       if (options.signal) {
         options.signal.removeEventListener("abort", abortHandler);
       }
@@ -198,19 +191,16 @@ export async function executeExternalCommand(
 
     // Handle spawn errors (e.g., ENOENT - command not found)
     proc.on("error", (err: NodeJS.ErrnoException) => {
-      // Clean up timeout
       if (timeoutId !== undefined) {
         clearTimeout(timeoutId);
       }
 
-      // Clean up signal listener
       if (options.signal) {
         options.signal.removeEventListener("abort", abortHandler);
       }
 
       const errorMessage = err.message || "Unknown error";
 
-      // Check for command not found error
       if (err.code === "ENOENT") {
         reject(new ExternalCommandError(command, `Command not found: ${command}`, undefined));
       } else {

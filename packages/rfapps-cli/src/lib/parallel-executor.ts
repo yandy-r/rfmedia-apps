@@ -81,7 +81,6 @@ export async function executeParallelPhases(
       continue;
     }
 
-    // Filter out services whose dependencies failed in prior phases
     const { executable, skipped } = filterByDependencyFailures(
       phase,
       allFailedServices,

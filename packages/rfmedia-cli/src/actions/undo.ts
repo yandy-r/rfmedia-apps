@@ -31,7 +31,6 @@ import type {
 export async function listUndoableSessions(db: DbConnection): Promise<HistorySession[]> {
   const sessions = listSessions(db, { status: "pending" });
 
-  // Display sessions if not in JSON mode
   if (sessions.length > 0) {
     logInfo("Undoable sessions:");
     console.error("");
@@ -161,7 +160,6 @@ async function undoSession(
     }
   }
 
-  // Update session status (unless dry-run)
   if (!dryRun) {
     const status =
       failures.length === 0
@@ -173,7 +171,6 @@ async function undoSession(
     updateSessionStatus(db, session.id, status);
   }
 
-  // Determine overall status
   let status: "success" | "partial" | "failed" | "skipped";
   if (failures.length === 0) {
     status = "success";
@@ -216,11 +213,9 @@ function formatSessionForConfirmation(session: HistorySession): string {
 export async function executeUndo(options: UndoOptions, db: DbConnection): Promise<UndoResult> {
   const { last, session: sessionId, dryRun, force } = options;
 
-  // Get sessions to undo
   let sessionsToUndo: HistorySession[];
 
   if (sessionId) {
-    // Load specific session
     const session = loadSession(db, sessionId);
 
     if (session.header.status !== "pending") {
@@ -235,7 +230,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
 
     sessionsToUndo = [session];
   } else {
-    // Get last N pending sessions
     const pendingSessions = listSessions(db, { status: "pending", limit: last });
 
     if (pendingSessions.length === 0) {
@@ -248,7 +242,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
       };
     }
 
-    // Load full sessions with entries
     sessionsToUndo = [];
     for (const sessionInfo of pendingSessions) {
       const fullSession = loadSession(db, sessionInfo.id);
@@ -256,7 +249,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
     }
   }
 
-  // Show what will be undone
   logInfo(`Found ${sessionsToUndo.length} session(s) to undo:`);
   console.error("");
   for (const session of sessionsToUndo) {
@@ -264,7 +256,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
   }
   console.error("");
 
-  // Confirm unless --force or --dry-run
   if (!force && !dryRun) {
     const confirmed = await confirm("Proceed with undo?");
     if (!confirmed) {
@@ -288,7 +279,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
     console.error("");
   }
 
-  // Process each session
   const results: UndoSessionResult[] = [];
   let totalUndone = 0;
   let totalFailed = 0;
@@ -306,7 +296,6 @@ export async function executeUndo(options: UndoOptions, db: DbConnection): Promi
     }
   }
 
-  // Log summary
   console.error("");
   logInfo("=== Undo Summary ===");
   logInfo(`Sessions: ${sessionsToUndo.length} processed`);

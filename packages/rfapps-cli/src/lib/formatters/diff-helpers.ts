@@ -102,7 +102,6 @@ export function formatArrayDiff(
   const desiredSet = new Set(desired ?? []);
   const lines: string[] = [];
 
-  // If both are empty or undefined, show (none)
   if (currentSet.size === 0 && desiredSet.size === 0) {
     lines.push(colors.dim("(none)"));
     return lines;

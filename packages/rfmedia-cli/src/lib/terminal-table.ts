@@ -137,7 +137,6 @@ export function calculateColumnWidths(
       }
     }
 
-    // Ensure flex columns never go below their minimum
     width = Math.max(width, col.minWidth);
     flexIndex++;
 

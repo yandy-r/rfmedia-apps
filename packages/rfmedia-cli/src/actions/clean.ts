@@ -131,7 +131,6 @@ async function scanDirectoryForEmpty(
 
   const isUnlimitedDepth = maxDepth === 0;
 
-  // Read directory entries
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
@@ -140,13 +139,11 @@ async function scanDirectoryForEmpty(
     return emptyDirs;
   }
 
-  // Filter to directory entries only
   const subdirs = entries.filter((entry) => entry.isDirectory());
 
   for (const entry of subdirs) {
     const fullPath = join(dir, entry.name);
 
-    // Check protection patterns -- skip if protected
     if (options.protectionPatterns.length > 0) {
       if (matchesAnyPattern(fullPath, options.protectionPatterns, options.musicDir)) {
         logDebug(`Protected (pattern match): ${fullPath}`);
@@ -154,9 +151,7 @@ async function scanDirectoryForEmpty(
       }
     }
 
-    // Determine if we should recurse deeper
     if (isUnlimitedDepth || currentDepth < maxDepth) {
-      // Check if this subdirectory itself has subdirectory children
       let childEntries;
       try {
         childEntries = await readdir(fullPath, { withFileTypes: true });
@@ -217,16 +212,13 @@ export async function findEmptyAlbums(
 
   logInfo(`Scanning for empty album folders in: ${normalizedMusicDir}`);
 
-  // Verify music directory exists
   if (!(await pathExists(normalizedMusicDir))) {
     logDebug(`Music directory does not exist: ${normalizedMusicDir}`);
     return [];
   }
 
-  // Build combined protection patterns from --exclude and --protect options
   let protectionPatterns: string[] = [...(options?.exclude ?? [])];
 
-  // Load patterns from protection file if specified
   if (options?.protect) {
     try {
       const filePatterns = await readProtectionPatterns(options.protect);
@@ -242,7 +234,6 @@ export async function findEmptyAlbums(
     logDebug(`Active protection patterns: ${protectionPatterns.join(", ")}`);
   }
 
-  // Delegate to recursive scanning helper
   const emptyAlbums = await scanDirectoryForEmpty(normalizedMusicDir, 0, maxDepth, {
     protectionPatterns,
     musicDir: normalizedMusicDir,
@@ -282,13 +273,11 @@ export async function findEmptyArtists(
   const emptyParents: string[] = [];
   const normalizedMusicDir = normalizePath(musicDir);
 
-  // Build a Set of all directories marked for deletion (starts with emptyAlbums)
   const deletionSet = new Set(emptyAlbums);
 
   logDebug(`Checking for parent directories that will become empty after deletion`);
   logDebug(`Empty directories to delete: ${emptyAlbums.length}`);
 
-  // Verify music directory exists
   if (!(await pathExists(normalizedMusicDir))) {
     logDebug(`Music directory does not exist: ${normalizedMusicDir}`);
     return emptyParents;
@@ -299,7 +288,6 @@ export async function findEmptyArtists(
   while (changed) {
     changed = false;
 
-    // Extract unique candidate parent directories from the current deletion set
     const candidateParents = new Set<string>();
     for (const dir of deletionSet) {
       const parent = normalizePath(path.dirname(dir));
@@ -314,7 +302,6 @@ export async function findEmptyArtists(
     );
 
     for (const parent of sortedParents) {
-      // Check protection patterns -- skip if protected
       if (protectionPatterns && protectionPatterns.length > 0) {
         if (matchesAnyPattern(parent, protectionPatterns, normalizedMusicDir)) {
           logDebug(`Protected parent (pattern match): ${parent}`);
@@ -322,7 +309,6 @@ export async function findEmptyArtists(
         }
       }
 
-      // Read children of this parent directory
       let childEntries;
       try {
         childEntries = await readdir(parent, { withFileTypes: true });
@@ -379,14 +365,12 @@ function showDeletions(emptyAlbums: string[], emptyArtists: string[], depth?: nu
     ? "Empty parent directories to also delete:"
     : "Artist folders that will become empty (also deleted):";
 
-  // Display albums to delete
   console.error("");
   logInfo(albumLabel);
   for (const album of emptyAlbums) {
     console.error(`  ${pc.red("\u2717")} ${album}`);
   }
 
-  // Display artists that will become empty
   if (emptyArtists.length > 0) {
     console.error("");
     logInfo(artistLabel);
@@ -395,7 +379,6 @@ function showDeletions(emptyAlbums: string[], emptyArtists: string[], depth?: nu
     }
   }
 
-  // Show total summary
   console.error("");
   logInfo(`Total: ${emptyAlbums.length} album(s), ${emptyArtists.length} artist(s)`);
 }
@@ -412,7 +395,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
   let albumsDeleted = 0;
   let artistsDeleted = 0;
 
-  // Validate directory exists before scanning
   const normalizedDir = normalizePath(directory);
   if (!(await pathExists(normalizedDir))) {
     logError(`Directory does not exist: ${normalizedDir}`);
@@ -429,7 +411,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     };
   }
 
-  // Build protection patterns for passing to findEmptyArtists
   let protectionPatterns: string[] = [...(options.exclude ?? [])];
   if (options.protect) {
     try {
@@ -440,7 +421,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     }
   }
 
-  // Build depth-aware progress task titles
   const depth = options.depth;
   const useGenericTitles = depth !== undefined && depth !== 2;
   const scanTitle = useGenericTitles
@@ -461,7 +441,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     emptyArtists: [],
   };
 
-  // Find empty albums and artists with progress tracking
   if (!isJsonMode()) {
     await runTasks<CleanContext>(
       [
@@ -520,10 +499,8 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     };
   }
 
-  // Display items to delete
   showDeletions(emptyAlbums, emptyArtists, options.depth);
 
-  // Handle dry-run mode - show what would be deleted/trashed but make no changes
   if (options.dryRun) {
     const dryRunAction = options.useTrash ? "trash" : "delete";
     console.error("");
@@ -565,7 +542,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
     : undefined;
   let recorder: HistoryRecorder | undefined;
 
-  // Delete or trash function for albums and artists
   const action = options.useTrash ? "trash" : "delete";
   const actionPast = options.useTrash ? "Moved to trash" : "Deleted";
 
@@ -629,7 +605,6 @@ export async function executeClean(directory: string, options: CleanOptions): Pr
       logDebug(`History session started: ${recorder.getId()}`);
     }
 
-    // Delete with progress tracking when not in JSON mode
     if (!isJsonMode()) {
       interface DeleteContext {
         albumsToDelete: string[];

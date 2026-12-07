@@ -86,7 +86,6 @@ async function collectSuffixPreview(
   const albumName = path.basename(albumSource);
   const destPath = path.join(artistDest, `${albumName}-${suffix}`);
 
-  // Check if destination exists
   const exists = await pathExists(destPath);
 
   if (!exists) {
@@ -155,14 +154,12 @@ export async function collectAlbumPreview(
 ): Promise<AlbumPreview> {
   const albumName = path.basename(albumSource);
 
-  // Scan source directory for stats
   const sourceStats = await scanDirectoryStats(albumSource);
 
   logDebug(
     `Preview scan: ${albumName} (${sourceStats.fileCount} files, ${formatBytes(sourceStats.totalBytes)})`,
   );
 
-  // Collect preview for each suffix
   const suffixes: AlbumSuffixPreview[] = [];
 
   for (let i = range.start; i <= range.end; i++) {
@@ -177,7 +174,6 @@ export async function collectAlbumPreview(
     suffixes.push(suffixPreview);
   }
 
-  // Calculate summary
   const summary = {
     willCreate: suffixes.filter((s) => s.action === "create").length,
     willSkip: suffixes.filter((s) => s.action === "skip").length,
@@ -215,7 +211,6 @@ export async function collectPreviewResult(
     albumPreviews.push(preview);
   }
 
-  // Calculate totals
   const totals = {
     files: 0,
     bytes: 0,
@@ -318,7 +313,6 @@ function formatAlbumPreview(preview: AlbumPreview, formatOptions: PreviewFormatO
     console.error(actionColor(line));
   }
 
-  // Show album summary if it has mixed actions
   const actionTypes = new Set(preview.suffixes.map((s) => s.action));
   if (actionTypes.size > 1) {
     const parts: string[] = [];
@@ -370,7 +364,6 @@ export async function formatPreviewOutput(
     }
   }
 
-  // Format totals
   console.error(colors.bold("--- Summary ---"));
 
   const summaryParts: string[] = [];

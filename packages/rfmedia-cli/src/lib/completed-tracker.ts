@@ -53,7 +53,6 @@ export function buildOptionsHash(options: CopyOptions): TrackingOptionsHash {
     const range = options.mode.range;
     hash.rangeKey = `${formatSuffix(range.start, range.padWidth)}-${formatSuffix(range.end, range.padWidth)}`;
   } else {
-    // Filter mode
     const rating = options.mode.rating;
 
     // Rating key
@@ -129,14 +128,12 @@ export function loadTrackingState({ db, operationId }: TrackingConfig): Tracking
   const completed = new Set<string>();
   const failed = new Set<string>();
 
-  // Load completed sources
   const completedPaths = getCompletedSources(db, operationId);
   for (const p of completedPaths) {
     completed.add(normalizePath(p));
   }
   logDebug(`Loaded ${completed.size} completed path(s) from database operation ${operationId}`);
 
-  // Load failed sources
   const failedSources = getFailedSources(db, operationId);
   for (const f of failedSources) {
     failed.add(normalizePath(f.source_path));
@@ -304,7 +301,6 @@ export async function hasSourcePendingWorkForRange(
   range: CopyRange,
   ratingKey?: string | null,
 ): Promise<boolean> {
-  // Load all completed album copies for this source + rating
   const completedAlbumCopies = loadCompletedAlbumCopiesForSource(
     db,
     operationId,
@@ -312,12 +308,10 @@ export async function hasSourcePendingWorkForRange(
     ratingKey,
   );
 
-  // If no completed albums at all, definitely has pending work
   if (completedAlbumCopies.size === 0) {
     return true;
   }
 
-  // Generate expected suffixes for the range
   const expectedSuffixes = new Set<string>();
   for (let i = range.start; i <= range.end; i++) {
     expectedSuffixes.add(formatSuffix(i, range.padWidth));
@@ -460,7 +454,6 @@ export function calculateTimingStats(stats: TrackingStats): TimingStats {
   const endTime = stats.endTime ?? Date.now();
   const elapsedMs = endTime - stats.startTime;
 
-  // Format elapsed time
   const totalSeconds = Math.floor(elapsedMs / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
@@ -472,7 +465,6 @@ export function calculateTimingStats(stats: TrackingStats): TimingStats {
     elapsedFormatted = `${seconds}s`;
   }
 
-  // Calculate sources per minute
   const sourcesProcessed = stats.processed + stats.failed;
   const sourcesPerMinute = elapsedMs > 0 ? (sourcesProcessed / elapsedMs) * 60000 : 0;
 

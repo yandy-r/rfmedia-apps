@@ -336,7 +336,6 @@ export interface DeleteSummaryStats {
 export function formatDeleteSummaryTable(stats: DeleteSummaryStats): string {
   const lines: string[] = [];
 
-  // Delete summary table
   const deleteTable = new Table({
     columns: [
       { name: "sources", title: "Sources", alignment: "right" },

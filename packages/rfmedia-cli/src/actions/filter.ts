@@ -240,7 +240,6 @@ export async function executeFilterShow(options: FilterShowOptions): Promise<Fil
 export async function executeFilterCreate(
   options: FilterCreateOptions,
 ): Promise<FilterCreateResult> {
-  // Check for interactive terminal
   if (!isInteractive()) {
     throw new Error(
       "Interactive filter builder requires a TTY terminal. " +
@@ -260,7 +259,6 @@ export async function executeFilterCreate(
     filterName = await inputText("Enter filter name:", { required: true });
   }
 
-  // Check if filter already exists
   const existingConfig = getLoadedConfig();
   if (existingConfig.filters?.[filterName]) {
     const overwrite = await confirm(`Filter "${filterName}" already exists. Overwrite?`);
@@ -380,7 +378,6 @@ function getOperatorsForField(
  * Builds a complete filter interactively.
  */
 async function buildFilterInteractive(): Promise<SmartFilter> {
-  // Select root match type
   const match = await selectOption<FilterMatch>("Select match type for root level:", [
     { label: "ALL rules must match (AND logic)", value: "all", key: "a" },
     { label: "ANY rule must match (OR logic)", value: "any", key: "o" },
@@ -393,7 +390,6 @@ async function buildFilterInteractive(): Promise<SmartFilter> {
   logInfo("  [d] Done - finish adding rules");
   logInfo("");
 
-  // Build rules array
   const rules: SmartFilterRule[] = [];
   let addingRules = true;
 
@@ -436,14 +432,11 @@ async function buildFilterInteractive(): Promise<SmartFilter> {
  * Builds a single filter rule interactively.
  */
 async function buildRuleInteractive(): Promise<FilterRule> {
-  // Select field
   const field = await selectOption<FilterField>("Select field:", FILTER_FIELDS);
 
-  // Select operator (based on field type)
   const operators = getOperatorsForField(field);
   const operator = await selectOption<FilterOperator>("Select operator:", operators);
 
-  // Get value (based on field type)
   let value: string | number;
 
   switch (field) {
@@ -487,7 +480,6 @@ async function buildGroupInteractive(depth: number): Promise<FilterGroup> {
   if (depth > 5) {
     logWarn("Maximum nesting depth reached (5 levels). Creating rule instead.");
     const rule = await buildRuleInteractive();
-    // Return a group containing just the rule
     return {
       type: "group",
       match: "all",
@@ -497,13 +489,11 @@ async function buildGroupInteractive(depth: number): Promise<FilterGroup> {
 
   logInfo(`  [Nested Group - Level ${depth}]`);
 
-  // Select match type for this group
   const match = await selectOption<FilterMatch>("Select match type for this group:", [
     { label: "ALL rules must match (AND)", value: "all", key: "a" },
     { label: "ANY rule must match (OR)", value: "any", key: "o" },
   ]);
 
-  // Build rules for this group
   const rules: SmartFilterRule[] = [];
   let addingRules = true;
 
@@ -578,13 +568,11 @@ async function saveFilterToConfig(
   filter: SmartFilter,
   customPath?: string,
 ): Promise<{ configPath: string; created: boolean }> {
-  // Determine config path
   let configPath = customPath;
   let existingConfig: Record<string, unknown> = {};
   let isNewFile = true;
 
   if (!configPath) {
-    // Look for existing config file
     const searchPaths = getConfigSearchPaths();
     for (const searchPath of searchPaths) {
       if (await pathExists(searchPath)) {
@@ -594,7 +582,6 @@ async function saveFilterToConfig(
       }
     }
 
-    // If no existing config, use default YAML path
     if (!configPath) {
       configPath = getDefaultYamlConfigPath();
     }
@@ -602,7 +589,6 @@ async function saveFilterToConfig(
     isNewFile = !(await pathExists(configPath));
   }
 
-  // Load existing config if it exists
   if (!isNewFile) {
     try {
       const content = await readFile(configPath, "utf-8");
@@ -620,15 +606,12 @@ async function saveFilterToConfig(
     }
   }
 
-  // Add/update the filter
   const filters = (existingConfig["filters"] as Record<string, unknown>) ?? {};
   filters[filterName] = convertFilterToConfigFormat(filter);
   existingConfig["filters"] = filters;
 
-  // Ensure parent directory exists
   await mkdir(dirname(configPath), { recursive: true });
 
-  // Write config file
   const ext = extname(configPath).toLowerCase();
   let output: string;
 

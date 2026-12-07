@@ -58,10 +58,8 @@ export function addJobToDb(
   `);
 
   const insertJob = db.transaction(() => {
-    // Insert main job record
     stmt.run(id, jobType, addedAt, destination, JSON.stringify(options), status, source ?? null);
 
-    // Insert multi-source entries if present
     if (sources) {
       for (const sourceEntry of sources) {
         sourceStmt.run(
@@ -269,13 +267,11 @@ export function serializeSelectionToDb(
   let count = 0;
 
   for (const [sourcePath, sourceSelection] of selection.sourceSelections) {
-    // Insert selection record
     const level =
       "level" in sourceSelection && sourceSelection.level ? sourceSelection.level : null;
     const result = selectionStmt.run(jobId, sourcePath, selectionType, level);
     const selectionId = Number(result.lastInsertRowid);
 
-    // Insert selected items based on selection type
     if (selectionType === "delete") {
       const deleteSelection = sourceSelection as DeleteSourceSelection;
       if (deleteSelection.selectedSuffixes) {
@@ -285,7 +281,6 @@ export function serializeSelectionToDb(
         }
       }
     } else {
-      // Copy selection
       const copySelection = sourceSelection as SourceSelection;
       if (copySelection.selectedAlbums) {
         for (const album of copySelection.selectedAlbums) {
@@ -499,7 +494,6 @@ function convertDbJobToQueueJob(row: DbQueueJob, sources: DbQueueJobSource[]): Q
     status: row.status,
   };
 
-  // Add single source if present
   if (row.source) {
     job.source = row.source;
   }
@@ -519,7 +513,6 @@ function convertDbJobToQueueJob(row: DbQueueJob, sources: DbQueueJobSource[]): Q
     }));
   }
 
-  // Add optional timestamp fields
   if (row.started_at) {
     job.startedAt = row.started_at;
   }

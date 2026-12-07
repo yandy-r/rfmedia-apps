@@ -68,7 +68,6 @@ export function extractPathInfo(
   fallbackArtistName: string,
   isLibraryRoot: boolean = false,
 ): { artistName: string; albumName: string } {
-  // Get the relative path from source
   const relativePath = path.relative(sourceDir, filePath);
   const parts = relativePath.split(path.sep);
 

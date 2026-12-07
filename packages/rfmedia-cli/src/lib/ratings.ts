@@ -162,7 +162,6 @@ interface PopmFrame {
  * Checks both ID3v2.3 and ID3v2.4 formats.
  */
 function readNativePopm(nativeTags: IAudioMetadata["native"]): NormalizedRating | null {
-  // Find all POPM frames
   const popmFrames: PopmFrame[] = [];
 
   for (const family of ["ID3v2.3", "ID3v2.4"] as const) {
@@ -254,7 +253,6 @@ function readNativeVorbisRating(nativeTags: IAudioMetadata["native"]): Normalize
         continue;
       }
 
-      // Detect scale and normalize
       const normalized = normalizeVorbisRating(value);
 
       if (normalized === null || normalized === 0) {
@@ -283,7 +281,6 @@ function normalizeVorbisRating(value: number): number | null {
     return null;
   }
 
-  // Detect scale based on value
   if (value <= 1) {
     // Already 0-1 scale
     return value;
@@ -370,7 +367,6 @@ export function plexToNormalized(plexRating: number): number {
  * @returns true if the rating meets the threshold
  */
 export function meetsThreshold(rating: number, filter: RatingFilter): boolean {
-  // Check star-based threshold
   if (filter.minStars !== undefined) {
     // Direct comparison on normalized scale for precision
     const normalizedThreshold = starsToNormalized(filter.minStars);
@@ -379,7 +375,6 @@ export function meetsThreshold(rating: number, filter: RatingFilter): boolean {
 
   // Check normalized rating threshold (minRating is on 0-100 scale per type definition)
   if (filter.minRating !== undefined) {
-    // Convert minRating from 0-100 percentage to 0-1 normalized
     const normalizedThreshold = filter.minRating / 100;
     return rating >= normalizedThreshold;
   }
@@ -403,7 +398,6 @@ export function meetsPlayCountThreshold(
   if (minPlays === undefined) return true;
   // Non-MP3 files (no counter) pass the filter
   if (counter === undefined) return true;
-  // Check if counter meets threshold
   return counter >= minPlays;
 }
 
@@ -664,7 +658,6 @@ function evaluateFilterRule(metadata: ExtendedMetadata, rule: FilterRule): boole
     return false;
   }
 
-  // Handle numeric fields
   if (typeof fieldValue === "number") {
     const numericValue = typeof value === "number" ? value : parseFloat(String(value));
     if (isNaN(numericValue)) {
@@ -962,10 +955,8 @@ export function evaluateSmartFilterVerbose(
   metadata: ExtendedMetadata,
   filter: SmartFilter,
 ): SmartFilterEvaluationResult {
-  // Get overall pass/fail
   const passed = evaluateSmartFilter(metadata, filter);
 
-  // Collect all individual rule results
   const ruleResults: RuleEvaluationResult[] = [];
   for (const rule of filter.rules) {
     collectRuleResults(metadata, rule, ruleResults);

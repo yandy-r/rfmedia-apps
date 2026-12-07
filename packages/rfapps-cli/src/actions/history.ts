@@ -263,7 +263,6 @@ export async function executeHistory(
   // Validate action filter (throws InvalidArgumentError if invalid)
   const action = parseActionFilter(rawOptions.action);
 
-  // Validate since date if provided
   let since: string | undefined;
   if (rawOptions.since !== undefined) {
     const parsedDate = new Date(rawOptions.since);
@@ -327,7 +326,6 @@ export async function executeHistory(
       return;
     }
 
-    // Handle empty results gracefully
     if (entries.length === 0) {
       console.error("");
       logInfo("No deployment history found");
@@ -353,7 +351,6 @@ export async function executeHistory(
       return;
     }
 
-    // Print table format
     const flexWidths = calculateFlexWidths();
     printTableHeader(flexWidths);
 
@@ -363,7 +360,6 @@ export async function executeHistory(
 
     console.error("");
 
-    // Show count summary
     if (totalCount > entries.length) {
       logInfo(`Showing ${entries.length} of ${totalCount} entries (use --limit to see more)`);
     } else {

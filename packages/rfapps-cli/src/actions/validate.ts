@@ -32,21 +32,16 @@ export async function executeValidate(options: ValidateOptions): Promise<void> {
   // Capture composePath outside try/catch for error handling
   let composePath = "compose.yml"; // default fallback
   try {
-    // Load configuration
     logInfo("Loading configuration...");
     const config = await loadConfig();
 
-    // Determine compose file path
     composePath = options.composePath ?? config.composePath;
     logInfo(`Validating against ${composePath}...`);
 
-    // Run validation
     const warnings = await validateConfigAgainstCompose(config, composePath);
 
-    // Resolve output format
     const format = options.output ?? "text";
 
-    // Handle structured output
     if (format !== "text") {
       await formatOutput(format, {
         valid: !hasErrors(warnings),
@@ -60,13 +55,11 @@ export async function executeValidate(options: ValidateOptions): Promise<void> {
       return;
     }
 
-    // Display results
     if (warnings.length === 0) {
       logSuccess("✓ Configuration is valid and in sync with compose.yml");
       return;
     }
 
-    // Format and display warnings
     const formatted = formatValidationWarnings(warnings);
     const errorCount = warnings.filter((w) => w.severity === "error").length;
     const warningCount = warnings.filter((w) => w.severity === "warning").length;

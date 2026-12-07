@@ -216,7 +216,6 @@ export async function getServiceStatusMap(
 
   const cacheKey = getCacheKey(composePath, projectDir, projectName, envFile, envTool, profiles);
 
-  // Return cached result if valid and not forcing refresh
   if (!forceRefresh && cacheTtlMs > 0 && isCacheValid(cacheKey, cacheTtlMs)) {
     logDebug("Returning cached service status map");
     return new Map(statusCache!.map);
@@ -224,7 +223,6 @@ export async function getServiceStatusMap(
 
   const statusMap = new Map<string, ServiceStatusEntry>();
 
-  // Get all service names from compose file (skip if pre-fetched services provided)
   const services =
     preloadedServices ??
     (await getComposeServices(composePath, {
@@ -243,7 +241,6 @@ export async function getServiceStatusMap(
 
   logDebug(`Found ${services.length} services in compose file`);
 
-  // Initialize all services with default status (not running)
   for (const service of services) {
     statusMap.set(service, { state: "created", health: "none" });
   }
@@ -308,7 +305,6 @@ export async function getServiceStatusMap(
     }
   }
 
-  // Update cache if caching is enabled
   if (cacheTtlMs > 0) {
     statusCache = {
       map: new Map(statusMap),

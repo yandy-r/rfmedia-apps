@@ -171,7 +171,6 @@ function displayServiceChange(
   if (change.image.changed || verbose || change.image.updateAvailable === true) {
     let imageDisplay = formatDiffValue(change.image.current, change.image.desired);
 
-    // Add update indicator if newer version is available
     if (change.image.updateAvailable === true) {
       imageDisplay += ` ${colors.yellow("(update available)")}`;
     }
@@ -259,7 +258,6 @@ function displayPlan(
   console.error(colors.dim(`Compose: ${plan.composePath}`));
   console.error("");
 
-  // Group services by change type
   const servicesByType: Record<string, ServiceChange[]> = {
     create: [],
     recreate: [],
@@ -275,7 +273,6 @@ function displayPlan(
     }
   }
 
-  // Display services by change type
   for (const changeType of ["create", "recreate", "update", "delete"]) {
     const services = servicesByType[changeType];
     if (services !== undefined && services.length > 0) {
@@ -376,10 +373,8 @@ export async function executePlan(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
 
-  // Build options
   const options: PlanOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -414,7 +409,6 @@ export async function executePlan(
     );
   }
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -426,7 +420,6 @@ export async function executePlan(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -459,7 +452,6 @@ export async function executePlan(
     return;
   }
 
-  // Generate plan
   logInfo("Analyzing current state and generating plan...");
 
   // Baseline loading is filesystem I/O, so it runs only under --explain. The
@@ -533,11 +525,9 @@ export async function executePlan(
     );
   }
 
-  // Save plan
   const planPath = await savePlan(plan, options.outputPath);
   logSuccess(`Plan saved to ${planPath}`);
 
-  // Display plan
   const format = globalOptions.output ?? "text";
   if (format !== "text") {
     await formatOutput(
@@ -573,9 +563,7 @@ export async function executePlan(
     return;
   }
 
-  // Check if --apply flag is set
   if (options.apply) {
-    // Import and execute apply
     const { executeApply } = await import("./apply.js");
     await executeApply({ planFile: planPath, force: false }, globalOptions);
   }

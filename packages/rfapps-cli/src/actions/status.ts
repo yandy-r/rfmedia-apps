@@ -319,7 +319,6 @@ export async function executeStatus(
     output?: OutputFormat;
   },
 ): Promise<void> {
-  // Build options
   const options: StatusOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -340,7 +339,6 @@ export async function executeStatus(
 
   logDebug(`Status options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -365,7 +363,6 @@ export async function executeStatus(
     return;
   }
 
-  // Get container list
   logDebug("Fetching container list...");
   const psResult = await listContainers(options.all);
 
@@ -381,7 +378,6 @@ export async function executeStatus(
     return;
   }
 
-  // Parse container data
   const containers: ServiceStatus[] = [];
   const lines = psResult.stdout
     .trim()
@@ -393,7 +389,6 @@ export async function executeStatus(
       const data = JSON.parse(line) as DockerPsJson;
       const { name, tag } = parseImage(data.Image);
 
-      // Filter by service name if specified
       if (options.service !== undefined && data.Names !== options.service) {
         continue;
       }
@@ -424,10 +419,8 @@ export async function executeStatus(
     }
   }
 
-  // Sort containers by name
   containers.sort((a, b) => a.name.localeCompare(b.name));
 
-  // Get stats if requested
   let stats: ResourceStats[] | undefined;
   if (options.stats) {
     logDebug("Fetching container stats...");
@@ -461,7 +454,6 @@ export async function executeStatus(
     }
   }
 
-  // Build result
   const running = containers.filter((c) => c.state === "running").length;
   const healthy = containers.filter((c) => c.health === "healthy").length;
 
@@ -481,7 +473,6 @@ export async function executeStatus(
     return;
   }
 
-  // Display results
   if (containers.length === 0) {
     logInfo("No containers found");
     return;
@@ -498,7 +489,6 @@ export async function executeStatus(
     console.error(formatServiceStatus(service));
   }
 
-  // Show stats if requested
   if (stats !== undefined && stats.length > 0) {
     console.error("");
     console.error(colors.bold("Resource Usage"));
@@ -513,7 +503,6 @@ export async function executeStatus(
     }
   }
 
-  // Show logs if requested
   if (options.logs && containers.length > 0) {
     console.error("");
     console.error(colors.bold("Recent Logs"));

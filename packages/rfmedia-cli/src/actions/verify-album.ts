@@ -140,7 +140,6 @@ async function findAlbums(artistPath: string): Promise<string[]> {
     return albums.sort();
   };
 
-  // Use spinner for scanning unless in JSON mode
   if (isJsonMode()) {
     return scanOperation();
   }
@@ -411,13 +410,11 @@ async function fixAlbumCopy(
     conflictResolutions: [],
   };
 
-  // Normalize source path
   const normalizedSourceDir = await normalizePathResolved(albumSource);
 
   // Initialize applyToAll map if not provided (for batch operations within this album)
   const applyToAll = applyToAllMap ?? new Map<string, ConflictResolution>();
 
-  // Group issues by type
   const missingFiles = issues.filter((i) => i.status === "missing");
   const extraFiles = issues.filter((i) => i.status === "extra");
   const mismatchFiles = issues.filter((issue) =>
@@ -460,7 +457,6 @@ async function fixAlbumCopy(
     }
   }
 
-  // Handle size mismatches using conflict resolution
   if (mismatchFiles.length > 0) {
     logInfo(`Found ${mismatchFiles.length} repairable mismatches`);
 
@@ -486,18 +482,15 @@ async function fixAlbumCopy(
         albumDest,
       );
 
-      // Get resolution decisions without performing actions
       const decisions = chooseResolutionsByStrategy(contexts, effectiveStrategy);
 
       // Track used names for rename operations across all files
       const usedNames = new Map<string, number>();
 
-      // Now perform the actual file operations with conversion support
       for (const decision of decisions) {
         const { context, resolution, newPath } = decision;
         const filename = path.basename(context.destPath);
 
-        // Build resolution result for tracking
         const resolutionResult: ConflictResolutionResult = {
           context,
           resolution,
@@ -560,7 +553,6 @@ async function fixAlbumCopy(
         const sourceFile = path.join(normalizedSourceDir, sourceFilename);
         const destFile = path.join(albumDest, filename);
 
-        // Build conflict context
         const context: ConflictContext = {
           sourcePath: sourceFile,
           destPath: destFile,
@@ -586,7 +578,6 @@ async function fixAlbumCopy(
             applyToAll.set("size-mismatch", resolution);
           }
 
-          // Apply the resolution
           const resolutionResult = await applyResolutionForSizeMismatch(
             context,
             resolution,
@@ -638,7 +629,6 @@ async function fixAlbumCopy(
     }
   }
 
-  // Handle extra files using conflict resolution
   if (extraFiles.length > 0) {
     logWarn(`Found ${extraFiles.length} extra files`);
 
@@ -653,7 +643,6 @@ async function fixAlbumCopy(
     }
 
     if (effectiveStrategy && effectiveStrategy !== "ask") {
-      // Build conflict contexts for extra files
       const contexts = await buildExtraFileContexts(extraFiles, albumDest);
 
       // For extra files, 'overwrite' strategy means 'remove'
@@ -713,7 +702,6 @@ async function fixAlbumCopy(
         const filename = path.basename(issue.path);
         const destFile = path.join(albumDest, filename);
 
-        // Get file size for context
         let fileSize = 0;
         try {
           fileSize = await getFileSize(destFile);
@@ -1010,7 +998,6 @@ async function processAlbumVerification(
 
   const aggregated = createVerifyResult(albumSource, options.tier);
 
-  // Build list of destination paths to verify
   const tasks: Array<{ suffix: string; destPath: string }> = [];
   for (let i = range.start; i <= range.end; i++) {
     const suffix = formatSuffix(i, range.padWidth);
@@ -1018,7 +1005,6 @@ async function processAlbumVerification(
     tasks.push({ suffix, destPath: destAlbumPath });
   }
 
-  // Verify copies in parallel
   const results = await processInParallel(
     tasks,
     async (task, _index, workerSignal) => {
@@ -1052,12 +1038,10 @@ async function processAlbumVerification(
 
   const repairCandidates = aggregated.issues.filter((issue) => issue.status !== "not-applicable");
 
-  // Apply fixes if --fix is enabled and repairable or unresolved issues exist
   if (options.fix && repairCandidates.length > 0 && !options.dryRun) {
     logInfo("");
     logInfo("=== Applying Fixes ===");
 
-    // Initialize aggregated fix results
     const aggregatedFixes: FixResult = {
       copiedFiles: 0,
       removedFiles: 0,
@@ -1072,7 +1056,6 @@ async function processAlbumVerification(
     // Shared "Apply to All" map for batch operations across all albums
     const applyToAllMap = new Map<string, ConflictResolution>();
 
-    // Group issues by album destination
     const issuesByAlbum = new Map<string, VerifiedFile[]>();
     for (const issue of repairCandidates) {
       // Extract album destination from issue path
@@ -1112,7 +1095,6 @@ async function processAlbumVerification(
         aggregatedFixes.conflictResolutions?.push(...fixResult.conflictResolutions);
       }
 
-      // Log fix summary
       if (fixResult.copiedFiles > 0 || fixResult.removedFiles > 0) {
         logSuccess(
           `  Fixed: ${fixResult.copiedFiles} copied, ${fixResult.removedFiles} removed, ${fixResult.failedFixes.length} failed`,
@@ -1166,7 +1148,6 @@ async function processAlbumVerification(
     aggregated.fixResults = aggregatedFixes;
   }
 
-  // Log summary
   if (!hasUnresolvedVerificationProblems(aggregated)) {
     logSuccess(`  Complete: All ${aggregated.verified} files verified`);
   } else {
@@ -1210,7 +1191,6 @@ async function executeAlbumVerifyWithEvidence(
   evidence: VerificationEvidenceContext,
   signal?: AbortSignal,
 ): Promise<VerifyCommandResult> {
-  // Validate options has album mode
   if (options.mode.type !== "album") {
     throw new Error("executeAlbumVerify requires album mode options");
   }
@@ -1218,7 +1198,6 @@ async function executeAlbumVerifyWithEvidence(
   const { range } = options.mode;
   const { albumOnly } = options;
 
-  // Validate source directory exists
   if (!(await pathExists(source))) {
     throw new Error(`Source directory does not exist: ${source}`);
   }
@@ -1268,7 +1247,6 @@ async function executeAlbumVerifyWithEvidence(
     logInfo(`Found ${albums.length} album(s)`);
     logInfo("");
 
-    // Verify each album
     for (const albumPath of albums) {
       const result = await processAlbumVerification(
         albumPath,
@@ -1326,7 +1304,6 @@ async function executeAlbumVerifyWithEvidence(
     logWarn("Status: INCOMPLETE");
   }
 
-  // Log fix summary if fixes were applied
   if (aggregated.fixResults) {
     logInfo("");
     logInfo("=== Fix Summary ===");
@@ -1383,15 +1360,12 @@ export async function executeAlbumVerifyWithFileInput(
   destination: string,
   options: VerifyOptions,
 ): Promise<VerifyCommandResult> {
-  // Determine source entries (paths with optional ranges)
   let sourceEntries: PathEntry[];
 
   if (options.cliSourceEntries && options.cliSourceEntries.length > 0) {
-    // Use source entries from CLI arguments
     sourceEntries = options.cliSourceEntries;
     logInfo(`Processing ${sourceEntries.length} source path(s) from CLI`);
 
-    // Log paths with ranges for clarity
     for (const entry of sourceEntries) {
       if (entry.range) {
         logInfo(`  ${entry.path} (range: ${entry.range.start}-${entry.range.end})`);
@@ -1401,7 +1375,6 @@ export async function executeAlbumVerifyWithFileInput(
     }
     logInfo(""); // Empty line for readability
   } else if (options.file) {
-    // Read sources from file (returns PathEntry[] with optional ranges)
     logInfo(`Reading source paths from: ${options.file}`);
     sourceEntries = await readSourcePaths(options.file);
 
@@ -1412,7 +1385,6 @@ export async function executeAlbumVerifyWithFileInput(
     logInfo(`Found ${sourceEntries.length} source path(s)`);
     logInfo(""); // Empty line for readability
   } else if (source) {
-    // Use single source argument (no per-path range)
     sourceEntries = [{ path: source }];
   } else {
     throw new Error("Either source argument, --file option, or multiple source paths are required");
@@ -1436,7 +1408,6 @@ export async function executeAlbumVerifyWithFileInput(
     });
   }
 
-  // Register cleanup handler for abort
   registerGlobalCleanup({
     priority: 10,
     name: "verify-album-abort",
@@ -1451,7 +1422,6 @@ export async function executeAlbumVerifyWithFileInput(
   const aggregatedResult = createVerifyResult(options.file ?? source ?? "", options.tier);
 
   try {
-    // Process each source entry
     for (const entry of sourceEntries) {
       const sourcePath = entry.path;
 
@@ -1460,7 +1430,6 @@ export async function executeAlbumVerifyWithFileInput(
       const effectiveRange = options.cliRange ?? entry.range ?? options.configRange;
 
       if (!effectiveRange) {
-        // No range specified for this source
         logError(`No range specified for: ${sourcePath}`);
         logError('  Provide --range, per-path range in file, or set "range" in config');
         aggregatedResult.failed.push({
@@ -1470,7 +1439,6 @@ export async function executeAlbumVerifyWithFileInput(
         continue;
       }
 
-      // Log which range is being used (for debugging/clarity)
       if (options.cliRange) {
         logDebug(`Using CLI range for ${sourcePath}`);
       } else if (entry.range) {
@@ -1479,7 +1447,6 @@ export async function executeAlbumVerifyWithFileInput(
         logDebug(`Using config default range for ${sourcePath}`);
       }
 
-      // Create options with the effective range for this path
       const pathOptions = withRange(options, effectiveRange);
 
       try {
@@ -1502,7 +1469,6 @@ export async function executeAlbumVerifyWithFileInput(
         });
       }
 
-      // Add spacing between sources
       if (sourceEntries.length > 1) {
         logInfo("");
       }

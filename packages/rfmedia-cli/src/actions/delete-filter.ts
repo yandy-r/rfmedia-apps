@@ -65,7 +65,6 @@ import type {
  * @returns Modified options with per-source values applied
  */
 function buildPerSourceOptions(baseOptions: DeleteOptions, entry: PathEntry): DeleteOptions {
-  // If no per-source overrides, return base options as-is
   if (
     !entry.filterName &&
     !entry.outputFolder &&
@@ -76,7 +75,6 @@ function buildPerSourceOptions(baseOptions: DeleteOptions, entry: PathEntry): De
     return baseOptions;
   }
 
-  // Start with a shallow copy of base options
   let options = { ...baseOptions };
 
   // Apply per-source count (takes priority over CLI count)
@@ -107,7 +105,6 @@ function buildPerSourceOptions(baseOptions: DeleteOptions, entry: PathEntry): De
     const baseRating = options.mode.rating;
     let modifiedRating = baseRating;
 
-    // Apply per-source filter
     if (entry.filterName) {
       const config = getLoadedConfig();
       const availableFilters = config.filters ?? {};
@@ -129,13 +126,11 @@ function buildPerSourceOptions(baseOptions: DeleteOptions, entry: PathEntry): De
       }
     }
 
-    // Apply per-source outputFolder
     if (entry.outputFolder) {
       modifiedRating = { ...modifiedRating, outputFolder: entry.outputFolder };
       logDebug(`Per-source outputFolder: ${entry.outputFolder}`);
     }
 
-    // Create new mode with modified rating
     if (modifiedRating !== baseRating) {
       options = { ...options, mode: { type: "filter", rating: modifiedRating } };
     }
@@ -198,7 +193,6 @@ async function discoverSuffixFolders(
       const suffixStr = match[2];
       const suffixNum = parseInt(suffixStr, 10);
 
-      // If outputFolder is specified, only match folders that start with it
       if (outputFolder && baseName !== outputFolder) {
         continue;
       }
@@ -269,7 +263,6 @@ async function discoverAlbumSuffixFolders(artistDir: string): Promise<Map<string
     albumMap.get(albumName)!.push(folder);
   }
 
-  // Sort each album's suffixes in descending order
   for (const folders of albumMap.values()) {
     folders.sort((a, b) => b.suffixNum - a.suffixNum);
   }
@@ -304,17 +297,14 @@ function filterSuffixesToDelete(
   }
 
   if (options.count !== undefined) {
-    // Delete the N highest suffixes
     return allSuffixes.slice(0, options.count);
   }
 
   const range = options.cliRange ?? options.configRange;
   if (range) {
-    // Delete suffixes within the specified range
     return allSuffixes.filter((s) => s.suffixNum >= range.start && s.suffixNum <= range.end);
   }
 
-  // No count or range specified - delete all
   return allSuffixes;
 }
 
@@ -400,12 +390,10 @@ export async function executeFilterDelete(
     failed: [],
   };
 
-  // Determine artist name
   const artistName = albumOnly ? path.basename(path.dirname(source)) : path.basename(source);
 
   const artistDest = path.join(destination, artistName);
 
-  // Verify destination exists
   if (!(await pathExists(artistDest))) {
     logWarn(`Artist destination does not exist: ${artistDest}`);
     return result;
@@ -423,7 +411,6 @@ export async function executeFilterDelete(
 
     // Found numbered copies (logging suppressed)
 
-    // Process each album's suffixes
     for (const [albumName, allSuffixes] of albumSuffixMap) {
       const suffixesToDelete = filterSuffixesToDelete(allSuffixes, source, options);
 
@@ -465,7 +452,6 @@ export async function executeFilterDelete(
     const outputFolder = filter.outputFolder;
     const outputFolderPath = path.join(artistDest, outputFolder);
 
-    // Check for base output folder (no suffix)
     if (await pathExists(outputFolderPath)) {
       // If we have a range/count, this shouldn't match - skip it
       const hasRange = options.cliRange !== undefined || options.configRange !== undefined;
@@ -486,7 +472,6 @@ export async function executeFilterDelete(
       }
     }
 
-    // Look for numbered output folders
     const suffixFolders = await discoverSuffixFolders(artistDest, outputFolder);
 
     if (suffixFolders.length > 0) {
@@ -532,7 +517,6 @@ export async function executeFilterDeleteWithFileInput(
   destination: string,
   options: DeleteOptions,
 ): Promise<DeleteResult> {
-  // Determine source entries
   let sourceEntries: PathEntry[];
 
   if (options.cliSourceEntries && options.cliSourceEntries.length > 0) {
@@ -591,7 +575,6 @@ export async function executeFilterDeleteWithFileInput(
 
   try {
     if (db && updateTracking) {
-      // Create operation record for tracking
       const inputFile = options.file ?? "cli";
       const optionsHash = `delete-filter-${options.mode.type}-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : "all"}`;
 
@@ -615,7 +598,6 @@ export async function executeFilterDeleteWithFileInput(
 
     for (const entry of sourceEntries) {
       try {
-        // Build effective options for this entry (with per-source overrides)
         const entryOptions = buildPerSourceOptions(options, entry);
 
         const result = await executeFilterDelete(
@@ -640,14 +622,12 @@ export async function executeFilterDeleteWithFileInput(
         });
       }
 
-      // Add spacing between sources when processing multiple
       if (sourceEntries.length > 1) {
         console.error("");
       }
     }
   } finally {
     try {
-      // Close history recorder
       if (recorder) {
         await recorder.close();
         logDebug(
@@ -657,7 +637,6 @@ export async function executeFilterDeleteWithFileInput(
 
       // Update operation status before closing database
       if (db && operationId !== undefined) {
-        // Determine final status based on results
         const failedCount = aggregatedResult.failed.length;
         const processedCount = sourceEntries.length - failedCount;
 
@@ -679,7 +658,6 @@ export async function executeFilterDeleteWithFileInput(
     }
   }
 
-  // Log overall summary for multi-source operations
   if (sourceEntries.length > 1) {
     console.error("");
     console.error("Delete Summary");

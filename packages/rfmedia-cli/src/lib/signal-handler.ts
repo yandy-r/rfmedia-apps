@@ -212,7 +212,6 @@ export class SignalManager {
       (a, b) => a.priority - b.priority,
     );
 
-    // Run cleanup handlers in priority order
     for (const handler of sortedHandlers) {
       try {
         await Promise.resolve(handler.cleanup());

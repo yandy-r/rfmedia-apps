@@ -300,7 +300,6 @@ export async function execWithEnv(
 }> {
   const envCommand = buildEnvCommand(options);
 
-  // Build the full command
   let fullCommand: string;
   let fullArgs: string[];
 
@@ -435,7 +434,6 @@ export async function captureEffectiveEnvironment(
  * Auto-detect which environment tool to use based on available tools and files
  */
 export async function autoDetectEnvTool(envFile: string): Promise<EnvTool> {
-  // Check if env file exists
   const fileExists = await commonEnvFileExists(envFile);
 
   if (!fileExists) {
@@ -443,7 +441,6 @@ export async function autoDetectEnvTool(envFile: string): Promise<EnvTool> {
     return "none";
   }
 
-  // Use op if available
   const opCheck = await commonCheckOp();
   if (opCheck.available) {
     logDebug("Using 1Password CLI for environment injection");
@@ -464,7 +461,6 @@ export async function validateEnvToolConfig(
 ): Promise<{ valid: boolean; errors: string[] }> {
   const errors: string[] = [];
 
-  // Check tool availability
   const toolCheck = await checkEnvTool(tool);
   if (!toolCheck.available) {
     errors.push(toolCheck.error ?? `Tool ${tool} is not available`);

@@ -146,7 +146,6 @@ async function installBashCompletion(script: string, dryRun: boolean): Promise<s
     return paths.configFile;
   }
 
-  // Read existing content to append
   let existingContent = "";
   try {
     existingContent = await fs.readFile(paths.configFile, "utf-8");
@@ -154,7 +153,6 @@ async function installBashCompletion(script: string, dryRun: boolean): Promise<s
     // File doesn't exist, that's fine
   }
 
-  // Append completion script with separator
   const separator = existingContent.endsWith("\n") ? "\n" : "\n\n";
   const newContent = existingContent + separator + script;
   await fs.writeFile(paths.configFile, newContent, "utf-8");
@@ -183,14 +181,11 @@ async function installZshCompletion(script: string, dryRun: boolean): Promise<st
     return completionFile;
   }
 
-  // Create ~/.zfunc directory if needed
   await ensureDir(zfuncDir);
 
-  // Write completion script
   await fs.writeFile(completionFile, script, "utf-8");
   logDebug(`Wrote completion script to: ${completionFile}`);
 
-  // Check if ~/.zshrc needs fpath setup
   let zshrcContent = "";
   try {
     zshrcContent = await fs.readFile(paths.configFile, "utf-8");
@@ -198,7 +193,6 @@ async function installZshCompletion(script: string, dryRun: boolean): Promise<st
     // File doesn't exist, that's fine
   }
 
-  // Check if fpath setup is already present
   if (!zshrcContent.includes("~/.zfunc")) {
     const setupLines = paths.setupLines!.join("\n");
     const separator = zshrcContent.endsWith("\n") ? "\n" : "\n\n";
@@ -230,10 +224,8 @@ async function installFishCompletion(script: string, dryRun: boolean): Promise<s
     return completionFile;
   }
 
-  // Create completions directory if needed
   await ensureDir(completionsDir);
 
-  // Write completion script
   await fs.writeFile(completionFile, script, "utf-8");
 
   return completionFile;
@@ -252,10 +244,8 @@ export async function executeCompletion(options: CompletionOptions): Promise<Com
 
   logDebug(`Generating ${shell} completion script`);
 
-  // Generate the completion script
   const script = generateScript(shell);
 
-  // If not installing, just return the script
   if (!install) {
     return {
       success: true,
@@ -263,7 +253,6 @@ export async function executeCompletion(options: CompletionOptions): Promise<Com
     };
   }
 
-  // Check if already installed
   const alreadyInstalled = await isAlreadyInstalled(shell);
   if (alreadyInstalled && !force) {
     logWarn(`Completion for ${shell} appears to already be installed`);

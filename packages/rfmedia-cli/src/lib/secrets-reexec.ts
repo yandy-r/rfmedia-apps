@@ -67,7 +67,6 @@ export function detectSecretsOption(argv: string[]): SecretsDetectionResult {
     }
   }
 
-  // No secrets options found
   if (useOp === undefined) {
     return {
       shouldReexec: false,
@@ -96,21 +95,18 @@ export async function executeWithSecretsWrapper(result: SecretsDetectionResult):
     throw new Error("Invalid secrets detection result");
   }
 
-  // Validate tool availability
   const check = await checkOp();
   if (!check.available) {
     console.error(`Error: ${check.error}`);
     return 1;
   }
 
-  // Validate env file exists
   const fileExists = await envFileExists(result.envFile);
   if (!fileExists) {
     console.error(`Error: Environment file not found: ${result.envFile}`);
     return 1;
   }
 
-  // Build the wrapper command
   const envCommand = buildEnvCommand(result.tool, result.envFile);
 
   // The CLI command is the script path from filtered argv

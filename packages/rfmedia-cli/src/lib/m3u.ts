@@ -63,7 +63,6 @@ function formatDuration(durationMs?: number): number {
  */
 function titleFromFilename(filePath: string): string {
   const filename = basename(filePath);
-  // Remove extension (last .xxx)
   const lastDot = filename.lastIndexOf(".");
   if (lastDot > 0) {
     return filename.substring(0, lastDot);
@@ -113,19 +112,15 @@ function formatExtInf(track: M3UTrackInfo): string {
 export async function writeM3UPlaylist(options: WriteM3UOptions): Promise<WriteM3UResult> {
   const { outputPath, tracks, relativePaths = false, baseDir } = options;
 
-  // Ensure parent directory exists
   const parentDir = dirname(outputPath);
   await ensureDir(parentDir);
 
-  // Build playlist content
   const lines: string[] = ["#EXTM3U"];
 
   for (const track of tracks) {
-    // Add EXTINF line with metadata
     const extInf = formatExtInf(track);
     lines.push(`#EXTINF:${extInf}`);
 
-    // Add file path (relative or absolute)
     let trackPath = track.filePath;
     if (relativePaths && baseDir) {
       trackPath = relative(baseDir, track.filePath);
@@ -133,7 +128,6 @@ export async function writeM3UPlaylist(options: WriteM3UOptions): Promise<WriteM
     lines.push(trackPath);
   }
 
-  // Write file with trailing newline
   const content = lines.join("\n") + "\n";
   await writeFile(outputPath, content, "utf-8");
 
@@ -173,23 +167,19 @@ export async function parseM3UPlaylist(filePath: string): Promise<M3UTrackInfo[]
   for (const rawLine of lines) {
     const line = rawLine.trim();
 
-    // Skip empty lines
     if (line === "") {
       continue;
     }
 
-    // Handle #EXTM3U header
     if (line === "#EXTM3U") {
       continue;
     }
 
-    // Handle #EXTINF metadata
     if (line.startsWith("#EXTINF:")) {
       pendingExtInf = parseExtInfLine(line);
       continue;
     }
 
-    // Skip other comments/directives
     if (line.startsWith("#")) {
       continue;
     }
@@ -200,14 +190,12 @@ export async function parseM3UPlaylist(filePath: string): Promise<M3UTrackInfo[]
       ...pendingExtInf,
     };
 
-    // If no title from EXTINF, derive from filename
     if (!track.title) {
       track.title = titleFromFilename(line);
     }
 
     tracks.push(track);
 
-    // Reset pending metadata
     pendingExtInf = null;
   }
 
@@ -228,7 +216,6 @@ export async function parseM3UPlaylist(filePath: string): Promise<M3UTrackInfo[]
  * @returns Parsed metadata object
  */
 function parseExtInfLine(line: string): { title?: string; artist?: string; durationMs?: number } {
-  // Remove #EXTINF: prefix
   const content = line.substring(8);
 
   // Split on first comma: duration,display

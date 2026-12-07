@@ -57,7 +57,6 @@ export function isAudioFile(filePath: string): boolean {
  */
 export function getAudioExtension(filePath: string): AudioExtension | null {
   const ext = path.extname(filePath).toLowerCase();
-  // Remove leading dot
   const extWithoutDot = ext.slice(1);
 
   if (AUDIO_EXTENSION_SET.has(extWithoutDot)) {
@@ -74,7 +73,6 @@ export function getAudioExtension(filePath: string): AudioExtension | null {
  * @returns Array of absolute paths to audio files
  */
 export async function findAudioFiles(dir: string): Promise<string[]> {
-  // Build glob patterns for all audio extensions (case-insensitive)
   const patterns = AUDIO_EXTENSIONS.map((ext) => `**/*.${ext}`);
 
   const files = await fg(patterns, {

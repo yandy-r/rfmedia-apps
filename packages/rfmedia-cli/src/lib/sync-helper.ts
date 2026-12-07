@@ -76,7 +76,6 @@ export async function syncTrackRating(
     // Convert Plex rating (0-10) to normalized (0-1)
     const normalizedRating = plexToNormalized(plexRating);
 
-    // Write rating to file
     const writeResult = await writeRating(destPath, normalizedRating, {
       popmEmail,
       vorbisScale,

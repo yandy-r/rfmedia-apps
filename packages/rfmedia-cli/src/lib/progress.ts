@@ -63,7 +63,6 @@ export async function runTasks<T = ProgressContext>(
     return;
   }
 
-  // Default renderer with timer for non-JSON mode
   const listr = new Listr<T, "default">(tasks, {
     concurrent,
     exitOnError,
@@ -121,7 +120,6 @@ export function createProcessTask<T, I>(
       for (let i = 0; i < total; i++) {
         const item = items[i];
         if (item !== undefined) {
-          // Update task title with progress
           const updateTitle = (itemTitle: string) => {
             task.title = `${title} (${i + 1}/${total}): ${itemTitle}`;
           };
@@ -130,7 +128,6 @@ export function createProcessTask<T, I>(
         }
       }
 
-      // Reset title to show completion
       task.title = `${title} (${total}/${total})`;
     },
   };

@@ -299,20 +299,17 @@ async function preScanForExpectedFiles(
 
         const { rating, format } = result;
 
-        // Check rating threshold first
         if (rating === null || !meetsThreshold(rating.value, filter)) {
           filteredFiles.push(filePath);
           continue;
         }
 
-        // Check play count threshold
         if (!meetsPlayCountThreshold(rating?.counter, filter.minPlays)) {
           logDebug(`Filtered by play count: ${rating?.counter ?? 0} < ${filter.minPlays}`);
           filteredFiles.push(filePath);
           continue;
         }
 
-        // Check metadata filters (duration, bitrate, codec)
         const metaResult = meetsMetadataFilters(format, filter);
         if (!metaResult.passes) {
           logDebug(`Filtered ${path.basename(filePath)}: ${metaResult.reason}`);
@@ -407,7 +404,6 @@ async function fixFilteredTracks(
   // Initialize applyToAll map if not provided (for batch operations)
   const applyToAll = applyToAllMap ?? new Map<string, ConflictResolution>();
 
-  // Group issues by type
   const missingFiles = issues.filter((i) => i.status === "missing");
   const extraFiles = issues.filter((i) => i.status === "extra");
   const sizeMismatchFiles = issues.filter((issue) =>
@@ -527,7 +523,6 @@ async function fixFilteredTracks(
     }
   }
 
-  // Handle size mismatches using conflict resolution
   if (sizeMismatchFiles.length > 0) {
     logInfo(`Found ${sizeMismatchFiles.length} size mismatches`);
 
@@ -539,19 +534,16 @@ async function fixFilteredTracks(
       // Use strategy-based resolution (decision-only, no filesystem actions yet)
       const contexts = buildSizeMismatchContextsForFilter(sizeMismatchFiles, destDir);
 
-      // Get resolution decisions without performing actions
       const decisions = chooseResolutionsByStrategy(contexts, effectiveStrategy);
 
       // Track used names for rename operations across all files
       const usedNames = new Map<string, number>();
 
-      // Now perform the actual file operations with conversion support
       for (const decision of decisions) {
         const { context, resolution, newPath } = decision;
         const filename = path.basename(context.destPath);
         const sourceFile = context.sourcePath;
 
-        // Build resolution result for tracking
         const resolutionResult: ConflictResolutionResult = {
           context,
           resolution,
@@ -564,7 +556,6 @@ async function fixFilteredTracks(
             logDebug(`  Skipped: ${filename}`);
             resolutionResult.success = true;
           } else if (resolution === "overwrite") {
-            // Remove existing file, then copy/convert
             if (!options.dryRun && sourceFile) {
               await stageRepair(sourceFile, context.destPath);
               result.copiedFiles++;
@@ -615,7 +606,6 @@ async function fixFilteredTracks(
         const destFile = path.join(destDir, issue.path);
         const filename = path.basename(issue.path);
 
-        // Build conflict context
         const context: ConflictContext = {
           sourcePath: sourceFile,
           destPath: destFile,
@@ -641,7 +631,6 @@ async function fixFilteredTracks(
             applyToAll.set("size-mismatch", resolution);
           }
 
-          // Apply the resolution
           const resolutionResult = await applyResolutionForSizeMismatchFilter(
             context,
             resolution,
@@ -692,7 +681,6 @@ async function fixFilteredTracks(
     }
   }
 
-  // Handle extra files using conflict resolution
   if (extraFiles.length > 0) {
     logWarn(`Found ${extraFiles.length} extra files`);
 
@@ -701,7 +689,6 @@ async function fixFilteredTracks(
     const effectiveStrategy = force ? "overwrite" : conflictStrategy;
 
     if (effectiveStrategy && effectiveStrategy !== "ask") {
-      // Build conflict contexts for extra files
       const contexts = await buildExtraFileContextsForFilter(extraFiles, destDir);
 
       // For extra files, 'overwrite' strategy means 'remove'
@@ -759,7 +746,6 @@ async function fixFilteredTracks(
         const filename = path.basename(issue.path);
         const destFile = path.join(destDir, issue.path);
 
-        // Get file size for context
         let fileSize = 0;
         try {
           fileSize = await getFileSize(destFile);
@@ -1047,7 +1033,6 @@ async function executeFilterVerifyWithEvidence(
   evidence: FilterVerificationEvidence,
   signal?: AbortSignal,
 ): Promise<VerifyCommandResult> {
-  // Validate options has filter mode
   if (options.mode.type !== "filter") {
     throw new Error("executeFilterVerify requires filter mode options");
   }
@@ -1055,14 +1040,12 @@ async function executeFilterVerifyWithEvidence(
   const { rating: filter } = options.mode;
   const { workers, verifySize } = options;
 
-  // Validate source directory exists
   if (!(await pathExists(source))) {
     throw new Error(`Source directory does not exist: ${source}`);
   }
 
   const artistName = path.basename(source);
 
-  // Determine destination path based on mode
   let destDir: string;
   if (filter.albumMode && filter.range) {
     // Album mode with range: output to Artist/liked-songs-XXX
@@ -1086,7 +1069,6 @@ async function executeFilterVerifyWithEvidence(
   }
   logInfo("");
 
-  // Scan source for audio files
   const scanOperation = async () => await findAudioFiles(source);
   const audioFiles = isJsonMode()
     ? await scanOperation()
@@ -1162,7 +1144,6 @@ async function executeFilterVerifyWithEvidence(
     }
   }
 
-  // Apply fixes if --fix is enabled and issues exist
   if (options.fix && aggregated.issues.length > 0 && !options.dryRun) {
     logInfo("");
     logInfo("=== Applying Fixes ===");
@@ -1190,7 +1171,6 @@ async function executeFilterVerifyWithEvidence(
       aggregated.unstable +
       aggregated.extra;
 
-    // Log fix summary
     if (fixResult.copiedFiles > 0 || fixResult.removedFiles > 0) {
       logSuccess(
         `Fixed: ${fixResult.copiedFiles} copied, ${fixResult.removedFiles} removed, ${fixResult.failedFixes.length} failed`,
@@ -1255,7 +1235,6 @@ async function verifyAlbumMode(
 ): Promise<VerifyCommandResult> {
   const { workers } = options;
 
-  // Scan source for audio files
   const scanOperation = async () => await findAudioFiles(source);
   const audioFiles = isJsonMode()
     ? await scanOperation()
@@ -1313,7 +1292,6 @@ async function verifyAlbumMode(
     { workers, signal },
   );
 
-  // Group liked tracks by album
   const likedTracksByAlbum = new Map<string, string[]>();
   let filteredCount = 0;
 
@@ -1477,22 +1455,18 @@ export async function executeFilterVerifyWithFileInput(
   destination: string,
   options: VerifyOptions,
 ): Promise<VerifyCommandResult> {
-  // Determine source entries (paths with optional ranges)
   let sourceEntries: PathEntry[];
 
   if (options.cliSourceEntries && options.cliSourceEntries.length > 0) {
-    // Use source entries from CLI arguments
     sourceEntries = options.cliSourceEntries;
     logInfo(`Processing ${sourceEntries.length} source path(s) from CLI`);
 
-    // Log paths for clarity
     for (const entry of sourceEntries) {
       const rangeDesc = entry.range ? ` (range: ${entry.range.start}-${entry.range.end})` : "";
       logInfo(`  ${entry.path}${rangeDesc}`);
     }
     logInfo(""); // Empty line for readability
   } else if (options.file) {
-    // Read sources from file
     logInfo(`Reading source paths from: ${options.file}`);
     sourceEntries = await readSourcePaths(options.file);
 
@@ -1503,7 +1477,6 @@ export async function executeFilterVerifyWithFileInput(
     logInfo(`Found ${sourceEntries.length} source path(s)`);
     logInfo(""); // Empty line for readability
   } else if (source) {
-    // Use single source argument
     sourceEntries = [{ path: source }];
   } else {
     throw new Error("Either source argument, --file option, or multiple source paths are required");
@@ -1534,7 +1507,6 @@ export async function executeFilterVerifyWithFileInput(
     });
   }
 
-  // Register cleanup handler for abort
   registerGlobalCleanup({
     priority: 10,
     name: "verify-filter-abort",
@@ -1546,7 +1518,6 @@ export async function executeFilterVerifyWithFileInput(
   });
 
   try {
-    // Process each source entry
     for (const entry of sourceEntries) {
       const sourcePath = entry.path;
       const artistName = path.basename(sourcePath);
@@ -1559,7 +1530,6 @@ export async function executeFilterVerifyWithFileInput(
         options.configRange ??
         (options.mode.type === "filter" ? options.mode.rating.range : undefined);
 
-      // Create options with effective range
       const effectiveOptions: VerifyOptions = {
         ...options,
         mode:
@@ -1577,7 +1547,6 @@ export async function executeFilterVerifyWithFileInput(
       try {
         let result: VerifyCommandResult;
 
-        // Use album mode verification if enabled
         if (effectiveOptions.mode.type === "filter" && effectiveOptions.mode.rating.albumMode) {
           result = await verifyAlbumMode(
             sourcePath,
@@ -1609,7 +1578,6 @@ export async function executeFilterVerifyWithFileInput(
         });
       }
 
-      // Add spacing between sources
       if (sourceEntries.length > 1) {
         logInfo("");
       }
@@ -1619,7 +1587,6 @@ export async function executeFilterVerifyWithFileInput(
     unregisterGlobalCleanup("verify-filter-abort");
   }
 
-  // Log summary
   logInfo("");
   logInfo("=== Verification Summary ===");
   logInfo(`✓ Verified: ${aggregatedResult.verified} files`);
@@ -1662,7 +1629,6 @@ export async function executeFilterVerifyWithFileInput(
     logWarn("Status: INCOMPLETE");
   }
 
-  // Log fix summary if fixes were applied
   if (aggregatedResult.fixResults) {
     logInfo("");
     logInfo("=== Fix Summary ===");

@@ -65,13 +65,11 @@ import {
 } from "./commands/tag.js";
 import { registerUpdateCommand } from "./commands/update.js";
 
-// Initialize logger with rfapps-specific environment variable
 initLogger({ debugEnvVar: "RFAPPS_DEBUG" });
 
 // Register rfapps-specific error formatters early, before any errors can occur
 registerRfappsErrorFormatters();
 
-// Create the main program
 const program = new Command();
 let activeStateLock: StateLock | undefined;
 
@@ -195,7 +193,6 @@ Exit codes:
 
     const resolvedOutput = opts["output"];
 
-    // Validate the format value
     if (!isValidOutputFormat(resolvedOutput)) {
       throw new InvalidArgumentError("--output", String(resolvedOutput), "Invalid output format", [
         ...OUTPUT_FORMATS,

@@ -463,7 +463,6 @@ export async function execDocker(
       return result;
     }
 
-    // Check if this is an SSH error that might be retried
     if (isSSHError(result.stderr) && attempt < opts.maxRetries) {
       logDebug(`SSH error detected, retrying (attempt ${attempt + 1}/${opts.maxRetries})...`);
       await sleep(opts.retryDelay);
@@ -563,7 +562,6 @@ export async function pullImages(
     args.push("--env-file", options.envFile);
   }
 
-  // Add profile flags
   if (options.profiles !== undefined) {
     for (const profile of options.profiles) {
       args.push("--profile", profile);
@@ -597,7 +595,6 @@ export async function buildImages(
     args.push("--env-file", options.envFile);
   }
 
-  // Add profile flags
   if (options.profiles !== undefined) {
     for (const profile of options.profiles) {
       args.push("--profile", profile);
@@ -634,7 +631,6 @@ export async function startServices(
     args.push("--env-file", options.envFile);
   }
 
-  // Add profile flags
   if (options.profiles !== undefined) {
     for (const profile of options.profiles) {
       args.push("--profile", profile);
@@ -648,7 +644,6 @@ export async function startServices(
     args.push("--pull", "never");
   }
 
-  // Add force-recreate flag if requested
   if (options.forceRecreate === true) {
     args.push("--force-recreate");
   }
@@ -678,7 +673,6 @@ export async function stopServices(
     args.push("--env-file", options.envFile);
   }
 
-  // Add profile flags
   if (options.profiles !== undefined) {
     for (const profile of options.profiles) {
       args.push("--profile", profile);
@@ -913,7 +907,6 @@ export async function getRunningServiceContainerMap(
 
   const serviceMap = new Map<string, string>();
 
-  // Parse output, filtering tool messages
   const lines = result.stdout.split("\n");
   const filteredLines = filterToolOutput(lines);
 
@@ -1008,7 +1001,6 @@ export async function getComposeConfig(
     // Try to extract JSON from output (in case secrets tool adds extra output)
     let jsonStr = result.stdout.trim();
 
-    // If output doesn't start with {, try to find the JSON part
     if (!jsonStr.startsWith("{")) {
       const jsonStart = jsonStr.indexOf("{");
       if (jsonStart > 0) {
@@ -2344,7 +2336,6 @@ export async function getRemoteImageDigest(
   }
 
   try {
-    // Parse the manifest response
     const parsed = JSON.parse(result.stdout.trim()) as unknown;
     const manifests = (Array.isArray(parsed) ? parsed : [parsed]) as Array<{
       Descriptor?: { digest?: string };
@@ -2436,7 +2427,6 @@ export async function checkImageUpdate(
       };
     }
 
-    // Compare digests
     const hasUpdate = localDigest !== remoteDigest;
 
     return {

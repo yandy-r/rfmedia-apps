@@ -319,7 +319,6 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
         throw new Error("Library name is required for query mode");
       }
 
-      // Execute query
       const queryResult = await executePlexQuery({
         library,
         type: type || "track",

@@ -41,7 +41,6 @@ try {
   const { program } = await import("./cli.js");
   await program.parseAsync(process.argv);
 } catch (error) {
-  // Handle errors gracefully with user-friendly output
   const { handleCliError } = await import("@rfmedia/common");
   handleCliError(error);
 }

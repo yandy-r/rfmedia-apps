@@ -34,7 +34,6 @@ const STAR_EMPTY = "\u2606"; // White Star: ☆
  * @returns Star display string (e.g., "★★★★☆" for rating 8)
  */
 export function ratingToStars(rating: number): string {
-  // Handle unrated or invalid numeric items
   if (rating === 0 || rating === undefined || rating === null || isNaN(rating)) {
     return "-----";
   }
@@ -46,7 +45,6 @@ export function ratingToStars(rating: number): string {
 
   let result = "";
 
-  // Add filled stars
   for (let i = 0; i < fullStars; i++) {
     result += STAR_FILLED;
   }

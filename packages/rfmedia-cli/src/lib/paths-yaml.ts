@@ -198,19 +198,15 @@ function validateDefaults(defaults: unknown, filePath: string): PathsYamlDefault
   const defaultsObj = defaults as Record<string, unknown>;
   const result: PathsYamlDefaults = {};
 
-  // Validate optional 'filter'
   if ("filter" in defaultsObj && defaultsObj["filter"] !== undefined) {
     result.filter = validateOptionalString(defaultsObj["filter"], "filter", "defaults", filePath);
   }
 
-  // Validate optional 'count'
   if ("count" in defaultsObj && defaultsObj["count"] !== undefined) {
     result.count = validatePositiveInteger(defaultsObj["count"], "defaults.count", filePath);
   }
 
-  // Validate optional 'range'
   if ("range" in defaultsObj && defaultsObj["range"] !== undefined) {
-    // Store as string, validate format
     if (typeof defaultsObj["range"] !== "string") {
       throw new PathsYamlError(
         `Expected string for 'range' in defaults, got ${typeof defaultsObj["range"]}`,
@@ -221,7 +217,6 @@ function validateDefaults(defaults: unknown, filePath: string): PathsYamlDefault
     result.range = defaultsObj["range"];
   }
 
-  // Validate optional 'outputFolder'
   if ("outputFolder" in defaultsObj && defaultsObj["outputFolder"] !== undefined) {
     result.outputFolder = validateOptionalString(
       defaultsObj["outputFolder"],
@@ -231,12 +226,10 @@ function validateDefaults(defaults: unknown, filePath: string): PathsYamlDefault
     );
   }
 
-  // Validate optional 'convert'
   if ("convert" in defaultsObj && defaultsObj["convert"] !== undefined) {
     result.convert = validateConvertFormat(defaultsObj["convert"], "defaults", filePath);
   }
 
-  // Check for mutually exclusive count/range
   if (result.count !== undefined && result.range !== undefined) {
     throw new PathsYamlError(
       "Defaults section has both 'count' and 'range' - use only one",
@@ -264,13 +257,11 @@ function validateSource(source: unknown, index: number, filePath: string): Paths
   const sourceObj = source as Record<string, unknown>;
   const context = `source index ${index}`;
 
-  // Validate required 'path' field
   if (!("path" in sourceObj) || sourceObj["path"] === undefined) {
     throw new PathsYamlError(`Source at index ${index} missing required field 'path'`, filePath);
   }
   const path = validateString(sourceObj["path"], `sources[${index}].path`, filePath);
 
-  // Validate optional 'count' and 'range' are mutually exclusive
   const hasCount = "count" in sourceObj && sourceObj["count"] !== undefined;
   const hasRange = "range" in sourceObj && sourceObj["range"] !== undefined;
 
@@ -283,24 +274,20 @@ function validateSource(source: unknown, index: number, filePath: string): Paths
 
   const result: PathsYamlSource = { path };
 
-  // Validate optional 'count'
   if (hasCount) {
     result.count = validatePositiveInteger(sourceObj["count"], `sources[${index}].count`, filePath);
   }
 
-  // Validate optional 'range'
   if (hasRange) {
     result.range = sourceObj["range"] as string;
     // Validate range format (will throw if invalid)
     validateRangeString(sourceObj["range"], context, filePath);
   }
 
-  // Validate optional 'filter'
   if ("filter" in sourceObj && sourceObj["filter"] !== undefined) {
     result.filter = validateOptionalString(sourceObj["filter"], "filter", context, filePath);
   }
 
-  // Validate optional 'outputFolder'
   if ("outputFolder" in sourceObj && sourceObj["outputFolder"] !== undefined) {
     result.outputFolder = validateOptionalString(
       sourceObj["outputFolder"],
@@ -310,12 +297,10 @@ function validateSource(source: unknown, index: number, filePath: string): Paths
     );
   }
 
-  // Validate optional 'convert'
   if ("convert" in sourceObj && sourceObj["convert"] !== undefined) {
     result.convert = validateConvertFormat(sourceObj["convert"], context, filePath);
   }
 
-  // Validate optional 'groups' field (string or array of strings)
   if ("groups" in sourceObj && sourceObj["groups"] !== undefined) {
     const groupsValue = sourceObj["groups"];
     if (typeof groupsValue === "string") {
@@ -377,19 +362,16 @@ function validatePathsYaml(raw: unknown, filePath: string): PathsYamlFile {
 
   const rawObj = raw as Record<string, unknown>;
 
-  // Validate required 'destination' field
   if (!("destination" in rawObj) || rawObj["destination"] === undefined) {
     throw new PathsYamlError("Missing required field 'destination' in paths file", filePath);
   }
   const destination = validateString(rawObj["destination"], "destination", filePath);
 
-  // Validate optional 'defaults' field
   let defaults: PathsYamlDefaults | undefined;
   if ("defaults" in rawObj && rawObj["defaults"] !== undefined) {
     defaults = validateDefaults(rawObj["defaults"], filePath);
   }
 
-  // Validate required 'sources' field
   if (!("sources" in rawObj) || rawObj["sources"] === undefined) {
     throw new PathsYamlError("Missing required field 'sources' in paths file", filePath);
   }
@@ -402,7 +384,6 @@ function validatePathsYaml(raw: unknown, filePath: string): PathsYamlFile {
     throw new PathsYamlError("Sources array cannot be empty in paths file", filePath);
   }
 
-  // Validate each source
   const sources: PathsYamlSource[] = [];
   for (let i = 0; i < rawObj["sources"].length; i++) {
     const source = rawObj["sources"][i];
@@ -429,7 +410,6 @@ function convertToPathEntry(
 ): PathEntry {
   const entry: PathEntry = { path: source.path };
 
-  // Merge count/range: per-source > defaults
   const effectiveCount = source.count ?? defaults?.count;
   const effectiveRange = source.range ?? defaults?.range;
 
@@ -438,7 +418,6 @@ function convertToPathEntry(
     entry.count = source.count;
     logDebug(`Source ${index}: ${source.path} with count ${source.count}`);
   } else if (source.range !== undefined) {
-    // Parse range string to CopyRange
     const parsed = tryParseRange(source.range);
     if (parsed) {
       entry.range = parsed;
@@ -448,7 +427,6 @@ function convertToPathEntry(
     entry.count = effectiveCount;
     logDebug(`Source ${index}: ${source.path} with count ${effectiveCount} (from defaults)`);
   } else if (effectiveRange !== undefined) {
-    // Parse range string to CopyRange
     const parsed = tryParseRange(effectiveRange);
     if (parsed) {
       entry.range = parsed;
@@ -458,7 +436,6 @@ function convertToPathEntry(
     logDebug(`Source ${index}: ${source.path} (no range/count specified)`);
   }
 
-  // Merge filter: per-source > defaults
   const effectiveFilter = source.filter ?? defaults?.filter;
   if (effectiveFilter !== undefined) {
     entry.filterName = effectiveFilter;
@@ -466,7 +443,6 @@ function convertToPathEntry(
     logDebug(`Source ${index}: filter=${effectiveFilter}${fromDefaults ? " (from defaults)" : ""}`);
   }
 
-  // Merge outputFolder: per-source > defaults
   const effectiveOutputFolder = source.outputFolder ?? defaults?.outputFolder;
   if (effectiveOutputFolder !== undefined) {
     entry.outputFolder = effectiveOutputFolder;
@@ -476,7 +452,6 @@ function convertToPathEntry(
     );
   }
 
-  // Merge convert: per-source > defaults
   const effectiveConvert = source.convert ?? defaults?.convert;
   if (effectiveConvert !== undefined) {
     entry.convertFormat = effectiveConvert;
@@ -555,10 +530,8 @@ export async function parsePathsYaml(filePath: string): Promise<ParsedPathsYaml>
     throw new PathsYamlError(`Invalid YAML syntax: ${message}`, filePath);
   }
 
-  // Validate structure
   const validated = validatePathsYaml(raw, filePath);
 
-  // Log defaults if present
   if (validated.defaults) {
     const defaultsInfo: string[] = [];
     if (validated.defaults.filter) defaultsInfo.push(`filter=${validated.defaults.filter}`);
@@ -572,7 +545,6 @@ export async function parsePathsYaml(filePath: string): Promise<ParsedPathsYaml>
     }
   }
 
-  // Convert sources to PathEntry format, merging with defaults
   const sources: PathEntry[] = validated.sources.map((source, index) =>
     convertToPathEntry(source, validated.defaults, index),
   );
@@ -727,7 +699,6 @@ export function filterSourcesBySelection(
 
   let filtered: PathEntry[] = sources;
 
-  // Filter by index selection
   if (indexSelection) {
     const selectedIndices = parseIndexSelection(indexSelection, sources.length);
     filtered = filtered.filter(
@@ -830,12 +801,10 @@ export function formatAvailableSources(sources: PathEntry[]): string {
   const lines = sources.map((entry) => {
     const parts: string[] = [];
 
-    // Show groups if available
     if (entry.sourceGroups && entry.sourceGroups.length > 0) {
       parts.push(`groups: ${entry.sourceGroups.join(", ")}`);
     }
 
-    // Show artist if available
     if (entry.sourceArtist) {
       parts.push(`artist: ${entry.sourceArtist}`);
     }
@@ -970,7 +939,6 @@ export async function loadAndValidatePathsYaml(
   const destination = parsed.destination;
   logDebug(`Loaded ${sourceEntries.length} source(s) from ${pathsFile}`);
 
-  // Validate filter names from YAML exist in config
   const config = getLoadedConfig();
   const availableFilters = config.filters ?? {};
   const filterNames = Object.keys(availableFilters);
@@ -1001,7 +969,6 @@ export async function loadAndValidatePathsYaml(
     ? sourceEntries.find((entry) => entry.filterName)?.filterName
     : undefined;
 
-  // Apply source selection filtering (--source-idx, --source-name, --artist, --group)
   if (sourceIdx || sourceName || sourceArtist || sourceGroup) {
     const selectionSummary = buildSelectionSummary(options);
     const availableSources = formatAvailableSources(parsed.sources);

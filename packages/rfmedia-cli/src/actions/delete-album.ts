@@ -63,12 +63,10 @@ import type {
  * @returns Modified options with per-source values applied
  */
 function buildPerSourceOptions(baseOptions: DeleteOptions, entry: PathEntry): DeleteOptions {
-  // If no per-source overrides, return base options as-is
   if (entry.count === undefined && !entry.range && !entry.convertFormat) {
     return baseOptions;
   }
 
-  // Start with a shallow copy of base options
   let options = { ...baseOptions };
 
   // Apply per-source count (only if CLI count not specified)
@@ -130,7 +128,6 @@ async function discoverAlbumSuffixes(artistDir: string): Promise<AlbumSuffix[]> 
     const suffixes: AlbumSuffix[] = [];
 
     for (const entry of entries) {
-      // Only check directories (album folders)
       if (!entry.isDirectory()) {
         continue;
       }
@@ -156,7 +153,6 @@ async function discoverAlbumSuffixes(artistDir: string): Promise<AlbumSuffix[]> 
     return suffixes.sort((a, b) => b.suffixNum - a.suffixNum);
   };
 
-  // Use spinner for scanning unless in JSON mode
   if (isJsonMode()) {
     return scanOperation();
   }
@@ -191,17 +187,14 @@ function filterSuffixesToDelete(
   }
 
   if (options.count !== undefined) {
-    // Delete the N highest suffixes
     return allSuffixes.slice(0, options.count);
   }
 
   const range = options.cliRange ?? options.configRange;
   if (range) {
-    // Delete suffixes within the specified range
     return allSuffixes.filter((s) => s.suffixNum >= range.start && s.suffixNum <= range.end);
   }
 
-  // No count or range specified - delete all
   return allSuffixes;
 }
 
@@ -286,7 +279,6 @@ export async function executeAlbumDelete(
     failed: [],
   };
 
-  // Determine artist name based on mode
   let artistName: string;
   if (albumOnly) {
     // Album-only mode: source is an album, extract artist from parent
@@ -298,7 +290,6 @@ export async function executeAlbumDelete(
 
   const artistDest = path.join(destination, artistName);
 
-  // Verify destination exists
   if (!(await pathExists(artistDest))) {
     logWarn(`Artist destination does not exist: ${artistDest}`);
     return result;
@@ -311,7 +302,6 @@ export async function executeAlbumDelete(
     return result;
   }
 
-  // Filter suffixes based on count or range or interactive selection
   const suffixesToDelete = filterSuffixesToDelete(allSuffixes, source, options);
 
   if (suffixesToDelete.length === 0) {
@@ -326,7 +316,6 @@ export async function executeAlbumDelete(
     logWarn("[DRY-RUN] Previewing deletions...");
   }
 
-  // Delete each album suffix
   for (const suffix of suffixesToDelete) {
     const deleteResult = await deleteAlbumDirectory(suffix.path, useTrash, recorder, dryRun);
 
@@ -378,7 +367,6 @@ export async function executeAlbumDeleteWithFileInput(
   destination: string,
   options: DeleteOptions,
 ): Promise<DeleteResult> {
-  // Determine source entries
   let sourceEntries: PathEntry[];
 
   if (options.cliSourceEntries && options.cliSourceEntries.length > 0) {
@@ -421,7 +409,6 @@ export async function executeAlbumDeleteWithFileInput(
       if (await pathExists(artistDest)) {
         const allSuffixes = await discoverAlbumSuffixes(artistDest);
 
-        // Build effective options for this entry (with per-source overrides)
         const entryOptions = buildPerSourceOptions(options, entry);
         const suffixesToDelete = filterSuffixesToDelete(allSuffixes, entry.path, entryOptions);
 
@@ -460,7 +447,6 @@ export async function executeAlbumDeleteWithFileInput(
 
   try {
     if (db && updateTracking) {
-      // Create operation record for tracking
       const inputFile = options.file ?? "cli";
       const optionsHash = `delete-album-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : options.count ? `count-${options.count}` : "all"}`;
 
@@ -484,7 +470,6 @@ export async function executeAlbumDeleteWithFileInput(
 
     for (const entry of sourceEntries) {
       try {
-        // Build effective options for this entry (with per-source overrides)
         const entryOptions = buildPerSourceOptions(options, entry);
 
         const result = await executeAlbumDelete(
@@ -509,14 +494,12 @@ export async function executeAlbumDeleteWithFileInput(
         });
       }
 
-      // Add spacing between sources when processing multiple
       if (sourceEntries.length > 1) {
         console.error("");
       }
     }
   } finally {
     try {
-      // Close history recorder
       if (recorder) {
         await recorder.close();
         logDebug(
@@ -526,7 +509,6 @@ export async function executeAlbumDeleteWithFileInput(
 
       // Update operation status before closing database
       if (db && operationId !== undefined) {
-        // Determine final status based on results
         const failedCount = aggregatedResult.failed.length;
         const processedCount = sourceEntries.length - failedCount;
 
@@ -548,7 +530,6 @@ export async function executeAlbumDeleteWithFileInput(
     }
   }
 
-  // Log overall summary for multi-source operations
   if (sourceEntries.length > 1) {
     console.error("");
     console.error("Delete Summary");

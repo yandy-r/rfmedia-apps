@@ -193,7 +193,6 @@ export async function detectHighestSuffix(
     let padWidth = 3; // Default padding width
 
     for (const entry of entries) {
-      // Only check directories (album folders)
       if (!entry.isDirectory()) {
         continue;
       }
@@ -258,7 +257,6 @@ export async function detectHighestFileSuffix(
     let padWidth = 3; // Default padding width
 
     for (const entry of entries) {
-      // Only check files (not directories)
       if (!entry.isFile()) {
         continue;
       }

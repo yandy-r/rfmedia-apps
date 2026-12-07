@@ -102,7 +102,6 @@ export function expandServicesWithSidecars(services: string[], config: RfappsCon
     seen.add(service);
     expanded.push(service);
 
-    // Add sidecar for main service
     const sidecar = getSidecarForService(service, config);
     if (sidecar !== undefined && !seen.has(sidecar)) {
       seen.add(sidecar);

@@ -1952,7 +1952,6 @@ export async function executeCompletion(
   shell: string | undefined,
   options: CompletionOptions,
 ): Promise<void> {
-  // Determine target shell
   const targetShell = (shell ?? options.shell ?? detectShell()) as SupportedShell | undefined;
 
   const supportedShells = ["bash", "zsh", "fish"];
@@ -1989,7 +1988,6 @@ export async function executeCompletion(
     return;
   }
 
-  // Generate completion script with config
   let script: string;
   switch (targetShell) {
     case "bash":
@@ -2013,7 +2011,6 @@ export async function executeCompletion(
       await writeFile(installPath, script, "utf-8");
       logSuccess(`Installed ${targetShell} completion to ${installPath}`);
 
-      // Show activation instructions
       switch (targetShell) {
         case "bash":
           logInfo("Add to ~/.bashrc: source ~/.bash_completion.d/rfapps");

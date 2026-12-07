@@ -94,9 +94,7 @@ export async function executeBuild(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build options
   const options: BuildOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -118,7 +116,6 @@ export async function executeBuild(
 
   logDebug(`Build options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -130,7 +127,6 @@ export async function executeBuild(
     noSidecars: options.noSidecars,
   });
 
-  // Validate configuration against compose.yml
   const validationWarnings = await validateConfigAgainstCompose(
     finalConfig,
     finalConfig.composePath,
@@ -152,7 +148,6 @@ export async function executeBuild(
     }
   }
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -207,7 +202,6 @@ export async function executeBuild(
     }
   }
 
-  // Execute build
   const result: BuildResult = {
     services: [],
     failed: [],

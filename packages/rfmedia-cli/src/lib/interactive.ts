@@ -269,7 +269,6 @@ export async function runInteractiveSelection(
   const sourceSelections = new Map<string, SourceSelection>();
 
   for (const sourcePath of selectedSources) {
-    // Check for cancellation
     if (signal?.aborted) {
       return null;
     }
@@ -357,7 +356,6 @@ async function refineSource(
   allowTrackSelection: boolean,
   signal?: AbortSignal,
 ): Promise<SourceSelection | null> {
-  // Scan source for albums/tracks
   const audioFiles = await findAudioFiles(sourcePath);
   if (audioFiles.length === 0) {
     throw new Error(`No audio files found in: ${sourcePath}`);
@@ -369,13 +367,11 @@ async function refineSource(
   // Parallel rating read with concurrency limit
   const RATING_WORKERS = 4; // Conservative limit to avoid filesystem pressure
 
-  // Build track info with parallel rating reads
   let trackInfos: TrackInfo[];
   try {
     trackInfos = await mapInParallel(
       audioFiles,
       async (filePath, _index, abortSignal) => {
-        // Check for cancellation
         if (signal?.aborted || abortSignal?.aborted) {
           throw new Error("Cancelled");
         }
@@ -409,7 +405,6 @@ async function refineSource(
     throw error;
   }
 
-  // Group tracks by album
   const albumsMap = new Map<string, TrackInfo[]>();
   for (const track of trackInfos) {
     const albumTracks = albumsMap.get(track.albumName);
@@ -420,7 +415,6 @@ async function refineSource(
     }
   }
 
-  // Build album info for display
   const albums: AlbumInfo[] = [];
   for (const [name, tracks] of albumsMap) {
     const ratedTracks = tracks.filter((t) => t.rating !== null);
@@ -439,7 +433,6 @@ async function refineSource(
   }
   albums.sort((a, b) => a.name.localeCompare(b.name));
 
-  // Determine selection level
   let level: SelectionLevel;
 
   if (!allowTrackSelection) {
@@ -500,7 +493,6 @@ async function selectAlbums(
 
     // User selected items - proceed
     if (selectedPaths.length > 0) {
-      // Convert paths back to album names
       const selectedAlbums = selectedPaths.map((p) => path.basename(p));
 
       displaySelectionSummary("Selected albums", selectedAlbums);
@@ -560,7 +552,6 @@ async function selectTracks(
 
     // User selected items - proceed
     if (selectedPaths.length > 0) {
-      // Convert paths back to relative paths
       const selectedTracks = selectedPaths.map((p) => path.relative(sourcePath, p));
 
       displaySelectionSummary("Selected tracks", selectedTracks, (relativePath) =>
@@ -607,7 +598,6 @@ export function applyInteractiveSelectionFilter(
   if (!sourceSelection) return audioFiles;
 
   if (sourceSelection.level === "album" && sourceSelection.selectedAlbums) {
-    // Filter to tracks in selected albums
     const selectedAlbums = new Set(sourceSelection.selectedAlbums);
     return audioFiles.filter((filePath) => {
       const { albumName } = extractPathInfo(filePath, source, fallbackArtistName, isLibraryRoot);
@@ -616,7 +606,6 @@ export function applyInteractiveSelectionFilter(
   }
 
   if (sourceSelection.level === "track" && sourceSelection.selectedTracks) {
-    // Filter to selected track paths only
     const selectedTracks = new Set(sourceSelection.selectedTracks);
     return audioFiles.filter((filePath) => {
       const relativePath = path.relative(source, filePath);

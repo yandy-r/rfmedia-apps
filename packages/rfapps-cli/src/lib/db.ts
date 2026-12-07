@@ -56,12 +56,10 @@ const LEGACY_RFAPPS_DIR = join(homedir(), ".rfapps");
  * @returns The preferred directory path for state files
  */
 function getPreferredStateDir(): string {
-  // Check XDG location first
   if (existsSync(XDG_RFAPPS_DIR)) {
     return XDG_RFAPPS_DIR;
   }
 
-  // Check legacy location
   if (existsSync(LEGACY_RFAPPS_DIR)) {
     return LEGACY_RFAPPS_DIR;
   }
@@ -142,7 +140,6 @@ export async function initializeDatabase(dbPath?: string): Promise<DbConnection>
     logDebug(`Created database directory: ${dir} (mode 700)`);
   }
 
-  // Track if this is a new database file
   const isNewDb = !(await pathExists(path));
 
   // Open database connection
@@ -164,12 +161,10 @@ export async function initializeDatabase(dbPath?: string): Promise<DbConnection>
   // Enable foreign keys
   db.pragma("foreign_keys = ON");
 
-  // Load and execute schema
   const schema = await loadSchema();
   db.exec(schema);
   logDebug("Database schema initialized");
 
-  // Run any pending migrations
   runMigrations(db);
 
   return db;
