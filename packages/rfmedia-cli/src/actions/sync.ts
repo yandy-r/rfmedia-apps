@@ -34,12 +34,14 @@ import {
   createFileInventoryEntry,
   getFileMetadata,
   buildInventoryOptionsHash,
-  formatInventoryOptionsHash,
+  buildSyncInventoryKey,
 } from "../lib/inventory.js";
 import {
   initializeDatabase,
+  openExistingDatabaseReadOnly,
   closeDatabase,
   createOperation,
+  findOperation,
   updateOperationStatus,
   updateOperationCounts,
 } from "../lib/db.js";
@@ -936,9 +938,13 @@ export async function executeSyncWithFileInput(
   let db: DbConnection | undefined;
   let operationId: number | undefined;
 
+  // Dry-run reads prior inventory through a read-only handle so the preview
+  // classifies like a real run while leaving the database unchanged.
+  const dbPath = options.copyOptions.trackingDatabase ?? config?.tracking?.database;
   if (!dryRun) {
-    const dbPath = options.copyOptions.trackingDatabase ?? config?.tracking?.database;
     db = await initializeDatabase(dbPath);
+  } else if (!options.resetInventory) {
+    db = await openExistingDatabaseReadOnly(dbPath);
   }
 
   let databaseClosed = false;
@@ -955,25 +961,41 @@ export async function executeSyncWithFileInput(
 
   try {
     if (db) {
-      // Create operation for sync
+      // Reuse the latest compatible sync operation (same input, destination,
+      // and options) so its inventory carries over; --reset-inventory starts fresh.
       const hash = buildInventoryOptionsHash(copyOptions);
-      const hashStr = formatInventoryOptionsHash(hash);
+      const optionsHash = buildSyncInventoryKey(copyOptions, destination);
+      const existing = options.resetInventory
+        ? null
+        : findOperation(db, {
+            command: "sync",
+            mode: copyOptions.mode.type,
+            inputFile,
+            optionsHash,
+          });
 
-      operationId = createOperation(db, {
-        command: "sync",
-        mode: copyOptions.mode.type,
-        inputFile,
-        optionsHash: hashStr,
-        ratingKey: hash.ratingKey ?? null,
-        rangeKey: hash.rangeKey ?? null,
-        convertKey: hash.convertKey ?? null,
-      });
+      if (existing) {
+        operationId = existing.id;
+        logDebug(`Reusing sync operation ${existing.id} inventory (${optionsHash})`);
+      } else if (!dryRun) {
+        operationId = createOperation(db, {
+          command: "sync",
+          mode: copyOptions.mode.type,
+          inputFile,
+          optionsHash,
+          ratingKey: hash.ratingKey ?? null,
+          rangeKey: hash.rangeKey ?? null,
+          convertKey: hash.convertKey ?? null,
+        });
+      }
     }
 
-    const inventoryContext = db && operationId !== undefined ? { db, operationId } : undefined;
-    const inventory = inventoryContext
-      ? await loadInventory(inventoryContext)
+    const priorOperation = db && operationId !== undefined ? { db, operationId } : undefined;
+    const inventory = priorOperation
+      ? await loadInventory(priorOperation)
       : new Map<string, SourceInventory>();
+    // Dry-run never writes: it gets the loaded inventory but no write context.
+    const inventoryContext = dryRun ? undefined : priorOperation;
 
     // Setup graceful interruption
     const { getGlobalSignal, registerGlobalCleanup, unregisterGlobalCleanup } =
@@ -1160,7 +1182,7 @@ export async function executeSyncWithFileInput(
         }
       }
 
-      if (db && !databaseClosed && operationId !== undefined && processingStarted) {
+      if (db && !dryRun && !databaseClosed && operationId !== undefined && processingStarted) {
         const status: "completed" | "failed" | "partial" =
           failedSourceCount > 0 ? (completedSourceCount > 0 ? "partial" : "failed") : "completed";
 

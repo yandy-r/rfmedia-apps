@@ -111,6 +111,7 @@ interface RawSyncOptions {
   convert?: string;
   progress?: boolean;
   resetInventory?: boolean;
+  dryRun?: boolean;
   deleteDowngraded?: boolean;
   plexScan?: boolean;
   plexUrl?: string;
@@ -282,6 +283,10 @@ export const syncCommand = new Command("sync")
   .addOption(new Option("--delete-downgraded", "Delete files when rating falls below threshold"))
   .addOption(new Option("--no-delete-downgraded", "Skip deletion of downgraded files"))
   .addOption(new Option("--force", "Force re-copy even if file appears unchanged"))
+  // cli.ts defines no global --dry-run, so sync declares its own (as copy does).
+  .addOption(
+    new Option("--dry-run", "Preview sync without changing files or the tracking database"),
+  )
   // Common options
   .addOption(new Option("--hardlink", "Use hardlinks instead of file copies"))
   .addOption(
@@ -382,7 +387,7 @@ export const syncCommand = new Command("sync")
 
     // Get global options from parent command
     const globalOpts = command.parent?.opts() ?? {};
-    const globalDryRun = Boolean(globalOpts["dryRun"]);
+    const globalDryRun = Boolean(options.dryRun) || Boolean(globalOpts["dryRun"]);
 
     // Build CopyOptions from raw CLI options
     const copyOptions = buildCopyOptions(options, globalDryRun);

@@ -1,5 +1,6 @@
 /** SQLite inventory for incremental rfmedia sync. */
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 
 import { logDebug } from "./logger.js";
@@ -95,6 +96,26 @@ export function formatInventoryOptionsHash(hash: InventoryOptionsHash): string {
   }
 
   return parts.join("-");
+}
+
+/**
+ * Builds the `options_hash` that identifies a reusable sync inventory.
+ *
+ * Inventory is only compatible across runs that share the destination and the
+ * option set, so the readable options hash is suffixed with a digest of the
+ * resolved destination: `album-001-010@dest-<16 hex>`.
+ *
+ * @param options - Copy options for this sync
+ * @param destination - Sync destination directory
+ * @returns Options hash scoped to the destination
+ */
+export function buildSyncInventoryKey(options: CopyOptions, destination: string): string {
+  const optionsHash = formatInventoryOptionsHash(buildInventoryOptionsHash(options));
+  const destinationDigest = createHash("sha256")
+    .update(normalizePath(path.resolve(destination)))
+    .digest("hex")
+    .slice(0, 16);
+  return `${optionsHash}@dest-${destinationDigest}`;
 }
 
 /**

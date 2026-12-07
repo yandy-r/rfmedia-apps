@@ -1331,7 +1331,7 @@ rfmedia sync --paths=<yaml-file> [options]
 | `--output-folder <name>`  | Folder name for filtered tracks (default: `liked-songs`)                                 |
 | `--preserve-structure`    | Keep album subfolders in output                                                          |
 | `--album-mode`            | Preserve album folders with only liked tracks                                            |
-| `--reset-inventory`       | Clear inventory and rescan all sources                                                   |
+| `--reset-inventory`       | Start a fresh inventory instead of reusing the previous compatible run                   |
 | `--delete-downgraded`     | Delete files when rating falls below threshold (default)                                 |
 | `--no-delete-downgraded`  | Skip deletion of downgraded files                                                        |
 | `--force`                 | Force re-copy even if file appears unchanged                                             |

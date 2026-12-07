@@ -36,7 +36,7 @@ options.
 
 | Option                   | Description                                              |
 | ------------------------ | -------------------------------------------------------- |
-| `--reset-inventory`      | Clear this operation's inventory and rescan sources      |
+| `--reset-inventory`      | Start a fresh operation instead of reusing inventory     |
 | `--delete-downgraded`    | Delete files that fall below the threshold (default)     |
 | `--no-delete-downgraded` | Keep downgraded destination files                        |
 | `--force`                | Re-copy files even when inventory reports them unchanged |
@@ -76,8 +76,14 @@ rfmedia sync /dest --file=paths.txt --range=001-005 --convert=mp3
 
 ## Inventory and Operation Identity
 
-Sync records inventory in SQLite. Each sync run creates an operation with its input
-identifier, mode, rating, range, and conversion options.
+Sync records inventory in SQLite under an operation identified by the input (`--file` path, or
+`yaml-paths` for `--paths`), the mode, the rating/range/conversion options, and the destination. The
+operation's `options_hash` is the readable options hash suffixed with a digest of the resolved
+destination, for example `album-001-010@dest-3f9c2a1b7d4e5f60`.
+
+A run reuses the most recent operation with the same identity, so its inventory carries over. A
+different destination or option set gets its own operation and never sees another's inventory.
+`--reset-inventory` skips the lookup and starts a new, empty operation.
 
 Each source file has one inventory row per operation, keyed by:
 
@@ -127,9 +133,10 @@ the existing sync failure aggregation behavior.
 
 ## Change Detection
 
-Each run starts with a fresh SQLite inventory. Sync scans the selected sources and
-checks the destination before copying. Use `--force` when existing destinations
-should be overwritten.
+Sync compares each source file with the reused operation's inventory: unchanged files are skipped,
+and new or updated files go through the write lifecycle. A file with no inventory row whose
+destination already exists is skipped rather than overwritten (for example, after
+`--reset-inventory`). Use `--force` when existing destinations should be overwritten.
 
 ## Dry-Run Behavior
 
@@ -139,8 +146,12 @@ not:
 - copy, link, convert, or delete files;
 - read destination bytes to compute fingerprints;
 - create or migrate the tracking database;
-- write SQLite inventory;
+- create an operation or write SQLite inventory;
 - record completion.
+
+When a tracking database already exists at the current schema version, dry-run opens it read-only
+and loads the matching operation's inventory, so the preview classifies files the same way the real
+run would. Without one, the preview runs with empty inventory.
 
 The summary is still displayed, and a Plex scan is not triggered.
 
