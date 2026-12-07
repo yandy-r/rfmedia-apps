@@ -1500,7 +1500,7 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${DOCKER_DIR}/praxrr:/config
-    image: ghcr.io/yandy-r/praxrr:0.8.0
+    image: ghcr.io/yandy-r/praxrr:0.9.0
 
   plex:
     <<: *service-base
