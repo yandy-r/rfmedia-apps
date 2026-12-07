@@ -41,7 +41,7 @@ describe("Plan Action", () => {
     },
     sidecars: {
       enabled: true,
-      mapping: {},
+      mapping: { traefik: "traefik-ts" },
     },
     groups: {},
     healthCheck: {
@@ -262,6 +262,7 @@ describe("Plan Action", () => {
       expect.objectContaining({
         intelligence: {
           profileMapping: {},
+          sidecarMapping: { traefik: "traefik-ts" },
           baseline: { status: "unavailable", reason: "no-comparable-plan" },
         },
       }),

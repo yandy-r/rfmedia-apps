@@ -630,4 +630,47 @@ describe("buildPlanIntelligence impact graph", () => {
 
     expect(intelligence.summary.criticalServices).toBe(1);
   });
+  it("applies the configured sidecar mapping so a sidecar inherits its partner's dependencies", () => {
+    // Mirrors the live deployment: `traefik` mounts `traefik-ts`'s network
+    // namespace and depends on `authentik`; the mapping pairs them.
+    const compose: Record<string, ComposeServiceConfig> = {
+      authentik: { name: "authentik" },
+      "traefik-ts": { name: "traefik-ts" },
+      traefik: {
+        name: "traefik",
+        network_mode: "service:traefik-ts",
+        depends_on: ["authentik"],
+      },
+    };
+    const input = makeInput({
+      services: [makeChange("authentik", { changeType: "recreate", image: { changed: true } })],
+      decisiveByService: new Map([["authentik", ["image"] as const]]),
+      composeServices: compose,
+    });
+
+    // Without a mapping only the direct `depends_on` dependent is reported.
+    const unmapped = requireService(buildPlanIntelligence(input), "authentik");
+    expect(unmapped.impact.dependents).toEqual(["traefik"]);
+
+    // With the mapping `rfapps deploy` uses, the sidecar inherits the edge.
+    const mapped = requireService(
+      buildPlanIntelligence({ ...input, sidecarMapping: { traefik: "traefik-ts" } }),
+      "authentik",
+    );
+    expect(mapped.impact.dependents).toEqual(["traefik", "traefik-ts"]);
+    expect(mapped.impact.dependentCount).toBe(2);
+  });
+
+  it("keeps a declared depends_on between mapped partners that share no network_mode", () => {
+    const intelligence = buildPlanIntelligence(
+      makeInput({
+        services: [makeChange("sidecar", { changeType: "recreate", image: { changed: true } })],
+        decisiveByService: new Map([["sidecar", ["image"] as const]]),
+        composeServices: composeServices({ sidecar: [], app: ["sidecar"], web: ["app"] }),
+        sidecarMapping: { app: "sidecar" },
+      }),
+    );
+
+    expect(requireService(intelligence, "sidecar").impact.dependents).toEqual(["app", "web"]);
+  });
 });
