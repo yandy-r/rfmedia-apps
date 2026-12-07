@@ -115,6 +115,29 @@ describe("sync inventory reuse", () => {
     expect(countRows("inventory")).toBe(1);
   });
 
+  it("persists absolute destination paths when given a relative destination", async () => {
+    const destination = path.join(root, "dest");
+    const relative = path.relative(process.cwd(), destination);
+    expect(path.isAbsolute(relative)).toBe(false);
+
+    await run(relative);
+    const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+    try {
+      const rows = db.prepare("SELECT dest_path FROM inventory").all() as Array<{
+        dest_path: string;
+      }>;
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.dest_path.startsWith(destination + path.sep)).toBe(true);
+    } finally {
+      db.close();
+    }
+
+    // The absolute spelling of the same directory reuses that inventory.
+    const again = await run(destination);
+    expect(again.unchangedFilesSkipped).toBe(1);
+    expect(countRows("operations")).toBe(1);
+  });
+
   it("keeps inventory isolated per destination", async () => {
     await run(path.join(root, "dest"));
 

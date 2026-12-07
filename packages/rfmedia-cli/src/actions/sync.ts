@@ -875,15 +875,18 @@ async function syncAlbumSource(
  * Reads source paths from the input file, loads or creates the inventory,
  * and syncs each source incrementally.
  *
- * @param destination - Destination directory
+ * @param requestedDestination - Destination directory (resolved to an absolute path)
  * @param options - Sync options
  * @returns Sync result with counts and failures
  */
 export async function executeSyncWithFileInput(
-  destination: string,
+  requestedDestination: string,
   options: SyncOptions,
 ): Promise<SyncResult> {
   const { copyOptions, dryRun, force } = options;
+  // Absolute from here on: inventory rows persist destination paths, and a
+  // reused inventory must resolve to the same files from any working directory.
+  const destination = path.resolve(requestedDestination);
 
   // Determine source entries from --paths (cliSourceEntries) or --file
   let sourceEntries: PathEntry[];
