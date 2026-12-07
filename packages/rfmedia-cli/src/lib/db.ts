@@ -146,6 +146,41 @@ export async function initializeDatabase(dbPath?: string): Promise<DbConnection>
 }
 
 /**
+ * Opens an existing tracking database read-only, for previews that must leave
+ * it unchanged (no schema exec, no migrations, no pragmas that write).
+ *
+ * @returns The connection, or `undefined` when the file does not exist or its
+ *   schema is older than this CLI (a preview cannot migrate it)
+ */
+export async function openExistingDatabaseReadOnly(
+  dbPath?: string,
+): Promise<DbConnection | undefined> {
+  const path = dbPath ?? getDefaultDatabasePath();
+  if (!existsSync(path)) {
+    logDebug(`No tracking database at ${path}; preview runs without inventory`);
+    return undefined;
+  }
+
+  const { CURRENT_SCHEMA_VERSION } = await import("./migrations.js");
+  preflightExistingDatabase(path, CURRENT_SCHEMA_VERSION);
+
+  const db = new Database(path, { readonly: true, fileMustExist: true });
+  const hasMetadata =
+    db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'metadata'").get() !==
+    undefined;
+  const version = hasMetadata ? getCurrentSchemaVersion(db) : 0;
+  if (version !== CURRENT_SCHEMA_VERSION) {
+    db.close();
+    logDebug(
+      `Tracking database schema ${version} needs migration to ${CURRENT_SCHEMA_VERSION}; preview runs without inventory`,
+    );
+    return undefined;
+  }
+  logDebug(`Opened database read-only: ${path}`);
+  return db;
+}
+
+/**
  * Gets the current schema version from the database.
  */
 export function getCurrentSchemaVersion(db: DbConnection): number {
@@ -260,6 +295,10 @@ export function findOperation(db: DbConnection, filter: OperationFilter): DbOper
   const conditions: string[] = [];
   const values: unknown[] = [];
 
+  if (filter.command !== undefined) {
+    conditions.push("command = ?");
+    values.push(filter.command);
+  }
   if (filter.inputFile !== undefined) {
     conditions.push("input_file = ?");
     values.push(filter.inputFile);
@@ -281,7 +320,7 @@ export function findOperation(db: DbConnection, filter: OperationFilter): DbOper
   const stmt = db.prepare(`
     SELECT * FROM operations
     ${where}
-    ORDER BY created_at DESC
+    ORDER BY created_at DESC, id DESC
     LIMIT 1
   `);
 

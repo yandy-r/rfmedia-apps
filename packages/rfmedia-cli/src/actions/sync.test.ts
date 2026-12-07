@@ -28,6 +28,8 @@ const mocks = vi.hoisted(() => ({
   copyOrLink: vi.fn(),
   createOperation: vi.fn(),
   createFileInventoryEntry: vi.fn(),
+  findOperation: vi.fn(),
+  openExistingDatabaseReadOnly: vi.fn(),
   ensureDir: vi.fn(),
   getFileSize: vi.fn(),
   getStats: vi.fn(),
@@ -62,7 +64,7 @@ vi.mock("../lib/inventory.js", () => ({
   computeAlbumSyncDiff: mocks.computeAlbumSyncDiff,
   computeFilterSyncDiff: mocks.computeFilterSyncDiff,
   createFileInventoryEntry: mocks.createFileInventoryEntry,
-  formatInventoryOptionsHash: vi.fn(() => "album-001-002"),
+  buildSyncInventoryKey: vi.fn(() => "album-001-002@scope-0000000000000000"),
   getFileMetadata: vi.fn(),
   loadInventory: mocks.loadInventory,
 }));
@@ -70,7 +72,9 @@ vi.mock("../lib/inventory.js", () => ({
 vi.mock("../lib/db.js", () => ({
   closeDatabase: mocks.closeDatabase,
   createOperation: mocks.createOperation,
+  findOperation: mocks.findOperation,
   initializeDatabase: mocks.initializeDatabase,
+  openExistingDatabaseReadOnly: mocks.openExistingDatabaseReadOnly,
   updateOperationCounts: mocks.updateOperationCounts,
   updateOperationStatus: mocks.updateOperationStatus,
 }));
@@ -216,6 +220,8 @@ describe("executeSyncWithFileInput", () => {
     mocks.getStats.mockResolvedValue({ isFile: () => true });
     mocks.initializeDatabase.mockResolvedValue({ database: "test" });
     mocks.createOperation.mockReturnValue(42);
+    mocks.findOperation.mockReturnValue(null);
+    mocks.openExistingDatabaseReadOnly.mockResolvedValue(undefined);
     mocks.loadInventory.mockResolvedValue(new Map());
     mocks.normalizePathResolved.mockImplementation(async (candidate: string) =>
       path.resolve(candidate),

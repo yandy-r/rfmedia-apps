@@ -231,6 +231,7 @@ export interface CreateOperationParams {
  * Filter for finding operations.
  */
 export interface OperationFilter {
+  command?: string;
   inputFile?: string;
   optionsHash?: string;
   mode?: "album" | "filter";
