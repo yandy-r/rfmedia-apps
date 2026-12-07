@@ -1251,7 +1251,7 @@ services:
       - ${DOCKER_DIR}/notifiarr:/config
       - /var/run/utmp:/var/run/utmp
       - /etc/machine-id:/etc/machine-id:ro
-    image: golift/notifiarr
+    image: golift/notifiarr:nightly
 
   bazarr:
     <<: *service-base
