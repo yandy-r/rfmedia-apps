@@ -2187,7 +2187,7 @@ The tracking system provides:
 
 - Idempotent operation support (resume interrupted operations)
 - Option-aware tracking (different options create separate operation records)
-- Database-backed persistence with automatic legacy file migration
+- SQLite persistence (the database is the only resume state)
 - File inventory tracking for incremental sync operations
 
 ### SQLite Tracking
@@ -2306,7 +2306,7 @@ Located in `src/lib/schema.sql`.
 | `src/lib/completed-tracker.ts` | SQLite tracking and completion helpers                                        |
 | `src/lib/history.ts`           | SQLite operation history recorder                                             |
 | `src/lib/inventory.ts`         | Inventory routing with `InventoryContext`                                     |
-| `src/lib/config.ts`            | `shouldUseUndoLegacyMode()`, `resolveUndoDatabasePath()` (lines 924-947)      |
+| `src/lib/config.ts`            | `resolveUndoDatabasePath()`                                                   |
 | `src/types/db.ts`              | `DbConnection`, `DbOperation`, `DbHistorySession`, `DbHistoryOperation` types |
 | `src/types/tracking.ts`        | `TrackingConfig` with `db` and `operationId` fields                           |
 | `src/types/history.ts`         | `HistoryEntry`, `HistorySession`, `HistorySessionHeader` types                |
@@ -2342,7 +2342,7 @@ rfmedia copy --file=sources.txt /dest --range=001-005
 rfmedia copy --file=sources.txt /dest --range=001-005
 
 # Reset tracking (creates new operation)
-rfmedia copy --file=sources.txt /dest --range=001-005 --reset
+rfmedia copy --file=sources.txt /dest --range=001-005 --reset-completed
 
 # View tracking stats
 rfmedia copy --file=sources.txt /dest --range=001-005 --dry-run

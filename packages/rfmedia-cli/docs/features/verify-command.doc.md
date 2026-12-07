@@ -266,5 +266,5 @@ CLI error path.
 
 - [Verify Auto-Fix](verify-auto-fix.doc.md)
 - [Content Hashing During Copy Operations](content-hashing-during-copy-operations.md)
-- [Centralized Tracking Database](centralized-tracking-db.doc.md)
+- [Tracking System](tracking-system.md)
 - [Multiple Source Arguments](multiple-source-arguments.doc.md)

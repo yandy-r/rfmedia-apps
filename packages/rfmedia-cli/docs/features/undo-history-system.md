@@ -30,17 +30,17 @@ CREATE TABLE IF NOT EXISTS history_sessions (
 );
 ```
 
-| Column            | Type    | Description                                                  |
-| ----------------- | ------- | ------------------------------------------------------------ |
-| `id`              | INTEGER | Primary key (auto-increment)                                 |
-| `session_id`      | TEXT    | Unique session identifier: `{ISO-timestamp}-{command}-{pid}` |
-| `version`         | TEXT    | History format version (currently "1")                       |
-| `command`         | TEXT    | Command that was executed (e.g., "copy", "clean")            |
-| `started_at`      | TEXT    | ISO timestamp when session started                           |
-| `ended_at`        | TEXT    | ISO timestamp when session ended (nullable)                  |
-| `status`          | TEXT    | Session status: `pending`, `undone`, or `partial`            |
-| `cwd`             | TEXT    | Working directory when command was run                       |
-| `operation_count` | INTEGER | Total number of operations recorded                          |
+| Column            | Type    | Description                                                   |
+| ----------------- | ------- | ------------------------------------------------------------- |
+| `id`              | INTEGER | Primary key (auto-increment)                                  |
+| `session_id`      | TEXT    | Unique session identifier: `{ISO-timestamp}-{command}-{uuid}` |
+| `version`         | TEXT    | History format version (currently "1")                        |
+| `command`         | TEXT    | Command that was executed (e.g., "copy", "clean")             |
+| `started_at`      | TEXT    | ISO timestamp when session started                            |
+| `ended_at`        | TEXT    | ISO timestamp when session ended (nullable)                   |
+| `status`          | TEXT    | Session status: `pending`, `undone`, or `partial`             |
+| `cwd`             | TEXT    | Working directory when command was run                        |
+| `operation_count` | INTEGER | Total number of operations recorded                           |
 
 **Indexes:**
 
@@ -139,34 +139,21 @@ Shows the complete lifecycle of a history session from start to finish:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Creating: createHistorySession()
-
-    Creating --> Initialized: initialize()
-    note right of Creating
+    [*] --> Recording: createHistorySession()
+    note right of Recording
         Generate session_id
         {timestamp}-{command}-{uuid}
+        INSERT INTO history_sessions
     end note
 
-    Initialized --> Recording: recordCopy/Hardlink/Convert/Mkdir()
-    note right of Initialized
-        Database: INSERT INTO history_sessions
-        Legacy: Write header to JSONL file
+    Recording --> Recording: recordCopy/Hardlink/Convert/Mkdir/Remove/Trash()
+    note left of Recording
+        INSERT INTO history_operations
     end note
 
-    Recording --> Recording: More operations
-    note right of Recording
-        Database: INSERT INTO history_operations
-        Legacy: Append line to JSONL file
-    end note
-
-    Recording --> Closing: close()
-    note right of Closing
-        Database: UPDATE ended_at, operation_count
-        Legacy: Rewrite header with final metadata
-    end note
-
-    Closing --> Pending: Status = 'pending'
+    Recording --> Pending: close()
     note right of Pending
+        UPDATE ended_at, operation_count
         Session available for undo
     end note
 
@@ -198,18 +185,14 @@ flowchart TD
     end
 
     subgraph LoadSessions["Load Sessions"]
-        L1["listSessions({status: 'pending', limit: N}, db)"]
-        L2{Database<br/>mode?}
+        L1["listSessions(db, {status: 'pending', limit: N})"]
         L3[Query history_sessions WHERE status='pending']
-        L4[Scan JSONL files, parse headers]
         L5[Return HistorySession array]
     end
 
     subgraph LoadOperations["Load Full Session"]
-        O1["loadSession(sessionId, db)"]
-        O2{Database<br/>mode?}
+        O1["loadSession(db, sessionId)"]
         O3[Query history_operations WHERE session_id=?]
-        O4[Parse JSONL file entries]
         O5[Return session with entries array]
     end
 
@@ -250,15 +233,11 @@ flowchart TD
 
     %% Load sessions
     U6 --> L1
-    L1 --> L2
-    L2 -->|Yes| L3 --> L5
-    L2 -->|No| L4 --> L5
+    L1 --> L3 --> L5
 
     %% Load operations
     U5 --> O1
-    O1 --> O2
-    O2 -->|Yes| O3 --> O5
-    O2 -->|No| O4 --> O5
+    O1 --> O3 --> O5
 
     %% Undo execution
     U8 --> R1 --> R2 --> R3
@@ -287,11 +266,11 @@ flowchart TD
     classDef decision fill:#ffecb3,stroke:#ffa000
 
     class U1,U3,U7,U8 command
-    class L1,L3,L4,L5,O1,O3,O4,O5 load
+    class L1,L3,L5,O1,O3,O5 load
     class R1,R2,R4,R5,R6,R7 undo
     class S2,S4,S5 status
     class T1,T2,T3 result
-    class U2,U4,L2,O2,R3,R8,S1,S3 decision
+    class U2,U4,R3,R8,S1,S3 decision
 ```
 
 ## Configuration
@@ -311,8 +290,8 @@ undo:
 | Option          | Type    | Default | Description                                               |
 | --------------- | ------- | ------- | --------------------------------------------------------- |
 | `enabled`       | boolean | `true`  | Enable/disable history recording                          |
-| `retentionDays` | number  | `30`    | Days to retain history before cleanup                     |
-| `maxSizeMB`     | number  | `100`   | Maximum history directory size in MB                      |
+| `retentionDays` | number  | `30`    | Accepted by the config loader; not currently enforced     |
+| `maxSizeMB`     | number  | `100`   | Accepted by the config loader; not currently enforced     |
 | `database`      | string  | `null`  | Path to SQLite database (defaults to `tracking.database`) |
 
 ## Usage Examples
@@ -555,6 +534,5 @@ rfmedia copy /source /dest --range=001-001 --dry-run
 
 ## Related Documentation
 
-- [Tracking System](packages/rfmedia-cli/docs/features/tracking-system.md) - Granular tracking with range expansion
-- [Centralized Tracking Database](packages/rfmedia-cli/docs/features/centralized-tracking-db.doc.md) - Database architecture overview
+- [Tracking System](tracking-system.md) - Tracking database, resume, and range expansion
 - [CLAUDE.md](packages/rfmedia-cli/CLAUDE.md) - Undo/History System section

@@ -221,4 +221,4 @@ No raw expected or actual digest is emitted.
 - [Verify Command](verify-command.doc.md)
 - [Conflict Resolution](conflict-resolution.md)
 - [Content Hashing During Copy Operations](content-hashing-during-copy-operations.md)
-- [Centralized Tracking Database](centralized-tracking-db.doc.md)
+- [Tracking System](tracking-system.md)

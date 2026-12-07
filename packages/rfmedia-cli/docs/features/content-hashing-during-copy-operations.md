@@ -20,13 +20,12 @@ its source was trusted. It is therefore an integrity fingerprint, not an authent
 - Algorithm: SHA-256.
 - Encoding: exactly 64 lowercase hexadecimal characters matching `/^[a-f0-9]{64}$/`.
 - Subject: the final destination artifact represented by the inventory row.
-- Persistence: the nullable `inventory.content_hash` column in schema version 9, or the equivalent
-  portable `contentHash` field in sync's legacy JSONL inventory.
+- Persistence: the nullable `inventory.content_hash` column, added in schema version 9.
 - Ordering: materialize the artifact, finalize its fingerprint, persist inventory, then record
   successful completion.
 
 Invalid non-null values are rejected by inventory write APIs. The read-only verifier treats a
-legacy `NULL`, omitted, malformed, missing, or ambiguous fingerprint as unverifiable; none of those
+`NULL`, malformed, missing, or ambiguous fingerprint as unverifiable; none of those
 states alone means that the file is corrupt.
 
 ## How Each Copy Method Is Fingerprinted
@@ -46,18 +45,16 @@ For ranged copies, the existing inventory identity is unchanged. Album/filter/sy
 fingerprint for the destination currently represented by their established inventory model; this
 feature does not add one inventory row for every ranged artifact.
 
-## Tracking and Legacy Behavior
+## Tracking Behavior
 
 Fingerprint persistence follows the existing inventory lifecycle:
 
 - Album and filter copies persist fingerprints when their SQLite inventory tracking context is
   active.
-- Sync persists through its selected inventory backend. Database mode uses `content_hash`; legacy
-  mode keeps using the existing JSONL `contentHash` field and does not open a hidden database.
+- Sync persists fingerprints to `content_hash` in its SQLite inventory.
 - Disabling tracking does not create a database solely to store fingerprints.
 - Dry-run performs no copy, hash read, schema migration, inventory write, or completion write.
 - Existing schema-version-8 rows migrated to version 9 retain `NULL`; there is no automatic backfill.
-- Older JSONL entries with `null` or no `contentHash` remain readable as unknown fingerprints.
 
 ## Failure and Interruption Behavior
 
@@ -116,5 +113,4 @@ This feature does not add:
 
 - [File Integrity Verification](../../../../docs/features/file-integrity-verification.md)
 - [Graceful Interruption](./graceful-interruption.md)
-- [Centralized Tracking Database](./centralized-tracking-db.doc.md)
 - [Tracking System](./tracking-system.md)

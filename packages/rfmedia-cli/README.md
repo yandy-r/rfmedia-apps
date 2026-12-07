@@ -2012,10 +2012,18 @@ sqlite3 ~/.rfmedia/tracking.db "SELECT operation_type, COUNT(*) FROM history_ope
 
 ## Operation Tracking
 
-SQLite stores completed sources, sync inventory, and undo history. rfmedia leaves tracking
-and history files created by older versions intact.
+rfmedia tracks copy and sync operations in the SQLite tracking database so an interrupted run can
+resume. The database is the only resume state: completed sources, failed sources, per-suffix album
+completion, sync inventory, and undo history all live there.
 
-rfmedia tracks copy and sync operations to enable resumable processing. If an operation is interrupted, you can resume from where it left off instead of starting over.
+- Rerunning copy with the same tracking identifier and options reuses the operation. Completed
+  sources are skipped and failed sources are retried.
+- `--reset-completed` starts a new copy operation. `rfmedia sync --reset-inventory` starts a new
+  sync inventory.
+- `--no-track-completed` (or `copy.trackCompleted: false`) disables copy tracking.
+- Dry runs never write tracking state.
+
+See [Tracking System](docs/features/tracking-system.md) for the database contract.
 
 ### Tracking is Enabled by Default
 
@@ -2046,8 +2054,7 @@ the final destination bytes at write time:
 - regular copies finalize the digest from the destination copy pipeline;
 - conversions hash the converted destination, not the source encoding;
 - hardlinks are hashed after link creation, so the value is a snapshot of the shared inode;
-- existing and legacy rows may be `NULL` or omit the portable `contentHash` field, and are not
-  automatically backfilled.
+- rows written before schema version 9 have a `NULL` hash and are not automatically backfilled.
 
 The required order is destination write, link, or conversion; hash finalization; inventory
 persistence; then suffix/source completion. A copy, hash, or database failure cannot be recorded as a
@@ -2144,17 +2151,14 @@ When granular tracking is active, you'll see these messages:
 
 Configure tracking behavior in `.rfmedia.yaml`:
 
-```json
-{
-  "tracking": {
-    "database": "~/.rfmedia/tracking.db"
-  }
-}
+```yaml
+tracking:
+  database: /custom/path/tracking.db
 ```
 
-| Option     | Type   | Default                  | Description                    |
-| ---------- | ------ | ------------------------ | ------------------------------ |
-| `database` | string | `~/.rfmedia/tracking.db` | Custom path to SQLite database |
+| Option     | Type   | Default                                                                          | Description                    |
+| ---------- | ------ | -------------------------------------------------------------------------------- | ------------------------------ |
+| `database` | string | Existing `~/.config/rfmedia/tracking.db`, then existing `~/.rfmedia/tracking.db` | Custom path to SQLite database |
 
 ### Resume Capability
 
@@ -2255,7 +2259,7 @@ rfmedia copy --file=artists.txt /dest --range=001-020
 #   Processing remaining 35 sources...
 ```
 
-The same resume behavior works for sync and verify commands.
+Sync resumes the same way by reusing its stored inventory.
 
 ### Forced Exit
 
@@ -3011,7 +3015,7 @@ A `notApplicable` coverage note alone does not cause exit code `1`.
 - [Verify Command](docs/features/verify-command.doc.md)
 - [Verify Auto-Fix](docs/features/verify-auto-fix.doc.md)
 - [Content Hashing During Copy Operations](docs/features/content-hashing-during-copy-operations.md)
-- [Centralized Tracking Database](docs/features/centralized-tracking-db.doc.md)
+- [Tracking System](docs/features/tracking-system.md)
 - [File Integrity Verification](../../docs/features/file-integrity-verification.md)
 
 ### `rfmedia stats`

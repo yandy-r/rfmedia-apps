@@ -140,7 +140,7 @@ regular database at exactly schema version 9 and reads an immutable in-memory sn
 
 Active SQLite sidecars and a database that changes while the snapshot is being read are rejected.
 See
-[Centralized Tracking Database](../../packages/rfmedia-cli/docs/features/centralized-tracking-db.doc.md)
+[Tracking System](../../packages/rfmedia-cli/docs/features/tracking-system.md)
 for the schema contract.
 
 ## Stable Reads and Interruption
@@ -158,5 +158,5 @@ Routine output reports outcomes without printing full content hashes.
 - Issue #111 and PRs #233 and #248: final-artifact fingerprint production
 - Issue #116: tiered read-only fingerprint consumption
 - [Content Hashing During Copy Operations](../../packages/rfmedia-cli/docs/features/content-hashing-during-copy-operations.md)
-- [Centralized Tracking Database](../../packages/rfmedia-cli/docs/features/centralized-tracking-db.doc.md)
+- [Tracking System](../../packages/rfmedia-cli/docs/features/tracking-system.md)
 - [Graceful Interruption](../../packages/rfmedia-cli/docs/features/graceful-interruption.md)

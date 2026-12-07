@@ -179,13 +179,12 @@ it does not make Plex query copy or playlist operations producers of general syn
 | ------------------------ | ---------------------------------------------------- |
 | `src/commands/sync.ts`   | Command definition and option parsing                |
 | `src/actions/sync.ts`    | Diff orchestration, artifact writes, and persistence |
-| `src/lib/inventory.ts`   | SQLite/JSONL inventory routing and diff calculation  |
+| `src/lib/inventory.ts`   | SQLite inventory routing and diff calculation        |
 | `src/lib/integrity.ts`   | Final-file SHA-256 calculation                       |
 | `src/types/inventory.ts` | Portable inventory types                             |
 
 ## Related Documentation
 
-- [Centralized Tracking Database](centralized-tracking-db.doc.md)
 - [Tracking System](tracking-system.md)
 - [Audio Conversion](audio-conversion.doc.md)
 - [Parallel Processing](parallel-processing.doc.md)
