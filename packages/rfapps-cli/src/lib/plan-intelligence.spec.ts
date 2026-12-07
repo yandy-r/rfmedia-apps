@@ -660,4 +660,17 @@ describe("buildPlanIntelligence impact graph", () => {
     expect(mapped.impact.dependents).toEqual(["traefik", "traefik-ts"]);
     expect(mapped.impact.dependentCount).toBe(2);
   });
+
+  it("keeps a declared depends_on between mapped partners that share no network_mode", () => {
+    const intelligence = buildPlanIntelligence(
+      makeInput({
+        services: [makeChange("sidecar", { changeType: "recreate", image: { changed: true } })],
+        decisiveByService: new Map([["sidecar", ["image"] as const]]),
+        composeServices: composeServices({ sidecar: [], app: ["sidecar"], web: ["app"] }),
+        sidecarMapping: { app: "sidecar" },
+      }),
+    );
+
+    expect(requireService(intelligence, "sidecar").impact.dependents).toEqual(["app", "web"]);
+  });
 });

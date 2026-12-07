@@ -482,11 +482,26 @@ export function buildPlanIntelligence(input: PlanIntelligenceBuildInput): PlanIn
   // silently under-reports dependents. The sidecar mapping is the configured one
   // `rfapps deploy` uses, so sidecar-propagated edges (e.g. `traefik` ->
   // `traefik-ts`) count here too; it arrives as input, keeping this function pure.
-  const forward = buildServiceDependencyGraph(
+  // The merge drops a declared `depends_on` between the two partners (it only
+  // re-applies `network_mode`), so the declared graph is unioned back in: impact
+  // must never lose an edge Compose declares.
+  const allServices = Object.keys(composeServices);
+  const declared = buildServiceDependencyGraph(
+    { services: { ...composeServices } },
+    {},
+    allServices,
+  );
+  const merged = buildServiceDependencyGraph(
     { services: { ...composeServices } },
     { ...sidecarMapping },
-    Object.keys(composeServices),
+    allServices,
   );
+  const forward = new Map<string, string[]>();
+  for (const service of allServices) {
+    forward.set(service, [
+      ...new Set([...(merged.get(service) ?? []), ...(declared.get(service) ?? [])]),
+    ]);
+  }
   const dependents = invertDependencyMap(forward);
 
   const effects = new Map<string, ServiceEffect>();
