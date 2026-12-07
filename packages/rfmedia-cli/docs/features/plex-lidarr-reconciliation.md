@@ -234,4 +234,4 @@ exact-identity revalidation. Cached reconciliation evidence never authorizes a m
 ## Related Documentation
 
 - [Lidarr Library Health Audit](lidarr-audit.md)
-- [Centralized Tracking Database](centralized-tracking-db.doc.md)
+- [Tracking System](tracking-system.md)

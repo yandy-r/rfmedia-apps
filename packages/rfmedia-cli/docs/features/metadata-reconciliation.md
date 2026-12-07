@@ -37,7 +37,7 @@ files. A container path such as `/music/Artist/Track.flac` does not match a host
 `/mnt/media/music/Artist/Track.flac`.
 
 See the [media-server adapter](media-server-adapter.md) for connection and credential behavior and
-the [centralized tracking database](centralized-tracking-db.doc.md) for the SQLite contract.
+the [tracking system](tracking-system.md) for the SQLite contract.
 
 ## Commands
 
@@ -672,7 +672,7 @@ changing evidence; it does not disable freshness checks.
 
 ## Related Documentation
 
-- [Centralized Tracking Database](centralized-tracking-db.doc.md)
+- [Tracking System](tracking-system.md)
 - [Media Server Adapter](media-server-adapter.md)
 - [Plex Metadata Sync](plex-metadata-sync.md)
 - [Plex-Lidarr Reconciliation](plex-lidarr-reconciliation.md)
