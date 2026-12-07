@@ -174,7 +174,6 @@ export function validateStringArray(
       propertyPath,
     );
   }
-  // Filter out empty strings (including whitespace-only)
   return (value as string[]).filter((s) => s.trim() !== "");
 }
 

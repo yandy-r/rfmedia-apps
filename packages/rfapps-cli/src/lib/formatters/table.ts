@@ -152,7 +152,6 @@ function renderArrayTable(rows: Record<string, unknown>[], columns?: string[]): 
     return;
   }
 
-  // Determine columns from first row or filter
   const allKeys = Object.keys(rows[0] as Record<string, unknown>);
   const visibleColumns =
     columns !== undefined ? columns.filter((c) => allKeys.includes(c)) : allKeys;
@@ -179,7 +178,6 @@ function renderArrayTable(rows: Record<string, unknown>[], columns?: string[]): 
   // Calculate allocated widths within terminal budget
   const allocatedWidths = allocateColumnWidths(visibleColumns, naturalWidths);
 
-  // Render header
   const headerParts: string[] = [];
   for (const col of visibleColumns) {
     const width = allocatedWidths.get(col) ?? stringWidth(col);
@@ -194,7 +192,6 @@ function renderArrayTable(rows: Record<string, unknown>[], columns?: string[]): 
   console.log(header);
   console.log(separator);
 
-  // Render rows
   for (const row of rows) {
     const rowParts: string[] = [];
     for (const col of visibleColumns) {

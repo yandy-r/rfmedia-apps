@@ -44,24 +44,20 @@ export function matchesAnyPattern(
     return false;
   }
 
-  // Get the relative path from basePath
   const relativePath = relative(basePath, absolutePath);
   const name = basename(absolutePath);
 
-  // Create picomatch matchers for all patterns
   const isMatch = picomatch(patterns, {
     dot: true, // Match dotfiles
     nocase: false, // Case-sensitive matching
     bash: true, // Use bash-like glob behavior
   });
 
-  // Check if relative path matches any pattern
   if (isMatch(relativePath)) {
     logDebug(`Pattern match (relative): ${relativePath}`);
     return true;
   }
 
-  // Check if basename matches any pattern
   if (isMatch(name)) {
     logDebug(`Pattern match (basename): ${name}`);
     return true;
@@ -103,12 +99,10 @@ export async function readProtectionPatterns(filePath: string): Promise<string[]
     // Trim leading/trailing whitespace
     const line = rawLine.trim();
 
-    // Skip empty lines
     if (line === "") {
       continue;
     }
 
-    // Skip comments (lines starting with #)
     if (line.startsWith("#")) {
       logDebug(`Skipping comment: ${line}`);
       continue;

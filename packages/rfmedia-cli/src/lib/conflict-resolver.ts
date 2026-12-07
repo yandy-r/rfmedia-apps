@@ -80,11 +80,9 @@ const USE_CASE_INSENSITIVE_COLLISIONS = true;
  * validatePathSafety('/dest/../etc/passwd', '/dest/album'); // throws Error
  */
 function validatePathSafety(generatedPath: string, expectedParent: string): void {
-  // Resolve both paths to absolute, normalized forms
   const resolvedGenerated = path.resolve(generatedPath);
   const resolvedParent = path.resolve(expectedParent);
 
-  // Check if the generated path is within the expected parent directory
   if (
     !resolvedGenerated.startsWith(resolvedParent + path.sep) &&
     resolvedGenerated !== resolvedParent
@@ -127,13 +125,11 @@ export async function detectConflict(
 ): Promise<ConflictContext | null> {
   const { checkSize = false } = options;
 
-  // Check if destination exists
   const destExists = await pathExists(destPath);
   if (!destExists) {
     return null; // No conflict
   }
 
-  // Get file sizes
   let sourceSize: number | undefined;
   let destSize: number | undefined;
 
@@ -153,7 +149,6 @@ export async function detectConflict(
     }
   }
 
-  // Determine conflict type
   let conflictType: ConflictType;
 
   if (checkSize && sourceSize !== undefined && destSize !== undefined && sourceSize !== destSize) {
@@ -213,7 +208,6 @@ export function generateUniquePath(destPath: string, usedNames: Map<string, numb
   // This protects against malicious inputs before we generate variants
   validatePathSafety(destPath, destDir);
 
-  // Generate collision key based on case sensitivity setting
   const key = USE_CASE_INSENSITIVE_COLLISIONS ? filename.toLowerCase() : filename;
 
   const count = usedNames.get(key);
@@ -231,7 +225,6 @@ export function generateUniquePath(destPath: string, usedNames: Map<string, numb
   const uniqueFilename = `${baseName}-${suffix}${ext}`;
   const uniquePath = path.join(destDir, uniqueFilename);
 
-  // Validate generated path stays within expected directory
   validatePathSafety(uniquePath, destDir);
 
   return uniquePath;
@@ -262,10 +255,8 @@ export async function generateUniquePathForConflict(destPath: string): Promise<s
   const ext = path.extname(filename);
   const baseName = path.basename(filename, ext);
 
-  // Validate input path
   validatePathSafety(destPath, destDir);
 
-  // Generate collision key
   const key = USE_CASE_INSENSITIVE_COLLISIONS ? filename.toLowerCase() : filename;
 
   // Start from -002 and find first non-existing path
@@ -277,10 +268,8 @@ export async function generateUniquePathForConflict(destPath: string): Promise<s
     const uniqueFilename = `${baseName}-${suffixStr}${ext}`;
     candidatePath = path.join(destDir, uniqueFilename);
 
-    // Validate candidate path
     validatePathSafety(candidatePath, destDir);
 
-    // Check if this path is free
     if (!(await pathExists(candidatePath))) {
       return candidatePath;
     }
@@ -322,7 +311,6 @@ export async function resolveConflictInteractive(
 ): Promise<{ resolution: ConflictResolution; applyToAll: boolean }> {
   const { applyToAll } = options;
 
-  // Check for non-interactive or JSON mode
   if (!isInteractive()) {
     throw new Error(
       "Interactive conflict resolution requires a TTY terminal. Use --conflict-strategy to specify a resolution.",
@@ -335,7 +323,6 @@ export async function resolveConflictInteractive(
     );
   }
 
-  // Check for previously chosen "Apply to All" resolution
   const conflictTypeKey = context.conflictType.type;
   const previousResolution = applyToAll?.get(conflictTypeKey);
   if (previousResolution) {
@@ -343,24 +330,18 @@ export async function resolveConflictInteractive(
     return { resolution: previousResolution, applyToAll: false };
   }
 
-  // Check for abort signal
   const signal = getGlobalSignal();
   if (signal.aborted) {
     throw new Error("Operation aborted");
   }
 
-  // Build prompt message based on conflict type
   const message = buildConflictMessage(context);
 
-  // Build options based on conflict type
   const promptOptions = buildPromptOptionsWithApplyAll(context.conflictType.type);
 
-  // Show prompt
   const selected = await selectOption<ConflictResolution | "apply-all">(message, promptOptions);
 
-  // Handle "Apply to All" selection
   if (selected === "apply-all") {
-    // Show secondary prompt for the actual resolution
     const resolutionOptions = buildResolutionOnlyOptions(context.conflictType.type);
     const resolution = await selectOption<ConflictResolution>(
       "Select resolution to apply to all:",
@@ -496,7 +477,6 @@ export async function applyResolution(
     switch (resolution) {
       case "skip":
       case "keep":
-        // No action needed
         logDebug(`Skipping conflict: ${destPath}`);
         return {
           context,
@@ -508,7 +488,6 @@ export async function applyResolution(
         if (dryRun) {
           logDebug(`[DRY-RUN] Would overwrite: ${destPath}`);
         } else {
-          // Remove existing file first, then copy
           await remove(destPath);
           await copyOrLink(sourcePath, destPath, hardlink);
           logDebug(`Overwritten: ${destPath}`);
@@ -626,7 +605,6 @@ export async function resolveConflictsByStrategy(
     );
   }
 
-  // Map strategy to resolution
   const resolutionMap: Record<Exclude<ConflictStrategy, "ask">, ConflictResolution> = {
     skip: "skip",
     overwrite: "overwrite",
@@ -639,14 +617,11 @@ export async function resolveConflictsByStrategy(
   // Track used names for rename strategy to ensure unique paths
   const usedNames = new Map<string, number>();
 
-  // Check for abort signal
   const signal = getGlobalSignal();
 
   for (const context of contexts) {
-    // Check for abort between each resolution
     if (signal.aborted) {
       logWarn("Conflict resolution aborted");
-      // Mark remaining conflicts as skipped
       results.push({
         context,
         resolution: "skip",
@@ -719,7 +694,6 @@ export function chooseResolutionsByStrategy(
     );
   }
 
-  // Map strategy to resolution
   const resolutionMap: Record<Exclude<ConflictStrategy, "ask">, ConflictResolution> = {
     skip: "skip",
     overwrite: "overwrite",
@@ -745,7 +719,6 @@ export function chooseResolutionsByStrategy(
       }
     }
 
-    // Generate new path for rename strategy
     let newPath: string | undefined;
     if (effectiveResolution === "rename") {
       // Since we're in a conflict scenario, the original path already exists.
@@ -820,7 +793,6 @@ export function conflictContextToJsonEntry(context: ConflictContext): ConflictJs
     type: context.conflictType.type,
   };
 
-  // Add size information based on conflict type
   if (context.sourceSize !== undefined) {
     entry.sourceSize = context.sourceSize;
   }
@@ -828,7 +800,6 @@ export function conflictContextToJsonEntry(context: ConflictContext): ConflictJs
     entry.destSize = context.destSize;
   }
 
-  // Add type-specific fields
   if (context.conflictType.type === "size-mismatch") {
     entry.expectedSize = context.conflictType.expected;
     entry.actualSize = context.conflictType.actual;
@@ -1000,7 +971,6 @@ export async function resolveConflictsInteractively(
         logWarn(`Conflict resolution aborted - ${contexts.length - i} conflicts remaining`);
         aborted = true;
 
-        // Mark remaining conflicts as aborted
         for (let j = i; j < contexts.length; j++) {
           const remainingContext = contexts[j];
           if (!remainingContext) continue;
@@ -1014,7 +984,6 @@ export async function resolveConflictsInteractively(
         break;
       }
 
-      // Check for previously chosen "Apply to All" resolution
       const conflictTypeKey = context.conflictType.type;
       const previousResolution = applyToAll.get(conflictTypeKey);
 
@@ -1023,7 +992,6 @@ export async function resolveConflictsInteractively(
         logDebug(`Using "Apply to All" resolution: ${previousResolution}`);
         resolution = previousResolution;
       } else {
-        // Prompt for resolution
         try {
           const { resolution: chosenResolution, applyToAll: shouldApplyToAll } =
             await resolveConflictInteractive(context, { applyToAll });
@@ -1034,10 +1002,8 @@ export async function resolveConflictsInteractively(
             applyToAll.set(conflictTypeKey, resolution);
           }
         } catch (err) {
-          // If the error is due to abort, mark as aborted and exit
           if ((err as Error).message === "Operation aborted") {
             aborted = true;
-            // Mark this and remaining conflicts as aborted
             for (let j = i; j < contexts.length; j++) {
               const remainingContext = contexts[j];
               if (!remainingContext) continue;
@@ -1054,7 +1020,6 @@ export async function resolveConflictsInteractively(
         }
       }
 
-      // Apply the resolution
       const result = await applyResolution(context, resolution, {
         dryRun,
         usedNames,
@@ -1063,7 +1028,6 @@ export async function resolveConflictsInteractively(
       });
       results.push(result);
 
-      // Invoke callback if provided
       if (onResolve) {
         onResolve(result, i, contexts.length);
       }

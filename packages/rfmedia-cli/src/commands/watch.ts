@@ -83,7 +83,6 @@ function buildWatchOptions(
   const watchConfig = getLoadedConfig().watch ?? {};
   const { mode } = rawOptions;
 
-  // Validate mode-specific options
   if (mode === "album") {
     if (!rawOptions.range) {
       throw new Error("Album mode requires --range option (e.g., --range=001-010)");
@@ -158,7 +157,6 @@ export const watchCommand = new Command("watch")
       .default(DEFAULT_DEBOUNCE_MS),
   )
   .action(async (source: string, destination: string, options: RawWatchOptions) => {
-    // Build fully typed WatchOptions from raw CLI options
     const watchOptions = buildWatchOptions(source, destination, options);
 
     // Lazy load the action handler to improve startup time

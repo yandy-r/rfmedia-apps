@@ -258,7 +258,6 @@ export async function executeDeploy(
 ): Promise<void> {
   const invocationCwd = process.cwd();
   const configuredEnvTool = getEnvToolExecConfig(globalOptions);
-  // Build options
   const options: DeployOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -345,7 +344,6 @@ export async function executeDeploy(
 
   logDebug(`Deploy options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   if (options.profile !== undefined && !isValidProfile(options.profile, config)) {
     throw new ProfileNotFoundError(options.profile, config.profiles.validProfiles);
@@ -385,7 +383,6 @@ export async function executeDeploy(
       ? options.workers
       : finalConfig.parallel.workers;
 
-  // Validate configuration against compose.yml
   const validationWarnings = await validateConfigAgainstCompose(
     finalConfig,
     finalConfig.composePath,
@@ -407,7 +404,6 @@ export async function executeDeploy(
     }
   }
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -552,7 +548,6 @@ export async function executeDeploy(
       formatDryRun(`deploy services: ${serviceList}${pullNote}${recreateNote}${parallelNote}`),
     );
 
-    // Show parallel execution plan in dry-run mode
     let dryRunStagedPlan: StagedPlan | undefined;
     if (useParallel && services.length > 0) {
       const graph =
@@ -702,7 +697,6 @@ export async function executeDeploy(
     // Parallel execution path
     // -------------------------------------------------------------------------
     try {
-      // Build dependency graph for phased execution
       const graph =
         preparedValidationGraph ??
         (await computeExecutionPhases(deployComposePath, finalConfig, services, envTool));
@@ -877,7 +871,6 @@ export async function executeDeploy(
         }
       }
 
-      // Set exit code if any service failed
       if (result.failed.length > 0) {
         setDeployExitCode(result, options.allowPartial ?? false);
         for (const failure of result.failed) {
@@ -1193,7 +1186,6 @@ export async function executeDeploy(
         logWarn("Dependency readiness checks unavailable. Continuing with startup verification.");
       }
 
-      // Get running containers
       const containersResult = await getRunningContainers(deployComposePath, {
         profiles,
         ...deployExecution,
@@ -1266,7 +1258,6 @@ export async function executeDeploy(
             deployExecution,
           );
 
-          // Build batch entries for recording
           const deploymentEntries = deployedServices.map((service) => ({
             timestamp,
             service,

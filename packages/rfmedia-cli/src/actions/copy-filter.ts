@@ -1979,7 +1979,6 @@ export async function executeFilterCopy(
             return false;
           },
           task: async (taskCtx, task) => {
-            // Check for album mode - use different processing logic
             if (filter.albumMode) {
               task.title = "Processing albums (grouping liked tracks)";
               await processAlbumMode(
@@ -2060,7 +2059,6 @@ export async function executeFilterCopy(
       logDebug(`Interactive filter: ${ctx.audioFiles.length} files after selection`);
     }
 
-    // Check for album mode - use different processing logic
     if (filter.albumMode) {
       // Album mode: progress bar is created INSIDE processAlbumMode after rating scan
       // This ensures accurate progress based on liked files, not all files

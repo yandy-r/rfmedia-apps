@@ -107,7 +107,6 @@ export class PluginManager {
       this.cleanupRegistered = true;
     }
 
-    // Load plugins from directories
     const searchPaths = getPluginSearchPaths(config);
     const pluginPaths = await discoverPlugins(searchPaths);
 
@@ -125,7 +124,6 @@ export class PluginManager {
       }
     }
 
-    // Add external command plugins from config
     const commandPlugins = createExternalCommandPlugins(config);
     this.plugins.push(...commandPlugins);
 

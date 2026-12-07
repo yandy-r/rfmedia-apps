@@ -174,7 +174,6 @@ export function validateSidecarReferences(
   const serviceSet = new Set(availableServices);
 
   for (const [main, sidecar] of Object.entries(sidecarMapping)) {
-    // Check if main service exists
     if (!serviceSet.has(main)) {
       warnings.push({
         message: `Sidecar mapping references non-existent main service: ${main}`,
@@ -183,7 +182,6 @@ export function validateSidecarReferences(
       });
     }
 
-    // Check if sidecar exists
     if (!serviceSet.has(sidecar)) {
       warnings.push({
         message: `Sidecar mapping references non-existent sidecar: ${sidecar}`,
@@ -557,30 +555,24 @@ export async function validateConfigAgainstCompose(
   const warnings: ValidationWarning[] = [];
 
   try {
-    // Parse compose file
     const services = await parseComposeFile(composePath);
     logDebug(`Found ${services.length} services in compose file`);
 
-    // Validate sidecars
     const sidecarWarnings = validateSidecarReferences(config.sidecars.mapping, services);
     warnings.push(...sidecarWarnings);
 
-    // Validate groups
     const groupWarnings = validateGroupReferences(config.groups, services);
     warnings.push(...groupWarnings);
 
-    // Validate profiles
     const profileWarnings = validateProfileMappings(
       config.profiles.mapping,
       config.profiles.validProfiles,
     );
     warnings.push(...profileWarnings);
 
-    // Check for undefined services
     const undefinedWarnings = findUndefinedServices(services, config.profiles.mapping);
     warnings.push(...undefinedWarnings);
 
-    // Check for orphaned services
     const orphanedWarnings = findOrphanedServices(services, config.profiles.mapping);
     warnings.push(...orphanedWarnings);
 

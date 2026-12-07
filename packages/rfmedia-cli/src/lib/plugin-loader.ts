@@ -120,7 +120,6 @@ export async function loadPlugin(pluginPath: string): Promise<RfmediaPlugin> {
     const module = await import(pluginPath);
     const plugin = module.default ?? module;
 
-    // Validate plugin has required fields
     if (!plugin.name || typeof plugin.name !== "string") {
       throw new PluginLoadError("unknown", pluginPath, "Plugin must export 'name' string");
     }
@@ -182,7 +181,6 @@ function createExternalCommandPlugin(cmdConfig: ExternalCommandPluginConfig): Rf
   const hooks: (AfterCopyHook | AfterBatchHook)[] = [];
   const timeout = cmdConfig.timeout ?? DEFAULT_COMMAND_TIMEOUT;
 
-  // Create afterCopy hook if configured
   if (cmdConfig.hooks.afterCopy) {
     const afterCopyHook: AfterCopyHook = {
       type: "afterCopy",
@@ -203,7 +201,6 @@ function createExternalCommandPlugin(cmdConfig: ExternalCommandPluginConfig): Rf
     hooks.push(afterCopyHook);
   }
 
-  // Create afterBatch hook if configured
   if (cmdConfig.hooks.afterBatch) {
     const afterBatchHook: AfterBatchHook = {
       type: "afterBatch",
@@ -256,7 +253,6 @@ function getCommandArgs(
     return interpolateArgs(customArgs, context);
   }
 
-  // Otherwise use configured args or empty array
   const baseArgs = cmdConfig.args ?? [];
   return interpolateArgs(baseArgs, context);
 }

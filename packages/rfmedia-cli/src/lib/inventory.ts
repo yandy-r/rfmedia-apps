@@ -40,7 +40,6 @@ export function buildInventoryOptionsHash(options: CopyOptions): InventoryOption
     const range = options.mode.range;
     hash.rangeKey = `${formatSuffix(range.start, range.padWidth)}-${formatSuffix(range.end, range.padWidth)}`;
   } else {
-    // Filter mode
     const rating = options.mode.rating;
 
     // Rating key
@@ -150,13 +149,11 @@ export function buildSyncInventoryKey(options: CopyOptions, destination: string)
 function loadInventoryFromDb(db: DbConnection, operationId: number): LoadedInventory {
   const inventory: LoadedInventory = new Map();
 
-  // Get all inventory entries for this operation
   const entries = getInventory(db, operationId);
 
   for (const entry of entries) {
     const source = normalizePath(entry.source_path);
 
-    // Ensure source inventory exists
     if (!inventory.has(source)) {
       inventory.set(source, {
         source,
@@ -167,7 +164,6 @@ function loadInventoryFromDb(db: DbConnection, operationId: number): LoadedInven
 
     const sourceInventory = inventory.get(source)!;
 
-    // Add file entry with extended metadata
     const fileEntry: FileInventoryEntry = {
       relativePath: entry.relative_path,
       mtime: entry.mtime,
@@ -185,7 +181,6 @@ function loadInventoryFromDb(db: DbConnection, operationId: number): LoadedInven
 
     sourceInventory.files.set(entry.relative_path, fileEntry);
 
-    // Update lastScan to the most recent copied_at
     if (entry.copied_at > sourceInventory.lastScan) {
       sourceInventory.lastScan = entry.copied_at;
     }
@@ -311,7 +306,6 @@ export async function computeFilterSyncDiff(
     downgradedFiles: [],
   };
 
-  // Find all current audio files in source
   const audioFiles = await findAudioFiles(source);
 
   // Track which inventory entries we've seen (for detecting removed files)
@@ -321,7 +315,6 @@ export async function computeFilterSyncDiff(
     const relativePath = path.relative(source, filePath);
     seenPaths.add(relativePath);
 
-    // Get current file metadata
     let currentMeta: { mtime: number; size: number };
     try {
       currentMeta = await getFileMetadata(filePath);
@@ -330,7 +323,6 @@ export async function computeFilterSyncDiff(
       continue;
     }
 
-    // Read current rating
     let currentRating: number | null = null;
     try {
       const rating = await readRating(filePath);
@@ -341,7 +333,6 @@ export async function computeFilterSyncDiff(
 
     const currentlyMeetsThreshold = currentRating !== null && meetsThreshold(currentRating, filter);
 
-    // Check against inventory
     const existingEntry = inventory?.files.get(relativePath);
 
     if (!existingEntry) {
@@ -452,10 +443,8 @@ export async function computeAlbumSyncDiff(
     downgradedFiles: [], // Not used in album mode, but required by interface
   };
 
-  // Find all current audio files in source
   const audioFiles = await findAudioFiles(source);
 
-  // Track which inventory entries we've seen
   const seenPaths = new Set<string>();
 
   for (const filePath of audioFiles) {
@@ -469,7 +458,6 @@ export async function computeAlbumSyncDiff(
       diff.newFiles.push(filePath);
       logDebug(`New file: ${relativePath}`);
     } else {
-      // Check if destination file exists
       const destExists = await pathExists(existingEntry.destPath);
       if (!destExists) {
         diff.updatedFiles.push(filePath);

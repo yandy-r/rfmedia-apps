@@ -35,10 +35,8 @@ export const statsCommand = new Command("stats")
   .description("Show operation statistics and storage usage")
   .option("--tracking-database <path>", "Path to SQLite tracking database")
   .action(async (cmdOptions: Record<string, unknown>) => {
-    // Get global options from parent command
     const globalOpts = statsCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Build StatsOptions from parsed command options
     const options: StatsOptions = {
       trackingDatabase: cmdOptions["trackingDatabase"] as string | undefined,
     };

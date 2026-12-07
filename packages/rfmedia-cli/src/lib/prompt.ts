@@ -79,7 +79,6 @@ export async function confirm(message: string): Promise<boolean> {
 export async function selectOption<T>(message: string, options: SelectOption<T>[]): Promise<T> {
   const rl = createPromptInterface();
 
-  // Build display string
   const optionLines = options.map((opt, i) => {
     const keyHint = opt.key ? ` [${opt.key}]` : "";
     return `  ${i + 1}. ${opt.label}${keyHint}`;
@@ -92,7 +91,6 @@ export async function selectOption<T>(message: string, options: SelectOption<T>[
       rl.question(prompt, (answer) => {
         const trimmed = answer.trim().toLowerCase();
 
-        // Check for shortcut key match
         const keyMatch = options.find((opt) => opt.key?.toLowerCase() === trimmed);
         if (keyMatch) {
           rl.close();
@@ -100,7 +98,6 @@ export async function selectOption<T>(message: string, options: SelectOption<T>[
           return;
         }
 
-        // Check for number selection
         const num = parseInt(trimmed, 10);
         if (!isNaN(num) && num >= 1 && num <= options.length) {
           rl.close();

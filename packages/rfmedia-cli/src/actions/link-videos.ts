@@ -102,7 +102,6 @@ function parseTrackFilename(filename: string): {
  * @returns Array of AudioTrack objects
  */
 async function scanAudioTracks(musicLibrary: string, artistFilter?: string): Promise<AudioTrack[]> {
-  // Build glob patterns for all audio extensions
   const patterns = AUDIO_EXTENSIONS.map((ext) => {
     if (artistFilter) {
       return `${artistFilter}*/**/*.${ext}`;
@@ -136,7 +135,6 @@ async function scanAudioTracks(musicLibrary: string, artistFilter?: string): Pro
     const ext = path.extname(filename);
     const basename = filename.slice(0, -ext.length);
 
-    // Parse the structured filename
     const parsed = parseTrackFilename(basename);
     if (!parsed) {
       logDebug(`Skipping track with non-standard filename: ${filename}`);
@@ -167,7 +165,6 @@ function groupTracksByArtist(tracks: AudioTrack[]): Map<string, AudioTrack[]> {
   const grouped = new Map<string, AudioTrack[]>();
 
   for (const track of tracks) {
-    // Use the artist directory name as key
     const artistKey = track.artist.toLowerCase();
     const existing = grouped.get(artistKey) ?? [];
     existing.push(track);
@@ -191,7 +188,6 @@ function findMatchingArtistTracks(
   const matchingTracks: AudioTrack[] = [];
 
   for (const [artistKey, tracks] of tracksByArtist) {
-    // Get the actual artist name from first track
     const firstTrack = tracks[0];
     if (!firstTrack) continue;
 
@@ -275,7 +271,6 @@ function matchVideosToTracks(
   const matchesByTrack = new Map<string, VideoMatch[]>();
 
   for (const video of videos) {
-    // Find tracks from the same artist
     const artistTracks = findMatchingArtistTracks(video.artist, tracksByArtist);
 
     if (artistTracks.length === 0) {
@@ -287,7 +282,6 @@ function matchVideosToTracks(
       `Matching video "${video.songTitle}" against ${artistTracks.length} tracks from "${video.artist}"`,
     );
 
-    // Find best matching track
     const result = findBestMatch(
       video.songTitle,
       artistTracks,
@@ -349,7 +343,6 @@ async function createVideoHardlink(
   dryRun: boolean,
 ): Promise<{ success: boolean; error?: LinkVideosFailedOperation }> {
   try {
-    // Check if destination already exists
     if (await pathExists(destPath)) {
       logDebug(`Destination already exists, skipping: ${destPath}`);
       return { success: true };
@@ -360,7 +353,6 @@ async function createVideoHardlink(
       return { success: true };
     }
 
-    // Ensure destination directory exists
     const destDir = path.dirname(destPath);
     await ensureDir(destDir);
 
@@ -370,7 +362,6 @@ async function createVideoHardlink(
       throw new Error("Cannot hardlink: video and music library are on different filesystems");
     }
 
-    // Create the hardlink
     await link(video.path, destPath);
     logDebug(`Created hardlink: ${video.path} -> ${destPath}`);
 
@@ -427,7 +418,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     failed: [],
   };
 
-  // Validate paths exist
   if (!(await pathExists(videoSource))) {
     throw new Error(`Video source directory does not exist: ${videoSource}`);
   }
@@ -435,7 +425,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     throw new Error(`Music library directory does not exist: ${musicLibrary}`);
   }
 
-  // Resolve and manage inventory
   const inventoryPath = resolveVideoInventoryPath(videoSource, musicLibrary);
   logDebug(`Video inventory path: ${inventoryPath}`);
 
@@ -444,7 +433,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     await resetVideoInventory(inventoryPath);
   }
 
-  // Load or initialize inventory
   let inventory: LoadedVideoInventory;
   if (await pathExists(inventoryPath)) {
     inventory = await loadVideoInventory(inventoryPath);
@@ -457,7 +445,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
 
   logInfo(`Loaded inventory with ${inventory.size} existing entries`);
 
-  // Scan video files
   logInfo(`Scanning video source: ${videoSource}${artist ? ` (artist: ${artist})` : ""}...`);
   const videos = await scanVideoFiles(videoSource, artist);
   result.videosScanned = videos.length;
@@ -468,7 +455,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     return result;
   }
 
-  // Filter out already-processed videos
   const newVideos = videos.filter((v) => !isVideoInInventory(inventory, v.relativePath));
   const alreadyProcessed = videos.length - newVideos.length;
   if (alreadyProcessed > 0) {
@@ -481,7 +467,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     return result;
   }
 
-  // Scan audio tracks
   logInfo(`Scanning music library: ${musicLibrary}${artist ? ` (artist: ${artist})` : ""}...`);
   const tracks = await scanAudioTracks(musicLibrary, artist);
   result.tracksScanned = tracks.length;
@@ -493,7 +478,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     return result;
   }
 
-  // Match videos to tracks
   logInfo(`Matching videos to tracks (min score: ${(minScore * 100).toFixed(0)}%)...`);
   const matches = matchVideosToTracks(newVideos, tracks, minScore, preferredFormat);
   result.matchesFound = matches.length;
@@ -507,7 +491,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     return result;
   }
 
-  // Create hardlinks
   logInfo("");
   logInfo(dryRun ? "[DRY-RUN] Would create the following links:" : "Creating video hardlinks...");
 
@@ -543,7 +526,6 @@ export async function executeLinkVideos(options: LinkVideosOptions): Promise<Lin
     }
   }
 
-  // Log summary
   logInfo("");
   logInfo("=== Link Videos Summary ===");
   logInfo(`Videos scanned: ${result.videosScanned}`);

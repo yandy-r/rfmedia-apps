@@ -105,12 +105,10 @@ export async function loadVideoInventory(inventoryPath: string): Promise<LoadedV
       try {
         const record = JSON.parse(trimmed) as Record<string, unknown>;
 
-        // Skip header records
         if (record["_header"]) {
           continue;
         }
 
-        // Parse as video link entry
         if (
           typeof record["videoPath"] === "string" &&
           typeof record["trackPath"] === "string" &&

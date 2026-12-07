@@ -114,7 +114,6 @@ export async function processInParallel<T, R>(
   const total = items.length;
   let completed = 0;
 
-  // Check if already aborted before starting
   if (signal?.aborted) {
     logDebug("Parallel processing aborted before start");
     return items.map((_, index) => ({
@@ -128,7 +127,6 @@ export async function processInParallel<T, R>(
 
   const tasks = items.map((item, index) =>
     limit(async (): Promise<ParallelResult<R>> => {
-      // Check if aborted before processing this item
       if (signal?.aborted) {
         completed++;
         onProgress?.(completed, total);
@@ -188,7 +186,6 @@ export async function mapInParallel<T, R>(
 ): Promise<R[]> {
   const limit = createTaskQueue(workers);
 
-  // Check if already aborted before starting
   if (signal?.aborted) {
     throw new Error("Operation aborted");
   }

@@ -53,7 +53,6 @@ function isErrnoException(error: unknown): error is NodeJS.ErrnoException {
  * This traverses up from the CLI package to find the workspace root
  */
 function getProjectRoot(): string {
-  // Get the directory of this source file
   const currentFile = fileURLToPath(import.meta.url);
   const currentDir = dirname(currentFile);
 
@@ -186,7 +185,6 @@ function mergeConfig(base: RfappsConfig, override: PartialRfappsConfig): RfappsC
  * Throws error if required fields are missing
  */
 function partialToFull(partial: PartialRfappsConfig, source: string): RfappsConfig {
-  // Validate required fields
   if (partial.sidecars?.mapping === undefined) {
     throw new ConfigValidationError(
       "sidecars.mapping",
@@ -291,7 +289,6 @@ async function loadConfigFromFile(path: string): Promise<PartialRfappsConfig | u
   try {
     const content = await readFile(path, "utf-8");
 
-    // Validate config file size before processing
     validateConfigSize(content, path);
 
     // Inject secrets from environment variables
@@ -629,12 +626,10 @@ export function applyCliOverrides(
 export function validateConfig(config: RfappsConfig): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
 
-  // Check compose file path
   if (config.composePath === undefined || config.composePath === "") {
     errors.push("composePath is required");
   }
 
-  // Check env tool
   const validEnvTools = ["op", "none"];
   if (!validEnvTools.includes(config.envTool.tool)) {
     errors.push(
@@ -643,7 +638,6 @@ export function validateConfig(config: RfappsConfig): { valid: boolean; errors: 
     );
   }
 
-  // Check health check config
   if (config.healthCheck.timeout <= 0) {
     errors.push("healthCheck.timeout must be positive");
   }
@@ -743,7 +737,6 @@ export function getStateDbPath(config: RfappsConfig): string {
   // Environment variable takes highest priority
   if (process.env["RFAPPS_STATE_DB_PATH"] !== undefined) {
     const envPath = process.env["RFAPPS_STATE_DB_PATH"];
-    // Resolve relative paths against home directory
     if (envPath.startsWith("~")) {
       return join(homedir(), envPath.slice(1));
     }
@@ -753,7 +746,6 @@ export function getStateDbPath(config: RfappsConfig): string {
   // Config file path takes second priority
   if (config.state.dbPath !== undefined) {
     const configPath = config.state.dbPath;
-    // Resolve ~ to home directory
     if (configPath.startsWith("~")) {
       return join(homedir(), configPath.slice(1));
     }

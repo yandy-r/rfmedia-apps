@@ -42,7 +42,6 @@ export interface InitResult {
  * @returns Result containing success status and path
  */
 export async function executeInit(options: InitOptions): Promise<InitResult> {
-  // Determine target path
   const targetPath = options.path ?? getDefaultConfigPath(options.global);
 
   logInfo(`Creating config file at: ${targetPath}`);

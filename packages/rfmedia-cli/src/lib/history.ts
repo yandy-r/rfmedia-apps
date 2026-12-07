@@ -177,7 +177,6 @@ export class HistoryRecorder {
       destPath: entry.dest,
     };
 
-    // Add operation-specific fields
     if ("src" in entry) params.sourcePath = entry.src;
     if ("fmt" in entry) params.convertFormat = entry.fmt;
     if ("created" in entry) params.createdDir = entry.created;
@@ -306,7 +305,6 @@ export function loadSession(db: DbConnection, sessionIdStr: string): HistorySess
     throw new Error(`Session not found: ${sessionIdStr}`);
   }
 
-  // Load operations and convert to HistoryEntry format
   const dbOperations = getHistoryOperations(db, dbSession.id);
   const entries: HistoryEntry[] = dbOperations.map(convertDbOperationToEntry);
 

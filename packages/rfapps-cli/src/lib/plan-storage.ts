@@ -1463,21 +1463,17 @@ function generatePlanFileName(timestamp?: Date): string {
  * ```
  */
 export async function savePlan(plan: DeploymentPlan, customPath?: string): Promise<string> {
-  // Determine save path
   const planPath = customPath ?? join(DEFAULT_PLAN_DIR, generatePlanFileName());
   const planDir = dirname(planPath);
 
-  // Ensure directory exists
   await ensurePlanDir(planDir);
 
-  // Calculate compose file hash
   const composeHash = await hashFile(plan.composePath);
   const planWithHash: DeploymentPlan = {
     ...plan,
     composeHash,
   };
 
-  // Write plan file
   const content = JSON.stringify(planWithHash, null, 2);
   await writeFile(planPath, content, "utf-8");
 
@@ -1529,7 +1525,6 @@ export async function validatePlan(
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  // Check if plan has required fields
   if (plan.id === undefined || plan.id === "") {
     errors.push("Plan ID is missing");
   }
@@ -1542,7 +1537,6 @@ export async function validatePlan(
     warnings.push("Plan contains no services");
   }
 
-  // Check if compose file still exists and matches hash
   if (plan.composePath !== undefined && plan.composePath !== "") {
     try {
       const currentHash = await hashFile(plan.composePath);
@@ -1566,7 +1560,6 @@ export async function validatePlan(
     }
   }
 
-  // Check plan age (warn if older than 24 hours)
   const planAge = Date.now() - new Date(plan.createdAt).getTime();
   const hoursSincePlan = planAge / (1000 * 60 * 60);
   if (hoursSincePlan > 24) {

@@ -192,17 +192,14 @@ async function executePushSync(
     failed: [],
   };
 
-  // Find local audio files
   logInfo(`Scanning ${sourcePath} for audio files...`);
   const localFiles = await findAudioFiles(sourcePath);
   logInfo(`Found ${localFiles.length} audio files`);
 
-  // Query Plex tracks
   logInfo(`Querying Plex library "${library}"...`);
   const plexTracks = await fetchAllPlexTracks(plexConfig, library);
   logInfo(`Found ${plexTracks.length} tracks in Plex`);
 
-  // Create lookup map by file path
   const plexTracksByPath = new Map<string, MediaTrack>();
   for (const track of plexTracks) {
     if (track.filePath) {
@@ -210,7 +207,6 @@ async function executePushSync(
     }
   }
 
-  // Filter to matched files
   const matchedFiles: Array<{ filePath: string; plexTrack: MediaTrack }> = [];
   for (const filePath of localFiles) {
     const plexTrack = plexTracksByPath.get(filePath);
@@ -227,7 +223,6 @@ async function executePushSync(
     return result;
   }
 
-  // Process in parallel
   const parallelResults = await processInParallel(
     matchedFiles,
     async ({ filePath, plexTrack }, _index, signal) => {
@@ -235,21 +230,18 @@ async function executePushSync(
         throw new Error("Operation aborted");
       }
 
-      // Read file rating
       const fileRating = await readRating(filePath);
 
       if (fileRating === null) {
         if (onlyRated) {
           return { action: "skipped" as const, reason: "no rating in file" };
         }
-        // No rating in file - nothing to push
         return { action: "skipped" as const, reason: "no rating in file" };
       }
 
       const rating = fileRating.value;
       const currentRating = plexTrack.rating;
 
-      // Check if already in sync
       if (ratingsShareNativeStep(rating, currentRating, plexConfig.features.ratings.nativeScale)) {
         return { action: "skipped" as const, reason: "already in sync" };
       }
@@ -261,7 +253,6 @@ async function executePushSync(
         return { action: "synced" as const };
       }
 
-      // Update Plex rating
       const updateResult = await plexConfig.metadata.updateTrackRating(plexTrack.id, rating);
 
       if (!updateResult.success) {
@@ -341,12 +332,10 @@ async function executePullSync(
     failed: [],
   };
 
-  // Query Plex tracks with ratings
   logInfo(`Querying Plex library "${library}" for rated tracks...`);
   const plexTracks = await fetchAllPlexTracks(plexConfig, library);
   logInfo(`Found ${plexTracks.length} tracks in Plex`);
 
-  // Filter to tracks with ratings if onlyRated is set
   const tracksWithRatings = onlyRated
     ? plexTracks.filter((track) => track.rating !== null)
     : plexTracks;
@@ -368,7 +357,6 @@ async function executePullSync(
     return result;
   }
 
-  // Process in parallel
   const parallelResults = await processInParallel(
     tracksToSync,
     async (plexTrack, _index, signal) => {
@@ -389,7 +377,6 @@ async function executePullSync(
         return { action: "skipped" as const, reason: "no rating in Plex" };
       }
 
-      // Read current file rating
       const currentFileRating = await readRating(plexTrack.filePath!);
 
       // Check if already in sync (within tolerance for floating point)
@@ -407,7 +394,6 @@ async function executePullSync(
         return { action: "synced" as const };
       }
 
-      // Write rating to file
       const writeResult = await writeRating(plexTrack.filePath!, plexRating, {
         popmEmail,
         vorbisScale,
@@ -490,17 +476,14 @@ async function executeBidirectionalSync(
     failed: [],
   };
 
-  // Find local audio files
   logInfo(`Scanning ${sourcePath} for audio files...`);
   const localFiles = await findAudioFiles(sourcePath);
   logInfo(`Found ${localFiles.length} audio files`);
 
-  // Query Plex tracks
   logInfo(`Querying Plex library "${library}"...`);
   const plexTracks = await fetchAllPlexTracks(plexConfig, library);
   logInfo(`Found ${plexTracks.length} tracks in Plex`);
 
-  // Create lookup map by file path
   const plexTracksByPath = new Map<string, MediaTrack>();
   for (const track of plexTracks) {
     if (track.filePath) {
@@ -508,7 +491,6 @@ async function executeBidirectionalSync(
     }
   }
 
-  // Build comparison list
   const comparisons: Array<{
     filePath: string;
     plexTrack: MediaTrack;
@@ -539,7 +521,6 @@ async function executeBidirectionalSync(
     return result;
   }
 
-  // Process in parallel
   const parallelResults = await processInParallel(
     comparisons,
     async (comparison, _index, signal) => {
@@ -595,14 +576,12 @@ async function executeBidirectionalSync(
       }
 
       if (prefer === "plex") {
-        // Write Plex rating to file
         const writeResult = await writeRating(filePath, plexRating!, {
           popmEmail,
           vorbisScale,
         });
         if (!writeResult.success) throw new Error(writeResult.message);
       } else {
-        // Push file rating to Plex
         const updateResult = await plexConfig.metadata.updateTrackRating(plexTrack.id, fileRating!);
         if (!updateResult.success) throw new Error(updateResult.message);
       }

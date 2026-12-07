@@ -291,7 +291,6 @@ function buildCopyOptions(
   const hasAlbumMode = hasAlbumModeOptions(rawOptions, hasCliSourceEntries);
   const hasFilterMode = hasFilterModeOptions(rawOptions);
 
-  // Validate that exactly one mode is specified
   if (!hasAlbumMode && !hasFilterMode) {
     throw new MissingRequiredArgumentError(
       "Must specify either album mode (--range) or filter mode (--min-stars or --min-rating)",
@@ -313,7 +312,6 @@ function buildCopyOptions(
   // Track CLI-provided range separately for per-path range precedence
   const cliRange = rawOptions.range;
 
-  // Validate count if provided
   if (rawOptions.count !== undefined) {
     if (rawOptions.count < 1) {
       throw new InvalidNumericArgumentError("--count", rawOptions.count, "must be at least 1", 1);
@@ -328,12 +326,10 @@ function buildCopyOptions(
   if (hasFilterMode) {
     const config = getLoadedConfig();
 
-    // Handle --filter option for smart filters
     let smartFilter: SmartFilter | undefined;
     let filterName: string | undefined;
 
     if (rawOptions.filter) {
-      // Validate mutual exclusivity: --filter cannot be used with --min-stars or --min-rating
       if (rawOptions.minStars !== undefined || rawOptions.minRating !== undefined) {
         throw new OptionConflictError(
           "--filter",
@@ -342,7 +338,6 @@ function buildCopyOptions(
         );
       }
 
-      // Load filter from config
       const availableFilters = config.filters ?? {};
       const filterDef = availableFilters[rawOptions.filter];
 
@@ -366,7 +361,6 @@ function buildCopyOptions(
     const minStars = rawOptions.minStars ?? copyConfig.minStars;
     const minRating = rawOptions.minRating ?? copyConfig.minRating;
 
-    // Parse duration strings to seconds (CLI > config)
     const minDuration = rawOptions.minDuration
       ? parseDuration(rawOptions.minDuration)
       : copyConfig.minDuration;
@@ -418,12 +412,10 @@ function buildCopyOptions(
     };
   }
 
-  // Determine worker count: CLI > config > auto-detect
   const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
   const workers = validateWorkers(requestedWorkers);
   logDebug(`Using ${workers} parallel workers`);
 
-  // Validate and parse conversion format: CLI > config
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
   let convertFormat: ConvertFormat | undefined;
   if (convertValue) {
@@ -440,7 +432,6 @@ function buildCopyOptions(
     logDebug(`Audio conversion format: ${convertFormat}`);
   }
 
-  // Validate and extract conflict strategy
   let conflictStrategy: ConflictStrategy | undefined;
   if (rawOptions.conflictStrategy) {
     const validStrategies: ConflictStrategy[] = ["skip", "overwrite", "rename", "ask"];
@@ -638,7 +629,6 @@ export const copyCommand = new Command("copy")
     ),
   )
   .action(async (paths: string[], options: RawCopyOptions, command: Command) => {
-    // Validate source selection options require --paths
     if (
       (options.sourceIdx || options.sourceName || options.artist || options.group) &&
       !options.paths
@@ -741,7 +731,6 @@ export const copyCommand = new Command("copy")
       return;
     }
 
-    // Parse source and destination based on input method: --paths, --file, or positional args
     let sourceEntries: PathEntry[] | undefined;
     let destination: string;
 
@@ -792,7 +781,6 @@ export const copyCommand = new Command("copy")
       // Last path is destination (cannot have range suffix)
       destination = paths[paths.length - 1]!;
 
-      // Validate destination doesn't have range suffix
       if (hasRangeSuffix(destination)) {
         throw new OptionConflictError(
           "destination argument",
@@ -805,11 +793,9 @@ export const copyCommand = new Command("copy")
       // All other paths are sources (may have range suffixes)
       const sourcePaths = paths.slice(0, -1);
 
-      // Parse each source path for optional range suffix
       sourceEntries = sourcePaths.map(parsePathWithRange);
     }
 
-    // Build fully typed CopyOptions from raw CLI options and add CLI source entries if present
     const hasCliSourceEntries = sourceEntries !== undefined && sourceEntries.length > 0;
     let copyOptions = buildCopyOptions(options, effectiveDryRun, hasCliSourceEntries);
     if (hasCliSourceEntries) {
@@ -834,14 +820,12 @@ export const copyCommand = new Command("copy")
     // is runtime-only and cannot be frozen, so the plan would execute the
     // unselected superset. Explicit --plan --interactive already errored above.
     if (!planRequested && shouldShowInteractiveSelection(options.interactive)) {
-      // Validate we have source entries to select from
       if (!sourceEntries || sourceEntries.length === 0) {
         throw new MissingRequiredArgumentError(
           "--interactive requires source paths (use --paths, --file, or positional sources)",
         );
       }
 
-      // Get interactive configuration with page sizes
       const config = getLoadedConfig();
       const interactiveConfig = getInteractiveConfig(config);
 
@@ -861,10 +845,8 @@ export const copyCommand = new Command("copy")
         return;
       }
 
-      // Filter sourceEntries to selected sources only
       sourceEntries = sourceEntries.filter((e) => selection.selectedSources.includes(e.path));
 
-      // Update copyOptions with filtered sources and selection data
       copyOptions = {
         ...copyOptions,
         cliSourceEntries: sourceEntries,
@@ -872,7 +854,6 @@ export const copyCommand = new Command("copy")
       };
     }
 
-    // If conversion is requested, verify ffmpeg is available before proceeding
     if (copyOptions.convertFormat) {
       await requireFfmpeg();
     }
@@ -915,7 +896,6 @@ export const copyCommand = new Command("copy")
       const { executeAlbumCopyWithFileInput } = await import("../actions/copy-album.js");
       result = await executeAlbumCopyWithFileInput(sourcePath, destination, copyOptions);
     } else {
-      // Filter mode: copy tracks meeting rating threshold
       const { executeFilterCopyWithFileInput } = await import("../actions/copy-filter.js");
       result = await executeFilterCopyWithFileInput(sourcePath, destination, copyOptions);
     }

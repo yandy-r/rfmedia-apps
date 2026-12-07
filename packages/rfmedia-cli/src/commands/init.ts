@@ -50,7 +50,6 @@ export const initCommand = new Command("init")
       merge: options.merge ?? true, // Default to true (merge enabled)
     });
 
-    // Output JSON if --json flag is set
     const jsonOutput: InitJsonOutput = {
       command: "init",
       result: {

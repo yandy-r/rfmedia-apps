@@ -90,7 +90,6 @@ export type {
   ImageUpdateCheck,
 } from "./docker.js";
 
-// Add inspectContainers export
 export { inspectContainers } from "./docker.js";
 
 // Environment tool utilities

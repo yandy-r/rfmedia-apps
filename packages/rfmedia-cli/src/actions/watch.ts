@@ -54,13 +54,11 @@ async function determineProcessTarget(
   const relativePath = path.relative(sourceDir, changedPath);
   const parts = relativePath.split(path.sep);
 
-  // Filter out ignored files
   if (isIgnoredFile(changedPath)) {
     logDebug(`Ignoring partial/temp file: ${changedPath}`);
     return null;
   }
 
-  // Check if it's a file and filter non-audio files
   try {
     const stats = await stat(changedPath);
     if (stats.isFile() && !isAudioFile(changedPath)) {
@@ -188,7 +186,6 @@ export async function processChange(
     if (watchOptions.mode === "album") {
       const { executeAlbumCopy } = await import("./copy-album.js");
 
-      // Determine if we should treat as album-only based on target type
       const albumOnly = targetType === "album" || watchOptions.albumOnly === true;
       const copyOptions = buildAlbumCopyOptions(watchOptions, albumOnly);
 
@@ -245,12 +242,10 @@ export async function processChange(
 export async function executeWatch(options: WatchOptions): Promise<void> {
   const { source, destination, debounceMs = 5000 } = options;
 
-  // Validate source directory exists
   if (!(await pathExists(source))) {
     throw new Error(`Source directory does not exist: ${source}`);
   }
 
-  // Validate destination directory exists
   if (!(await pathExists(destination))) {
     throw new Error(`Destination directory does not exist: ${destination}`);
   }
@@ -282,7 +277,6 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
     logInfo(`  Using hardlinks`);
   }
 
-  // Check if scan integration is configured
   const { adapter: mediaServerAdapter, libraryName } = resolveOptionalScanAdapter({
     plexScan: options.plexScan,
   });
@@ -302,7 +296,6 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
   // Track paths currently being processed to avoid duplicate processing
   const processingPaths = new Set<string>();
 
-  // Set up the file watcher
   const watcher: FSWatcher = watch(source, {
     persistent: true,
     ignoreInitial: true, // Don't process existing files
@@ -324,20 +317,17 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
 
     const { type, path: targetPath } = target;
 
-    // Skip if already being processed
     if (processingPaths.has(targetPath)) {
       logDebug(`Already processing: ${targetPath}`);
       return;
     }
 
-    // Clear existing timeout for this path
     if (pendingPaths.has(targetPath)) {
       clearTimeout(pendingPaths.get(targetPath)!);
     }
 
     logDebug(`Scheduling processing for: ${targetPath} (${type})`);
 
-    // Set new timeout
     const timeoutId = setTimeout(async () => {
       pendingPaths.delete(targetPath);
 
@@ -382,7 +372,6 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
 
   // Watch for directory additions
   watcher.on("addDir", (dirPath: string) => {
-    // Skip the source directory itself
     if (dirPath === source) {
       return;
     }
@@ -390,13 +379,11 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
     void scheduleProcessing(dirPath);
   });
 
-  // Handle watcher errors
   watcher.on("error", (error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     logError(`Watcher error: ${message}`);
   });
 
-  // Handle ready event
   watcher.on("ready", () => {
     logDebug("Watcher ready");
   });
@@ -406,13 +393,11 @@ export async function executeWatch(options: WatchOptions): Promise<void> {
     logInfo("");
     logInfo("Stopping watch mode...");
 
-    // Clear all pending timeouts
     for (const [, timeoutId] of pendingPaths) {
       clearTimeout(timeoutId);
     }
     pendingPaths.clear();
 
-    // Close the watcher
     await watcher.close();
 
     logSuccess("Watch mode stopped");

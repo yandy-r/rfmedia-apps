@@ -173,7 +173,6 @@ function buildFilterDestPath(
     destDir = path.join(destination, artistName, filter.outputFolder);
   }
 
-  // Handle suffix for non-album mode
   if (!filter.albumMode && suffixNum !== null && suffixNum !== undefined) {
     const ext = path.extname(destFilename);
     const baseName = path.basename(destFilename, ext);
@@ -256,14 +255,12 @@ async function syncFile(
   };
 
   try {
-    // Read rating for filter mode
     let rating: number | null = null;
     if (options.mode.type === "filter") {
       const ratingObj = await readRating(filePath);
       rating = ratingObj?.value ?? null;
     }
 
-    // Determine how many copies to create based on mode
     let suffixes: Array<number | null>;
     if (options.mode.type === "filter" && options.mode.rating.range) {
       const range = options.mode.rating.range;
@@ -641,11 +638,9 @@ async function syncFilterSource(
 
   const filter = options.mode.rating;
 
-  // Compute diff
   console.error(`Scanning ${path.basename(source)} for changes...`);
   const diff = await computeFilterSyncDiff(source, sourceInventory, filter, destination);
 
-  // Log diff summary
   const totalChanges = diff.newFiles.length + diff.updatedFiles.length;
   const hasDowngrades = deleteDowngraded && diff.downgradedFiles.length > 0;
   if (!isJsonMode()) {
@@ -669,13 +664,11 @@ async function syncFilterSource(
     return result;
   }
 
-  // Process files to sync
   const filesToSync = [...diff.newFiles, ...diff.updatedFiles];
 
   // Progress tracking setup
   let progressBar: CopyProgressBar | null = null;
   if (!isJsonMode() && isProgressEnabled(options) && filesToSync.length > 0) {
-    // Get total bytes for progress bar
     let totalBytes = 0;
     for (const filePath of filesToSync) {
       try {
@@ -685,7 +678,6 @@ async function syncFilterSource(
       }
     }
 
-    // Calculate total files including range copies
     const rangeCount = filter.range ? filter.range.end - filter.range.start + 1 : 1;
     const totalFiles = filesToSync.length * rangeCount;
 
@@ -699,7 +691,6 @@ async function syncFilterSource(
   }
 
   try {
-    // Process files
     for (const filePath of filesToSync) {
       const isNew = diff.newFiles.includes(filePath);
       const fileSize = await getFileSize(filePath).catch(() => 0);
@@ -726,7 +717,6 @@ async function syncFilterSource(
         result.failed.push(syncResult.error);
       }
 
-      // Update progress
       progressBar?.updateFile(fileSize);
     }
 
@@ -735,7 +725,6 @@ async function syncFilterSource(
     progressBar?.stop();
   }
 
-  // Handle downgraded file deletions
   if (deleteDowngraded && diff.downgradedFiles.length > 0) {
     const deleteResult = await deleteDowngradedFiles(
       diff.downgradedFiles,
@@ -786,11 +775,9 @@ async function syncAlbumSource(
     throw new Error("syncAlbumSource called with non-album mode");
   }
 
-  // Compute diff
   console.error(`Scanning ${path.basename(source)} for changes...`);
   const diff = await computeAlbumSyncDiff(source, sourceInventory, destination);
 
-  // Log diff summary
   const totalChanges = diff.newFiles.length + diff.updatedFiles.length;
   if (!isJsonMode()) {
     console.error(`  New files: ${diff.newFiles.length}`);
@@ -803,7 +790,6 @@ async function syncAlbumSource(
     return result;
   }
 
-  // Process files to sync
   const filesToSync = [...diff.newFiles, ...diff.updatedFiles];
 
   // Progress tracking setup
@@ -888,17 +874,14 @@ export async function executeSyncWithFileInput(
   // reused inventory must resolve to the same files from any working directory.
   const destination = path.resolve(requestedDestination);
 
-  // Determine source entries from --paths (cliSourceEntries) or --file
   let sourceEntries: PathEntry[];
   let inputFile: string;
 
   if (copyOptions.cliSourceEntries && copyOptions.cliSourceEntries.length > 0) {
-    // Use source entries from --paths option
     sourceEntries = copyOptions.cliSourceEntries;
     inputFile = "yaml-paths"; // Placeholder for inventory identification
     logInfo(`Processing ${sourceEntries.length} source path(s) from --paths`);
 
-    // Log paths with per-source options for clarity
     for (const entry of sourceEntries) {
       const extras: string[] = [];
       if (entry.filterName) extras.push(`filter: ${entry.filterName}`);
@@ -936,7 +919,6 @@ export async function executeSyncWithFileInput(
   let completedSourceCount = 0;
   let failedSourceCount = 0;
 
-  // Initialize SQLite for inventory updates.
   const config = getLoadedConfig();
   let db: DbConnection | undefined;
   let operationId: number | undefined;
@@ -1019,7 +1001,6 @@ export async function executeSyncWithFileInput(
       });
     }
 
-    // Register cleanup handlers
     registerGlobalCleanup({
       priority: 10,
       name: "sync-abort",
@@ -1056,11 +1037,9 @@ export async function executeSyncWithFileInput(
     }
 
     processingStarted = true;
-    // Process each source
     for (const sourcePath of sourcePaths) {
       result.sourcesScanned++;
 
-      // Validate source exists
       if (!(await pathExists(sourcePath))) {
         result.failed.push({
           sourcePath,
@@ -1132,7 +1111,6 @@ export async function executeSyncWithFileInput(
       // Processing complete for this source
     }
 
-    // Log summary
     console.error("");
     console.error(dryRun ? "Sync Preview (Dry-Run)" : "Sync Summary");
     console.error("");

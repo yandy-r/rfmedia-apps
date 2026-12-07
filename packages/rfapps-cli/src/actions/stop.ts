@@ -82,9 +82,7 @@ export async function executeStop(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build options
   const options: StopOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -103,7 +101,6 @@ export async function executeStop(
 
   logDebug(`Stop options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -115,7 +112,6 @@ export async function executeStop(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -141,7 +137,6 @@ export async function executeStop(
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Stopping services: ${services.length > 0 ? services.join(", ") : "all"}`);
 
-  // Resolve output format
   const format = globalOptions.output ?? "text";
 
   // Dry run mode
@@ -170,7 +165,6 @@ export async function executeStop(
     }
   }
 
-  // Execute stop
   const result: StopResult = {
     services: [],
     failed: [],
@@ -209,7 +203,6 @@ export async function executeStop(
       return;
     }
 
-    // Mark success
     result.services = services.length > 0 ? services : ["all"];
     result.stopped = services.length > 0 ? services.length : 1;
 

@@ -83,9 +83,7 @@ export async function executePull(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
-  // Build options
   const options: PullOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -106,7 +104,6 @@ export async function executePull(
 
   logDebug(`Pull options: ${JSON.stringify(options)}`);
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
@@ -118,7 +115,6 @@ export async function executePull(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -170,7 +166,6 @@ export async function executePull(
     }
   }
 
-  // Execute pull
   const result: PullResult = {
     services: [],
     skipped: [],

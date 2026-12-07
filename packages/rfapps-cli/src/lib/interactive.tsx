@@ -134,7 +134,6 @@ function ServiceSelector({
   const { exit } = useApp();
   const [filter, setFilter] = useState("");
 
-  // Filter services based on user input
   const filteredServices = useMemo(() => {
     if (filter === "") {
       return services;
@@ -143,7 +142,6 @@ function ServiceSelector({
     return services.filter((s: ServiceDisplayInfo) => s.name.toLowerCase().includes(lowerFilter));
   }, [services, filter]);
 
-  // Build options for MultiSelect
   const options: Option[] = useMemo(() => {
     return filteredServices.map((service: ServiceDisplayInfo) => ({
       label: service.displayLabel,
@@ -151,7 +149,6 @@ function ServiceSelector({
     }));
   }, [filteredServices]);
 
-  // Handle keyboard input for filtering and escape
   // Letters and numbers update filter, backspace clears, escape cancels
   // Space, enter, and arrows are passed through to MultiSelect
   useInput((input, key) => {
@@ -161,7 +158,6 @@ function ServiceSelector({
       return;
     }
 
-    // Handle backspace - clear last character from filter
     if (key.backspace || key.delete) {
       setFilter((prev) => prev.slice(0, -1));
       return;
@@ -189,7 +185,6 @@ function ServiceSelector({
     }
   });
 
-  // Handle submit - MultiSelect passes the selected values
   const handleSubmit = (values: string[]): void => {
     onSelect(values);
     exit();
@@ -258,7 +253,6 @@ export async function selectServicesInteractive(
   };
 
   try {
-    // Validate compose file exists before attempting to read services
     try {
       await access(composePath);
     } catch {
@@ -266,14 +260,12 @@ export async function selectServicesInteractive(
       return null;
     }
 
-    // Get all services from compose file
     const allServices = await getComposeServices(composePath, execution);
     if (allServices.length === 0) {
       logError("No services found in compose file");
       return null;
     }
 
-    // Filter out sidecars
     const mainServices = filterSidecars(allServices);
     logDebug(
       `Found ${mainServices.length} main services (filtered ${allServices.length - mainServices.length} sidecars)`,
@@ -285,7 +277,6 @@ export async function selectServicesInteractive(
       preloadedServices: allServices,
     });
 
-    // Build display info for each service
     const serviceDisplayInfos: ServiceDisplayInfo[] = mainServices.map((name: string) => {
       const status = statusMap.get(name);
       const state: ContainerState = status?.state ?? "created";
@@ -309,10 +300,8 @@ export async function selectServicesInteractive(
       return a.name.localeCompare(b.name);
     });
 
-    // Track selection result
     let selectedServices: string[] | null = null;
 
-    // Render the interactive component
     const { unmount, waitUntilExit } = render(
       <ServiceSelector
         services={serviceDisplayInfos}
@@ -363,7 +352,6 @@ export async function selectServicesInteractive(
 
     return selectedServices;
   } catch (error) {
-    // Handle cancellation errors gracefully
     if (error instanceof Error) {
       if (error.name === "ExitPromptError" || error.message.includes("cancel")) {
         return null;

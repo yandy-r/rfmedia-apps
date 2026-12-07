@@ -8,7 +8,6 @@
  * - Shared: Common types used across the application
  */
 
-// Output format type (re-exported from @rfmedia/common)
 export type { OutputFormat } from "@rfmedia/common";
 
 // Options types

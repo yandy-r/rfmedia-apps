@@ -163,7 +163,6 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
   const hasAlbumMode = hasAlbumModeOptions(rawOptions);
   const hasFilterMode = hasFilterModeOptions(rawOptions);
 
-  // Validate that exactly one mode is specified
   if (!hasAlbumMode && !hasFilterMode) {
     throw new MissingRequiredArgumentError(
       "Must specify either album mode (--range) or filter mode (--min-stars or --min-rating)",
@@ -174,7 +173,6 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
 
   // Filter mode takes precedence
   if (hasFilterMode) {
-    // Use CLI value ?? config value for rating thresholds
     const minStars = rawOptions.minStars ?? copyConfig.minStars;
     const minRating = rawOptions.minRating ?? copyConfig.minRating;
     const ratingFilter: RatingFilter = {
@@ -196,12 +194,10 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
     };
   }
 
-  // Determine worker count
   const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
   const workers = validateWorkers(requestedWorkers);
   logDebug(`Using ${workers} parallel workers`);
 
-  // Validate and parse conversion format
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
   let convertFormat: ConvertFormat | undefined;
   if (convertValue) {
@@ -330,7 +326,6 @@ export const syncCommand = new Command("sync")
     new Option("--group <names>", "Select sources by group (case-insensitive contains match)"),
   )
   .action(async (destinationArg: string | undefined, options: RawSyncOptions, command: Command) => {
-    // Validate source selection options require --paths
     if (
       (options.sourceIdx || options.sourceName || options.artist || options.group) &&
       !options.paths
@@ -340,7 +335,6 @@ export const syncCommand = new Command("sync")
       );
     }
 
-    // Determine destination and sources based on input method
     let destination: string;
     let pathsSourceEntries: PathEntry[] | undefined;
     let inputFile: string;
@@ -385,23 +379,18 @@ export const syncCommand = new Command("sync")
       throw new MissingRequiredArgumentError("Either --file or --paths option is required");
     }
 
-    // Get global options from parent command
     const globalOpts = command.parent?.opts() ?? {};
     const globalDryRun = Boolean(options.dryRun) || Boolean(globalOpts["dryRun"]);
 
-    // Build CopyOptions from raw CLI options
     const copyOptions = buildCopyOptions(options, globalDryRun);
 
-    // If using --paths, set the source entries on copyOptions
     if (pathsSourceEntries) {
       copyOptions.cliSourceEntries = pathsSourceEntries;
     }
 
-    // Determine deleteDowngraded: CLI > config > default (true)
     const copyConfig = getLoadedConfig().copy ?? {};
     const deleteDowngraded = options.deleteDowngraded ?? copyConfig.deleteDowngraded ?? true;
 
-    // Build SyncOptions
     const syncOptions: SyncOptions = {
       copyOptions,
       dryRun: globalDryRun,
@@ -410,7 +399,6 @@ export const syncCommand = new Command("sync")
       deleteDowngraded,
     };
 
-    // If conversion is requested, verify ffmpeg is available
     if (copyOptions.convertFormat) {
       await requireFfmpeg();
     }
@@ -419,7 +407,6 @@ export const syncCommand = new Command("sync")
     const { executeSyncWithFileInput } = await import("../actions/sync.js");
     const result = await executeSyncWithFileInput(destination, syncOptions);
 
-    // Build JSON output
     const jsonOutput: SyncJsonOutput = {
       command: "sync",
       mode: copyOptions.mode.type,

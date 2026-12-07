@@ -231,7 +231,6 @@ export function arraysEqualIgnoreOrder<T>(a: T[] | undefined, b: T[] | undefined
   // If sizes differ after deduplication, arrays had different duplicates
   if (setA.size !== setB.size) return false;
 
-  // Check if all items in setA exist in setB
   for (const item of setA) {
     if (!setB.has(item)) return false;
   }

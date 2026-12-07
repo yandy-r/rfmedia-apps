@@ -54,7 +54,6 @@ playlistCommand
   .option("--dry-run", "Preview without writing files", false)
   .option("--json", "Output in JSON format", false)
   .action(async (name: string, options: Record<string, unknown>) => {
-    // Validate that exactly one of --filter or --plex-playlist is provided
     const hasFilter = options["filter"] !== undefined;
     const hasPlexPlaylist = options["plexPlaylist"] !== undefined;
 
@@ -109,7 +108,6 @@ playlistCommand
   .description("List all saved smart playlists")
   .option("--json", "Output in JSON format", false)
   .action(async (options: Record<string, unknown>) => {
-    // Get global options from parent command
     const globalOpts = playlistCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -156,7 +154,6 @@ playlistCommand
   .description("Show details and history for a smart playlist")
   .option("--json", "Output in JSON format", false)
   .action(async (name: string, options: Record<string, unknown>) => {
-    // Get global options from parent command
     const globalOpts = playlistCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -165,7 +162,6 @@ playlistCommand
         json: options["json"] as boolean,
       });
 
-      // Format console output if not in machine format
       const format = globalOpts?.output ?? "text";
       if (!isMachineFormat(format)) {
         formatPlaylistShowOutput(result);
@@ -310,7 +306,6 @@ function formatHistoryTimestamp(isoTimestamp: string): string {
   const date = new Date(isoTimestamp);
   const now = new Date();
 
-  // Check if same day
   const isToday =
     date.getFullYear() === now.getFullYear() &&
     date.getMonth() === now.getMonth() &&

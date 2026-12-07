@@ -115,7 +115,6 @@ async function migrateFromJsonIfNeeded(db: DbConnection): Promise<void> {
       }
     }
 
-    // Insert each job into the database
     for (const job of data.jobs) {
       addJobToDb(db, job); // No selection data in migrated jobs
     }

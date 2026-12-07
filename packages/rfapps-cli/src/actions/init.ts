@@ -58,7 +58,6 @@ function autoDetectSidecars(services: string[]): Record<string, string> {
   for (const service of services) {
     if (sidecars.has(service)) continue;
 
-    // Try to find matching sidecar
     const potentialSidecar = `${service}-ts`;
     if (sidecars.has(potentialSidecar)) {
       mapping[service] = potentialSidecar;
@@ -130,7 +129,6 @@ function autoDetectProfile(serviceName: string): Profile {
     return "photos";
   }
 
-  // Default
   return "all";
 }
 
@@ -281,22 +279,18 @@ async function fileExists(path: string): Promise<boolean> {
  */
 export async function executeInit(options: InitCommandOptions): Promise<void> {
   try {
-    // Determine output path
     const outputPath = getDefaultConfigPath(options.global);
     logDebug(`Target config path: ${outputPath}`);
 
-    // Check if file exists
     const exists = await fileExists(outputPath);
     if (exists && !options.force && !options.dryRun) {
       throw new ConfigValidationError("config", outputPath, "Configuration file already exists");
     }
 
-    // Determine compose file path
     const composePath = join(process.cwd(), "compose.yml");
     const composeExists = await fileExists(composePath);
 
     if (!composeExists) {
-      // If compose.yml doesn't exist, use project config as template
       logWarn("No compose.yml found in current directory");
       logInfo("Using project config as template");
 
@@ -308,7 +302,6 @@ export async function executeInit(options: InitCommandOptions): Promise<void> {
       }
     }
 
-    // Generate config
     logInfo(
       composeExists ? "Generating config from compose.yml..." : "Using project config template...",
     );
@@ -324,10 +317,8 @@ export async function executeInit(options: InitCommandOptions): Promise<void> {
           docker: { sshRetry: { maxRetries: 3, delayMs: 2000 } },
         };
 
-    // Format config
     const content = options.json ? JSON.stringify(config, null, 2) : YAML.stringify(config);
 
-    // Handle dry run
     if (options.dryRun) {
       logInfo("Dry run - would write to: " + outputPath);
       console.log("\n" + content);
@@ -343,7 +334,6 @@ export async function executeInit(options: InitCommandOptions): Promise<void> {
       return;
     }
 
-    // Write config
     await writeFile(outputPath, content, "utf-8");
 
     logSuccess(`Configuration file created: ${outputPath}`);

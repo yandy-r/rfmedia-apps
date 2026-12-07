@@ -87,7 +87,6 @@ export async function withRetry<T>(
     } catch (err) {
       const error = err as FileOperationError;
 
-      // Only retry if the error is retryable and we have attempts left
       if (!RETRYABLE_ERROR_CODES.has(error.code ?? "") || attempt === maxRetries - 1) {
         throw error;
       }
@@ -152,15 +151,12 @@ export function sanitizeForFilesystem(name: string): string {
     .replace(/\s+/g, " ")
     // Trim whitespace from both ends
     .trim()
-    // Remove leading/trailing dashes
     .replace(/^-+|-+$/g, "");
 
-  // Handle Windows reserved names by prefixing with underscore
   if (WINDOWS_RESERVED_NAMES.test(sanitized)) {
     sanitized = `_${sanitized}`;
   }
 
-  // Validate the result
   if (!sanitized || sanitized === "." || sanitized === "..") {
     throw new Error(`Cannot create valid folder name from: "${name}"`);
   }
@@ -183,7 +179,6 @@ export async function canHardlink(source: string, destDir: string): Promise<bool
   try {
     const sourceStat = await stat(source);
 
-    // Find the nearest existing parent directory for destination
     let checkPath = destDir;
     let destStat: Awaited<ReturnType<typeof stat>> | null = null;
 
@@ -201,7 +196,6 @@ export async function canHardlink(source: string, destDir: string): Promise<bool
       }
     }
 
-    // If we couldn't find any existing parent, try root
     if (destStat === null) {
       destStat = await stat("/");
     }
@@ -589,7 +583,6 @@ export async function copyOrLink(
   useHardlink: boolean,
   signal?: AbortSignal,
 ): Promise<CopyMethod> {
-  // Check if aborted before starting
   if (signal?.aborted) {
     throw new Error("Operation aborted");
   }
@@ -616,7 +609,6 @@ export async function copyOrLink(
 
   if (useHardlink) {
     try {
-      // Check if aborted before hardlink attempt
       if (signal?.aborted) {
         throw new Error("Operation aborted");
       }
@@ -644,12 +636,10 @@ export async function copyOrLink(
     }
   }
 
-  // Check if aborted before copy
   if (signal?.aborted) {
     throw new Error("Operation aborted");
   }
 
-  // Copy the file
   try {
     await withRetry(async () => {
       if (signal?.aborted) {
@@ -1095,10 +1085,8 @@ export async function copyDirectory(
 ): Promise<void> {
   const { hardlink } = options;
 
-  // Ensure destination directory exists
   await ensureDir(dest);
 
-  // Read source directory contents
   let entries: Dirent[];
   try {
     entries = await readdir(source, { withFileTypes: true });
@@ -1107,7 +1095,6 @@ export async function copyDirectory(
     throw new Error(createActionableMessage(error, `read directory ${source}`));
   }
 
-  // Process each entry
   for (const entry of entries) {
     const sourcePath = `${source}/${entry.name}`;
     const destPath = `${dest}/${entry.name}`;
@@ -1116,7 +1103,6 @@ export async function copyDirectory(
       // Recursively copy subdirectory
       await copyDirectory(sourcePath, destPath, options);
     } else if (entry.isFile()) {
-      // Copy or link file
       await copyOrLink(sourcePath, destPath, hardlink);
     }
     // Skip symlinks and other special files
@@ -1177,16 +1163,13 @@ export function normalizePath(inputPath: string): string {
  * @throws Error if path doesn't exist or can't be resolved
  */
 export async function normalizePathResolved(inputPath: string): Promise<string> {
-  // First normalize trailing slashes
   const normalized = normalizePath(inputPath);
 
   try {
-    // Resolve symlinks
     const resolved = await realpath(normalized);
     return resolved;
   } catch (err) {
     const error = err as FileOperationError;
-    // If the path doesn't exist, return the normalized version
     if (error.code === "ENOENT") {
       return normalized;
     }
@@ -1290,7 +1273,6 @@ export async function scanDirectoryStats(
       fileCount += subStats.fileCount;
       totalBytes += subStats.totalBytes;
     } else if (entry.isFile()) {
-      // Apply filter if provided
       if (filterFn && !filterFn(entry.name)) {
         continue;
       }

@@ -79,10 +79,8 @@ export const cleanCommand = new Command("clean")
     ).argParser(parseDepthArg),
   )
   .action(async (directory: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from parent command
     const globalOpts = cleanCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Get config values (CLI options take precedence)
     const cleanConfig = getLoadedConfig().clean ?? {};
 
     // Construct CleanOptions from parsed command options and config
@@ -107,7 +105,6 @@ export const cleanCommand = new Command("clean")
     const { executeClean } = await import("../actions/clean.js");
     const result = await executeClean(directory, options);
 
-    // Output JSON if --json flag is set
     const jsonOutput: CleanJsonOutput = {
       command: "clean",
       directory,

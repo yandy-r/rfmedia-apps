@@ -50,7 +50,6 @@ export async function inspectContainersWithRetry(
         serviceImageMap.set(containerName, info.Config.Image);
       }
 
-      // Check if we got all services
       if (serviceImageMap.size === services.length) {
         return serviceImageMap;
       }
@@ -62,7 +61,6 @@ export async function inspectContainersWithRetry(
     }
   }
 
-  // Log warning about missing image tags
   if (serviceImageMap.size < services.length) {
     const missing = services.filter((s) => !serviceImageMap.has(s));
     logDebug(`Could not inspect containers for: ${missing.join(", ")}`);

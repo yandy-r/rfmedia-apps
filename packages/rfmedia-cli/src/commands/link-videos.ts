@@ -99,11 +99,9 @@ function buildLinkVideosOptions(
 ): LinkVideosOptions {
   const linkVideosConfig = getLoadedConfig().linkVideos ?? {};
 
-  // Get min score from CLI ?? config ?? default, then normalize
   const rawMinScore = rawOptions.minScore ?? linkVideosConfig.minScore ?? DEFAULT_MIN_SCORE;
   const minScore = normalizeMinScore(rawMinScore);
 
-  // Get preferred format
   const rawPreferredFormat =
     rawOptions.preferredFormat ?? linkVideosConfig.preferredFormat ?? DEFAULT_PREFERRED_FORMAT;
   if (!VIDEO_EXTENSIONS.includes(rawPreferredFormat as VideoExtension)) {
@@ -157,12 +155,10 @@ export const linkVideosCommand = new Command("link-videos")
       options: RawLinkVideosOptions,
       command: Command,
     ) => {
-      // Get global options from parent command
       const globalOpts = command.parent?.opts() ?? {};
       const globalDryRun = Boolean(globalOpts["dryRun"]);
       const globalDebug = Boolean(globalOpts["debug"]);
 
-      // Build options
       let linkVideosOptions: LinkVideosOptions;
       try {
         linkVideosOptions = buildLinkVideosOptions(
@@ -192,7 +188,6 @@ export const linkVideosCommand = new Command("link-videos")
         return;
       }
 
-      // Build JSON output
       const jsonOutput: LinkVideosJsonOutput = {
         command: "link-videos",
         videoSource,

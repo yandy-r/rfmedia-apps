@@ -76,10 +76,8 @@ filterCommand
   .option("--plex", "List Plex filters from config.plexFilters (for Plex -F/--filter completion)")
   .option("--names", "Output only filter names, one per line (for shell completion)")
   .action(async (cmdOpts: { plex?: boolean; names?: boolean }) => {
-    // Get global options from parent command chain
     const globalOpts = filterCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Build FilterListOptions
     const options: FilterListOptions = {
       plex: Boolean(cmdOpts.plex),
       namesOnly: Boolean(cmdOpts.names),
@@ -123,10 +121,8 @@ filterCommand
   .command("show <name>")
   .description("Display detailed filter definition")
   .action(async (name: string) => {
-    // Get global options from parent command chain
     const globalOpts = filterCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Build FilterShowOptions
     const options: FilterShowOptions = {
       name,
     };
@@ -164,10 +160,8 @@ filterCommand
   .option("-n, --name <name>", "Filter name (will prompt if not provided)")
   .option("-c, --config <path>", "Path to config file to save filter")
   .action(async (cmdOpts: { name?: string; config?: string }) => {
-    // Get global options from parent command chain
     const globalOpts = filterCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Build FilterCreateOptions
     const options: FilterCreateOptions = {
       name: cmdOpts.name,
       configPath: cmdOpts.config,
@@ -257,7 +251,6 @@ function formatFilterShowOutput(result: FilterShowResult): void {
   console.error(pc.bold(`Filter: ${pc.cyan(result.name)}`));
   console.error(pc.dim("─".repeat(60)));
 
-  // Display the formatted rule tree with colors
   const lines = result.ruleTree.split("\n");
   for (const line of lines) {
     // Color the match type labels

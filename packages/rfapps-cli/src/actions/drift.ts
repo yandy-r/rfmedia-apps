@@ -414,7 +414,6 @@ export async function executeDriftDetect(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   const resolved = await resolveServicesWithInteractive(
     {
       service: options.service,
@@ -688,7 +687,6 @@ export async function executeDriftImport(
     noSidecars: options.noSidecars,
   });
 
-  // Resolve services with interactive selection support
   // Note: Import typically uses -s/-g flags, but uses the centralized helper for consistency
   const resolved = await resolveServicesWithInteractive(
     {

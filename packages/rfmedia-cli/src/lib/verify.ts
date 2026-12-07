@@ -138,13 +138,11 @@ export async function verifyAlbumComplete(
   logDebug(`  dest_dir: ${destDir}`);
   logDebug(`  convert_format: ${convertFormat ?? "(none)"}`);
 
-  // Check if destination exists
   if (!(await pathExists(destDir))) {
     logDebug("  Result: destination does not exist");
     return "missing";
   }
 
-  // Read source directory contents
   let sourceEntries;
   try {
     sourceEntries = await readdir(normalizedSourceDir, { withFileTypes: true });
@@ -157,9 +155,7 @@ export async function verifyAlbumComplete(
   let missingFiles = 0;
   let totalFiles = 0;
 
-  // Iterate through source entries, skipping directories
   for (const entry of sourceEntries) {
-    // Skip directories - only compare files
     if (entry.isDirectory()) {
       continue;
     }
@@ -170,7 +166,6 @@ export async function verifyAlbumComplete(
 
     totalFiles++;
 
-    // Check if the expected file exists in destination
     if (!(await pathExists(destFile))) {
       logDebug(`  Missing: ${expectedFilename}`);
       missingFiles++;
@@ -179,7 +174,6 @@ export async function verifyAlbumComplete(
 
   logDebug(`  Total files: ${totalFiles}, Missing: ${missingFiles}`);
 
-  // Handle empty source directory case
   if (totalFiles === 0) {
     logDebug("  Result: source is empty");
     // Empty source directory - return 'missing' to indicate nothing to copy
@@ -229,12 +223,10 @@ export async function findExtraFiles(
   const extraFiles: string[] = [];
 
   for (const entry of destEntries) {
-    // Skip directories
     if (entry.isDirectory()) {
       continue;
     }
 
-    // Check if this file is expected
     if (!expectedFiles.has(entry.name)) {
       extraFiles.push(entry.name);
       logDebug(`  Extra: ${entry.name}`);

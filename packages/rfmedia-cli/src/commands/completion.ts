@@ -58,10 +58,8 @@ export const completionCommand = new Command("completion")
   .addOption(new Option("--install", "Install completion script to shell configuration"))
   .addOption(new Option("--force", "Overwrite existing installation without prompting"))
   .action(async (shellArg: string | undefined, options: RawCompletionOptions, command: Command) => {
-    // Get global options from parent command
     const globalOpts = command.parent?.opts() ?? {};
     const globalDryRun = Boolean(globalOpts["dryRun"]);
-    // Determine shell from argument or option
     const shellValue = shellArg ?? options.shell;
     if (!shellValue) {
       logError("Shell not specified. Provide shell as argument or use --shell option.");
@@ -70,7 +68,6 @@ export const completionCommand = new Command("completion")
       return;
     }
 
-    // Validate shell
     let shell: SupportedShell;
     try {
       shell = validateShell(shellValue);
@@ -81,7 +78,6 @@ export const completionCommand = new Command("completion")
       return;
     }
 
-    // Build completion options
     const completionOptions: CompletionOptions = {
       shell,
       install: options.install ?? false,
@@ -93,7 +89,6 @@ export const completionCommand = new Command("completion")
     const { executeCompletion } = await import("../actions/completion.js");
     const result = await executeCompletion(completionOptions);
 
-    // Handle output mode
     const format = globalOpts?.["output"] ?? "text";
     if (isMachineFormat(format)) {
       const jsonOutput: CompletionJsonOutput = {

@@ -510,10 +510,8 @@ const queryRunCommand = new Command("run")
       filter: cmdOptions["filter"] as string | undefined,
     });
 
-    // Get global options from root command (consistent with other commands)
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Format output
     const format = globalOpts?.output ?? "text";
     if (isMachineFormat(format)) {
       const { formatOutput } = await import("../lib/formatters/index.js");
@@ -559,18 +557,15 @@ const queryListCommand = new Command("list")
   .option("--name <name>", "Filter by query name (partial match)")
   .option("--limit <count>", "Maximum queries to show", parsePositiveInt, 20)
   .action(async (cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command (consistent with other commands)
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
       // Lazy load database module
       const { initializeDatabase, listPlexQueries, closeDatabase } = await import("../lib/db.js");
 
-      // Initialize database connection
       const db = await initializeDatabase();
 
       try {
-        // Build list options from command options
         const listOptions: PlexQueryListOptions = {
           libraryName: cmdOptions["library"] as string | undefined,
           mediaType: cmdOptions["type"] as "track" | "album" | "artist" | undefined,
@@ -579,10 +574,8 @@ const queryListCommand = new Command("list")
           limit: cmdOptions["limit"] as number | undefined,
         };
 
-        // Query the database
         const queries = listPlexQueries(db, listOptions);
 
-        // Format output
         const format = globalOpts?.output ?? "text";
         if (isMachineFormat(format)) {
           const { formatOutput } = await import("../lib/formatters/index.js");
@@ -736,7 +729,6 @@ function formatQueryListResults(queries: DbPlexQuery[]): void {
   console.error("");
 }
 
-// Register subcommands to query parent
 queryCommand.addCommand(queryRunCommand);
 queryCommand.addCommand(queryListCommand);
 
@@ -809,7 +801,6 @@ const copyQueryResultsCommand = new Command("query-results")
       .conflicts("range"),
   )
   .action(async (destination: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -837,7 +828,6 @@ const copyQueryResultsCommand = new Command("query-results")
         vorbisScale: cmdOptions["vorbisScale"] as "normalized" | "stars" | "percent" | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -853,7 +843,6 @@ const copyQueryResultsCommand = new Command("query-results")
         await formatOutput(format, jsonOutput);
       }
 
-      // Set exit code if any operations failed
       if (result.failed.length > 0) {
         process.exitCode = 1;
       }
@@ -952,7 +941,6 @@ const copyQueryCommand = new Command("query")
   )
   .option("-F, --filter <name>", "Apply named filter from plexFilters config")
   .action(async (destination: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -1005,7 +993,6 @@ const copyQueryCommand = new Command("query")
         vorbisScale: cmdOptions["vorbisScale"] as "normalized" | "stars" | "percent" | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1021,7 +1008,6 @@ const copyQueryCommand = new Command("query")
         await formatOutput(format, jsonOutput);
       }
 
-      // Set exit code if any operations failed
       if (result.failed.length > 0) {
         process.exitCode = 1;
       }
@@ -1032,7 +1018,6 @@ const copyQueryCommand = new Command("query")
     }
   });
 
-// Register subcommands to copy parent
 copyCommand.addCommand(copyQueryResultsCommand);
 copyCommand.addCommand(copyQueryCommand);
 
@@ -1125,7 +1110,6 @@ const playlistExportCommand = new Command("export")
   )
   .action(
     async (playlistName: string, destination: string, cmdOptions: Record<string, unknown>) => {
-      // Get global options from root command
       const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
       try {
@@ -1151,7 +1135,6 @@ const playlistExportCommand = new Command("export")
           vorbisScale: cmdOptions["vorbisScale"] as "normalized" | "stars" | "percent" | undefined,
         });
 
-        // Format output
         const format = globalOpts?.output ?? "text";
         if (isMachineFormat(format)) {
           const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1169,7 +1152,6 @@ const playlistExportCommand = new Command("export")
           await formatOutput(format, jsonOutput);
         }
 
-        // Set exit code if any operations failed
         if (result.failed.length > 0) {
           process.exitCode = 1;
         }
@@ -1230,7 +1212,6 @@ const playlistSyncCommand = new Command("sync")
   )
   .action(
     async (playlistName: string, destination: string, cmdOptions: Record<string, unknown>) => {
-      // Get global options from root command
       const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
       try {
@@ -1257,7 +1238,6 @@ const playlistSyncCommand = new Command("sync")
           vorbisScale: cmdOptions["vorbisScale"] as "normalized" | "stars" | "percent" | undefined,
         });
 
-        // Format output
         const format = globalOpts?.output ?? "text";
         if (isMachineFormat(format)) {
           const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1276,7 +1256,6 @@ const playlistSyncCommand = new Command("sync")
           await formatOutput(format, jsonOutput);
         }
 
-        // Set exit code if any operations failed
         if (result.failed.length > 0) {
           process.exitCode = 1;
         }
@@ -1299,7 +1278,6 @@ const playlistListCommand = new Command("list")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -1312,7 +1290,6 @@ const playlistListCommand = new Command("list")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1476,7 +1453,6 @@ const playlistCreateCommand = new Command("create")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (name: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -1527,7 +1503,6 @@ const playlistCreateCommand = new Command("create")
         json: isMachineFormat(globalOpts?.output),
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1623,7 +1598,6 @@ const playlistAddCommand = new Command("add")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (name: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -1670,7 +1644,6 @@ const playlistAddCommand = new Command("add")
         json: isMachineFormat(globalOpts?.output),
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -1696,7 +1669,6 @@ const playlistAddCommand = new Command("add")
     }
   });
 
-// Register subcommands to playlist parent
 playlistCommand.addCommand(playlistExportCommand);
 playlistCommand.addCommand(playlistSyncCommand);
 playlistCommand.addCommand(playlistListCommand);
@@ -2074,7 +2046,6 @@ const collectionCreateCommand = new Command("create")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (collectionName: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -2119,7 +2090,6 @@ const collectionCreateCommand = new Command("create")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -2203,7 +2173,6 @@ const collectionAddCommand = new Command("add")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (collectionName: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -2248,7 +2217,6 @@ const collectionAddCommand = new Command("add")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -2286,7 +2254,6 @@ const collectionListCommand = new Command("list")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -2299,7 +2266,6 @@ const collectionListCommand = new Command("list")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -2340,7 +2306,6 @@ const collectionShowCommand = new Command("show")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (collectionName: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -2354,7 +2319,6 @@ const collectionShowCommand = new Command("show")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -2395,7 +2359,6 @@ const collectionDeleteCommand = new Command("delete")
   .option("--plex-url <url>", "Plex server URL (overrides config)")
   .option("--plex-token <token>", "Plex auth token (overrides config)")
   .action(async (collectionName: string, cmdOptions: Record<string, unknown>) => {
-    // Get global options from root command
     const globalOpts = plexCommand.parent?.opts() as GlobalOptions | undefined;
 
     try {
@@ -2410,7 +2373,6 @@ const collectionDeleteCommand = new Command("delete")
         plexToken: cmdOptions["plexToken"] as string | undefined,
       });
 
-      // Format output
       const format = globalOpts?.output ?? "text";
       if (isMachineFormat(format)) {
         const { formatOutput } = await import("../lib/formatters/index.js");
@@ -2531,14 +2493,12 @@ function formatCollectionMediaType(mediaType: PlexMediaType | undefined): string
     : mediaType.charAt(0).toUpperCase() + mediaType.slice(1);
 }
 
-// Register subcommands to collection parent
 collectionCommand.addCommand(collectionCreateCommand);
 collectionCommand.addCommand(collectionAddCommand);
 collectionCommand.addCommand(collectionListCommand);
 collectionCommand.addCommand(collectionShowCommand);
 collectionCommand.addCommand(collectionDeleteCommand);
 
-// Register commands to plex parent
 plexCommand.addCommand(queryCommand);
 plexCommand.addCommand(copyCommand);
 plexCommand.addCommand(playlistCommand);

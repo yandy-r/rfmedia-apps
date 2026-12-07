@@ -165,7 +165,6 @@ async function discoverDestinationSuffixes(
   albumOnly: boolean,
   outputFolder?: string,
 ): Promise<SuffixInfo[]> {
-  // Determine artist name based on mode
   let artistName: string;
   if (albumOnly) {
     // Album-only mode: source is an album, extract artist from parent
@@ -179,7 +178,6 @@ async function discoverDestinationSuffixes(
 
   logDebug(`Scanning destination for suffixes: ${artistDest}`);
 
-  // Check if artist destination exists
   if (!(await pathExists(artistDest))) {
     logDebug(`Artist destination does not exist: ${artistDest}`);
     return [];
@@ -193,7 +191,6 @@ async function discoverDestinationSuffixes(
   const suffixes: SuffixInfo[] = [];
 
   for (const entry of entries) {
-    // Only check directories
     if (!entry.isDirectory()) {
       continue;
     }
@@ -280,7 +277,6 @@ export async function runInteractiveDeleteSelection(
 ): Promise<DeleteSelection | null> {
   requireInteractiveMode();
 
-  // Check for early cancellation
   if (signal?.aborted) {
     return null;
   }
@@ -308,7 +304,6 @@ export async function runInteractiveDeleteSelection(
     discoveries.map(({ sourcePath, suffixes }) => [sourcePath, suffixes]),
   );
 
-  // Calculate total available copies
   const totalCopies = Array.from(allSuffixesMap.values()).reduce((sum, arr) => sum + arr.length, 0);
 
   if (totalCopies === 0) {
@@ -317,7 +312,6 @@ export async function runInteractiveDeleteSelection(
 
   logDebug(`Found ${totalCopies} suffixed copies across ${sourceEntries.length} sources`);
 
-  // Convert to display format for the ink component
   const deleteItems = prepareSuffixedCopiesForDisplay(allSuffixesMap);
 
   // Retry loop for empty selection
@@ -342,13 +336,10 @@ export async function runInteractiveDeleteSelection(
 
   logDebug(`User selected ${selected.length} items for deletion`);
 
-  // Display formatted selection summary
   displayDeleteSummary("Selected items", [...selected], (itemPath) => path.basename(itemPath));
 
-  // Build result structure
   const selectedSet = new Set(selected);
 
-  // Determine which sources have selections
   const selectedSources: string[] = [];
   const sourceSelections = new Map<string, DeleteSourceSelection>();
 

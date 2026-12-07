@@ -619,7 +619,6 @@ function determineChangeType(
     return { changeType: "recreate", decisive: ["image"] };
   }
 
-  // Check if any config changed
   const hasEnvChanges = envChanges.some((c) => c.changeType !== "unchanged");
   const hasChanges =
     hasEnvChanges || portsDiff.changed || volumesDiff.changed || networksDiff.changed;
@@ -680,7 +679,6 @@ export async function generatePlan(
 ): Promise<DeploymentPlan | undefined> {
   logDebug(`Generating plan for compose: ${options.composePath}`);
 
-  // Get desired state from compose file
   const composeConfig = await getComposeConfig(options.composePath, {
     profiles: options.profiles,
     projectName: options.projectName,
@@ -699,14 +697,12 @@ export async function generatePlan(
     envTool,
   });
 
-  // Build a map from service name to container inspect data
   const containerMap = new Map<string, ContainerInspect>();
   // Hoisted so the intelligence pass can tell "inspect succeeded" from
   // "`docker compose ps` succeeded": only the former populates `containerMap`.
   let containerInspects: ContainerInspect[] | undefined;
 
   if (serviceContainerMap !== undefined && serviceContainerMap.size > 0) {
-    // Get unique container names for inspection
     const containerNames = [...new Set(serviceContainerMap.values())];
     logDebug(
       `Found ${serviceContainerMap.size} running services, ${containerNames.length} unique containers`,
@@ -719,7 +715,6 @@ export async function generatePlan(
     });
 
     if (containerInspects !== undefined) {
-      // Build a temporary map from container name to inspect data
       const inspectByContainerName = new Map<string, ContainerInspect>();
       for (const inspect of containerInspects) {
         // Container names start with '/', remove it
@@ -727,7 +722,6 @@ export async function generatePlan(
         inspectByContainerName.set(name, inspect);
       }
 
-      // Map service names to their container inspect data
       for (const [serviceName, containerName] of serviceContainerMap) {
         const inspect = inspectByContainerName.get(containerName);
         if (inspect !== undefined) {
@@ -739,14 +733,12 @@ export async function generatePlan(
     logDebug("No running services found");
   }
 
-  // Generate service changes
   const services: ServiceChange[] = [];
   const updateMetadata = new Map<string, ServiceUpdateMetadata>();
   // Dimensions that forced each verdict, for the optional intelligence pass.
   const decisiveByService = new Map<string, readonly ChangeDimension[]>();
   const composeServices = composeConfig.services;
 
-  // Filter to target services if specified
   const targetServiceNames =
     options.services !== undefined && options.services.length > 0
       ? options.services
@@ -759,14 +751,12 @@ export async function generatePlan(
     const containerInspect = containerMap.get(serviceName);
     const isRunning = containerInspect !== undefined;
 
-    // Parse current state
     const currentImage = containerInspect?.Config.Image;
     const currentEnv =
       containerInspect !== undefined ? parseEnvArray(containerInspect.Config.Env) : undefined;
     const currentPorts = parsePortBindings(containerInspect?.HostConfig.PortBindings);
     const currentVolumes = parseVolumeBinds(containerInspect?.HostConfig.Binds);
 
-    // Handle current networks
     // If container uses network_mode, NetworkSettings.Networks will be empty
     // Check HostConfig.NetworkMode to determine if this is a shared network namespace
     const currentNetworkMode = containerInspect?.HostConfig?.NetworkMode;
@@ -779,7 +769,6 @@ export async function generatePlan(
         ? Object.keys(containerInspect.NetworkSettings.Networks)
         : undefined;
 
-    // Parse desired state
     // If service uses 'build' instead of 'image', use the current image as desired
     // (built images are managed locally, not pulled from registry)
     const hasBuildContext = (desiredService as { build?: unknown }).build !== undefined;
@@ -820,7 +809,6 @@ export async function generatePlan(
       (desiredService as { volumes?: Array<string | { source: string; target: string }> }).volumes,
     );
 
-    // Handle network configuration
     // If network_mode is set (e.g., "service:xxx" or "container:xxx"), the container
     // doesn't have its own network namespace, so we should skip network comparison
     const networkMode = (desiredService as { network_mode?: string }).network_mode;
@@ -834,14 +822,12 @@ export async function generatePlan(
             : Object.keys((desiredService as { networks?: Record<string, unknown> }).networks ?? {})
           : undefined;
 
-    // Create diffs
     const imageDiff = createImageDiff(currentImage, desiredImage);
     const envChanges = compareEnv(currentEnv, desiredEnv);
     const portsDiff = createArrayDiff(currentPorts, desiredPorts);
     const volumesDiff = createArrayDiff(currentVolumes, desiredVolumes);
     const networksDiff = createArrayDiff(currentNetworks, desiredNetworks);
 
-    // Determine change type
     const { changeType, decisive } = determineChangeType(
       isRunning,
       imageDiff,
@@ -864,7 +850,6 @@ export async function generatePlan(
     });
   }
 
-  // Check for image updates if requested
   if (options.checkUpdates === true) {
     logDebug("Checking for image updates...");
     const checkCache = new Map<string, Promise<ImageUpdateCheck>>();
@@ -930,7 +915,6 @@ export async function generatePlan(
     });
   }
 
-  // Calculate summary
   const summary: PlanSummary = {
     toCreate: services.filter((s) => s.changeType === "create").length,
     toUpdate: services.filter((s) => s.changeType === "update").length,
@@ -941,7 +925,6 @@ export async function generatePlan(
     total: services.length,
   };
 
-  // Create plan
   const plan: DeploymentPlan = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),

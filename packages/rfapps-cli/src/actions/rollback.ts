@@ -268,16 +268,12 @@ export async function executeRollback(
     useOp?: string;
   },
 ): Promise<void> {
-  // Resolve output format from global options
   const format = globalOptions.output ?? "text";
 
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
 
-  // Parse steps as number if provided
   const steps = rawOptions.steps ? parseInt(rawOptions.steps, 10) : undefined;
 
-  // Build options
   const options: RollbackOptions = {
     service: rawOptions.service,
     steps: steps,
@@ -309,17 +305,14 @@ export async function executeRollback(
 
   // Validate: require a target (steps, deployment ID, generation, or time)
   if (explicitTargets.length === 0) {
-    // Default to 1 step if nothing specified
     options.steps = 1;
     logDebug("No restore target specified, defaulting to 1 step");
   }
 
-  // Validate steps is a positive number
   if (options.steps !== undefined && (isNaN(options.steps) || options.steps < 1)) {
     throw new InvalidArgumentError("--steps", rawOptions.steps ?? "", "Must be a positive number");
   }
 
-  // Validate toDeployment is a positive number
   if (
     options.toDeployment !== undefined &&
     (isNaN(options.toDeployment) || options.toDeployment < 1)
@@ -331,7 +324,6 @@ export async function executeRollback(
     );
   }
 
-  // Validate toGeneration is a positive number
   if (
     options.toGeneration !== undefined &&
     (isNaN(options.toGeneration) || options.toGeneration < 1)
@@ -357,11 +349,9 @@ export async function executeRollback(
     restoreTime = parsedTime.toISOString();
   }
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {});
 
-  // Initialize database
   let db;
   try {
     db = await initializeDatabase();
@@ -386,19 +376,16 @@ export async function executeRollback(
   };
 
   try {
-    // Find restore target
     let target: StateEntry | undefined;
     let targetGeneration: GenerationEntry | undefined;
 
     if (options.toDeployment !== undefined) {
-      // Find specific deployment by ID
       target = findDeploymentById(db, options.toDeployment.toString());
 
       if (target === undefined) {
         throw new DeploymentNotFoundError(options.toDeployment.toString(), options.service);
       }
 
-      // Validate service name matches
       if (target.service !== options.service) {
         throw new InvalidArgumentError(
           "--to-deployment",
@@ -425,7 +412,6 @@ export async function executeRollback(
 
       target = generationToTarget(targetGeneration);
     } else {
-      // Find by steps back
       const stepsBack = options.steps ?? 1;
 
       // Warn if rolling back many steps
@@ -435,7 +421,6 @@ export async function executeRollback(
         );
       }
 
-      // Check if enough history exists
       const successfulCount = getSuccessfulDeploymentCount(db, options.service);
       if (successfulCount <= stepsBack) {
         throw new InsufficientHistoryError(options.service, stepsBack, successfulCount);
@@ -444,7 +429,6 @@ export async function executeRollback(
       target = findRollbackTarget(db, options.service, stepsBack);
     }
 
-    // Validate rollback target exists
     if (target === undefined) {
       throw new InvalidArgumentError(
         "rollback-target",
@@ -453,7 +437,6 @@ export async function executeRollback(
       );
     }
 
-    // Validate rollback target is successful
     if (target.status !== "success") {
       throw new InvalidArgumentError(
         "--to-deployment",
@@ -492,7 +475,6 @@ export async function executeRollback(
       }
     }
 
-    // Parse config snapshot
     let configSnapshot: ConfigSnapshot | undefined;
     if (target.configSnapshot) {
       try {
@@ -504,7 +486,6 @@ export async function executeRollback(
       }
     }
 
-    // Determine image to use
     // Legacy apply records store a ServiceChange snapshot whose image field is an
     // ImageDiff object — only a string image reference is a usable restore target
     const snapshotImage =
@@ -532,7 +513,6 @@ export async function executeRollback(
 
     logDebug(`Services to rollback: ${services.join(", ")}`);
 
-    // Display restore information
     console.error("");
     console.error(colors.bold(targetGeneration ? "Restore Target:" : "Rollback Target:"));
     console.error(`  ${colors.cyan("Service")}: ${options.service}`);
@@ -609,7 +589,6 @@ export async function executeRollback(
       }
     }
 
-    // Execute restore
     logInfo(
       `${restoreMode ? "Restoring" : "Rolling back"} ${options.service} to ${targetDescription}...`,
     );

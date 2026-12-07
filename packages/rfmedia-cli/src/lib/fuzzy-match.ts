@@ -55,7 +55,6 @@ const STRIP_PATTERN = /[.,!?;:'"()\[\]{}&@#$%^*+=<>|\\\/~`]/g;
 export function normalizeForMatch(str: string): string {
   let normalized = str.toLowerCase();
 
-  // Apply Unicode replacements
   for (const [pattern, replacement] of UNICODE_REPLACEMENTS) {
     normalized = normalized.replace(pattern, replacement);
   }
@@ -78,11 +77,9 @@ export function normalizeForMatch(str: string): string {
  * @returns Similarity score from 0 (no match) to 1 (exact match)
  */
 export function compareSimilarity(str1: string, str2: string): number {
-  // Normalize both strings
   const norm1 = normalizeForMatch(str1);
   const norm2 = normalizeForMatch(str2);
 
-  // Handle empty strings
   if (norm1.length === 0 && norm2.length === 0) {
     return 1;
   }
@@ -90,7 +87,6 @@ export function compareSimilarity(str1: string, str2: string): number {
     return 0;
   }
 
-  // Calculate Levenshtein distance
   const dist = levenshteinDistance(norm1, norm2);
 
   // Normalize to 0-1 scale (1 = perfect match)
@@ -209,7 +205,6 @@ export function findBestMatch<T>(
  * // Returns: false
  */
 export function artistsMatch(videoArtist: string, libraryArtist: string, minScore = 0.8): boolean {
-  // First try exact match (case-insensitive)
   if (videoArtist.toLowerCase() === libraryArtist.toLowerCase()) {
     return true;
   }
@@ -222,7 +217,6 @@ export function artistsMatch(videoArtist: string, libraryArtist: string, minScor
     return true;
   }
 
-  // Fall back to fuzzy match
   const score = compareSimilarity(videoArtist, libraryArtistClean);
   logDebug(
     `Artist match: "${videoArtist}" vs "${libraryArtist}" (cleaned: "${libraryArtistClean}"): ${(score * 100).toFixed(1)}%`,

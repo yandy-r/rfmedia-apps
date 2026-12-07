@@ -179,7 +179,6 @@ export function buildServiceDependencyGraph(
     const serviceConfig = composeConfig.services[service];
     const deps = new Set<string>();
 
-    // Extract depends_on dependencies
     const dependsOnDeps = getComposeServiceDependencies(serviceConfig);
     for (const dep of dependsOnDeps) {
       if (dep !== service) {
@@ -346,7 +345,6 @@ export function topologicalSort(
   const phases: ExecutionPhase[] = [];
   const processed = new Set<string>();
 
-  // Find initial nodes with in-degree 0 (no dependencies)
   let currentPhaseNodes: string[] = [];
   for (const [service, degree] of inDegree) {
     if (degree === 0) {
@@ -379,7 +377,6 @@ export function topologicalSort(
     };
     phases.push(phase);
 
-    // Mark current phase nodes as processed
     for (const node of currentPhaseNodes) {
       processed.add(node);
     }
@@ -387,7 +384,6 @@ export function topologicalSort(
     // Find next phase: reduce in-degree for dependents of processed nodes
     const nextPhaseNodes: string[] = [];
     for (const processedNode of currentPhaseNodes) {
-      // Find all services that depend on this processed node
       for (const [service, deps] of dependencyMap) {
         if (processed.has(service)) continue;
         if (deps.includes(processedNode)) {
@@ -434,7 +430,6 @@ function enforceSidecarPhaseAlignment(
   dependencyMap: Map<string, string[]>,
   sidecarMapping: Record<string, string>,
 ): DependencyGraph {
-  // Build service -> phase mapping
   const servicePhase = new Map<string, number>();
   for (const phase of phases) {
     for (const service of phase.services) {
@@ -453,7 +448,6 @@ function enforceSidecarPhaseAlignment(
     }
   }
 
-  // If no misalignment found, return as-is
   if (pairsToAlign.length === 0) {
     return { phases, hasCycles: false };
   }
@@ -478,13 +472,11 @@ function enforceSidecarPhaseAlignment(
       continue;
     }
 
-    // Remove from source phase
     const srcPhaseObj = phases.find((p) => p.phase === sourcePhase);
     if (srcPhaseObj !== undefined) {
       srcPhaseObj.services = srcPhaseObj.services.filter((s) => s !== sourceService);
     }
 
-    // Add to target phase
     const tgtPhaseObj = phases.find((p) => p.phase === targetPhase);
     if (tgtPhaseObj !== undefined && !tgtPhaseObj.services.includes(sourceService)) {
       tgtPhaseObj.services.push(sourceService);
@@ -494,7 +486,6 @@ function enforceSidecarPhaseAlignment(
     servicePhase.set(sourceService, targetPhase);
   }
 
-  // Remove empty phases and re-number
   const nonEmptyPhases = phases.filter((p) => p.services.length > 0);
   for (let i = 0; i < nonEmptyPhases.length; i++) {
     const phase = nonEmptyPhases[i];

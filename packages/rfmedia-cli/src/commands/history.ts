@@ -64,10 +64,8 @@ export const historyCommand = new Command("history")
   .option("--show-duplicates", "Highlight duplicate operations")
   .option("--tracking-database <path>", "Path to SQLite tracking database")
   .action(async (cmdOptions: Record<string, unknown>) => {
-    // Get global options from parent command
     const globalOpts = historyCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Build HistoryOptions from parsed command options
     const options: HistoryOptions = {
       from: cmdOptions["from"] as string | undefined,
       to: cmdOptions["to"] as string | undefined,
@@ -117,7 +115,6 @@ function formatHistoryOutput(result: HistoryResult, limit: number): void {
     return;
   }
 
-  // Count summary
   console.error("");
   if (result.totalCount > limit) {
     console.error(

@@ -101,7 +101,6 @@ async function loadSchema(): Promise<string> {
 export async function initializeDatabase(dbPath?: string): Promise<DbConnection> {
   const path = dbPath ?? getDefaultDatabasePath();
 
-  // Ensure parent directory exists
   const dir = dirname(path);
   if (!(await pathExists(dir))) {
     await mkdir(dir, { recursive: true });
@@ -131,7 +130,6 @@ export async function initializeDatabase(dbPath?: string): Promise<DbConnection>
     // Enable foreign keys
     db.pragma("foreign_keys = ON");
 
-    // Load and execute schema
     const schema = await loadSchema();
     db.exec(schema);
     logDebug("Database schema initialized");
@@ -462,7 +460,6 @@ export function getCompletedAlbumCopies(
   sourcePath: string,
   ratingKey?: string | null,
 ): DbCompletedAlbumCopy[] {
-  // If ratingKey is undefined, return all copies
   if (ratingKey === undefined) {
     const stmt = db.prepare(`
       SELECT * FROM completed_album_copies
@@ -503,7 +500,6 @@ export function getCompletedAlbumCopiesUnderPath(
   // Ensure we match paths that start with libraryRoot followed by a separator
   const prefix = libraryRoot.endsWith("/") ? libraryRoot : `${libraryRoot}/`;
 
-  // If ratingKey is undefined, return all copies
   if (ratingKey === undefined) {
     const stmt = db.prepare(`
       SELECT * FROM completed_album_copies
@@ -889,7 +885,6 @@ export function getHistorySessions(
     ${limit}
   `);
 
-  // Add limit value to parameters if specified
   if (filter?.limit !== undefined) {
     values.push(filter.limit);
   }
@@ -1150,7 +1145,6 @@ export function listPlexQueries(db: DbConnection, options?: PlexQueryListOptions
     ${limit}
   `);
 
-  // Add limit value to parameters if specified
   if (options?.limit !== undefined) {
     values.push(options.limit);
   }

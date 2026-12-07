@@ -174,13 +174,11 @@ const addCopyCommand = new Command("copy")
       const dryRun = Boolean(globalOpts?.dryRun);
 
       try {
-        // Validate --paths conflicts with positional source argument
         const hasPathsOption = cmdOptions["paths"] !== undefined;
         if (hasPathsOption && source !== undefined) {
           throw new Error("--paths cannot be used with positional source argument");
         }
 
-        // Validate selection options require --paths
         const hasSelectionOptions =
           cmdOptions["sourceIdx"] !== undefined ||
           cmdOptions["sourceName"] !== undefined ||
@@ -202,7 +200,6 @@ const addCopyCommand = new Command("copy")
         let copySelection: import("../types/options.js").CopySelection | undefined;
 
         if (hasPathsOption) {
-          // Load and validate YAML paths file
           const { loadAndValidatePathsYaml } = await import("../lib/paths-yaml.js");
           const result = await loadAndValidatePathsYaml({
             pathsFile: cmdOptions["paths"] as string,
@@ -223,7 +220,6 @@ const addCopyCommand = new Command("copy")
             `Loaded ${sourceEntries.length} source(s) from YAML, destination: ${effectiveDestination}`,
           );
         } else {
-          // Validate required arguments when not using --paths
           if (source === undefined || destination === undefined) {
             throw new Error("Source and destination are required unless --paths is used");
           }
@@ -231,7 +227,6 @@ const addCopyCommand = new Command("copy")
           effectiveDestination = destination;
         }
 
-        // Handle --file option for plain text file input
         if (cmdOptions["file"] !== undefined && !hasPathsOption) {
           const { readSourcePaths } = await import("../lib/input-file.js");
           const fileEntries = await readSourcePaths(cmdOptions["file"] as string);
@@ -244,7 +239,6 @@ const addCopyCommand = new Command("copy")
 
         // Interactive selection: let user choose sources
         if (shouldShowInteractiveSelection(cmdOptions["interactive"] as boolean | undefined)) {
-          // Validate we have source entries to select from
           if (!sourceEntries || sourceEntries.length === 0) {
             throw new Error(
               "--interactive requires multiple sources (use --paths or --file). " +
@@ -252,7 +246,6 @@ const addCopyCommand = new Command("copy")
             );
           }
 
-          // Get interactive config for page sizes
           const config = getLoadedConfig();
           const interactiveConfig = getInteractiveConfig(config);
 
@@ -276,7 +269,6 @@ const addCopyCommand = new Command("copy")
           // In album mode, track selections are ignored (entire albums queued)
           const allowTrackSelection = tempMode.type === "filter";
 
-          // Use lazy loader for interactive selection
           const selection = await loadCopyInteractiveSelection(
             sourceEntries,
             interactiveConfig,
@@ -289,7 +281,6 @@ const addCopyCommand = new Command("copy")
             return;
           }
 
-          // Filter sourceEntries to selected sources only
           sourceEntries = sourceEntries.filter((e) => selection.selectedSources.includes(e.path));
 
           if (sourceEntries.length === 0) {
@@ -304,7 +295,6 @@ const addCopyCommand = new Command("copy")
           copySelection = selection;
         }
 
-        // Build CopyOptions from CLI options
         const copyConfig = getLoadedConfig()?.copy ?? {};
 
         // Determine mode - hasPathsOption with YAML filters can auto-enable filter mode
@@ -335,7 +325,6 @@ const addCopyCommand = new Command("copy")
           const ratingFilter: RatingFilter = {
             minStars: cmdOptions["minStars"] as number | undefined,
             minRating: cmdOptions["minRating"] as number | undefined,
-            // Merge CLI options with config defaults (CLI takes precedence)
             outputFolder:
               (cmdOptions["outputFolder"] as string | undefined) ??
               copyConfig.outputFolder ??
@@ -387,7 +376,6 @@ const addCopyCommand = new Command("copy")
           cliRange: cmdOptions["range"] as CopyRange | undefined,
           count: cmdOptions["count"] as number | undefined,
           selection: copySelection, // Interactive selection (preserved in database)
-          // Store source entries for multi-source mode
           cliSourceEntries: sourceEntries,
           // Store source selection filters for display in queue list --verbose
           sourceIdx: cmdOptions["sourceIdx"] as string | undefined,
@@ -507,7 +495,6 @@ const clearCommand = new Command("clear")
   .action(async (cmdOptions: Record<string, unknown>) => {
     const globalOpts = queueCommand.parent?.opts() as GlobalOptions | undefined;
 
-    // Determine status filter
     let status: QueueJobStatus | undefined;
     if (cmdOptions["completed"]) status = "completed";
     else if (cmdOptions["failed"]) status = "failed";
@@ -613,7 +600,6 @@ const addDeleteCommand = new Command("delete")
     const dryRun = Boolean(globalOpts?.dryRun);
 
     try {
-      // Validate source selection options require --paths
       const hasSelectionOptions =
         cmdOptions["sourceIdx"] !== undefined ||
         cmdOptions["sourceName"] !== undefined ||
@@ -626,7 +612,6 @@ const addDeleteCommand = new Command("delete")
         );
       }
 
-      // Parse source and destination based on input method
       let sourceEntries: PathEntry[] | undefined;
       let destination: string;
       let effectiveSource: string;
@@ -681,14 +666,12 @@ const addDeleteCommand = new Command("delete")
           );
         }
 
-        // Get interactive config for page sizes
         const config = getLoadedConfig();
         const interactiveConfig = getInteractiveConfig(config);
 
         // Note: For queue, we only preserve source-level selection
         // Album/track-level refinements cannot be serialized
 
-        // Build temporary mode for selection
         const hasFilterMode =
           cmdOptions["minStars"] !== undefined || cmdOptions["minRating"] !== undefined;
         const tempMode: import("../types/options.js").DeleteMode = hasFilterMode
@@ -702,7 +685,6 @@ const addDeleteCommand = new Command("delete")
             }
           : { type: "album" };
 
-        // Use lazy loader for interactive delete selection
         const selection = await loadDeleteInteractiveSelection(
           sourceEntries,
           destination,
@@ -716,7 +698,6 @@ const addDeleteCommand = new Command("delete")
           return;
         }
 
-        // Filter to selected sources only
         sourceEntries = sourceEntries.filter((e) => selection.selectedSources.includes(e.path));
 
         if (sourceEntries.length === 0) {
@@ -725,11 +706,9 @@ const addDeleteCommand = new Command("delete")
 
         output(`Selected ${sourceEntries.length} source(s) for deletion`);
 
-        // Store selection for later use in DeleteOptions
         deleteSelection = selection;
       }
 
-      // Build DeleteOptions
       const copyConfig = getLoadedConfig()?.copy ?? {};
 
       // Determine mode - --paths and --file enable album mode even without --range/--count
@@ -818,7 +797,6 @@ const addDeleteCommand = new Command("delete")
     }
   });
 
-// Register subcommands
 const addCommand = new Command("add").description("Add jobs to the queue");
 addCommand.addCommand(addCopyCommand);
 addCommand.addCommand(addDeleteCommand);

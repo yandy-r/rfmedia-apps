@@ -811,7 +811,6 @@ export async function executeCollectionCreate(
   const adapter = buildPlexApiConfig(options);
   const targetMediaType = options.type ?? "track";
 
-  // Load named filter if provided
   const namedFilter = options.filter ? loadNamedFilter(options.filter) : undefined;
 
   // Prevent incompatible explicit mode/filter combinations before any API mutation.
@@ -828,7 +827,6 @@ export async function executeCollectionCreate(
     );
   }
 
-  // Determine library: CLI option takes precedence over filter default
   const libraryName = options.library ?? namedFilter?.library;
 
   // Library is required for collection creation
@@ -840,19 +838,15 @@ export async function executeCollectionCreate(
     `Creating collection "${options.collectionName}" in library "${libraryName}" (type=${targetMediaType})`,
   );
 
-  // Resolve library name to section ID
   const library = await adapter.library.byName(libraryName);
   const libraryId = library.id;
 
   logDebug(`Resolved library "${libraryName}" to ID: ${libraryId}`);
 
-  // Parse filter options from CLI
   const filterOptions = parseFilterOptions(options);
 
-  // Determine if we should query for items (either CLI filters or named filter)
   const hasFilters = filterOptions !== undefined || namedFilter !== undefined;
 
-  // If filters provided, query for items first
   let itemIds: string[] = [];
 
   if (hasFilters) {
@@ -918,14 +912,12 @@ export async function executeCollectionCreate(
     }
   }
 
-  // Create the collection
   const collection = await adapter.collection.create(libraryId, {
     title: options.collectionName,
     kind: targetMediaType,
   });
   logSuccess(`Created collection "${collection.title}" (key: ${collection.id})`);
 
-  // Add items if we have any from filters
   if (itemIds.length > 0) {
     logInfo(`Adding ${itemIds.length} items to collection...`);
 
@@ -993,11 +985,9 @@ export async function executeCollectionAdd(
     `Adding items to collection "${options.collectionName}" in library "${options.library}"`,
   );
 
-  // Resolve library
   const library = await adapter.library.byName(options.library);
   const libraryId = library.id;
 
-  // Find collection by name
   const collection = await adapter.collection.byName(libraryId, options.collectionName);
   if (collection.kind !== addMode) {
     throw new Error(
@@ -1018,7 +1008,6 @@ export async function executeCollectionAdd(
     // Folder mode: match local files to Plex tracks using three-tier matching
     logInfo(`Scanning folder: ${options.fromFolder}`);
 
-    // Validate folder exists
     if (!(await pathExists(options.fromFolder))) {
       throw new Error(`Folder not found: ${options.fromFolder}`);
     }
@@ -1042,7 +1031,6 @@ export async function executeCollectionAdd(
 
     logInfo(`Found ${localFiles.length} audio files in folder`);
 
-    // Query all tracks in the library to match against
     logInfo("Querying all library tracks for path matching...");
     const serverTracks = await queryTracksWithFilters(
       adapter,
@@ -1059,7 +1047,6 @@ export async function executeCollectionAdd(
       );
     }
 
-    // Match local files to Plex tracks using three-tier strategy
     logDebug("Starting path matching with three-tier strategy...");
     const { matchedItemIds, unmatchedFiles, matchStats } = matchLocalFilesToServerTracks(
       localFiles,
@@ -1079,10 +1066,8 @@ export async function executeCollectionAdd(
 
     itemIds = matchedItemIds;
 
-    // Report matching results with statistics
     logInfo(`Matched ${itemIds.length} of ${localFiles.length} files to Plex tracks`);
 
-    // Log match statistics in verbose mode
     if (
       options.verbose &&
       (matchStats.exact > 0 || matchStats.basename > 0 || matchStats.caseInsensitive > 0)
@@ -1123,10 +1108,8 @@ export async function executeCollectionAdd(
       }
     }
   } else {
-    // Filter mode: parse and apply filters with hybrid filtering support
     const filters = parseFilterOptions(options);
 
-    // Load named filter if provided for hybrid server/client filtering
     const namedFilter = options.filter ? loadNamedFilter(options.filter) : undefined;
     if (options.mode && namedFilter?.type && options.mode !== namedFilter.type) {
       throw new Error(
@@ -1198,7 +1181,6 @@ export async function executeCollectionAdd(
     }
   }
 
-  // Add items to collection
   logInfo(`Adding ${itemIds.length} items to collection "${collection.title}"...`);
 
   await adapter.collection.addItems(collection.id, itemIds);
@@ -1238,13 +1220,11 @@ export async function executeCollectionList(
 
   logDebug(`Listing collections in library "${options.library}"`);
 
-  // Resolve library name to section ID
   const library = await adapter.library.byName(options.library);
   const libraryId = library.id;
 
   logDebug(`Resolved library "${options.library}" to ID: ${libraryId}`);
 
-  // Fetch collections
   const collections = await adapter.collection.list(libraryId);
 
   logDebug(`Found ${collections.length} collections in library`);
@@ -1278,10 +1258,8 @@ export async function executeCollectionShow(
 
   logDebug(`Showing collection "${options.collectionName}" from library "${options.library}"`);
 
-  // Resolve library
   const library = await adapter.library.byName(options.library);
 
-  // Find collection by name
   const collection = await adapter.collection.byName(library.id, options.collectionName);
 
   return projectCollection(collection);
@@ -1314,15 +1292,12 @@ export async function executeCollectionDelete(
 
   logDebug(`Deleting collection "${options.collectionName}" from library "${options.library}"`);
 
-  // Resolve library
   const library = await adapter.library.byName(options.library);
 
-  // Find collection by name
   const collection = await adapter.collection.byName(library.id, options.collectionName);
 
   logInfo(`Found collection "${collection.title}" with ${collection.itemCount} items`);
 
-  // Confirm deletion unless --yes flag
   if (!options.yes) {
     const confirmed = await confirm(
       `Are you sure you want to delete collection "${collection.title}"?`,
@@ -1334,7 +1309,6 @@ export async function executeCollectionDelete(
     }
   }
 
-  // Delete the collection
   await adapter.collection.delete(collection.id);
 
   logSuccess(`Deleted collection "${collection.title}"`);

@@ -109,10 +109,8 @@ export async function executeApply(
     useOp?: string;
   },
 ): Promise<void> {
-  // Extract env tool config from global options
   const envTool = getEnvToolExecConfig(globalOptions);
 
-  // Build options
   const options: ApplyOptions = {
     dryRun: globalOptions.dryRun ?? false,
     debug: globalOptions.debug ?? false,
@@ -130,10 +128,8 @@ export async function executeApply(
 
   logDebug(`Apply options: ${JSON.stringify(options)}`);
 
-  // Resolve output format
   const format = globalOptions.output ?? "text";
 
-  // Load plan
   logInfo(`Loading plan from ${options.planFile}...`);
   const plan = await loadPlan(options.planFile);
 
@@ -145,22 +141,18 @@ export async function executeApply(
 
   logDebug(`Loaded plan ID: ${plan.id}, created: ${plan.createdAt}`);
 
-  // Validate plan
   const validation = await validatePlan(plan, { force: options.force });
 
-  // Show validation errors
   if (validation.errors.length > 0) {
     throw new PlanValidationError(options.planFile, validation.errors.join("; "));
   }
 
-  // Show validation warnings
   if (validation.warnings.length > 0) {
     for (const warning of validation.warnings) {
       logWarn(warning);
     }
   }
 
-  // Check if there are any changes to apply
   const hasChanges = plan.summary.toCreate + plan.summary.toUpdate + plan.summary.toRecreate > 0;
   if (!hasChanges) {
     logInfo("No changes to apply - plan shows no modifications needed");
@@ -176,7 +168,6 @@ export async function executeApply(
     return;
   }
 
-  // Load configuration
   const config = await loadConfig();
   const finalConfig = applyCliOverrides(config, {
     composePath: plan.composePath,
@@ -197,7 +188,6 @@ export async function executeApply(
       `  Services to modify: ${plan.summary.toCreate + plan.summary.toUpdate + plan.summary.toRecreate}`,
     );
 
-    // Show parallel execution plan in dry-run mode
     if (useParallel) {
       const allServiceNames = plan.services
         .filter(
@@ -256,7 +246,6 @@ export async function executeApply(
     }
   }
 
-  // Collect services that need to be deployed
   const servicesToDeploy = plan.services
     .filter(
       (s) => s.changeType === "create" || s.changeType === "update" || s.changeType === "recreate",
@@ -295,7 +284,6 @@ export async function executeApply(
     // Parallel execution path
     // -------------------------------------------------------------------------
     try {
-      // Build dependency graph for phased execution
       const graph = await computeExecutionPhases(
         finalConfig.composePath,
         finalConfig,
@@ -414,7 +402,6 @@ export async function executeApply(
       // Aggregate results into ApplyResult shape
       result.applied = startResult.succeeded;
 
-      // Set exit code if any service failed
       if (result.failed.length > 0) {
         process.exitCode = 1;
         for (const failure of result.failed) {
@@ -671,7 +658,6 @@ export async function executeApply(
           .map((s) => s.trim())
           .filter((s) => s.length > 0);
 
-        // Check which services are running
         for (const service of servicesToDeploy) {
           const isRunning = runningContainers.some((c) =>
             c.toLowerCase().includes(service.toLowerCase()),
@@ -729,7 +715,6 @@ export async function executeApply(
     try {
       const timestamp = new Date().toISOString();
 
-      // Build batch entries for successful services
       const successEntries = result.applied.map((serviceName) => {
         const serviceChange = plan.services.find((s) => s.service === serviceName);
         return {

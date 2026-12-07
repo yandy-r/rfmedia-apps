@@ -314,7 +314,6 @@ function validateRangeString(value: unknown, propertyPath: string, configPath: s
       propertyPath,
     );
   }
-  // Validate format matches START-END pattern
   const rangePattern = /^\d+-\d+$/;
   if (!rangePattern.test(value)) {
     throw new ConfigError(
@@ -323,7 +322,6 @@ function validateRangeString(value: unknown, propertyPath: string, configPath: s
       propertyPath,
     );
   }
-  // Validate start <= end
   const [startStr, endStr] = value.split("-");
   const start = parseInt(startStr ?? "0", 10);
   const end = parseInt(endStr ?? "0", 10);
@@ -773,7 +771,6 @@ function validatePlexLibraryMapping(
 
   const obj = value as Record<string, unknown>;
 
-  // Validate required 'path' field
   if (!("path" in obj) || obj["path"] === undefined) {
     throw new ConfigError(
       `Missing required field 'path' in plex.libraries[${index}]`,
@@ -789,7 +786,6 @@ function validatePlexLibraryMapping(
     );
   }
 
-  // Validate required 'library' field
   if (!("library" in obj) || obj["library"] === undefined) {
     throw new ConfigError(
       `Missing required field 'library' in plex.libraries[${index}]`,
@@ -1174,7 +1170,6 @@ function validatePlexConfigOptions(
     );
   }
 
-  // Validate plex.syncDefaults if present
   if ("syncDefaults" in raw && raw["syncDefaults"] !== undefined) {
     const syncDefaultsRaw = raw["syncDefaults"];
     if (
@@ -1194,7 +1189,6 @@ function validatePlexConfigOptions(
     );
   }
 
-  // Validate plex.defaultFilters if present
   if ("defaultFilters" in raw && raw["defaultFilters"] !== undefined) {
     const defaultFiltersRaw = raw["defaultFilters"];
     if (
@@ -1214,7 +1208,6 @@ function validatePlexConfigOptions(
     );
   }
 
-  // Validate plex.playlistDefaults if present
   if ("playlistDefaults" in raw && raw["playlistDefaults"] !== undefined) {
     const playlistDefaultsRaw = raw["playlistDefaults"];
     if (
@@ -1234,7 +1227,6 @@ function validatePlexConfigOptions(
     );
   }
 
-  // Validate plex.cache if present
   if ("cache" in raw && raw["cache"] !== undefined) {
     const cacheRaw = raw["cache"];
     if (typeof cacheRaw !== "object" || cacheRaw === null || Array.isArray(cacheRaw)) {
@@ -1286,7 +1278,6 @@ function validatePlexConfigOptions(
     config.auth = validatePlexAuthConfigOptions(authRaw as Record<string, unknown>, configPath);
   }
 
-  // Validate plex.allowedLibraryRoots if present
   if ("allowedLibraryRoots" in raw && raw["allowedLibraryRoots"] !== undefined) {
     const allowedRoots = raw["allowedLibraryRoots"];
     if (!Array.isArray(allowedRoots)) {
@@ -1296,7 +1287,6 @@ function validatePlexConfigOptions(
         "plex.allowedLibraryRoots",
       );
     }
-    // Validate each entry is a non-empty string
     config.allowedLibraryRoots = allowedRoots.map((root, index) => {
       if (typeof root !== "string" || root.trim() === "") {
         throw new ConfigError(
@@ -3301,7 +3291,6 @@ function validateSmartFilterRule(
 
   const rawRule = raw as Record<string, unknown>;
 
-  // Check for discriminator 'type' field
   if (!("type" in rawRule) || rawRule["type"] === undefined) {
     throw new ConfigError(
       `Missing required field 'type' at ${propertyPath}`,
@@ -3313,10 +3302,8 @@ function validateSmartFilterRule(
   const ruleType = rawRule["type"];
 
   if (ruleType === "rule") {
-    // Validate leaf rule (FilterRule)
     return validateFilterRule(rawRule, propertyPath, configPath);
   } else if (ruleType === "group") {
-    // Validate nested group (FilterGroup)
     return validateFilterGroup(rawRule, propertyPath, configPath, depth);
   } else {
     throw new ConfigError(
@@ -3335,7 +3322,6 @@ function validateFilterRule(
   propertyPath: string,
   configPath: string,
 ): FilterRule {
-  // Validate required field 'field'
   if (!("field" in rawRule) || rawRule["field"] === undefined) {
     throw new ConfigError(
       `Missing required field 'field' at ${propertyPath}`,
@@ -3345,7 +3331,6 @@ function validateFilterRule(
   }
   const field = validateFilterField(rawRule["field"], `${propertyPath}.field`, configPath);
 
-  // Validate required field 'operator'
   if (!("operator" in rawRule) || rawRule["operator"] === undefined) {
     throw new ConfigError(
       `Missing required field 'operator' at ${propertyPath}`,
@@ -3359,7 +3344,6 @@ function validateFilterRule(
     configPath,
   );
 
-  // Validate required field 'value'
   if (!("value" in rawRule) || rawRule["value"] === undefined) {
     throw new ConfigError(
       `Missing required field 'value' at ${propertyPath}`,
@@ -3386,7 +3370,6 @@ function validateFilterGroup(
   configPath: string,
   depth: number,
 ): FilterGroup {
-  // Validate required field 'match'
   if (!("match" in rawGroup) || rawGroup["match"] === undefined) {
     throw new ConfigError(
       `Missing required field 'match' at ${propertyPath}`,
@@ -3396,7 +3379,6 @@ function validateFilterGroup(
   }
   const match = validateMatchType(rawGroup["match"], `${propertyPath}.match`, configPath);
 
-  // Validate required field 'rules' (must be non-empty array)
   if (!("rules" in rawGroup) || rawGroup["rules"] === undefined) {
     throw new ConfigError(
       `Missing required field 'rules' at ${propertyPath}`,
@@ -3523,7 +3505,6 @@ function validateSeparationConfig(
  * Validates a SmartFilter (top-level filter with match and rules).
  */
 function validateSmartFilter(raw: unknown, propertyPath: string, configPath: string): SmartFilter {
-  // Filter must be an object
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new ConfigError(
       `Expected object for ${propertyPath}, got ${describeType(raw)}`,
@@ -3534,7 +3515,6 @@ function validateSmartFilter(raw: unknown, propertyPath: string, configPath: str
 
   const rawFilter = raw as Record<string, unknown>;
 
-  // Validate required field 'match'
   if (!("match" in rawFilter) || rawFilter["match"] === undefined) {
     throw new ConfigError(
       `Missing required field 'match' at ${propertyPath}`,
@@ -3544,7 +3524,6 @@ function validateSmartFilter(raw: unknown, propertyPath: string, configPath: str
   }
   const match = validateMatchType(rawFilter["match"], `${propertyPath}.match`, configPath);
 
-  // Validate required field 'rules' (must be non-empty array)
   if (!("rules" in rawFilter) || rawFilter["rules"] === undefined) {
     throw new ConfigError(
       `Missing required field 'rules' at ${propertyPath}`,
@@ -3603,7 +3582,6 @@ function validateFiltersConfig(raw: unknown, configPath: string): FiltersConfigO
   const rawFilters = raw as Record<string, unknown>;
   const config: FiltersConfigOptions = {};
 
-  // Iterate over filter name keys
   for (const [name, filter] of Object.entries(rawFilters)) {
     const filterPath = `filters.${name}`;
     config[name] = validateSmartFilter(filter, filterPath, configPath);
@@ -3848,7 +3826,6 @@ function validatePlexFilterRuleLeaf(
   propertyPath: string,
   configPath: string,
 ): PlexFilterRule {
-  // Validate type discriminator
   if (rawRule["type"] !== "rule") {
     throw new ConfigError(
       `Expected type 'rule' at ${propertyPath}.type, got ${rawRule["type"]}`,
@@ -3857,7 +3834,6 @@ function validatePlexFilterRuleLeaf(
     );
   }
 
-  // Validate required field 'field'
   if (!("field" in rawRule) || rawRule["field"] === undefined) {
     throw new ConfigError(
       `Missing required field 'field' at ${propertyPath}`,
@@ -3867,7 +3843,6 @@ function validatePlexFilterRuleLeaf(
   }
   const field = validatePlexFilterField(rawRule["field"], `${propertyPath}.field`, configPath);
 
-  // Validate required field 'operator'
   if (!("operator" in rawRule) || rawRule["operator"] === undefined) {
     throw new ConfigError(
       `Missing required field 'operator' at ${propertyPath}`,
@@ -3881,10 +3856,8 @@ function validatePlexFilterRuleLeaf(
     configPath,
   );
 
-  // Validate field/operator compatibility
   validatePlexFieldOperatorCompatibility(field, operator, propertyPath, configPath);
 
-  // Validate required field 'value'
   if (!("value" in rawRule) || rawRule["value"] === undefined) {
     throw new ConfigError(
       `Missing required field 'value' at ${propertyPath}`,
@@ -3922,7 +3895,6 @@ function validatePlexFilterGroupNode(
   configPath: string,
   depth: number,
 ): PlexFilterGroup {
-  // Validate type discriminator
   if (rawGroup["type"] !== "group") {
     throw new ConfigError(
       `Expected type 'group' at ${propertyPath}.type, got ${rawGroup["type"]}`,
@@ -3931,7 +3903,6 @@ function validatePlexFilterGroupNode(
     );
   }
 
-  // Validate required field 'match'
   if (!("match" in rawGroup) || rawGroup["match"] === undefined) {
     throw new ConfigError(
       `Missing required field 'match' at ${propertyPath}`,
@@ -3941,7 +3912,6 @@ function validatePlexFilterGroupNode(
   }
   const match = validateMatchType(rawGroup["match"], `${propertyPath}.match`, configPath);
 
-  // Validate required field 'rules' (must be non-empty array)
   if (!("rules" in rawGroup) || rawGroup["rules"] === undefined) {
     throw new ConfigError(
       `Missing required field 'rules' at ${propertyPath}`,
@@ -4016,7 +3986,6 @@ function validatePlexSmartFilterRule(
 
   const rawRule = raw as Record<string, unknown>;
 
-  // Check for discriminator 'type' field
   if (!("type" in rawRule) || rawRule["type"] === undefined) {
     throw new ConfigError(
       `Missing required field 'type' at ${propertyPath}`,
@@ -4028,10 +3997,8 @@ function validatePlexSmartFilterRule(
   const ruleType = rawRule["type"];
 
   if (ruleType === "rule") {
-    // Validate leaf rule (PlexFilterRule)
     return validatePlexFilterRuleLeaf(rawRule, propertyPath, configPath);
   } else if (ruleType === "group") {
-    // Validate nested group (PlexFilterGroup)
     return validatePlexFilterGroupNode(rawRule, propertyPath, configPath, depth);
   } else {
     throw new ConfigError(
@@ -4060,7 +4027,6 @@ function validatePlexSmartFilter(
   propertyPath: string,
   configPath: string,
 ): PlexSmartFilter {
-  // Filter must be an object
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new ConfigError(
       `Expected object for ${propertyPath}, got ${describeType(raw)}`,
@@ -4071,7 +4037,6 @@ function validatePlexSmartFilter(
 
   const rawFilter = raw as Record<string, unknown>;
 
-  // Validate required field 'match'
   if (!("match" in rawFilter) || rawFilter["match"] === undefined) {
     throw new ConfigError(
       `Missing required field 'match' at ${propertyPath}`,
@@ -4081,7 +4046,6 @@ function validatePlexSmartFilter(
   }
   const match = validateMatchType(rawFilter["match"], `${propertyPath}.match`, configPath);
 
-  // Validate required field 'rules' (must be non-empty array)
   if (!("rules" in rawFilter) || rawFilter["rules"] === undefined) {
     throw new ConfigError(
       `Missing required field 'rules' at ${propertyPath}`,
@@ -4117,12 +4081,10 @@ function validatePlexSmartFilter(
     rules: validatedRules,
   };
 
-  // Validate optional field 'library'
   if ("library" in rawFilter && rawFilter["library"] !== undefined) {
     result.library = validateString(rawFilter["library"], `${propertyPath}.library`, configPath);
   }
 
-  // Validate optional field 'type'
   if ("type" in rawFilter && rawFilter["type"] !== undefined) {
     const typeValue = rawFilter["type"];
     if (
@@ -4139,7 +4101,6 @@ function validatePlexSmartFilter(
     result.type = typeValue as PlexMediaType;
   }
 
-  // Validate optional field 'limit'
   if ("limit" in rawFilter && rawFilter["limit"] !== undefined) {
     result.limit = validatePositiveInteger(rawFilter["limit"], `${propertyPath}.limit`, configPath);
   }
@@ -4167,9 +4128,7 @@ function validatePlexFiltersConfig(raw: unknown, configPath: string): PlexFilter
   const rawFilters = raw as Record<string, unknown>;
   const config: PlexFiltersConfigOptions = {};
 
-  // Iterate over filter name keys
   for (const [name, filter] of Object.entries(rawFilters)) {
-    // Validate filter name is a valid non-empty string
     if (name.trim() === "") {
       throw new ConfigError(
         `Invalid filter name: filter names cannot be empty`,
@@ -4208,7 +4167,6 @@ function validateExternalCommandPluginConfig(
 
   const rawObj = raw as Record<string, unknown>;
 
-  // Validate required 'name' field
   if (!("name" in rawObj) || rawObj["name"] === undefined) {
     throw new ConfigError(
       `Missing required field 'name' for ${propertyPath}`,
@@ -4218,7 +4176,6 @@ function validateExternalCommandPluginConfig(
   }
   const name = validateString(rawObj["name"], `${propertyPath}.name`, configPath);
 
-  // Validate required 'command' field
   if (!("command" in rawObj) || rawObj["command"] === undefined) {
     throw new ConfigError(
       `Missing required field 'command' for ${propertyPath}`,
@@ -4228,19 +4185,16 @@ function validateExternalCommandPluginConfig(
   }
   const command = validateString(rawObj["command"], `${propertyPath}.command`, configPath);
 
-  // Validate optional 'args' field (array of strings)
   let args: string[] | undefined;
   if ("args" in rawObj && rawObj["args"] !== undefined) {
     args = validateStringArray(rawObj["args"], `${propertyPath}.args`, configPath);
   }
 
-  // Validate optional 'timeout' field (positive integer)
   let timeout: number | undefined;
   if ("timeout" in rawObj && rawObj["timeout"] !== undefined) {
     timeout = validatePositiveInteger(rawObj["timeout"], `${propertyPath}.timeout`, configPath);
   }
 
-  // Validate required 'hooks' field
   if (!("hooks" in rawObj) || rawObj["hooks"] === undefined) {
     throw new ConfigError(
       `Missing required field 'hooks' for ${propertyPath}`,
@@ -4272,7 +4226,6 @@ function validateExternalCommandPluginConfig(
     );
   }
 
-  // Validate hook values (boolean or string)
   const hooks: ExternalCommandPluginConfig["hooks"] = {};
 
   if (hasAfterCopy) {
@@ -4339,37 +4292,30 @@ function validatePluginsConfig(raw: unknown, configPath: string): PluginsConfigO
   const rawObj = raw as Record<string, unknown>;
   const config: PluginsConfigOptions = {};
 
-  // Validate optional 'enabled' field
   if ("enabled" in rawObj && rawObj["enabled"] !== undefined) {
     config.enabled = validateBoolean(rawObj["enabled"], "plugins.enabled", configPath);
   }
 
-  // Validate optional 'directory' field with path normalization
   if ("directory" in rawObj && rawObj["directory"] !== undefined) {
     const directory = validateString(rawObj["directory"], "plugins.directory", configPath);
-    // Normalize path: expand ~ to home directory
     config.directory = directory.startsWith("~") ? directory.replace(/^~/, homedir()) : directory;
   }
 
-  // Validate optional 'additionalDirectories' field
   if ("additionalDirectories" in rawObj && rawObj["additionalDirectories"] !== undefined) {
     const dirs = validateStringArray(
       rawObj["additionalDirectories"],
       "plugins.additionalDirectories",
       configPath,
     );
-    // Normalize paths: expand ~ to home directory
     config.additionalDirectories = dirs.map((dir) =>
       dir.startsWith("~") ? dir.replace(/^~/, homedir()) : dir,
     );
   }
 
-  // Validate optional 'disabled' field
   if ("disabled" in rawObj && rawObj["disabled"] !== undefined) {
     config.disabled = validateStringArray(rawObj["disabled"], "plugins.disabled", configPath);
   }
 
-  // Validate optional 'commands' field (array of external command configs)
   if ("commands" in rawObj && rawObj["commands"] !== undefined) {
     const commandsRaw = rawObj["commands"];
     if (!Array.isArray(commandsRaw)) {
@@ -4541,7 +4487,6 @@ export function validateConfig(raw: unknown, configPath: string): ConfigFile {
   }
 
   if ("filters" in rawObj && rawObj["filters"] !== undefined) {
-    // Check is object, not array
     if (
       typeof rawObj["filters"] !== "object" ||
       rawObj["filters"] === null ||
@@ -4693,7 +4638,6 @@ export async function loadConfig(
         warnUnresolvedTemplates(processedContent, configPath);
       }
 
-      // Parse JSON or YAML based on file extension
       let raw: unknown;
       const ext = extname(configPath).toLowerCase();
       const format = ext === ".yaml" || ext === ".yml" ? "YAML" : "JSON";
@@ -4715,7 +4659,6 @@ export async function loadConfig(
         raw = resolveOfflineReconcileOrigins(raw, configPath);
       }
 
-      // Validate config
       const config = validateConfig(raw, configPath);
       logDebug(`Loaded config from: ${configPath}`);
 
@@ -4774,7 +4717,6 @@ export async function loadConfig(
     }
   }
 
-  // No config found, return empty config
   logDebug("No config file found, using defaults");
   return {
     config: {},
@@ -5012,7 +4954,6 @@ function deepMergeObjects<T>(
     const existingValue = (existingObj as Record<string, unknown>)[key];
     const templateValue = (templateObj as Record<string, unknown>)[key];
 
-    // If both are objects (but not arrays), recurse
     if (
       existingValue !== null &&
       typeof existingValue === "object" &&
@@ -5114,7 +5055,6 @@ export async function loadExistingConfigRaw(path: string): Promise<ConfigFile | 
     const content = await readFile(path, "utf-8");
     const ext = extname(path).toLowerCase();
 
-    // Parse based on file extension
     let raw: unknown;
     if (ext === ".yaml" || ext === ".yml") {
       raw = yaml.load(content, { schema: yaml.CORE_SCHEMA });
@@ -5156,25 +5096,21 @@ export async function writeConfigTemplate(
 ): Promise<{ merged: boolean }> {
   const fileExists = await pathExists(path);
 
-  // Check if file exists and handle force/merge flags
   if (fileExists) {
     if (!force && !merge) {
       throw new Error(`Config file already exists: ${path}. Use --force to overwrite.`);
     }
   }
 
-  // Ensure parent directory exists
   const parentDir = dirname(path);
   await mkdir(parentDir, { recursive: true });
 
-  // Build template config directly (no parsing needed)
   const templateConfig = buildConfigTemplate();
 
   let outputConfig: ConfigFile;
   let wasMerged = false;
   let hasExistingFilterSections = false;
 
-  // If merge is enabled and file exists, merge with existing config
   if (merge && fileExists) {
     const existingConfig = await loadExistingConfigRaw(path);
     if (existingConfig) {
@@ -5198,11 +5134,9 @@ export async function writeConfigTemplate(
     }
   }
 
-  // Determine output format from file extension
   const ext = extname(path).toLowerCase();
   const isYaml = ext === ".yaml" || ext === ".yml";
 
-  // Write output in appropriate format
   let output = isYaml
     ? yaml.dump(outputConfig, {
         indent: 2,
@@ -5288,7 +5222,6 @@ export function getAllowedLibraryRoots(config: ConfigFile | null): string[] {
     logDebug(`Using allowedLibraryRoots from env: ${JSON.stringify(roots)}`);
     return roots;
   }
-  // Fall back to config
   const roots = config?.plex?.allowedLibraryRoots ?? [];
   logDebug(`Using allowedLibraryRoots from config: ${JSON.stringify(roots)}`);
   return roots;

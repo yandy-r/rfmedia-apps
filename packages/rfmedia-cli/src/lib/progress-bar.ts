@@ -56,7 +56,6 @@ export function formatBytes(bytes: number): string {
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), units.length - 1);
   const value = bytes / Math.pow(k, i);
 
-  // Use appropriate decimal places based on size
   const decimals = i < 2 ? 0 : 1;
   const unit = units[i];
 
@@ -174,7 +173,6 @@ export class CopyProgressBar {
     this.smoothedRate = 0;
     this.lastUpdateBytes = 0;
 
-    // Create progress bar with custom format
     this.bar = new cliProgress.SingleBar(
       {
         format: this.formatBar.bind(this),
@@ -234,7 +232,6 @@ export class CopyProgressBar {
     const now = Date.now();
     const elapsed = now - this.lastUpdateTime;
 
-    // Only update rate if enough time has passed
     if (elapsed < CopyProgressBar.MIN_UPDATE_INTERVAL) {
       return;
     }
@@ -243,7 +240,6 @@ export class CopyProgressBar {
     const currentRate = bytesDelta / (elapsed / 1000);
 
     if (this.smoothedRate === 0) {
-      // First measurement - use directly
       this.smoothedRate = currentRate;
     } else {
       // Apply exponential moving average
@@ -295,7 +291,6 @@ export class CopyProgressBar {
     if (this.bar) {
       this.bar.stop();
 
-      // Show cancellation message if aborted
       if (this.aborted && this.enabled) {
         const message = pc.yellow("\nOperation cancelled - cleaning up...\n");
         process.stderr.write(message);

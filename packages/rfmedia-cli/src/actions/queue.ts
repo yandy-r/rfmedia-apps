@@ -303,7 +303,6 @@ export async function executeQueueList(options: QueueListOptions): Promise<Queue
     return jobs;
   }
 
-  // Print stats summary
   console.error("");
   console.error(pc.bold("Queue Status"));
   console.error(`  Pending:   ${pc.cyan(String(stats.pending))}`);
@@ -312,7 +311,6 @@ export async function executeQueueList(options: QueueListOptions): Promise<Queue
   console.error(`  Failed:    ${pc.red(String(stats.failed))}`);
   console.error("");
 
-  // Build table
   const table = new Table({
     columns: [
       { name: "id", title: "ID", alignment: "left" },
@@ -326,7 +324,6 @@ export async function executeQueueList(options: QueueListOptions): Promise<Queue
 
   for (const job of jobs) {
     const statusColor = getStatusColor(job.status);
-    // Show source count for multi-source jobs, otherwise show truncated path
     const sourceDisplay = job.sources
       ? `${job.sources.length} source(s)`
       : truncatePath(job.source ?? "", 40);
@@ -352,11 +349,9 @@ export async function executeQueueList(options: QueueListOptions): Promise<Queue
     for (const job of jobs) {
       console.error(pc.bold(`Job ${job.id.slice(0, 8)} (${job.jobType})`));
 
-      // Display source(s) - handle multi-source jobs
       if (job.sources) {
         console.error(`  Sources (${job.sources.length}):`);
         for (const entry of job.sources.slice(0, 5)) {
-          // Show first 5
           console.error(`    - ${truncatePath(entry.path, 60)}`);
         }
         if (job.sources.length > 5) {
@@ -366,7 +361,6 @@ export async function executeQueueList(options: QueueListOptions): Promise<Queue
         console.error(`  Source:      ${job.source}`);
       }
 
-      // Show source selection criteria if present
       const opts = job.options;
       if (opts.sourceIdx || opts.sourceName || opts.sourceArtist || opts.sourceGroup) {
         console.error("  Selection:");
@@ -473,11 +467,9 @@ async function executeJob(
   // Determine source path (for single-source or fallback for multi-source)
   const sourcePath = job.source ?? job.sources?.[0]?.path ?? "";
 
-  // Load database connection for selection retrieval
   const db = await initializeDatabase();
 
   if (job.jobType === "delete") {
-    // Delete job
     const deleteOptions = toDeleteOptions(job.options as SerializableDeleteOptions, dryRun);
 
     // Multi-source mode: populate cliSourceEntries from job.sources
@@ -485,7 +477,6 @@ async function executeJob(
       deleteOptions.cliSourceEntries = job.sources;
     }
 
-    // Load interactive selection from database if it exists
     const selection = deserializeDeleteSelectionFromDb(db, job.id);
     if (selection) {
       deleteOptions.selection = selection;
@@ -503,7 +494,6 @@ async function executeJob(
       return executeFilterDeleteWithFileInput(sourcePath, job.destination, deleteOptions);
     }
   } else {
-    // Copy job
     const copyOptions = toCopyOptions(job.options as SerializableCopyOptions, dryRun);
 
     // Multi-source mode: populate cliSourceEntries from job.sources
@@ -511,7 +501,6 @@ async function executeJob(
       copyOptions.cliSourceEntries = job.sources;
     }
 
-    // Load interactive selection from database if it exists
     const selection = deserializeCopySelectionFromDb(db, job.id);
     if (selection) {
       copyOptions.selection = selection;
@@ -599,7 +588,6 @@ export async function executeQueueRun(options: QueueRunOptions): Promise<QueueRu
   };
 
   try {
-    // Process jobs in parallel
     const parallelResults = await processInParallel(
       pendingJobs,
       async (job, _index, sig) => {

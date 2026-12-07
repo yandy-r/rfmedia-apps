@@ -20,7 +20,6 @@
  * Configuration:
  * - .rfmedia.yaml in current or parent directory
  * - ~/.rfmedia/tracking.db for operation tracking
- * - ~/.rfmedia/history/ for undo history (legacy mode)
  *
  * @see packages/rfmedia-cli/README.md for usage documentation
  * @see docs/features/smart-filters.md for filter syntax
@@ -144,7 +143,6 @@ program.hook("preAction", async (thisCommand, actionCommand) => {
   // For subcommands, check the child command name; for root, check args
   let commandName = thisCommand.name();
 
-  // If this is the root command, check which subcommand is being invoked
   if (commandName === "rfmedia") {
     const args = thisCommand.args || [];
     if (args.length > 0 && typeof args[0] === "string") {
@@ -164,7 +162,6 @@ program.hook("preAction", async (thisCommand, actionCommand) => {
     });
     setLoadedConfig(result.config);
 
-    // Apply global.debug from config if not overridden by CLI
     if (result.config.global?.debug) {
       setDebugMode(true);
     }
@@ -210,10 +207,8 @@ program.hook("preAction", async (thisCommand, actionCommand) => {
     }
     resolvedOutput = outputFlagFromRoot;
   } else if (jsonFlag) {
-    // Only --json passed: set output to "json"
     resolvedOutput = "json";
   } else if (globalOutputFromCli && outputFlagFromRoot) {
-    // Only global --output passed: use the specified format
     resolvedOutput = outputFlagFromRoot;
   } else {
     resolvedOutput = "text";
@@ -227,7 +222,6 @@ program.hook("preAction", async (thisCommand, actionCommand) => {
   setOutputFormat(resolvedOutput);
 });
 
-// Register subcommands
 program.addCommand(cleanCommand);
 program.addCommand(completionCommand);
 program.addCommand(copyCommand);
