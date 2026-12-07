@@ -563,7 +563,7 @@ rfapps update -g media-stack --out .rfapps/plans/media-update-new.json
 - [rfapps Plan Intelligence](rfapps-plan-intelligence.md) - `--explain` cause annotations, dependency impact, and limitations
 - [rfapps Update Command](../../packages/rfapps-cli/README.md#update) - Managed update options and safety contract
 - [rfapps Reconcile Command](rfapps-reconcile-command.md) - Same-process report and convergence contract
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
 - [JSON Output Mode](json-output.md) - Machine-readable output for scripting
 - [Secrets Management](secrets-management.md) - Environment variable encryption

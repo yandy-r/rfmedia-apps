@@ -399,7 +399,7 @@ docker compose logs tsdproxy-rfapps --tail 30
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Docker Compose Extensions](docker-compose-extensions.md) - Reusable configuration templates
 - [Tailscale Integration](tailscale-integration.md) - `traefik-ts` sidecar and tsdproxy hosts
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md) - Routing and SSL configuration

@@ -987,7 +987,7 @@ To add a new dynamic table in either CLI:
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Shell Completion](shell-completion.md) - Tab completion setup
 - [rfapps Native Backup](rfapps-backup.md) - Backup format, result, and CSV refusal contracts
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing

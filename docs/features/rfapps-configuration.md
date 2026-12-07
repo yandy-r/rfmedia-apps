@@ -506,7 +506,7 @@ profiles:
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Sidecar Linking](sidecar-linking.md) - Tailscale sidecar integration
 - [Docker Compose Profiles](compose-profiles.md) - Profile system details
 - [Docker Compose Extensions](docker-compose-extensions.md) - Reusable service patterns

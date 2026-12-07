@@ -564,7 +564,7 @@ rfapps deploy --dry-run
 
 **Features:**
 
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command docs
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command docs
 - [Sidecar Linking](sidecar-linking.md) - Tailscale integration
 - [Plan/Apply Workflow](plan-apply-workflow.md) - Preview changes
 - [rfapps Plan Intelligence](rfapps-plan-intelligence.md) - `--explain` cause and impact annotations
