@@ -661,7 +661,7 @@ script is written, so editing `tags.mapping` changes what `--tag <TAB>` offers o
 - [rfapps Reconcile Command](rfapps-reconcile-command.md) - Report-first desired-versus-actual
   convergence
 - [rfapps Native Backup](rfapps-backup.md) - Backup selection, safety, and verification contract
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Getting Started Guide](../guides/getting-started.md) - Initial setup walkthrough
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
 - [JSON Output Mode](json-output.md) - Machine-readable output for scripting

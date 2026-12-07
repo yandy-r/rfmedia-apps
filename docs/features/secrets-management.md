@@ -789,7 +789,7 @@ rfapps deploy --use-op /path/to/.env.local --yes
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Environment Variables Reference](../reference/environment-variables.md) - All configuration
   variables
 - [Shell Completion](shell-completion.md) - Tab completion setup

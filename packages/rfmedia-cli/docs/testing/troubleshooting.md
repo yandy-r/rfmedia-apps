@@ -496,4 +496,4 @@ describe("MyFeature", () => {
 
 - [Vitest Mocking Documentation](https://vitest.dev/guide/mocking.html)
 - [Vitest API Reference - vi Methods](https://vitest.dev/api/vi.html)
-- [Project CLAUDE.md Testing Section](packages/rfmedia-cli/CLAUDE.md#testing)
+- [Project CLAUDE.md Testing Section](../../CLAUDE.md#testing)

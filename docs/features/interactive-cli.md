@@ -50,5 +50,5 @@ Queue interactive mode filters sources at queue creation time.
 ## Related Documentation
 
 - [rfmedia CLI README](../../packages/rfmedia-cli/README.md)
-- [rfmedia Commands](../api/rfmedia-commands.md)
+- [rfmedia Commands](../../packages/rfmedia-cli/README.md)
 - [Data Flow Patterns](../architecture/data-flow.md)

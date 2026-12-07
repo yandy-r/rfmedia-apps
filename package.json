@@ -20,7 +20,7 @@
     "format:md": "prettier --write \"**/*.md\"",
     "format:check": "prettier --check .",
     "lint": "npm run typecheck && npm run lint:md && npm run lint:secrets",
-    "lint:md": "markdownlint-cli2",
+    "lint:md": "markdownlint-cli2 && node scripts/check-md-links.mjs",
     "lint:md:fix": "markdownlint-cli2 --fix",
     "lint:secrets": "bash scripts/secrets-policy-check.sh",
     "typecheck": "npm run typecheck -w packages/rf-common -w packages/rfmedia-cli -w packages/rfapps-cli",

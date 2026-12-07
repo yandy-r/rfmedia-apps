@@ -524,7 +524,7 @@ scripts/with-secrets.sh -- docker compose --profile all config --quiet
 
 ## Related Documentation
 
-- [Docker Compose Extensions](/docs/features/compose-extensions.md)
-- [Tailscale Integration](/docs/features/tailscale-integration.md)
-- [Traefik Reverse Proxy](/docs/features/traefik-reverse-proxy.md)
-- [rfapps CLI](/packages/rfapps-cli/README.md)
+- [Docker Compose Extensions](../features/docker-compose-extensions.md)
+- [Tailscale Integration](../features/tailscale-integration.md)
+- [Traefik Reverse Proxy](../features/traefik-reverse-proxy.md)
+- [rfapps CLI](../../packages/rfapps-cli/README.md)

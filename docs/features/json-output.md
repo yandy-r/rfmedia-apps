@@ -1132,7 +1132,7 @@ rfapps status --health --json
 
 - [Output Formats](output-formats.md) - All output format options (JSON, YAML, CSV, table, text)
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
 - [Shell Completion](shell-completion.md) - Tab completion setup
 - [Sidecar Linking](sidecar-linking.md) - Automatic sidecar management

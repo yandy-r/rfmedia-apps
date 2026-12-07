@@ -492,7 +492,7 @@ rfapps pull -v --yes
 rfapps pull --debug --yes
 ```
 
-For more troubleshooting scenarios, see the [Troubleshooting Guide](docs/guides/troubleshooting.md).
+For more troubleshooting scenarios, see the [Troubleshooting Guide](../guides/troubleshooting.md).
 
 ## Next Steps
 
@@ -500,33 +500,33 @@ Once your deployment is running, explore these resources:
 
 ### Configuration and Customization
 
-- [Environment Variables Reference](docs/reference/environment-variables.md) - Complete list of
+- [Environment Variables Reference](../reference/environment-variables.md) - Complete list of
   configuration options
-- [Docker Compose Extensions](docs/features/docker-compose-extensions.md) - Understanding reusable
+- [Docker Compose Extensions](../features/docker-compose-extensions.md) - Understanding reusable
   service templates
-- [rfapps CLI Documentation](packages/rfapps-cli/README.md) - Full CLI documentation
+- [rfapps CLI Documentation](../../packages/rfapps-cli/README.md) - Full CLI documentation
 
 ### Feature Guides
 
-- [Traefik Reverse Proxy](docs/features/traefik-reverse-proxy.md) - SSL and routing configuration
-- [Authentik Integration](docs/features/authentik-integration.md) - Single sign-on setup
-- [Tailscale Integration](docs/features/tailscale-integration.md) - Secure remote access
-- [Homarr Dashboard](docs/features/homarr-dashboard.md) - Service dashboard
+- [Traefik Reverse Proxy](../features/traefik-reverse-proxy.md) - SSL and routing configuration
+- [Authentik Integration](../features/authentik-integration.md) - Single sign-on setup
+- [Tailscale Integration](../features/tailscale-integration.md) - Secure remote access
+- [Homarr Dashboard](../features/homarr-dashboard.md) - Service dashboard
 
 ### Service-Specific Guides
 
-- [Immich Photo Management](docs/features/immich-photo-management.md) - Photo and video management
+- [Immich Photo Management](../services/immich-setup.md) - Photo and video management
 
 ### Operations
 
-- [Quick Reference](docs/features/quick-reference.md) - One-page command reference card
-- [npm Scripts Guide](docs/reference/npm-scripts-guide.md) - npm script shortcuts
-- [Troubleshooting Guide](docs/guides/troubleshooting.md) - Common issues and recovery
+- [Quick Reference](../features/quick-reference.md) - One-page command reference card
+- [npm Scripts](../../README.md#npm-scripts) - npm script shortcuts
+- [Troubleshooting Guide](../guides/troubleshooting.md) - Common issues and recovery
 
 ## Quick Command Reference
 
 For a complete one-page reference, see the
-[Quick Reference Guide](docs/features/quick-reference.md).
+[Quick Reference Guide](../features/quick-reference.md).
 
 Here are the most common commands you will use:
 

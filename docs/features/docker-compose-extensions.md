@@ -433,7 +433,7 @@ Add resource limits and security:
 - [Compose Profiles](compose-profiles.md) - Service deployment strategy
 - [Tailscale Integration](tailscale-integration.md) - `traefik-ts` sidecar and tsdproxy hosts
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md) - Routing and SSL configuration
-- [rfapps CLI Reference](../reference/rfapps-cli-reference.md) - Complete command documentation
+- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
 
 ## External References
 
