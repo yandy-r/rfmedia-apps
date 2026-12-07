@@ -67,9 +67,8 @@ rfmedia-cli/
 │   │   ├── parallel.ts     # p-limit wrapper for concurrent processing
 │   │   ├── plex.ts         # Plex Media Server API client
 │   │   ├── plex-cache.ts   # In-memory TTL cache for Plex API responses
-│   │   ├── progress.ts     # listr2 wrapper for progress display
 │   │   ├── progress-bar.ts # Terminal progress bar with abort signal support
-│   │   ├── prompt.ts       # User confirmation prompts
+│   │   ├── prompt.ts       # Select/text/number prompts (confirm from @rfmedia/common)
 │   │   ├── range.ts        # Suffix range parsing and auto-range detection
 │   │   ├── ratings.ts      # Audio rating extraction (POPM, Vorbis)
 │   │   ├── schema.sql      # SQLite schema for tracking database
@@ -438,7 +437,7 @@ Both functions share the same pattern:
 | `convertFile()`           | `lib/convert.ts`         | FFmpeg-based conversion           |
 | `remove()`                | `lib/filesystem.ts`      | Permanent file deletion           |
 | `moveToTrash()`           | `lib/filesystem.ts`      | System trash integration          |
-| `confirm()`               | `lib/prompt.ts`          | User confirmation prompts         |
+| `confirm()`               | `@rfmedia/common`        | User confirmation prompts         |
 
 **Fix Behavior by Issue Type:**
 

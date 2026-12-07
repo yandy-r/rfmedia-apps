@@ -17,10 +17,6 @@ import {
   type EnvTool,
 } from "@rfmedia/common";
 
-// Re-export shared types and functions for backwards compatibility
-export { checkOp, envFileExists } from "@rfmedia/common";
-export type { ToolCheckResult, EnvTool } from "@rfmedia/common";
-
 /**
  * Options for environment tool execution
  */

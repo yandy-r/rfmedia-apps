@@ -57,7 +57,7 @@ import {
   updateOperationCounts,
 } from "../lib/db.js";
 import { processInParallel } from "../lib/parallel.js";
-import { withSpinner } from "../lib/progress.js";
+import { withSpinner } from "@rfmedia/common/progress";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
 import { formatSuffix, detectHighestSuffix, buildAutoRange, formatRange } from "../lib/range.js";
 import { verifyAlbumComplete } from "../lib/verify.js";

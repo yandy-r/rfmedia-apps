@@ -144,7 +144,7 @@ vi.mock("../lib/conflict-resolver.js", () => ({
 }));
 
 // Mock progress display to avoid TTY issues in tests
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   withSpinner: vi.fn(async (_label: string, task: () => Promise<string[]>) => task()),
   runTasks: vi.fn(async (tasks, options) => {
     const ctx = options?.ctx ?? {};

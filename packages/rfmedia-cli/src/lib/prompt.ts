@@ -1,14 +1,15 @@
 /**
  * User prompt utilities for rfmedia CLI.
  *
- * Provides interactive prompts using Node.js readline for:
- * - Yes/No confirmation
+ * `confirm` comes from @rfmedia/common. This module adds readline prompts for:
  * - Option selection from a list
  * - Text input
  * - Number input
  */
 
 import { createInterface, type Interface } from "node:readline";
+
+export { confirm } from "@rfmedia/common/prompt";
 
 /**
  * Option for selectOption prompt.
@@ -30,33 +31,6 @@ function createPromptInterface(): Interface {
   return createInterface({
     input: process.stdin,
     output: process.stderr,
-  });
-}
-
-/**
- * Prompts the user for a yes/no confirmation.
- *
- * Defaults to No if the user presses Enter without input.
- * Accepts 'y', 'yes' (case-insensitive) as confirmation.
- *
- * @param message - The prompt message to display
- * @returns true if user confirms, false otherwise
- */
-export async function confirm(message: string): Promise<boolean> {
-  const rl = createPromptInterface();
-
-  return new Promise<boolean>((resolve) => {
-    rl.question(`${message} [y/N] `, (answer) => {
-      rl.close();
-
-      // Default to No if user presses Enter without input
-      const trimmed = answer.trim().toLowerCase();
-      if (trimmed === "y" || trimmed === "yes") {
-        resolve(true);
-      } else {
-        resolve(false);
-      }
-    });
   });
 }
 

@@ -145,7 +145,7 @@ const mockGetFilesStats = mocks.getFilesStats;
 const mockCopyOrLink = mocks.copyOrLink;
 
 // Mock progress display to avoid TTY issues in tests
-vi.mock("../lib/progress.js", () => ({
+vi.mock("@rfmedia/common/progress", () => ({
   runTasks: vi.fn(async (tasks, options) => {
     const ctx = options?.ctx ?? {};
     for (const task of tasks) {

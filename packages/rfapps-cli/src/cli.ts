@@ -344,7 +344,7 @@ Exit codes:
     const useOp = opts["useOp"] as string | undefined;
 
     if (!backupVerify && useOp !== undefined) {
-      const { checkOp, envFileExists } = await import("./lib/env-tools.js");
+      const { checkOp, envFileExists } = await import("@rfmedia/common");
       const toolCheck = await checkOp();
       if (!toolCheck.available) {
         throw new InvalidArgumentError(

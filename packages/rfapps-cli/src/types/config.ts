@@ -3,7 +3,9 @@
  */
 
 import type { HardenConfig } from "./hardening.js";
-import type { EnvTool, Profile } from "./options.js";
+import type { EnvTool } from "@rfmedia/common";
+
+import type { Profile } from "./options.js";
 import type { ParallelConfig } from "./parallel.js";
 import type { ScanConfig } from "./security-scan.js";
 import type { TagConfig } from "./tags.js";

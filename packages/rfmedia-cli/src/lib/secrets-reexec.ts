@@ -10,7 +10,9 @@
  */
 
 import { spawn } from "node:child_process";
-import { checkOp, envFileExists, buildEnvCommand } from "./env-tools.js";
+import { checkOp, envFileExists } from "@rfmedia/common";
+
+import { buildEnvCommand } from "./env-tools.js";
 
 /**
  * Result of detecting secrets options in argv

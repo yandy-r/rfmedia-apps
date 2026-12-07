@@ -8,11 +8,6 @@
  * inject environment variables before config loading.
  */
 
-// Re-export shared types and functions from @rfmedia/common for backwards compatibility
-// CRITICAL: These re-exports are required for secrets-reexec.ts which imports from local env-tools
-export { checkOp, envFileExists } from "@rfmedia/common";
-export type { ToolCheckResult } from "@rfmedia/common";
-
 /**
  * Build command arguments for running with environment injection
  *

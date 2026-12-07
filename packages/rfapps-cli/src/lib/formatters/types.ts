@@ -5,7 +5,7 @@
  * distinguishing machine-readable vs human-readable output formats.
  */
 
-import type { OutputFormat } from "../../types/options.js";
+import type { OutputFormat } from "@rfmedia/common";
 
 /**
  * Options for controlling format-specific output behavior.

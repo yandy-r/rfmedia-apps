@@ -29,7 +29,7 @@ import {
 } from "../lib/logger.js";
 import { formatDeleteSummaryTable } from "../lib/table-format.js";
 import { formatSuffix, detectHighestSuffix, formatRange } from "../lib/range.js";
-import { withSpinner } from "../lib/progress.js";
+import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import {
   initializeDatabase,

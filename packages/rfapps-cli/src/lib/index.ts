@@ -94,16 +94,14 @@ export { inspectContainers } from "./docker.js";
 
 // Environment tool utilities
 export {
-  checkOp,
   checkEnvTool,
-  envFileExists,
   buildEnvCommand,
   execWithEnv,
   autoDetectEnvTool,
   validateEnvToolConfig,
 } from "./env-tools.js";
 
-export type { EnvToolOptions, ToolCheckResult } from "./env-tools.js";
+export type { EnvToolOptions } from "./env-tools.js";
 
 // Configuration utilities
 export {

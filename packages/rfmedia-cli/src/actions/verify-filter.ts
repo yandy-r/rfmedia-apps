@@ -42,7 +42,7 @@ import {
 import { readSourcePaths } from "../lib/input-file.js";
 import { isJsonMode, logDebug, logError, logInfo, logSuccess, logWarn } from "../lib/logger.js";
 import { processInParallel } from "../lib/parallel.js";
-import { withSpinner } from "../lib/progress.js";
+import { withSpinner } from "@rfmedia/common/progress";
 import {
   allocateUniqueDestinationPaths,
   getExpectedDestFilename,

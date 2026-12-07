@@ -22,7 +22,7 @@ import {
 import { readSourcePaths } from "../lib/input-file.js";
 import { isJsonMode, logDebug, logError, logInfo, logSuccess, logWarn } from "../lib/logger.js";
 import { processInParallel } from "../lib/parallel.js";
-import { withSpinner } from "../lib/progress.js";
+import { withSpinner } from "@rfmedia/common/progress";
 import { formatSuffix } from "../lib/range.js";
 import { getExpectedDestFilename, findExtraFiles } from "../lib/verify.js";
 import { convertFileWithValidation, shouldConvert } from "../lib/convert.js";

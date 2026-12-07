@@ -79,7 +79,7 @@ import {
   isSourceCompleted,
 } from "../lib/completed-tracker.js";
 import { processInParallel } from "../lib/parallel.js";
-import { runTasks } from "../lib/progress.js";
+import { runTasks } from "@rfmedia/common/progress";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
 import { convertFile, getConvertedFilename, getFormatDescription } from "../lib/convert.js";
 import { allocateUniqueDestinationPaths } from "../lib/verify.js";
