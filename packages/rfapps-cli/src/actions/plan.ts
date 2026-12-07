@@ -468,6 +468,9 @@ export async function executePlan(
   const intelligence = options.explain
     ? {
         profileMapping: finalConfig.profiles?.mapping ?? {},
+        // Unconditional, like deploy's `computeExecutionPhases`: the mapping
+        // shapes the dependency graph whether or not selection expands sidecars.
+        sidecarMapping: finalConfig.sidecars.mapping,
         baseline: await loadPlanBaseline(finalConfig.composePath, profiles),
       }
     : undefined;

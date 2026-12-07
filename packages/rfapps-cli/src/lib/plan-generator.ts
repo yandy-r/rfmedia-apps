@@ -971,6 +971,7 @@ export async function generatePlan(
         (serviceContainerMap.size === 0 || containerInspects !== undefined),
       registryChecked: options.checkUpdates === true,
       profileMapping: options.intelligence.profileMapping,
+      sidecarMapping: options.intelligence.sidecarMapping,
       baseline: options.intelligence.baseline,
     });
   }
