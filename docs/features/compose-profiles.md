@@ -109,7 +109,9 @@ unless the service is optional and must stay off by default.
 | `forgejo`        | forgejo, forgejo-postgres, three `forgejo-runner*` and three `forgejo-itcn-runner*` runners                                    | Yes             |
 | `t3`             | t3                                                                                                                             | Yes             |
 
-`all` is the rfapps default profile (`profiles.defaultProfile`) and selects every mapped service.
+`all` is the rfapps default profile (`profiles.defaultProfile`). A whole-project `rfapps deploy`
+passes `--profile all` to Compose, which starts every unprofiled service but not the optional
+`forgejo` and `t3` services. Target those by name or group (`-s t3`, `-g forgejo-stack`).
 `rfapps.config.yaml` is authoritative; check it rather than this table if they disagree.
 
 The `t3` service is a socat bridge that publishes a host-run T3 Code server at `t3.${DOMAIN}`.
