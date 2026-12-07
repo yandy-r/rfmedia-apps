@@ -120,7 +120,7 @@ three-plane file, inventory, and media-server drift detection.
 -s, --service NAME    # Target a specific service
 --services N1,N2      # Target multiple services (comma-separated)
 -g, --group NAME      # Target a service group
--p, --profile NAME    # Deploy specific service profile
+-p, --profile NAME    # Docker Compose profile to pass through
 -v, --verbose         # Show detailed progress output
 --dry-run             # Preview actions without executing
 -y, --yes             # Skip confirmation prompts
@@ -136,33 +136,23 @@ rfapps deploy -e .env.staging --yes  # Uses .env.staging
 rfapps deploy -e .env.prod --yes     # Uses .env.prod
 ```
 
-### Service Profiles
+### Service Groups and Profiles
 
-All services require a profile to start. Available profiles:
-
-| Profile          | Description                                    | Service Count |
-| ---------------- | ---------------------------------------------- | ------------- |
-| `core`           | Traefik, Authentik                             | 8             |
-| `infrastructure` | Core + Uptime Kuma, Homarr, tokenhop, and more | 16            |
-| `downloads`      | Download clients and helpers                   | 6             |
-| `arr-stack`      | Sonarr, Radarr, Bazarr, etc.                   | 7             |
-| `media`          | Plex, Tautulli, Seerr, Kometa, WatchState      | 9             |
-| `photos`         | Immich stack                                   | 4             |
-| `all`            | Complete deployment                            | 50            |
+Services are grouped by rfapps, not by Compose profiles. `groups:` in `rfapps.config.yaml` defines
+the deployable groups (`infra-stack`, `auth-stack`, `media-stack`, `arr-stack`, `download-stack`,
+`photo-stack`, `forgejo-stack`, `vpn-stack`), and `profiles.mapping` assigns each service a profile.
+Only the optional Forgejo and T3 services use real Compose profiles, so `docker compose up -d`
+starts everything else.
 
 ```bash
-# Deploy specific profiles
-rfapps deploy -p core --yes
-rfapps deploy -p media --yes
+# Deploy a service group
+rfapps deploy -g media-stack --yes
 
 # Deploy multiple services
 rfapps deploy --services plex,sonarr,radarr --yes
-
-# Deploy a service group
-rfapps deploy -g media-stack --yes
 ```
 
-See [Docker Compose Profiles](docs/features/compose-profiles.md) for complete profile documentation.
+See [Docker Compose Profiles](docs/features/compose-profiles.md) for the profile list and design.
 
 ### npm Scripts
 
@@ -240,7 +230,7 @@ Detailed documentation is available in the `docs/` directory:
 
 - [Docker Compose Extensions](docs/features/docker-compose-extensions.md) - Reducing configuration
   duplication
-- [Docker Compose Profiles](docs/features/compose-profiles.md) - Service profile system
+- [Docker Compose Profiles](docs/features/compose-profiles.md) - Service groups and profiles
 - [Traefik Reverse Proxy](docs/features/traefik-reverse-proxy.md) - Routing and SSL configuration
 - [Authentik Integration](docs/features/authentik-integration.md) - Authentication setup
 - [tokenhop Setup](docs/services/tokenhop-setup.md) - AI gateway with native authentication and
