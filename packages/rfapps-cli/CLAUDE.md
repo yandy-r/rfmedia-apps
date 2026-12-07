@@ -77,7 +77,7 @@ rfapps-cli/
 │   │   ├── errors.ts       # Custom error classes
 │   │   ├── fuzzy-match.ts  # Levenshtein fuzzy matching for suggestions
 │   │   ├── generations.ts  # Immutable generation snapshots (Nix-style)
-│   │   ├── index.ts        # Re-exports all lib modules
+│   │   ├── index.ts        # Barrel: only names callers import through it
 │   │   ├── interactive-check.ts    # TTY/JSON mode detection
 │   │   ├── interactive-loader.ts   # Dynamic Ink loader
 │   │   ├── interactive-selection.ts # Service resolution with interactive fallback
@@ -98,7 +98,7 @@ rfapps-cli/
 │       ├── backup.ts       # Manifest, create result, and verify result contracts
 │       ├── config.ts       # RfappsConfig, SidecarConfig, ProfileConfig
 │       ├── drift.ts        # DriftResult, ServiceDrift
-│       ├── index.ts        # Re-exports all types
+│       ├── index.ts        # Barrel: only types callers import through it
 │       ├── interactive.ts  # ServiceDisplayInfo, InteractiveSelectionResult
 │       ├── options.ts      # GlobalOptions, DeployOptions, etc.
 │       ├── plan.ts         # DeploymentPlan, ServiceChange, ChangeType
@@ -1026,8 +1026,9 @@ registerErrorFormatter({
 });
 ```
 
-3. **The error class is auto-exported** via `export * from "./errors.js"` in `src/lib/index.ts` --
-   no barrel export changes needed.
+3. **Import the error class from its source module** (`./errors.js` in `src/lib/`,
+   `../lib/errors.js` elsewhere). No barrel change is needed: `src/lib/index.ts` keeps
+   `export * from "./errors.js"` only for existing callers, so new code should not rely on it.
 
 4. **Throw the error** in the appropriate location:
    - For validation/lookup errors in library code: `throw new MyNewError(context)` -- it propagates
@@ -1110,7 +1111,8 @@ export async function executeNewCmd(
 ```
 
 3. Add types to `src/types/options.ts` (if needed) and `src/types/results.ts`
-4. Export from `src/types/index.ts`
+4. Import the new types from their source module (e.g. `../types/results.js`); only add them to
+   `src/types/index.ts` if a caller already imports through that barrel
 5. Update README.md with usage documentation
 
 ### Adding New Configuration Options

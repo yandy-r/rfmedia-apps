@@ -85,7 +85,7 @@ rfmedia-cli/
 │   │   ├── plugin-runner.ts  # Hook execution engine with priority ordering
 │   │   └── external-command.ts # External process execution for command plugins
 │   └── types/              # TypeScript type definitions
-│       ├── index.ts        # Re-exports all types
+│       ├── index.ts        # Shared audio types + barrel of imported types
 │       ├── db.ts           # Database types (DbConnection, DbOperation, etc.)
 │       ├── filters.ts      # Smart filter types (SmartFilter, FilterRule, FilterGroup)
 │       ├── inventory.ts    # Inventory types (InventoryContext, SyncDiff, etc.)
