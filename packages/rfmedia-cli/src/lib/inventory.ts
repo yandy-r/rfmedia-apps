@@ -403,6 +403,11 @@ export async function computeFilterSyncDiff(
           logDebug(
             `Rating downgrade (metadata only): ${relativePath} (was ${existingEntry.rating}, now ${currentRating})`,
           );
+        } else if (currentlyMeetsThreshold && !(await pathExists(existingEntry.destPath))) {
+          // Unchanged source whose destination was removed: restore it, as album
+          // mode does, so a reused inventory never hides a missing copy.
+          diff.updatedFiles.push(filePath);
+          logDebug(`Dest missing, re-copy: ${relativePath}`);
         } else {
           diff.unchangedFiles.push(filePath);
         }
