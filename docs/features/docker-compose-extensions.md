@@ -1,9 +1,9 @@
-# Docker Compose Extensions and Profiles
+# Docker Compose Extensions
 
 ## Overview
 
 The `compose.yml` file uses Docker Compose extensions (`x-` prefix fields) to eliminate repetitive
-configuration across 39 services while improving maintainability.
+configuration across services while improving maintainability.
 
 ## User Perspective
 
@@ -39,16 +39,6 @@ traefik:
   environment:
     <<: *common-env
 ```
-
-### What Are Profiles?
-
-Profiles allow you to selectively start groups of services instead of always starting the full
-stack. This is useful for:
-
-- **Development**: Start only core infrastructure for testing
-- **Resource Management**: Run only media services on a media server
-- **Staged Deployments**: Deploy services incrementally
-- **Testing**: Validate specific service categories
 
 ## Available Extensions
 
@@ -119,95 +109,10 @@ sidecar (defined inline in `compose.yml`, without an extension) for Traefik, and
 
 ## Service Profiles
 
-### Available Profiles
-
-| Profile          | Services                                                       | Count | Description              |
-| ---------------- | -------------------------------------------------------------- | ----- | ------------------------ |
-| `core`           | docktail, traefik, cloudflared, authentik stack                | 9+    | Essential infrastructure |
-| `infrastructure` | homarr, uptime-kuma, stirling-pdf, speedtest-tracker           | 4     | Management tools         |
-| `downloads`      | sabnzbd, nzbget, slskd, autobrr, unpackerr, prowlarr           | 6     | Download clients         |
-| `arr-stack`      | sonarr, radarr, lidarr, bazarr, notifiarr, praxrr, arr-scripts | 7     | Automation services      |
-| `media`          | plex, plex-music, tautulli, plexseerr, jellyseerr, kometa      | 6     | Media servers            |
-| `photos`         | immich stack                                                   | 4     | Photo management         |
-| `all`            | Everything                                                     | 35    | Complete deployment      |
-
-### Using Profiles
-
-**Important:** Running `docker compose up` without a profile will start **nothing** because all
-services require a profile.
-
-#### Start All Services
-
-```bash
-docker compose --profile all up -d
-```
-
-#### Start Specific Category
-
-```bash
-# Just core infrastructure
-docker compose --profile core up -d
-
-# Media services (requires core)
-docker compose --profile core --profile media up -d
-
-# Full media stack
-docker compose --profile core --profile infrastructure \
-  --profile downloads --profile arr-stack --profile media up -d
-```
-
-#### Stop Specific Profile
-
-```bash
-docker compose --profile arr-stack down
-```
-
-#### View Services in Profile
-
-```bash
-docker compose --profile media config --services
-```
-
-#### Pull Images for Profile
-
-```bash
-docker compose --profile photos pull
-```
-
-#### Validate Configuration
-
-```bash
-# Must use --profile for validation
-docker compose --profile all config --quiet
-```
-
-### Integration with rfapps CLI
-
-The `rfapps` CLI automatically uses `--profile all` for all operations:
-
-```bash
-# Pull all images
-rfapps pull --yes
-
-# Deploy all services
-rfapps deploy --yes
-
-# Rebuild all services
-rfapps rebuild --yes
-
-# Deploy specific service
-rfapps deploy -s plex --yes
-
-# Deploy a service group
-rfapps deploy -g media-stack --yes
-```
-
-For profile-specific operations, use `docker compose` directly:
-
-```bash
-docker compose --profile media pull
-docker compose --profile media up -d
-```
+Services are grouped by rfapps profiles (`profiles.mapping` in `rfapps.config.yaml`), not by
+Compose profiles. Only the optional Forgejo and T3 services carry a Compose `profiles:` key, so a
+plain `docker compose up -d` starts everything else. See
+[Compose Profiles](compose-profiles.md) for the profile list and the reasons behind this design.
 
 ## Data Flow
 
@@ -218,18 +123,11 @@ docker compose --profile media up -d
 3. **Compose Parsing** - Docker Compose merges extension values into service definitions
 4. **Container Creation** - Containers created with merged configuration
 
-### Profile Selection Flow
-
-1. **Profile Specification** - User specifies `--profile <name>` flag
-2. **Service Filtering** - Docker Compose filters services matching the profile
-3. **Dependency Resolution** - Dependencies are automatically included
-4. **Container Startup** - Only selected services are started
-
 ## Files Involved
 
 ### Primary Files
 
-- **compose.yml** - Main compose file with extensions and profiles
+- **compose.yml** - Main compose file with extensions
 - **.env.local** - Environment variables referenced by extensions
 
 ## Benefits
@@ -253,7 +151,6 @@ docker compose --profile media up -d
 - **Selective Deployment** - Start only needed services
 - **Resource Management** - Reduce memory/CPU usage in development
 - **Testing** - Validate specific service categories
-- **Staged Rollouts** - Deploy incrementally by profile
 
 ### Reliability
 
@@ -267,54 +164,42 @@ docker compose --profile media up -d
 
 ### Development Environment
 
-Start only core infrastructure for testing:
+Start only the authentication stack and the reverse proxy for testing:
 
 ```bash
-docker compose --profile core up -d
+rfapps deploy -g auth-stack --yes
+rfapps deploy -s traefik --yes
 ```
 
 ### Media Server
 
-Deploy complete media stack:
+Deploy the media stack group:
 
 ```bash
-docker compose --profile core --profile infrastructure \
-  --profile downloads --profile arr-stack --profile media up -d
-```
-
-### Photo Management Only
-
-Deploy just Immich:
-
-```bash
-docker compose --profile core --profile photos up -d
+rfapps deploy -g media-stack --yes
 ```
 
 ### Full Production Deployment
-
-Deploy everything:
 
 ```bash
 # Using rfapps CLI (recommended)
 rfapps deploy --yes
 
-# Or using Docker Compose directly
-docker compose --profile all up -d
+# Or using Docker Compose directly (optional forgejo/t3 services stay off)
+docker compose up -d
 ```
 
 ### Adding a New Service
 
-When adding a new service, use existing extensions. Most services should use Docker bridge
-networking without a Tailscale sidecar:
+When adding a new service, use existing extensions and add the service to `profiles.mapping` in
+`rfapps.config.yaml`. Do not add a Compose `profiles:` key unless the service is optional and must
+stay off by default. Most services should use Docker bridge networking without a Tailscale sidecar:
 
 **Standard Service (Docker Bridge - Recommended):**
 
 ```yaml
 new-service:
   <<: *service-base
-  profiles:
-    - infrastructure
-    - all
   container_name: new-service
   hostname: new-service
   networks:
@@ -337,9 +222,6 @@ above or [`docs/features/tailscale-integration.md`](tailscale-integration.md) fo
 ```yaml
 new-service:
   <<: *service-base
-  profiles:
-    - infrastructure
-    - all
   container_name: new-service
   hostname: new-service
   networks:
@@ -358,35 +240,14 @@ new-service:
 
 ## Troubleshooting
 
-### Nothing Starts
-
-**Problem:** Running `docker compose up` starts nothing
-
-**Solution:** Specify a profile:
-
-```bash
-docker compose --profile all up -d
-```
-
 ### Validation Fails
 
 **Problem:** `docker compose config` fails
 
-**Solution:** Use `--profile all` for validation:
+**Solution:** Validate quietly to see only the error:
 
 ```bash
-docker compose --profile all config --quiet
-```
-
-### Service Not Starting
-
-**Problem:** Specific service doesn't start with profile
-
-**Solution:** Check which profile it belongs to:
-
-```bash
-grep -A 2 "container_name: servicename" compose.yml | grep profiles
-docker compose --profile <profile-name> up -d
+docker compose config --quiet
 ```
 
 ### Extension Not Applied

@@ -56,7 +56,7 @@ implementation.
 ### Using rfapps CLI
 
 ```bash
-# Deploy all services (38 total)
+# Deploy all services
 rfapps deploy --yes
 
 # Deploy a specific service
@@ -81,109 +81,42 @@ rfapps status
 The `rfapps` CLI works well for the tightly-coupled architecture where services share network stacks
 and reference each other's middlewares.
 
-## Service Categories
+## rfapps Service Profiles
 
-Although profiles are not implemented in Docker Compose, services are logically organized into
-categories for documentation and operational purposes.
+This page is the single source for how services are grouped. Two mechanisms exist:
 
-### Category Summary
+- **rfapps profiles** (most services). `profiles.mapping` in `rfapps.config.yaml` assigns each
+  service to one profile. When `rfapps` targets services it passes their mapped profiles to
+  Compose as `--profile` flags, and `deploy`/`build` warn when a service is missing from the
+  mapping. These are not Compose profiles: the services have no `profiles:` key in
+  `compose.yml`, so a plain `docker compose up -d` starts them, and a `--profile core` flag does not
+  narrow anything. Use groups (`-g`, the `groups:` section) or `--services` to deploy a subset.
+- **Compose profiles** (optional services only). The Forgejo services (`profiles: [forgejo]`) and
+  the T3 Code bridge (`profiles: [t3]`) carry a real Compose profile, so they start only when that
+  profile is enabled or when they are named explicitly.
 
-| Category       | Service Count | Description                                                               |
-| -------------- | ------------- | ------------------------------------------------------------------------- |
-| Core           | 8             | Essential infrastructure (Docktail, Traefik, Authentik)                   |
-| Infrastructure | 6             | Management and productivity tools                                         |
-| Downloads      | 6             | Download clients and helpers                                              |
-| Arr-Stack      | 7             | Media automation (Sonarr, Radarr, Bazarr)                                 |
-| Media          | 6+            | Media servers (Plex, Tautulli, Plexseerr, Jellyseerr, Kometa, WatchState) |
-| Photos         | 4             | Photo management (Immich)                                                 |
+When you add a service to `compose.yml`, add it to `profiles.mapping`. Do not add a `profiles:` key
+unless the service is optional and must stay off by default.
 
-**Total: 35 services**
+| Profile          | Services                                                                                                                       | Compose profile |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db, authentik-redis | No              |
+| `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia                              | No              |
+| `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                              | No              |
+| `arr-stack`      | notifiarr, bazarr, sonarr, radarr, lidarr, praxrr, arr-scripts                                                                 | No              |
+| `media`          | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate                             | No              |
+| `photos`         | immich-server, immich-ml, immich-redis, immich-postgres                                                                        | No              |
+| `forgejo`        | forgejo, forgejo-postgres, three `forgejo-runner*` and three `forgejo-itcn-runner*` runners                                    | Yes             |
+| `t3`             | t3                                                                                                                             | Yes             |
 
-### Core Infrastructure (8 services)
+`all` is the rfapps default profile (`profiles.defaultProfile`). A whole-project `rfapps deploy`
+passes `--profile all` to Compose, which starts every unprofiled service but not the optional
+`forgejo` and `t3` services. Target those by name or group (`-s t3`, `-g forgejo-stack`).
+`rfapps.config.yaml` is authoritative; check it rather than this table if they disagree.
 
-Essential services required for the platform to function. These must be running for other services
-to operate correctly.
-
-| Service          | Type        | Purpose                                   |
-| ---------------- | ----------- | ----------------------------------------- |
-| docktail         | Application | Tailnet ingress via Tailscale Services    |
-| traefik          | Application | Reverse proxy and SSL termination         |
-| cloudflared      | Application | Cloudflare Tunnel to Traefik              |
-| authentik-server | Application | Identity provider and SSO                 |
-| authentik-worker | Application | Background job processing                 |
-| authentik-db     | Database    | PostgreSQL for Authentik                  |
-| authentik-redis  | Cache       | Redis cache for Authentik                 |
-| authentik-media  | Application | Authentication outpost for media services |
-
-### Infrastructure Management (6 services)
-
-Tools for managing and monitoring the platform.
-
-| Service           | Type        | Purpose                  |
-| ----------------- | ----------- | ------------------------ |
-| homarr            | Application | Dashboard and homepage   |
-| uptime-kuma       | Application | Uptime monitoring        |
-| stirling-pdf      | Application | PDF manipulation tool    |
-| speedtest-tracker | Application | Network speed monitoring |
-| forgejo           | Application | Self-hosted Git forge    |
-| forgejo-postgres  | Database    | PostgreSQL for Forgejo   |
-
-Optional profile `t3` (not part of `all`) holds a single service, `t3`. It is a socat bridge that
-publishes a host-run T3 Code server at `t3.${DOMAIN}`. Enable it with `rfapps deploy -s t3 --yes` or
-`docker compose --profile t3 up -d t3`. See [T3 Code Setup](../services/t3-setup.md).
-
-### Downloads (6 services)
-
-Download clients and indexers for content acquisition.
-
-| Service   | Type        | Purpose                   |
-| --------- | ----------- | ------------------------- |
-| sabnzbd   | Application | Usenet download client    |
-| nzbget    | Application | Alternative Usenet client |
-| slskd     | Application | P2P file sharing client   |
-| autobrr   | Application | IRC announce automation   |
-| unpackerr | Application | Archive extraction        |
-| prowlarr  | Application | Indexer manager           |
-
-### Arr-Stack (7 services)
-
-Media automation and management applications.
-
-| Service     | Type        | Purpose                         |
-| ----------- | ----------- | ------------------------------- |
-| sonarr      | Application | TV series management            |
-| radarr      | Application | Movie management                |
-| lidarr      | Application | Music management                |
-| bazarr      | Application | Subtitle management             |
-| notifiarr   | Application | Notification integration        |
-| praxrr      | Application | Profile management for arr apps |
-| arr-scripts | Application | Automation scripts and helpers  |
-
-### Media (8 services)
-
-Media servers and related services.
-
-| Service    | Type        | Purpose                                   |
-| ---------- | ----------- | ----------------------------------------- |
-| plex       | Application | Media server with hardware transcoding    |
-| plex-music | Application | Second Plex instance dedicated to music   |
-| jellyfin   | Application | Media server with hardware transcoding    |
-| kometa     | Application | Plex metadata and collections             |
-| tautulli   | Application | Plex analytics and monitoring             |
-| plexseerr  | Application | Plex media request management (Seerr)     |
-| jellyseerr | Application | Jellyfin media request management         |
-| watchstate | Application | Cross-server play-state and progress sync |
-
-### Photos (4 services)
-
-Photo and video management platform.
-
-| Service         | Type        | Purpose                             |
-| --------------- | ----------- | ----------------------------------- |
-| immich-server   | Application | Photo/video management server       |
-| immich-ml       | Application | Machine learning for photo features |
-| immich-redis    | Cache       | Valkey/Redis for Immich             |
-| immich-postgres | Database    | PostgreSQL with vector extensions   |
+The `t3` service is a socat bridge that publishes a host-run T3 Code server at `t3.${DOMAIN}`.
+Enable it with `rfapps deploy -s t3 --yes` or `docker compose --profile t3 up -d t3`. See
+[T3 Code Setup](../services/t3-setup.md). Forgejo works the same way with the `forgejo` profile.
 
 ## Service Dependency Hierarchy
 
@@ -269,7 +202,7 @@ sequenceDiagram
 
 ### Full Deployment
 
-Deploy all 38 services:
+Deploy every service:
 
 ```bash
 rfapps deploy --yes

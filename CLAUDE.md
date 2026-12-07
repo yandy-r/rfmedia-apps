@@ -5,7 +5,7 @@ repository.
 
 ## Project Overview
 
-This is a monorepo containing a Docker-based self-hosting platform (47 containerized applications)
+This is a monorepo containing a Docker-based self-hosting platform (53 containerized services)
 and TypeScript CLI tools for orchestration and media management. The platform uses Docker Compose
 with extensions to manage multi-container deployments with a focus on security and ease of
 management.
@@ -21,7 +21,7 @@ management.
 
 ```
 rfmedia-apps/
-├── compose.yml              # Docker service definitions (47 services)
+├── compose.yml              # Docker service definitions
 ├── .env.example             # Environment template
 ├── config/                  # Service configurations
 │   └── traefik/             # Traefik routing configs
@@ -132,14 +132,18 @@ result = await executeAction(options);
 
 ### Service Categories
 
-| Category       | Count | Key Services                                              |
-| -------------- | ----- | --------------------------------------------------------- |
-| Core           | 9     | Traefik, Authentik                                        |
-| Infrastructure | 15    | Uptime Kuma, Homarr, StirlingPDF                          |
-| Downloads      | 4     | SABnzbd, Prowlarr                                         |
-| Arr-Stack      | 12    | Sonarr, Radarr, Bazarr, Autobrr                           |
-| Media          | 11+   | Plex, Plex Music, Tautulli, Plexseerr, Jellyseerr, Kometa |
-| Photos         | 5     | Immich                                                    |
+Counts follow `profiles.mapping` in `rfapps.config.yaml` (53 services in total).
+
+| Profile        | Count | Key Services                                          |
+| -------------- | ----- | ----------------------------------------------------- |
+| core           | 9     | Traefik, traefik-ts, Docktail, Cloudflared, Authentik |
+| infrastructure | 8     | tsdproxy-rfapps, Uptime Kuma, Homarr, StirlingPDF     |
+| downloads      | 7     | SABnzbd, Prowlarr, Autobrr, qBittorrent               |
+| arr-stack      | 7     | Sonarr, Radarr, Lidarr, Bazarr, Praxrr                |
+| media          | 9     | Plex, Plex Music, Jellyfin, Tautulli, Seerr, Kometa   |
+| photos         | 4     | Immich                                                |
+| forgejo        | 8     | Forgejo and its runners (Compose profile `forgejo`)   |
+| t3             | 1     | T3 Code bridge (Compose profile `t3`)                 |
 
 ### Network Architecture
 
@@ -174,16 +178,17 @@ When adding or modifying services:
    - For Tailscale Services: add `docktail.service.*` labels
    - For shareable hosts: add `tsdproxy.*` labels with `<<: *tsdproxy-rfapps` (see `plex`, `forgejo`)
 
-2. **Assign service profiles:**
-   - `core` / `infrastructure` / `downloads` / `arr-stack` / `media` / `photos`
-   - Always include `all` profile
+2. **Map the service to a profile in `rfapps.config.yaml`:**
+   - Add it to `profiles.mapping` (`core` / `infrastructure` / `downloads` / `arr-stack` / `media` /
+     `photos`), and to a `groups:` entry if it belongs to a stack
+   - Do not add a Compose `profiles:` key; only the optional `forgejo` and `t3` services use one
+   - See `docs/features/compose-profiles.md`
 
 3. **Mount paths:**
    - Configuration: `${DOCKER_DIR}/[service-name]`
    - Data: `${DOCKER_DATA_DIR}/[service-name]` or `${DATA_DIR}` for media
 
 4. **Network:**
-   - Use `apps` network with explicit `hostname`
    - Use `apps` network with explicit `hostname` for all services
    - Add Docktail labels when direct tailnet access is required (media streaming, etc.)
 
