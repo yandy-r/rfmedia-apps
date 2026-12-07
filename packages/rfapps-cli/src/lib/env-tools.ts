@@ -8,14 +8,7 @@
 
 import { spawn } from "node:child_process";
 import { lstat, readFile, realpath } from "node:fs/promises";
-import {
-  logDebug,
-  logWarn,
-  checkOp as commonCheckOp,
-  envFileExists as commonEnvFileExists,
-  type ToolCheckResult,
-  type EnvTool,
-} from "@rfmedia/common";
+import { logDebug, logWarn, type EnvTool } from "@rfmedia/common";
 
 /**
  * Options for environment tool execution
@@ -238,23 +231,6 @@ const resolveConfiguredEnvironmentDumper: EnvironmentDumperResolver = async () =
 };
 
 /**
- * Check if the specified environment tool is available
- */
-export async function checkEnvTool(tool: EnvTool): Promise<ToolCheckResult> {
-  switch (tool) {
-    case "op":
-      return commonCheckOp();
-    case "none":
-      return { available: true };
-    default:
-      return {
-        available: false,
-        error: `Unknown environment tool: ${tool}`,
-      };
-  }
-}
-
-/**
  * Build command prefix for running with environment injection
  */
 export function buildEnvCommand(options: EnvToolOptions): {
@@ -424,54 +400,4 @@ export async function captureEffectiveEnvironment(
     validatedEntries.push([key, value]);
   }
   return Object.fromEntries(validatedEntries);
-}
-
-/**
- * Auto-detect which environment tool to use based on available tools and files
- */
-export async function autoDetectEnvTool(envFile: string): Promise<EnvTool> {
-  const fileExists = await commonEnvFileExists(envFile);
-
-  if (!fileExists) {
-    logDebug(`Env file not found: ${envFile}, using 'none'`);
-    return "none";
-  }
-
-  const opCheck = await commonCheckOp();
-  if (opCheck.available) {
-    logDebug("Using 1Password CLI for environment injection");
-    return "op";
-  }
-
-  // No tools available
-  logWarn("No environment injection tool found, secrets may not be available");
-  return "none";
-}
-
-/**
- * Validate environment tool configuration
- */
-export async function validateEnvToolConfig(
-  tool: EnvTool,
-  envFile?: string,
-): Promise<{ valid: boolean; errors: string[] }> {
-  const errors: string[] = [];
-
-  const toolCheck = await checkEnvTool(tool);
-  if (!toolCheck.available) {
-    errors.push(toolCheck.error ?? `Tool ${tool} is not available`);
-  }
-
-  // Check env file if tool requires it
-  if (tool !== "none" && envFile !== undefined) {
-    const fileExists = await commonEnvFileExists(envFile);
-    if (!fileExists) {
-      errors.push(`Environment file not found: ${envFile}`);
-    }
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors,
-  };
 }

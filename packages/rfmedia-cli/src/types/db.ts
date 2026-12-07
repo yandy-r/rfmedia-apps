@@ -488,32 +488,6 @@ export interface PlexQueryResultItem {
 }
 
 /**
- * Playlist export record from the database.
- * Stores metadata about playlist exports for incremental sync capabilities.
- */
-export interface DbPlaylistExport {
-  id: number;
-  created_at: string;
-  playlist_key: string;
-  playlist_name: string;
-  destination: string;
-  track_count: number;
-  last_synced_at: string | null;
-}
-
-/**
- * Playlist export track record from the database.
- * Stores individual track paths for computing sync diffs.
- */
-export interface DbPlaylistExportTrack {
-  id: number;
-  export_id: number;
-  track_rating_key: string;
-  source_path: string;
-  dest_path: string;
-}
-
-/**
  * Smart playlist definition record from the database.
  * Stores smart playlist configuration for M3U generation from filters or Plex playlists.
  */
@@ -538,20 +512,6 @@ export interface DbSmartPlaylistHistory {
   playlist_id: number;
   generated_at: string;
   track_count: number;
-}
-
-/**
- * Smart playlist track record from the database.
- * Stores track metadata for each generation for comparison and display.
- */
-export interface DbSmartPlaylistTrack {
-  id: number;
-  history_id: number;
-  track_order: number;
-  file_path: string;
-  title: string | null;
-  artist: string | null;
-  duration_ms: number | null;
 }
 
 /**

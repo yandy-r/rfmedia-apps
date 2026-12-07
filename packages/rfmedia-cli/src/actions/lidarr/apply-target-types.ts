@@ -7,7 +7,6 @@ import type {
   LidarrDeferableMutationOperationDefinitionV2,
   LidarrMutationOperationDefinitionV2,
 } from "../../lib/lidarr/plan-engine.js";
-import type { LidarrArtistAddOperationDefinition } from "../../lib/lidarr/plan-operation-definitions.js";
 import type {
   LidarrExecutionMetadata,
   LidarrSchedulerPreflight,
@@ -40,7 +39,6 @@ import type { LidarrApplyResourceContext } from "./apply-resources.js";
 export type LidarrApplyPlan = LidarrMutationPlan;
 export type LidarrAlbumApplyOperationDefinition = LidarrAlbumMonitoringOperationDefinition;
 export type LidarrArtistApplyOperationDefinition = LidarrMutationOperationDefinitionV2;
-export type LidarrArtistAddApplyOperationDefinition = LidarrArtistAddOperationDefinition;
 export type LidarrApplyOperationDefinition =
   | LidarrAlbumApplyOperationDefinition
   | LidarrArtistApplyOperationDefinition;

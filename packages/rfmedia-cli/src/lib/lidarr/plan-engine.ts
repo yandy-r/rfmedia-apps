@@ -42,7 +42,6 @@ import {
   type LidarrAlbumMonitoringPlanEntry,
   type LidarrAlbumMutationPlanEntryV2,
   type LidarrAlbumMutationPlanV2,
-  type LidarrAlbumPlanApplyEntryResult,
   type LidarrArtistProfileAssignmentOperation,
   type LidarrArtistProfilePlanEntry,
   type LidarrArtistDeleteOperation,
@@ -51,7 +50,6 @@ import {
   type LidarrArtistDeletePossibleDispatchHistoryRecord,
   type LidarrArtistMonitoringOperation,
   type LidarrArtistMonitoringPlanEntry,
-  type LidarrArtistPlanApplyEntryResult,
   type LidarrArtistTagMutationOperation,
   type LidarrArtistTagMutationPlanEntry,
   type LidarrMutationPlan,
@@ -62,7 +60,6 @@ import {
   type LidarrMutationPlanEntryV2,
   type LidarrMutationPlanEntryV2Extended,
   type LidarrMutationPlanV1,
-  type LidarrPlanApplyEntryResult,
   type LidarrMutationPlanV2,
   type LidarrMutationPlanV3,
   type LidarrCascadeAnalysis,
@@ -235,18 +232,6 @@ export function isLidarrAlbumPlanEntry(
   entry: LidarrMutationPlanEntry,
 ): entry is LidarrAlbumMonitoringPlanEntry {
   return "albumId" in entry;
-}
-
-export function isLidarrAlbumApplyEntryResult(
-  result: LidarrPlanApplyEntryResult,
-): result is LidarrAlbumPlanApplyEntryResult {
-  return "albumId" in result;
-}
-
-export function isLidarrArtistApplyEntryResult(
-  result: LidarrPlanApplyEntryResult,
-): result is LidarrArtistPlanApplyEntryResult {
-  return !("albumId" in result);
 }
 
 /** Narrows durable pre-dispatch evidence from terminal plan history. */

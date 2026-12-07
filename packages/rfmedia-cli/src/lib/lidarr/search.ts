@@ -211,17 +211,3 @@ export function pageLidarrSearchCandidates(
     hasMore: end < total,
   });
 }
-
-/**
- * Applies first-win ranking and local paging in one pure operation.
- *
- * @param candidates - Complete validated, unranked projection.
- * @param options - Optional safe local limit and offset.
- * @returns Frozen local page with ranks assigned before slicing.
- */
-export function shapeLidarrSearchCandidates(
-  candidates: readonly LidarrSearchCandidateInput[],
-  options: LidarrSearchPageOptions = {},
-): LidarrSearchPage {
-  return pageLidarrSearchCandidates(rankLidarrSearchCandidates(candidates), options);
-}

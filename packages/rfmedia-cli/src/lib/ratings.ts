@@ -298,17 +298,6 @@ function normalizeVorbisRating(value: number): number | null {
 }
 
 /**
- * Convert a normalized rating (0-1) to star rating (0-5).
- * Preserves float precision for half-star support.
- *
- * @param rating - Normalized rating (0.0-1.0)
- * @returns Star rating (0.0-5.0)
- */
-export function normalizedToStars(rating: number): number {
-  return rating * 5;
-}
-
-/**
  * Convert a star rating (0-5) to normalized scale (0-1).
  *
  * @param stars - Star rating (0-5)
@@ -861,26 +850,6 @@ export interface SmartFilterEvaluationResult {
   ruleResults: RuleEvaluationResult[];
   /** The rule that caused the filter to fail (if any) */
   failingRule?: FilterRule;
-}
-
-/**
- * Count the total number of leaf rules in a smart filter.
- * Recursively counts rules in nested groups.
- *
- * @param filter - Smart filter to count rules in
- * @returns Total number of leaf rules
- */
-export function countSmartFilterRules(filter: SmartFilter): number {
-  function countRules(rule: SmartFilterRule): number {
-    switch (rule.type) {
-      case "rule":
-        return 1;
-      case "group":
-        return rule.rules.reduce((sum, r) => sum + countRules(r), 0);
-    }
-  }
-
-  return filter.rules.reduce((sum, rule) => sum + countRules(rule), 0);
 }
 
 /**

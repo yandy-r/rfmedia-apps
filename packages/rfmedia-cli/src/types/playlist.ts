@@ -167,21 +167,3 @@ export interface PlaylistShowResult {
     trackCount: number;
   }>;
 }
-
-// ============================================================================
-// Type Guards
-// ============================================================================
-
-/**
- * Type guard to check if a PlaylistSource is a FilterPlaylistSource.
- */
-export function isFilterPlaylistSource(source: PlaylistSource): source is FilterPlaylistSource {
-  return source.type === "filter";
-}
-
-/**
- * Type guard to check if a PlaylistSource is a PlexPlaylistSource.
- */
-export function isPlexPlaylistSource(source: PlaylistSource): source is PlexPlaylistSource {
-  return source.type === "plex-playlist";
-}

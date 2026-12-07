@@ -252,18 +252,6 @@ export interface BasicFileMetadata {
 }
 
 /**
- * Extended file metadata result including audio tag information.
- * Used when smart filters are active and require genre/year/bpm/artist filtering.
- */
-export interface ExtendedFileMetadata extends BasicFileMetadata {
-  rating: number | null;
-  genre: string | null;
-  year: number | null;
-  bpm: number | null;
-  artist: string | null;
-}
-
-/**
  * Gets file stats (mtime, size) for comparison.
  *
  * @param filePath - Path to the file

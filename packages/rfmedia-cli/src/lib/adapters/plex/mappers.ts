@@ -96,15 +96,6 @@ export function normalizedRatingToPlexNative(rating: NormalizedMediaRating | nul
   return rating === 0 ? 0 : Math.round(rating * PLEX_NATIVE_RATING_MAX);
 }
 
-/** Converts a generic rating to the user-facing `0..5` star scale. */
-export function normalizedRatingToStars(rating: NormalizedMediaRating | null): number {
-  if (rating === null) {
-    return 0;
-  }
-  validateNormalizedMediaRating(rating);
-  return rating * STAR_RATING_MAX;
-}
-
 /** Converts a validated `0..5` star rating to the generic scale. */
 export function starRatingToNormalized(stars: number): NormalizedMediaRating {
   assertFiniteRange(stars, 0, STAR_RATING_MAX, "Star rating");

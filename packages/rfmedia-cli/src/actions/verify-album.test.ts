@@ -206,7 +206,6 @@ vi.mock("../lib/convert.js", () => ({
 
 vi.mock("../lib/verify.js", () => ({
   getExpectedDestFilename: mockVerify.getExpectedDestFilename,
-  verifyFileSize: mockVerify.verifyFileSize,
   findExtraFiles: mockVerify.findExtraFiles,
 }));
 

@@ -17,7 +17,6 @@ import {
   mapPlexTrack,
   mediaKindToPlexMetadataType,
   normalizedRatingToPlexNative,
-  normalizedRatingToStars,
   plexMetadataTypeToMediaKind,
   plexNativeRatingToNormalized,
   resolvePlexCollectionKind,
@@ -49,12 +48,10 @@ describe("Plex rating mappers", () => {
 
     expect(plexNativeRatingToNormalized(5)).toBe(0.5);
     expect(normalizedRatingToPlexNative(0.5)).toBe(5);
-    expect(normalizedRatingToStars(0.5)).toBe(2.5);
     expect(starRatingToNormalized(2.5)).toBe(0.5);
 
     expect(plexNativeRatingToNormalized(10)).toBe(1);
     expect(normalizedRatingToPlexNative(1)).toBe(10);
-    expect(normalizedRatingToStars(1)).toBe(5);
     expect(starRatingToNormalized(5)).toBe(1);
   });
 

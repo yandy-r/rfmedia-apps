@@ -93,7 +93,6 @@ const mockVerify = vi.hoisted(() => ({
   getExpectedDestFilename: vi
     .fn()
     .mockImplementation((filename: string) => filename.split(/[\\/]/u).at(-1)!),
-  verifyFileSize: vi.fn().mockResolvedValue(true),
   findExtraFiles: vi.fn().mockResolvedValue([]),
 }));
 
@@ -222,7 +221,6 @@ vi.mock("../lib/verify.js", async (importOriginal) => {
   return {
     ...original,
     getExpectedDestFilename: mockVerify.getExpectedDestFilename,
-    verifyFileSize: mockVerify.verifyFileSize,
     findExtraFiles: mockVerify.findExtraFiles,
   };
 });

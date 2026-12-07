@@ -2,8 +2,6 @@ import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const commonMocks = vi.hoisted(() => ({
-  checkOp: vi.fn(),
-  envFileExists: vi.fn(),
   logDebug: vi.fn(),
   logWarn: vi.fn(),
 }));
@@ -16,13 +14,10 @@ vi.mock("@rfmedia/common", () => commonMocks);
 vi.mock("node:child_process", () => childProcessMocks);
 
 import {
-  autoDetectEnvTool,
   buildEnvCommand,
   captureEffectiveEnvironment,
-  checkEnvTool,
   execWithEnv,
   isStaticNativeElfExecutable,
-  validateEnvToolConfig,
 } from "./env-tools.js";
 
 function mockProcess(closeCode: number, chunks: { stdout?: string; stderr?: string } = {}) {
@@ -50,19 +45,6 @@ function mockProcess(closeCode: number, chunks: { stdout?: string; stderr?: stri
 describe("environment tool utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    commonMocks.checkOp.mockResolvedValue({ available: false, error: "missing op" });
-    commonMocks.envFileExists.mockResolvedValue(false);
-  });
-
-  it("checks configured environment tools through the shared common helpers", async () => {
-    commonMocks.checkOp.mockResolvedValue({ available: true });
-
-    await expect(checkEnvTool("op")).resolves.toEqual({ available: true });
-    await expect(checkEnvTool("none")).resolves.toEqual({ available: true });
-    await expect(checkEnvTool("unknown" as never)).resolves.toEqual({
-      available: false,
-      error: "Unknown environment tool: unknown",
-    });
   });
 
   it("builds 1Password and no-op command prefixes", () => {
@@ -237,34 +219,5 @@ describe("environment tool utilities", () => {
       }),
     ).rejects.toThrow("Native environment dumper is unavailable or unsafe");
     expect(childProcessMocks.spawn).not.toHaveBeenCalled();
-  });
-
-  it("auto-detects 1Password, then none", async () => {
-    await expect(autoDetectEnvTool(".env")).resolves.toBe("none");
-
-    commonMocks.envFileExists.mockResolvedValue(true);
-    commonMocks.checkOp.mockResolvedValue({ available: true });
-    await expect(autoDetectEnvTool(".env")).resolves.toBe("op");
-
-    commonMocks.checkOp.mockResolvedValue({ available: false });
-    await expect(autoDetectEnvTool(".env")).resolves.toBe("none");
-  });
-
-  it("validates tool availability and optional env file presence", async () => {
-    await expect(validateEnvToolConfig("none")).resolves.toEqual({ valid: true, errors: [] });
-
-    commonMocks.checkOp.mockResolvedValue({ available: false, error: "install op" });
-    commonMocks.envFileExists.mockResolvedValue(false);
-    await expect(validateEnvToolConfig("op", ".env.local")).resolves.toEqual({
-      valid: false,
-      errors: ["install op", "Environment file not found: .env.local"],
-    });
-
-    commonMocks.checkOp.mockResolvedValue({ available: true });
-    commonMocks.envFileExists.mockResolvedValue(true);
-    await expect(validateEnvToolConfig("op", ".env.local")).resolves.toEqual({
-      valid: true,
-      errors: [],
-    });
   });
 });

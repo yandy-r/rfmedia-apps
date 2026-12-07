@@ -20,7 +20,6 @@ import {
   maskSensitiveEnvVars,
   recordDeployment,
   recordDeployments,
-  updateDeploymentStatus,
 } from "./state-storage.js";
 import { getGenerations } from "./generations.js";
 import type { DbConnection } from "./db.js";
@@ -131,21 +130,6 @@ describe("state storage", () => {
       errorMessage: "verification failed",
     });
     expect(getGenerations(db, { service: "plex" })).toHaveLength(0);
-  });
-
-  it("updates deployment status and error message", () => {
-    const id = recordDeployment(db, {
-      timestamp: "2026-01-01T00:00:00.000Z",
-      service: "plex",
-      action: "deploy",
-      status: "success",
-    });
-
-    updateDeploymentStatus(db, id, "failed", "container failed");
-
-    const entry = getDeployment(db, id);
-    expect(entry?.status).toBe("failed");
-    expect(entry?.errorMessage).toBe("container failed");
   });
 
   it("returns undefined when deployment queries find no row", () => {

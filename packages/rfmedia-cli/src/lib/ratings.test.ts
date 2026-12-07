@@ -6,7 +6,6 @@ import type { FilterGroup, FilterRule, SmartFilter, SmartFilterRule } from "../t
 import type { NormalizedRating, RatingSource } from "../types/index.js";
 import type { ExtendedMetadata } from "./metadata.js";
 import {
-  countSmartFilterRules,
   evaluateSmartFilter,
   evaluateSmartFilterRule,
   evaluateSmartFilterVerbose,
@@ -438,26 +437,6 @@ describe("smart filter diagnostics", () => {
         { passed: true, actualValue: ["Rock"] },
       ],
     });
-  });
-
-  it("counts leaf rules across arbitrary nesting", () => {
-    const cases: ReadonlyArray<readonly [SmartFilter, number]> = [
-      [filter("all", [rule("rating", ">=", 4), rule("genre", "contains", "Rock")]), 2],
-      [
-        filter("all", [
-          rule("rating", ">=", 4),
-          group("any", [
-            rule("genre", "contains", "Rock"),
-            group("all", [rule("year", ">=", 2000), rule("year", "<=", 2020)]),
-          ]),
-        ]),
-        4,
-      ],
-    ];
-
-    for (const [candidate, expected] of cases) {
-      expect(countSmartFilterRules(candidate)).toBe(expected);
-    }
   });
 
   it("formats every rule value type consistently", () => {

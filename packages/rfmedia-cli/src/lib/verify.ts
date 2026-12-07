@@ -6,7 +6,7 @@
  */
 
 import path from "node:path";
-import { readdir, stat } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 
 import { isAudioFile } from "./audio.js";
 import { pathExists, normalizePathResolved } from "./filesystem.js";
@@ -235,36 +235,4 @@ export async function findExtraFiles(
 
   logDebug(`  Result: ${extraFiles.length} extra files found`);
   return extraFiles;
-}
-
-/**
- * Verifies file size matches between source and destination.
- *
- * This function compares the file sizes of source and destination files
- * to detect incomplete or corrupted copies.
- *
- * @param sourcePath - Path to the source file
- * @param destPath - Path to the destination file
- * @returns True if sizes match, false otherwise
- * @throws Error if either file doesn't exist or can't be accessed
- */
-export async function verifyFileSize(sourcePath: string, destPath: string): Promise<boolean> {
-  try {
-    const [sourceStat, destStat] = await Promise.all([stat(sourcePath), stat(destPath)]);
-
-    const match = sourceStat.size === destStat.size;
-
-    if (!match) {
-      logDebug(
-        `Size mismatch: ${path.basename(sourcePath)} (source: ${sourceStat.size}, dest: ${destStat.size})`,
-      );
-    }
-
-    return match;
-  } catch (err) {
-    const error = err as NodeJS.ErrnoException;
-    throw new Error(
-      `Cannot verify file size for ${path.basename(sourcePath)}: ${error.message} (code: ${error.code ?? "unknown"})`,
-    );
-  }
 }

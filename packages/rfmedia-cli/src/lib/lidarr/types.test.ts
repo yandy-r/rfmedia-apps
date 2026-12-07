@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   projectLidarrAlbumLookupCandidates,
-  projectLidarrArtist,
   projectLidarrArtistLookupCandidates,
   projectLidarrCustomFormatDefinitions,
   projectLidarrCustomFormatSchema,
@@ -13,12 +12,13 @@ import {
   projectLidarrQualityProfileSchema,
   projectLidarrRootFolders,
   projectLidarrSearchCandidates,
+  projectLidarrTargetArtist,
 } from "./types.js";
 
 const ARTIST_ID = "a74b1b7f-71a5-4011-9441-d0b5e4122711";
 const ALBUM_ID = "2f176e00-9f5f-4a34-8e4b-57d0419b0d72";
 
-describe("projectLidarrArtist", () => {
+describe("projectLidarrTargetArtist", () => {
   const artist = {
     id: 1,
     artistName: "Björk",
@@ -32,7 +32,7 @@ describe("projectLidarrArtist", () => {
   };
 
   it("preserves the new-item monitoring policy in an immutable projection", () => {
-    const result = projectLidarrArtist(artist);
+    const result = projectLidarrTargetArtist(artist);
 
     expect(result).toEqual({
       ...artist,
@@ -43,7 +43,9 @@ describe("projectLidarrArtist", () => {
   });
 
   it("rejects an unknown new-item monitoring policy", () => {
-    expect(projectLidarrArtist({ ...artist, monitorNewItems: "future-policy" })).toBeUndefined();
+    expect(
+      projectLidarrTargetArtist({ ...artist, monitorNewItems: "future-policy" }),
+    ).toBeUndefined();
   });
 });
 

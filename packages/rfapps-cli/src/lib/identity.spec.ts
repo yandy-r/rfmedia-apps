@@ -9,7 +9,6 @@ import {
   DockerAuthorityDeadlineError,
   dockerAuthorityFingerprint,
   dockerAuthorityFingerprintFromEnvironment,
-  isLocalDockerAuthority,
   isLocalDockerAuthorityFromEnvironment,
   resolveComposeEnvironmentFilePath,
   resolveComposeProjectIdentity,
@@ -171,7 +170,7 @@ describe("dockerAuthorityFingerprint", () => {
   });
 });
 
-describe("isLocalDockerAuthority", () => {
+describe("isLocalDockerAuthorityFromEnvironment", () => {
   it("classifies only the pinned environment when the live DOCKER_HOST drifts", async () => {
     const environment = {
       PATH: "/usr/bin",
@@ -187,15 +186,18 @@ describe("isLocalDockerAuthority", () => {
     expect(JSON.stringify(locality)).not.toMatch(/authority-token|PRIVATE_TOKEN|reviewed/u);
   });
 
-  it("gives the effective DOCKER_HOST override precedence without inspecting context", async () => {
+  it("gives the DOCKER_HOST override precedence without inspecting context", async () => {
     const runner = dockerRunner(
       '"ssh://context-user:context-secret@remote.example.test"',
       '"unused-daemon"',
     );
-    const probe = vi.fn().mockResolvedValue("unix:///run/user/1000/docker.sock");
 
-    await expect(isLocalDockerAuthority(undefined, runner, probe)).resolves.toBe(true);
-    expect(probe).toHaveBeenCalledWith(undefined);
+    await expect(
+      isLocalDockerAuthorityFromEnvironment(
+        { DOCKER_HOST: "unix:///run/user/1000/docker.sock" },
+        runner,
+      ),
+    ).resolves.toBe(true);
     expect(runner).not.toHaveBeenCalled();
   });
 
@@ -206,9 +208,7 @@ describe("isLocalDockerAuthority", () => {
   ])("classifies local active-context endpoint %s", async (endpoint) => {
     const runner = dockerRunner(JSON.stringify(endpoint), '"unused-daemon"');
 
-    await expect(
-      isLocalDockerAuthority(undefined, runner, vi.fn().mockResolvedValue("")),
-    ).resolves.toBe(true);
+    await expect(isLocalDockerAuthorityFromEnvironment({}, runner)).resolves.toBe(true);
     expect(runner).toHaveBeenCalledTimes(2);
   });
 
@@ -217,14 +217,10 @@ describe("isLocalDockerAuthority", () => {
     "tcp://remote.example.test:2376",
     "http://remote.example.test:2375",
     "https://remote.example.test:2376",
-  ])("classifies remote effective override %s without exposing it", async (endpoint) => {
+  ])("classifies remote DOCKER_HOST override %s without exposing it", async (endpoint) => {
     const runner = dockerRunner('"unix:///var/run/docker.sock"', '"unused-daemon"');
 
-    const locality = await isLocalDockerAuthority(
-      undefined,
-      runner,
-      vi.fn().mockResolvedValue(endpoint),
-    );
+    const locality = await isLocalDockerAuthorityFromEnvironment({ DOCKER_HOST: endpoint }, runner);
 
     expect(locality).toBe(false);
     expect(String(locality)).not.toMatch(/docker-user|docker-secret|remote\.example/u);
@@ -237,9 +233,7 @@ describe("isLocalDockerAuthority", () => {
       '"unused-daemon"',
     );
 
-    await expect(
-      isLocalDockerAuthority(undefined, runner, vi.fn().mockResolvedValue("")),
-    ).resolves.toBe(false);
+    await expect(isLocalDockerAuthorityFromEnvironment({}, runner)).resolves.toBe(false);
     expect(runner).toHaveBeenCalledTimes(2);
   });
 
@@ -247,7 +241,7 @@ describe("isLocalDockerAuthority", () => {
     const endpointSecret = "malformed://user:secret@private.example.test";
     const runner = dockerRunner(JSON.stringify(endpointSecret), '"unused-daemon"');
 
-    const failure = isLocalDockerAuthority(undefined, runner, vi.fn().mockResolvedValue(""));
+    const failure = isLocalDockerAuthorityFromEnvironment({}, runner);
 
     await expect(failure).rejects.toThrow(/classify Docker authority locality/u);
     await expect(failure).rejects.not.toThrow(/user|secret|private\.example/u);
@@ -256,16 +250,16 @@ describe("isLocalDockerAuthority", () => {
   it("rejects non-JSON active-context endpoint evidence", async () => {
     const runner = dockerRunner("unix:///var/run/docker.sock", '"unused-daemon"');
 
-    await expect(
-      isLocalDockerAuthority(undefined, runner, vi.fn().mockResolvedValue("")),
-    ).rejects.toThrow(/classify Docker authority locality/u);
+    await expect(isLocalDockerAuthorityFromEnvironment({}, runner)).rejects.toThrow(
+      /classify Docker authority locality/u,
+    );
   });
 
   it("fails closed on malformed host override without falling back to context", async () => {
     const runner = dockerRunner('"unix:///var/run/docker.sock"', '"unused-daemon"');
 
     await expect(
-      isLocalDockerAuthority(undefined, runner, vi.fn().mockResolvedValue("not a Docker endpoint")),
+      isLocalDockerAuthorityFromEnvironment({ DOCKER_HOST: "not a Docker endpoint" }, runner),
     ).rejects.toThrow(/classify Docker authority locality/u);
     expect(runner).not.toHaveBeenCalled();
   });

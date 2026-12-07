@@ -4,10 +4,8 @@
 
 import type {
   McpAnyToolDefinition,
-  McpFailureEnvelope,
   McpSuccessEnvelope,
   McpToolCall,
-  McpToolEnvelope,
   McpToolMetadata,
 } from "./types.js";
 
@@ -92,30 +90,4 @@ export function createMcpSuccess<TResult>(result: TResult): McpSuccessEnvelope<T
     ok: true,
     result,
   };
-}
-
-/**
- * Convenience constructor for failed envelopes.
- */
-export function createMcpFailure(error: McpFailureEnvelope["error"]): McpFailureEnvelope {
-  return {
-    ok: false,
-    error,
-  };
-}
-
-/**
- * Helper to create typed envelopes from unknown execution output.
- */
-export function toMcpEnvelope<TResult>(
-  value: TResult | McpFailureEnvelope,
-): McpToolEnvelope<TResult> {
-  if (typeof value === "object" && value !== null && "ok" in value) {
-    const maybeEnvelope = value as { ok?: unknown };
-    if (maybeEnvelope.ok === false) {
-      return value as McpFailureEnvelope;
-    }
-  }
-
-  return createMcpSuccess(value as TResult);
 }

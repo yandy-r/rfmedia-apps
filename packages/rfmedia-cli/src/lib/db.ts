@@ -640,23 +640,6 @@ export function getInventory(db: DbConnection, operationId: number): DbInventory
   return stmt.all(operationId) as DbInventoryEntry[];
 }
 
-/**
- * Gets inventory entries for a specific source within an operation.
- */
-export function getInventoryForSource(
-  db: DbConnection,
-  operationId: number,
-  sourcePath: string,
-): DbInventoryEntry[] {
-  const stmt = db.prepare(`
-    SELECT * FROM inventory
-    WHERE operation_id = ? AND source_path = ?
-    ORDER BY relative_path
-  `);
-
-  return stmt.all(operationId, sourcePath) as DbInventoryEntry[];
-}
-
 function assertFiniteNonNegativeNumber(value: unknown, field: string): asserts value is number {
   if (
     typeof value !== "number" ||

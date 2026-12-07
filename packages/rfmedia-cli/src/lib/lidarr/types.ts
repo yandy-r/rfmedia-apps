@@ -1379,16 +1379,6 @@ export function projectLidarrSystemStatus(value: unknown): LidarrSystemStatus | 
 }
 
 /**
- * Validates and copies one command-facing artist projection.
- *
- * @param value - Unknown generated-client response data.
- * @returns A fresh frozen projection, or `undefined` when validation fails.
- */
-export function projectLidarrArtist(value: unknown): LidarrArtist | undefined {
-  return isLidarrArtist(value) ? copyArtist(value) : undefined;
-}
-
-/**
  * Validates and copies one targeted artist response for mutation preflight or verification.
  *
  * Artist tag ids are normalized to a sorted unique frozen array.
@@ -1628,9 +1618,6 @@ export function projectLidarrProfileSummaries(
   }
   return Object.freeze(value.map(copyProfile));
 }
-
-/** Projects the summary fields exposed by the quality-profile list endpoint. */
-export const projectLidarrQualityProfiles = projectLidarrProfileSummaries;
 
 /**
  * Validates and copies a complete metadata-profile response.

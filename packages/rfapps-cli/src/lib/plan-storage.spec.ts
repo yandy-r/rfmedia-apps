@@ -18,7 +18,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { DeploymentPlan } from "../types/plan.js";
 import type { ManagedUpdatePlan, ManagedUpdateResult } from "../types/update.js";
 import {
-  deletePlan,
   hashFile,
   listPlans,
   loadManagedUpdatePlan,
@@ -235,7 +234,7 @@ describe("plan storage", () => {
     ).toBe(true);
   });
 
-  it("lists only plan json files newest first and deletes plans", async () => {
+  it("lists only plan json files newest first", async () => {
     const planDir = join(tempDir, "plans");
     const olderPath = await savePlan(makePlan({ id: "older" }), join(planDir, "plan-older.json"));
     const newerPath = await savePlan(makePlan({ id: "newer" }), join(planDir, "plan-newer.json"));
@@ -249,8 +248,6 @@ describe("plan storage", () => {
     const plans = await listPlans(planDir);
 
     expect(plans).toEqual([newerPath, olderPath]);
-    expect(await deletePlan(olderPath)).toBe(true);
-    expect(await deletePlan(olderPath)).toBe(false);
     expect(await listPlans(join(tempDir, "missing"))).toEqual([]);
   });
 

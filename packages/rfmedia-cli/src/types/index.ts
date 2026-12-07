@@ -218,17 +218,3 @@ export interface NormalizedRating {
  * Source format of a rating tag.
  */
 export type RatingSource = "POPM" | "Vorbis" | "iTunes" | "unknown";
-
-/**
- * Track information with rating for filter mode.
- */
-export interface RatedTrack {
-  /** Audio file information */
-  file: AudioFile;
-  /** Normalized rating (null if unrated) */
-  rating: NormalizedRating | null;
-  /** Album the track belongs to */
-  albumName: string;
-  /** Artist name */
-  artistName: string;
-}
