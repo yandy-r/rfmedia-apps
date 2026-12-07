@@ -236,6 +236,8 @@ export type PlanBaselineResult =
 export interface PlanIntelligenceInput {
   /** `RfappsConfig.profiles.mapping`, for the `core` criticality tier. */
   readonly profileMapping: Readonly<Record<string, string>>;
+  /** `RfappsConfig.sidecars.mapping`, the sidecar pairs `rfapps deploy` merges in its graph. */
+  readonly sidecarMapping: Readonly<Record<string, string>>;
   /** Change-origin baseline. */
   readonly baseline: PlanBaselineResult;
 }

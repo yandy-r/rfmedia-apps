@@ -537,6 +537,7 @@ describe("plan generator", () => {
       composePath: "compose.yml",
       intelligence: {
         profileMapping: {},
+        sidecarMapping: {},
         baseline: { status: "unavailable", reason: "no-comparable-plan" },
       },
     });

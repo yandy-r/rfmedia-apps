@@ -61,6 +61,11 @@ export interface PlanIntelligenceBuildInput {
   /** True when `--check-updates` ran. */
   readonly registryChecked: boolean;
   readonly profileMapping: Readonly<Record<string, string>>;
+  /**
+   * `RfappsConfig.sidecars.mapping` (main service -> sidecar), the same mapping
+   * `rfapps deploy` hands the dependency graph. Omitted means no sidecar pairs.
+   */
+  readonly sidecarMapping?: Readonly<Record<string, string>>;
   readonly baseline: PlanBaselineResult;
 }
 
@@ -469,17 +474,34 @@ export function buildPlanIntelligence(input: PlanIntelligenceBuildInput): PlanIn
     runningServices,
     runtimeStateObserved,
     services,
+    sidecarMapping = {},
   } = input;
 
   // ALL compose service keys, never the plan's target subset: the graph builder
   // filters dependencies to the target set, so inverting a target-scoped map
-  // silently under-reports dependents. The `{}` sidecar mapping matches this
-  // deployment (`sidecars.enabled: false`) and keeps this function pure.
-  const forward = buildServiceDependencyGraph(
+  // silently under-reports dependents. The sidecar mapping is the configured one
+  // `rfapps deploy` uses, so sidecar-propagated edges (e.g. `traefik` ->
+  // `traefik-ts`) count here too; it arrives as input, keeping this function pure.
+  // The merge drops a declared `depends_on` between the two partners (it only
+  // re-applies `network_mode`), so the declared graph is unioned back in: impact
+  // must never lose an edge Compose declares.
+  const allServices = Object.keys(composeServices);
+  const declared = buildServiceDependencyGraph(
     { services: { ...composeServices } },
     {},
-    Object.keys(composeServices),
+    allServices,
   );
+  const merged = buildServiceDependencyGraph(
+    { services: { ...composeServices } },
+    { ...sidecarMapping },
+    allServices,
+  );
+  const forward = new Map<string, string[]>();
+  for (const service of allServices) {
+    forward.set(service, [
+      ...new Set([...(merged.get(service) ?? []), ...(declared.get(service) ?? [])]),
+    ]);
+  }
   const dependents = invertDependencyMap(forward);
 
   const effects = new Map<string, ServiceEffect>();
