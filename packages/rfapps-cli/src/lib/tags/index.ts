@@ -8,8 +8,6 @@
  * - **tag-config-layers**: which config layer owns `tags.mapping`
  * - **tag-index**: the ancestor-closed service/tag projection and its memo
  * - **tag-suggestions**: segment-aware "did you mean" for an unmatched pattern
- * - **tag-inference-rules**: the rule catalog and compose structural view
- * - **tag-inference**: the inference engine and YAML fragment renderer
  *
  * Exports are explicit rather than blanket `export *`, matching `src/lib/index.ts`.
  * That is also what keeps `findClosestTag` unambiguous: it is implemented in
@@ -49,20 +47,3 @@ export type { TagIndexBuild, TagIndexInput, TagNormalizationWarning } from "./ta
 
 // Segment-aware suggestions for an unmatched `--tag` pattern
 export { findClosestTag } from "./tag-suggestions.js";
-
-// Auto-inference rule catalog and compose structural view
-export {
-  TAG_INFERENCE_RULES,
-  TAG_INFERENCE_RULE_IDS,
-  readComposeLabels,
-} from "./tag-inference-rules.js";
-export type {
-  TagInferenceComposeConfig,
-  TagInferenceComposeService,
-  TagInferenceContext,
-  TagInferenceRule,
-} from "./tag-inference-rules.js";
-
-// Inference engine and paste-ready YAML fragment renderer
-export { inferTags, renderTagFragment } from "./tag-inference.js";
-export type { TagFragmentOptions, TagInferenceOptions } from "./tag-inference.js";

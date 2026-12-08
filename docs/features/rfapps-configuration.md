@@ -154,8 +154,7 @@ contain `.`, `_`, and `-`. Values are case-folded on load, which produces a vali
 normalization is visible rather than silent. A malformed path is a configuration error (exit `2`)
 raised when the tag index is built.
 
-`tags:` is **not** written by any command. `rfapps tag suggest` prints a paste-ready fragment and
-`rfapps init` does not generate the section; there is no `RFAPPS_TAGS` environment override. See
+`tags:` is **not** written by any command, and `rfapps init` does not generate the section; there is no `RFAPPS_TAGS` environment override. See
 [rfapps Tag Selector](rfapps-tag-selector.md).
 
 ### Required Fields
@@ -510,5 +509,5 @@ profiles:
 - [Sidecar Linking](sidecar-linking.md) - Tailscale sidecar integration
 - [Docker Compose Profiles](compose-profiles.md) - Profile system details
 - [Docker Compose Extensions](docker-compose-extensions.md) - Reusable service patterns
-- [rfapps Tag Selector](rfapps-tag-selector.md) - `tags:` semantics, `--tag` patterns, and inference
+- [rfapps Tag Selector](rfapps-tag-selector.md) - `tags:` semantics and `--tag` patterns
 - [Getting Started Guide](../guides/getting-started.md) - Initial setup walkthrough

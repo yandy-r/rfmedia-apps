@@ -6,9 +6,8 @@ hand-authored in the `tags:` section of the layered YAML configuration and are r
 other configuration change.
 
 Every tag surface in v1 is read-only. It **never writes `compose.yml`**, **never writes the state
-database**, **never writes configuration**, and **never takes the global state lock**. The only file
-any tag surface can create is the fragment `rfapps tag suggest --out <path>` writes, and that write
-refuses to overwrite an existing file.
+database**, **never writes configuration**, **never writes any file**, and **never takes the global
+state lock**.
 
 When `--tag` is absent nothing new runs: the flag is unset, the tag axis short-circuits before the
 index is built, and the resolved service list is byte-for-byte what the same command produced before
@@ -225,25 +224,17 @@ command with `--dry-run`, or filter `rfapps tag list --json` with `jq`.
 ```text
 rfapps tag list    [--tree] [-f <compose>] [-e <env-file>] [-p <profile>] [--json]
 rfapps tag show    -s <service> | --services <names>   [-f] [-e] [-p] [--json]
-rfapps tag suggest [-s <service>] [--services <names>] [-g <group>]
-                   [--rule <ids>] [--list-rules] [--include-tagged]
-                   [-o|--out <path>] [-f] [-e] [-p] [--json]
 ```
 
-| Option                  | Applies To    | Description                                              |
-| ----------------------- | ------------- | -------------------------------------------------------- |
-| `--tree`                | list          | Render the taxonomy as an indented tree                  |
-| `-s, --service <name>`  | show, suggest | Target a specific service                                |
-| `--services <names>`    | show, suggest | Target comma-separated services                          |
-| `-g, --group <name>`    | suggest       | Target a configured service group                        |
-| `--rule <ids>`          | suggest       | Restrict inference to a comma-separated rule allowlist   |
-| `--list-rules`          | suggest       | Print the inference rule catalog and exit                |
-| `--include-tagged`      | suggest       | Include services whose proposed tags are already present |
-| `-o, --out <path>`      | suggest       | Write the YAML fragment to `<path>` instead of stdout    |
-| `-f, --compose <path>`  | all           | Path to Docker Compose file                              |
-| `-e, --env-file <path>` | all           | Path to environment file                                 |
-| `-p, --profile <name>`  | all           | Docker Compose profile to use                            |
-| `--json`                | all           | Emit the versioned `tags.v1` result as JSON              |
+| Option                  | Applies To | Description                                 |
+| ----------------------- | ---------- | ------------------------------------------- |
+| `--tree`                | list       | Render the taxonomy as an indented tree     |
+| `-s, --service <name>`  | show       | Target a specific service                   |
+| `--services <names>`    | show       | Target comma-separated services             |
+| `-f, --compose <path>`  | all        | Path to Docker Compose file                 |
+| `-e, --env-file <path>` | all        | Path to environment file                    |
+| `-p, --profile <name>`  | all        | Docker Compose profile to use               |
+| `--json`                | all        | Emit the versioned `tags.v1` result as JSON |
 
 The targeting flag itself is long-only and repeatable:
 
@@ -280,12 +271,6 @@ rfapps tag list --tree
 rfapps tag list --json
 rfapps tag show -s plex
 rfapps tag show --services plex,sonarr --json
-
-# --- Inference ---
-rfapps tag suggest
-rfapps tag suggest --list-rules
-rfapps tag suggest --rule tag-infer-ingress,tag-infer-arr
-rfapps tag suggest --out tags-fragment.yaml    # refuses to clobber an existing file
 ```
 
 The following combinations are rejected as usage errors (exit `2`): `--tag` with `backup --all`,
@@ -293,8 +278,7 @@ because `--all` is the one flag that means "target everything" and a narrowing f
 contradictory; `--tag` with `update --from-plan`, because silently re-scoping a frozen, reviewed
 managed-update plan on a lock-taking command is a wrong-target incident waiting to happen; and
 `--output csv` on `rfapps tag list` or `rfapps tag show`, because both results are hierarchical and
-flattening them would be lossy. `--out` on an existing path is also a usage error, so a second run
-never overwrites a fragment you have already edited.
+flattening them would be lossy.
 
 `-p/--profile` is Compose profile activation, not targeting. The resolver consults the default
 profile only when the service list is empty, and `--tag` always produces a non-empty explicit list,
@@ -303,34 +287,6 @@ Auto-detected profiles win.
 
 `--tag` is a targeting flag, so it suppresses the interactive multi-select the same way `-s` and
 `-g` do. `rfapps deploy --tag "media/**"` on a TTY runs the deploy; it does not pop the picker.
-
-## Inference Rule Catalog
-
-`rfapps tag suggest` proposes a starter taxonomy. It writes nothing to configuration, ever: the
-fragment goes to stdout (prose goes to stderr, so `rfapps tag suggest > fragment.yaml` captures only
-the block) or to `--out <path>`. It takes no lock and has no `--apply`.
-
-| Rule id              | Signal                                                                                                | Proposal                                                                                                                                                                                      | Confidence | Needs Docker     |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------- |
-| `tag-infer-profile`  | `config.profiles.mapping[s]`                                                                          | root segment: `core`→`platform/core`, `infrastructure`→`platform/infrastructure`, `downloads`→`media/downloads`, `arr-stack`→`media/automation`, `media`→`media/streaming`, `photos`→`photos` | medium     | no               |
-| `tag-infer-group`    | membership in `config.groups`                                                                         | second segment from the group slug, e.g. `auth-stack`→`platform/identity`                                                                                                                     | medium     | no               |
-| `tag-infer-arr`      | service name matches `/^(son\|rad\|lid\|read\|baz\|prowl)arr$/`, or image matches `linuxserver/.*arr` | `media/automation/arr`                                                                                                                                                                        | high       | name variant: no |
-| `tag-infer-database` | image basename ∈ `{postgres, mariadb, mysql, mongo}`                                                  | `data/database`                                                                                                                                                                               | high       | yes              |
-| `tag-infer-cache`    | image basename ∈ `{redis, valkey, memcached}`                                                         | `data/cache`                                                                                                                                                                                  | high       | yes              |
-| `tag-infer-ingress`  | a `traefik.enable` label is present, or image basename ∈ `{traefik, nginx, caddy, haproxy}`           | `network/ingress`                                                                                                                                                                             | high       | yes              |
-| `tag-infer-tailnet`  | a `docktail.service.*` label is present                                                               | `network/tailnet`                                                                                                                                                                             | high       | yes              |
-
-By default only services that would gain something are proposed, which makes repeated runs
-idempotent; `--include-tagged` shows everything. `--list-rules` prints the catalog to stderr and
-returns early.
-
-If the Docker CLI is unavailable, inference **degrades** to the configuration-only rules
-(`tag-infer-profile`, `tag-infer-group`, and the name variant of `tag-infer-arr`), reports
-`degraded: true`, and lists the skipped rule ids. Fail-soft is correct here because the surface is
-advisory and mutates nothing.
-
-The generated fragment is a **paste source, not a loadable config layer**. Its header says so,
-because saving it as `.rfapps.yaml` would shadow the whole taxonomy rather than extend it.
 
 ## Machine Result Contract
 
@@ -386,48 +342,21 @@ configuration layer whose `tags:` block won.
 }
 ```
 
-`rfapps tag suggest --json`:
-
-```json
-{
-  "schemaVersion": "tags.v1",
-  "proposals": [
-    {
-      "service": "traefik",
-      "tags": ["network/ingress", "platform/core"],
-      "rules": ["tag-infer-ingress", "tag-infer-profile"],
-      "confidence": "high",
-      "alreadyPresent": false
-    }
-  ],
-  "unresolved": ["arr-scripts"],
-  "skippedRules": [],
-  "degraded": false,
-  "fragment": "tags:\n  mapping:\n    traefik:\n      - network/ingress\n      - platform/core\n",
-  "writtenTo": "/abs/path/tags-fragment.yaml"
-}
-```
-
-`writtenTo` is present only when `--out` was used. `--output table` renders `tag list` as a
-flattened `tag | depth | services | count` view; `--output csv` is refused on both `list` and `show`.
+`--output table` renders `tag list` as a flattened `tag | depth | services | count` view;
+`--output csv` is refused on both `list` and `show`.
 
 ## Exit Codes
 
-| Situation                                                                             | Code                                      |
-| ------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `tag list` / `tag show` / `tag suggest` success (including zero tags, zero proposals) | `0` Success                               |
-| Malformed tag pattern (`net*`, `a//b`, depth > 8, trailing `/*`)                      | `2` Usage error (`InvalidArgumentError`)  |
-| `--tag` matched no services on a **selector** command                                 | `2` Usage error (`TagSelectorEmptyError`) |
-| Malformed `tags.mapping` in configuration                                             | `2` Usage error (`ConfigValidationError`) |
-| `--tag` combined with `backup --all`                                                  | `2` Usage error (`InvalidArgumentError`)  |
-| `--tag` combined with `update --from-plan`                                            | `2` Usage error (`InvalidArgumentError`)  |
-| `--output csv` on `tag list` or `tag show`                                            | `2` Usage error (`InvalidArgumentError`)  |
-| `--out` target already exists                                                         | `2` Usage error (`InvalidArgumentError`)  |
-| Compose file unreadable                                                               | `1` Operational error                     |
-
-`--out` on an existing path is a **usage** error, not an operational one: the write uses the
-non-clobbering `wx` flag and the `EEXIST` branch is reported the same way `rfapps harden --out`
-reports it.
+| Situation                                                        | Code                                      |
+| ---------------------------------------------------------------- | ----------------------------------------- |
+| `tag list` / `tag show` success (including zero tags)            | `0` Success                               |
+| Malformed tag pattern (`net*`, `a//b`, depth > 8, trailing `/*`) | `2` Usage error (`InvalidArgumentError`)  |
+| `--tag` matched no services on a **selector** command            | `2` Usage error (`TagSelectorEmptyError`) |
+| Malformed `tags.mapping` in configuration                        | `2` Usage error (`ConfigValidationError`) |
+| `--tag` combined with `backup --all`                             | `2` Usage error (`InvalidArgumentError`)  |
+| `--tag` combined with `update --from-plan`                       | `2` Usage error (`InvalidArgumentError`)  |
+| `--output csv` on `tag list` or `tag show`                       | `2` Usage error (`InvalidArgumentError`)  |
+| Compose file unreadable                                          | `1` Operational error                     |
 
 There is no new exit-code resolver for tags and no `--fail-on`. Every tag surface is read-only, so
 there is nothing to gate on.
@@ -455,19 +384,9 @@ there is nothing to gate on.
 - `--services ""` is now treated as **absent** rather than as a one-element list containing the
   empty string, so an empty expansion no longer looks like an explicit selector.
 - **v1 is read-only.** There is no `rfapps tag set`, `add`, or `remove`, and nothing writes the
-  `tags:` section. `rfapps tag suggest` produces a paste-ready fragment instead; a configuration
-  writer is tracked as follow-up work.
+  `tags:` section; a configuration writer is tracked as follow-up work.
 - There is no day-one taxonomy. Until someone authors a `tags:` section, `--tag` matches nothing and
-  therefore throws. Run `rfapps tag suggest` to generate the starting point.
-
-An honest note on what inference buys you: the two configuration-only rules largely re-encode
-taxonomy you already have — `profiles.mapping` covers 45 of 45 services and `groups` covers 43 of
-45, and you can already select on both. The genuinely new information is the **cross-cutting
-facets** that `groups:` structurally cannot express, because group membership is hand-listed and
-these services are scattered across groups: `tag-infer-ingress` fires on 26 services carrying
-`traefik.enable`, `tag-infer-tailnet` on the 5 with docktail labels, and
-`tag-infer-database`/`tag-infer-cache` on 5 datastores spanning 3 different groups. That is the
-argument for tagging this fleet; the profile and group rules are a convenience on top of it.
+  therefore throws.
 
 ## Related Documentation
 

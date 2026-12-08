@@ -3,7 +3,7 @@
  *
  * `TagPath` is a nominal (branded) type: **only `normalizeTag()` may mint a `TagPath`.**
  * Never cast a raw string to `TagPath` — the brand exists so that every value flowing
- * through the tag index, matcher, and inference engine is known to be lowercase,
+ * through the tag index and matcher is known to be lowercase,
  * slash-separated, and free of leading/trailing slashes and empty segments.
  */
 
@@ -61,36 +61,6 @@ export interface TagIndex {
   readonly unresolvedServices: readonly string[];
   /** the config file path the winning `tags:` block came from */
   readonly source: string;
-}
-
-export type TagInferenceRuleId =
-  | "tag-infer-profile"
-  | "tag-infer-group"
-  | "tag-infer-arr"
-  | "tag-infer-database"
-  | "tag-infer-cache"
-  | "tag-infer-ingress"
-  | "tag-infer-tailnet";
-
-export type TagInferenceConfidence = "high" | "medium";
-
-export interface TagProposal {
-  readonly service: string;
-  readonly tags: readonly TagPath[];
-  readonly rules: readonly TagInferenceRuleId[];
-  readonly confidence: TagInferenceConfidence;
-  /** true when the service already carries this tag (or an ancestor) */
-  readonly alreadyPresent: boolean;
-}
-
-export interface TagSuggestResult {
-  readonly schemaVersion: typeof TAGS_SCHEMA_VERSION;
-  readonly proposals: readonly TagProposal[];
-  readonly unresolved: readonly string[];
-  readonly skippedRules: readonly TagInferenceRuleId[];
-  readonly degraded: boolean;
-  readonly fragment: string;
-  readonly writtenTo?: string;
 }
 
 export interface TagListEntry {

@@ -347,7 +347,6 @@ tag carries a service array, and a service carries declared and effective tag ar
 either truncate or JSON-encode the payload that is the entire point of the command. Combining either
 with `--output csv` is a usage error (exit `2`) that produces no CSV document:
 `Invalid value 'csv' for --output: Tag output is hierarchical; use json, yaml, or table`.
-`rfapps tag suggest` is unaffected because its fragment is YAML text, not a table.
 
 `rfapps deploy --staged` is a softer exception: the `staged` summary is dropped from `csv` and
 `table` deploy results rather than rejected, so those formats keep a flat, stable column set. Use

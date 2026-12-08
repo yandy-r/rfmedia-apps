@@ -23,13 +23,7 @@ import {
 } from "../lib/docker.js";
 import { DockerCommandError, InvalidArgumentError } from "../lib/errors.js";
 import { classifyFindingGroupFromSeverity } from "../lib/lint-context.js";
-import {
-  evaluateLint,
-  filterFindingsByIgnore,
-  LINT_RULES,
-  RUNTIME_DRIFT_RULES,
-} from "../lib/lint.js";
-import { toSarif } from "../lib/lint-sarif.js";
+import { evaluateLint, filterFindingsByIgnore, LINT_RULES } from "../lib/lint.js";
 import {
   applyCliOverrides,
   isValidProfile,
@@ -61,13 +55,10 @@ interface RawLintOptions {
   envFile?: string;
   profile?: string;
   json?: boolean;
-  sarif?: boolean;
   runtime?: boolean;
   listRules?: boolean;
   failOn?: string;
 }
-
-type LintOutputFormat = OutputFormat | "sarif";
 
 const VALID_FAIL_ON: readonly LintFailOn[] = ["none", "info", "warn", "error"];
 
@@ -95,15 +86,10 @@ function driftCategoryToRuleId(category: DriftCategory): LintRuleId {
   return `runtime-drift-${category}` as LintRuleId;
 }
 
-const LINT_SARIF_RULES = [...LINT_RULES, ...RUNTIME_DRIFT_RULES];
-
 function resolveLintFormat(
   rawOptions: RawLintOptions,
   globalOptions: { json?: boolean; output?: OutputFormat },
-): LintOutputFormat {
-  if (rawOptions.sarif === true) {
-    return "sarif";
-  }
+): OutputFormat {
   if (rawOptions.json === true || globalOptions.json === true) {
     return "json";
   }
@@ -434,14 +420,6 @@ export async function executeLint(
       }
       throw error;
     }
-  }
-
-  if (format === "sarif") {
-    process.stdout.write(
-      `${JSON.stringify(toSarif(result, LINT_SARIF_RULES, finalConfig.composePath), null, 2)}\n`,
-    );
-    setLintExitCode(result, failOn);
-    return;
   }
 
   if (format !== "text") {

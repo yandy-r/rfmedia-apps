@@ -222,11 +222,10 @@ rfapps backup v<TAB>
 
 # Tag inspection subcommands
 rfapps tag <TAB>
-# Shows: list show suggest
+# Shows: list show
 
-rfapps tag suggest --<TAB>
-# Shows: --service --services --group --rule --list-rules --include-tagged --out
-#        --compose --env-file --profile --json
+rfapps tag show --<TAB>
+# Shows: --service --services --compose --env-file --profile --json
 ```
 
 ### Native Backup Completion Behavior
@@ -471,18 +470,15 @@ the first id only.
 
 ### Tag Completion Behavior
 
-Bash, Zsh, and Fish expose the same read-only `tag` parent command and its `list`, `show`, and
-`suggest` subcommands, plus the `--tag` narrowing flag on every command path that declares it.
+Bash, Zsh, and Fish expose the same read-only `tag` parent command and its `list` and `show`
+subcommands, plus the `--tag` narrowing flag on every command path that declares it.
 
 | Context                             | Bash, Zsh, and Fish behavior                                     |
 | ----------------------------------- | ---------------------------------------------------------------- |
-| `rfapps tag <TAB>`                  | Suggest `list`, `show`, `suggest`                                |
+| `rfapps tag <TAB>`                  | Suggest `list`, `show`                                           |
 | `rfapps <cmd> --tag <TAB>`          | Suggest known effective tag paths                                |
 | `rfapps <cmd> --tag media/**,<TAB>` | Complete the segment after the last comma, preserving the prefix |
 | `rfapps tag show --service <TAB>`   | Suggest resolved Compose services                                |
-| `rfapps tag suggest --group <TAB>`  | Suggest configured service groups                                |
-| `rfapps tag suggest --rule <TAB>`   | Suggest the `tag-infer-*` inference rule ids                     |
-| `rfapps tag suggest --out <TAB>`    | Complete filesystem paths                                        |
 
 Unlike `harden --rule`, **all three shells complete each comma segment of `--tag`**: Bash and Fish
 split on the last comma and re-attach the prefix, and Zsh uses `_values -s ,`. That matters because
@@ -509,16 +505,6 @@ rfapps deploy --tag <TAB>
 The values are derived from the _values_ of `tags.mapping` (the tag paths), never from its keys (the
 service names), and every ancestor of a declared path is offered as well — so a fleet tagged only at
 depth three still completes `media` and `media/automation`.
-
-`tag suggest --rule` completes the inference catalog, which is a different closed set:
-
-```bash
-rfapps tag suggest --rule <TAB>
-# Shows: tag-infer-profile tag-infer-group tag-infer-arr tag-infer-database
-#        tag-infer-cache tag-infer-ingress tag-infer-tailnet
-```
-
-`--rule` on every other command still completes the `harden-*` catalog; the two never mix.
 
 Tag values are baked into the script at generation time, exactly like service names, groups, and
 profiles. After editing the `tags:` section, regenerate the completion script — see

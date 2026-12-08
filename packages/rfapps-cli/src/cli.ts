@@ -58,11 +58,7 @@ import { registerHardenCommand, validateHardenOptions } from "./commands/harden.
 import { registerImportCommand } from "./commands/import.js";
 import { registerReconcileCommand } from "./commands/reconcile.js";
 import { registerStateCommand } from "./commands/state.js";
-import {
-  registerTagCommand,
-  validateTagShowOptions,
-  validateTagSuggestOptions,
-} from "./commands/tag.js";
+import { registerTagCommand, validateTagShowOptions } from "./commands/tag.js";
 import { registerUpdateCommand } from "./commands/update.js";
 
 initLogger({ debugEnvVar: "RFAPPS_DEBUG" });
@@ -125,7 +121,7 @@ function resolveStateLockOperation(
   if (commandName === "import") {
     return options["adopt"] === true ? commandName : undefined;
   }
-  // `rfapps tag` (list/show/suggest) falls through to `undefined` and MUST keep
+  // `rfapps tag` (list/show) falls through to `undefined` and MUST keep
   // doing so: every subcommand is read-only, so taking the global state lock
   // would block a concurrent deploy for a pure inspection.
   //
@@ -237,8 +233,6 @@ Exit codes:
       // config or compose I/O runs. `tag list` has nothing to validate.
       if (commandName === "show") {
         validateTagShowOptions(actionCommand.opts());
-      } else if (commandName === "suggest") {
-        validateTagSuggestOptions(actionCommand.opts());
       }
     }
 
@@ -608,7 +602,6 @@ addServiceTargetOptions(
   .option("-e, --env-file <path>", "Path to environment file")
   .option("-p, --profile <name>", "Docker Compose profile to use")
   .option("--json", "Output findings in JSON format", false)
-  .option("--sarif", "Output findings in SARIF 2.1.0 format", false)
   .option("--runtime", "Include runtime drift findings from running containers", false)
   .option("--list-rules", "List available lint rules and exit", false)
   .option(

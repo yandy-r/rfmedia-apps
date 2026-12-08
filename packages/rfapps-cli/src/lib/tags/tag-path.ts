@@ -2,7 +2,7 @@
  * Tag path normalization, validation, ancestry, and ordering (design §3.1–§3.3).
  *
  * This module is the **sole minting site** for the nominal `TagPath` type. Every
- * tag that reaches the index, the matcher, or the inference engine passes through
+ * tag that reaches the index or the matcher passes through
  * `normalizeTag()` first, so downstream code may assume a tag is lowercase,
  * slash-separated, free of leading/trailing slashes and empty segments, and within
  * the depth/length limits. Never cast a raw string to `TagPath` elsewhere.
