@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   getRunningServiceContainerMap,
   inspectContainerIdentity,
-  isDockerAvailable,
+  execDocker,
   recreateServiceWithImage,
 } from "./lib/docker.js";
 import { verifyServiceReadiness } from "./lib/health.js";
@@ -22,7 +22,9 @@ const fixtureDirectory = fileURLToPath(
 const composePath = join(fixtureDirectory, "compose.yml");
 const dockerfilePath = join(fixtureDirectory, "Dockerfile");
 const smokeRequested = process.env["RFAPPS_RUN_COMPOSE_INTEGRATION"] === "1";
-const dockerAvailable = smokeRequested ? await isDockerAvailable() : false;
+const dockerAvailable = smokeRequested
+  ? (await execDocker(["version", "--format", "{{.Server.Version}}"], { timeout: 10000 })).success
+  : false;
 
 interface BuiltVariant {
   tag: string;

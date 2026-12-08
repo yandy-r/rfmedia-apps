@@ -14,12 +14,11 @@ const commonMocks = vi.hoisted(() => ({
 vi.mock("./docker.js", () => dockerMocks);
 vi.mock("@rfmedia/common", () => commonMocks);
 
-import { clearServiceStatusCache, getServiceStatusMap } from "./service-status.js";
+import { getServiceStatusMap } from "./service-status.js";
 
 describe("service status map", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    clearServiceStatusCache();
     dockerMocks.getComposeServices.mockResolvedValue(["traefik", "plex", "worker"]);
     dockerMocks.execDockerCompose.mockResolvedValue({
       success: true,
@@ -126,8 +125,10 @@ describe("service status map", () => {
   });
 
   it("returns cached copies until forced to refresh", async () => {
+    // forceRefresh on each test's first call keeps a status map cached by an earlier test from leaking in.
     const first = await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       cacheTtlMs: 10000,
+      forceRefresh: true,
     });
     const second = await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       cacheTtlMs: 10000,
@@ -147,6 +148,7 @@ describe("service status map", () => {
   it("does not reuse cached status across environment-selected Compose projects", async () => {
     await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       envTool: { tool: "op", envFile: "/private/blue.env" },
+      forceRefresh: true,
     });
     await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       envTool: { tool: "op", envFile: "/private/green.env" },
@@ -158,6 +160,7 @@ describe("service status map", () => {
   it("does not reuse cached status across plain Compose env files", async () => {
     await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       envFile: "/project/blue.env",
+      forceRefresh: true,
     });
     await getServiceStatusMap("compose.yml", "/srv/rfmediaapps", {
       envFile: "/project/green.env",
