@@ -275,7 +275,12 @@ export const syncCommand = new Command("sync")
   .addOption(new Option("--preserve-structure", "Keep album subfolders in output"))
   .addOption(new Option("--album-mode", "Preserve album folders with only liked tracks"))
   // Sync-specific options
-  .addOption(new Option("--reset-inventory", "Clear inventory and rescan all sources"))
+  .addOption(
+    new Option(
+      "--reset-inventory",
+      "Start a fresh inventory; existing destinations are skipped unless --force",
+    ),
+  )
   .addOption(new Option("--delete-downgraded", "Delete files when rating falls below threshold"))
   .addOption(new Option("--no-delete-downgraded", "Skip deletion of downgraded files"))
   .addOption(new Option("--force", "Force re-copy even if file appears unchanged"))

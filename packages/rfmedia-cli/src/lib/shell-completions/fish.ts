@@ -302,7 +302,7 @@ complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l min-rating -d "Mini
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l output-folder -d "Folder name for filtered tracks"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l preserve-structure -d "Keep album subfolders in output"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l album-mode -d "Preserve album folders with only liked tracks"
-complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l reset-inventory -d "Clear inventory and rescan all sources"
+complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l reset-inventory -d "Start a fresh inventory; existing destinations are skipped unless --force"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l delete-downgraded -d "Delete files when rating falls below threshold"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l no-delete-downgraded -d "Skip deletion of downgraded files"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l force -d "Force re-copy even if file appears unchanged"

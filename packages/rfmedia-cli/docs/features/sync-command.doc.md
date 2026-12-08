@@ -36,7 +36,7 @@ options.
 
 | Option                   | Description                                              |
 | ------------------------ | -------------------------------------------------------- |
-| `--reset-inventory`      | Start a fresh operation instead of reusing inventory     |
+| `--reset-inventory`      | Start a fresh operation; pair with `--force` to rebuild  |
 | `--delete-downgraded`    | Delete files that fall below the threshold (default)     |
 | `--no-delete-downgraded` | Keep downgraded destination files                        |
 | `--force`                | Re-copy files even when inventory reports them unchanged |
@@ -64,8 +64,8 @@ rfmedia sync /dest --file=paths.txt --min-rating=50
 # Preview changes and deletions
 rfmedia sync /dest --file=paths.txt --min-rating=50 --dry-run
 
-# Rebuild this operation's inventory
-rfmedia sync /dest --file=paths.txt --min-rating=50 --reset-inventory
+# Rebuild this operation's inventory over existing destinations
+rfmedia sync /dest --file=paths.txt --min-rating=50 --reset-inventory --force
 
 # Keep files whose ratings were downgraded
 rfmedia sync /dest --file=paths.txt --min-rating=50 --no-delete-downgraded
@@ -87,6 +87,12 @@ different destination or option set gets its own operation and never sees anothe
 `--reset-inventory` skips the lookup and starts a new, empty operation. `--force` keeps the reused
 operation but classifies every file as new, so existing destinations are re-copied and their
 inventory rows refreshed.
+
+`--reset-inventory` on its own does not rebuild inventory for files that are already at the
+destination. Those files have no inventory row, so sync classifies them as new, finds the
+destination present, and skips them without writing a row. Every later run reports them as new
+again. To rebuild the inventory, pass `--force` with `--reset-inventory`; sync then re-copies each
+file and records its row.
 
 Each source file has one inventory row per operation, keyed by:
 
@@ -138,8 +144,9 @@ the existing sync failure aggregation behavior.
 
 Sync compares each source file with the reused operation's inventory: unchanged files are skipped,
 and new or updated files go through the write lifecycle. A file with no inventory row whose
-destination already exists is skipped rather than overwritten (for example, after
-`--reset-inventory`). Use `--force` when existing destinations should be overwritten.
+destination already exists is skipped rather than overwritten, and no inventory row is written
+for it (for example, after `--reset-inventory`). Use `--force` when existing destinations should be
+overwritten and their inventory rebuilt.
 
 ## Dry-Run Behavior
 
