@@ -39,18 +39,6 @@ export interface DeferredIntentRowFilter {
 }
 
 /**
- * Filter for deleting deferred-intent rows. At least one of `ids` or
- * `statuses` must be provided; when both are present they are combined
- * with AND semantics.
- */
-export interface ClearDeferredIntentRowsFilter {
-  /** Row ids to delete. */
-  readonly ids?: readonly string[];
-  /** Statuses to delete. */
-  readonly statuses?: readonly DbLidarrDeferredIntentStatus[];
-}
-
-/**
  * Outcome of a single replay attempt, written back to the row in one
  * statement. Optional fields left `undefined` are written as NULL — an
  * attempt outcome fully replaces prior error/backoff state.
@@ -426,60 +414,6 @@ export function listDeferredIntentRows(
     (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
   );
   return filter.limit === undefined ? rows : rows.slice(0, filter.limit);
-}
-
-/**
- * Deletes deferred-intent rows by id and/or status (AND semantics when both
- * are provided). Id batches are chunked to stay under SQLite's bound-variable
- * limit and applied atomically inside a transaction.
- *
- * @param db - Database connection
- * @param filter - Ids and/or statuses to delete (at least one required)
- * @returns Number of rows deleted
- * @throws Error when neither ids nor statuses is provided
- */
-export function clearDeferredIntentRows(
-  db: DbConnection,
-  filter: ClearDeferredIntentRowsFilter,
-): number {
-  if (filter.ids === undefined && filter.statuses === undefined) {
-    throw new Error("clearDeferredIntentRows requires at least one of ids or statuses");
-  }
-
-  // An explicitly empty selector can never match anything.
-  if (filter.ids?.length === 0 || filter.statuses?.length === 0) {
-    return 0;
-  }
-
-  const statusClause = filter.statuses
-    ? `status IN (${filter.statuses.map(() => "?").join(", ")})`
-    : undefined;
-
-  if (filter.ids === undefined) {
-    const statuses = filter.statuses ?? [];
-    const result = db
-      .prepare(`DELETE FROM lidarr_deferred_intents WHERE ${statusClause}`)
-      .run(...statuses);
-    return result.changes;
-  }
-
-  const ids = filter.ids;
-  let removed = 0;
-
-  const deleteChunks = db.transaction(() => {
-    for (let offset = 0; offset < ids.length; offset += MAX_BATCH_PARAMS) {
-      const chunk = ids.slice(offset, offset + MAX_BATCH_PARAMS);
-      const idClause = `id IN (${chunk.map(() => "?").join(", ")})`;
-      const where = statusClause ? `${idClause} AND ${statusClause}` : idClause;
-      const result = db
-        .prepare(`DELETE FROM lidarr_deferred_intents WHERE ${where}`)
-        .run(...chunk, ...(filter.statuses ?? []));
-      removed += result.changes;
-    }
-  });
-
-  deleteChunks();
-  return removed;
 }
 
 /**

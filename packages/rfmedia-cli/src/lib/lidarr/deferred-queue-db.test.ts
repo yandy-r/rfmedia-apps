@@ -19,7 +19,6 @@ import {
   recordDeferredIntentAttempt,
   updateDeferredIntentStatus,
   listDeferredIntentRows,
-  clearDeferredIntentRows,
   countDeferredIntentsByStatus,
 } from "./deferred-queue-db.js";
 import { initializeDatabase } from "../db.js";
@@ -385,59 +384,6 @@ describe("Lidarr Deferred Intent DB Operations", () => {
 
       expect(() => listDeferredIntentRows(db, { idempotencyKeys: keys })).toThrow(
         /at most 1000 entries/,
-      );
-    });
-  });
-
-  describe("clearDeferredIntentRows", () => {
-    it("deletes by statuses", () => {
-      const failed = insertDeferredIntent(db, buildParams(), NOW);
-      updateDeferredIntentStatus(db, failed.id, "failed", NOW);
-      insertDeferredIntent(db, buildParams(), NOW);
-
-      const removed = clearDeferredIntentRows(db, { statuses: ["failed", "cancelled"] });
-
-      expect(removed).toBe(1);
-      expect(listDeferredIntentRows(db)).toHaveLength(1);
-    });
-
-    it("deletes by ids", () => {
-      const a = insertDeferredIntent(db, buildParams(), NOW);
-      const b = insertDeferredIntent(db, buildParams(), NOW);
-
-      const removed = clearDeferredIntentRows(db, { ids: [a.id] });
-
-      expect(removed).toBe(1);
-      expect(getDeferredIntentRow(db, a.id)).toBeUndefined();
-      expect(getDeferredIntentRow(db, b.id)?.id).toBe(b.id);
-    });
-
-    it("combines ids and statuses with AND semantics", () => {
-      const pending = insertDeferredIntent(db, buildParams(), NOW);
-      const failed = insertDeferredIntent(db, buildParams(), NOW);
-      updateDeferredIntentStatus(db, failed.id, "failed", NOW);
-
-      const removed = clearDeferredIntentRows(db, {
-        ids: [pending.id, failed.id],
-        statuses: ["failed"],
-      });
-
-      expect(removed).toBe(1);
-      expect(getDeferredIntentRow(db, pending.id)?.id).toBe(pending.id);
-      expect(getDeferredIntentRow(db, failed.id)).toBeUndefined();
-    });
-
-    it("returns 0 for an explicitly empty selector without deleting", () => {
-      insertDeferredIntent(db, buildParams(), NOW);
-
-      expect(clearDeferredIntentRows(db, { ids: [] })).toBe(0);
-      expect(clearDeferredIntentRows(db, { statuses: [] })).toBe(0);
-      expect(listDeferredIntentRows(db)).toHaveLength(1);
-    });
-
-    it("throws when neither ids nor statuses is provided", () => {
-      expect(() => clearDeferredIntentRows(db, {})).toThrow(
-        "clearDeferredIntentRows requires at least one of ids or statuses",
       );
     });
   });
