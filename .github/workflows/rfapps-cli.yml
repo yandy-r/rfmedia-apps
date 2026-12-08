@@ -10,13 +10,16 @@ on:
       - "packages/rfapps-cli/**"
   push:
     branches:
-      - main
+      - master
     paths:
       - ".github/workflows/rfapps-cli.yml"
       - "package-lock.json"
       - "package.json"
       - "packages/rf-common/**"
       - "packages/rfapps-cli/**"
+
+permissions:
+  contents: read
 
 jobs:
   test:
