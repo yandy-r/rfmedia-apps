@@ -69,7 +69,7 @@ _rf_media() {
     local word
     for word in "\${words[@]}"; do
       case "\$word" in
-        copy|clean|delete|filter|history|init|link-videos|playlist|plex|queue|stats|sync|undo|verify|watch|completion|mcp)
+        copy|clean|delete|filter|history|init|playlist|plex|sync|undo|verify|completion|mcp)
           current_cmd="\$word"
           break
           ;;
@@ -98,17 +98,13 @@ _rf_media() {
     'history:Query operation history with filters'
     'init:Generate a configuration file template'
     'lidarr:Lidarr music-management operations'
-    'link-videos:Create hardlinks from music videos to their matching audio tracks'
     'playlist:Manage M3U playlist generation from filters and Plex playlists'
     'plex:Plex Media Server operations'
     'plugin:Manage rfmedia plugins'
-    'queue:Manage batch copy jobs for later execution'
     'reconcile:Detect and reconcile metadata drift across files, inventory, and media server'
-    'stats:Show operation statistics and storage usage'
     'sync:Sync previously copied sources, detecting new and updated files'
     'undo:Undo recent copy/clean operations'
     'verify:Verify music album copies or filtered track copies exist and match source'
-    'watch:Watch directories for new content and auto-process using copy logic'
     'completion:Generate shell completion scripts for bash, zsh, or fish'
     'mcp:Run the rfmedia MCP server over stdio'
   )
@@ -118,7 +114,7 @@ _rf_media() {
     local word
     for word in "\${words[@]}"; do
       case \$word in
-		copy|clean|delete|filter|history|init|lidarr|link-videos|playlist|plex|plugin|queue|reconcile|stats|sync|undo|verify|watch|completion|mcp)
+		copy|clean|delete|filter|history|init|lidarr|playlist|plex|plugin|reconcile|sync|undo|verify|completion|mcp)
           echo "\$word"
           return
           ;;
@@ -254,18 +250,6 @@ _rf_media() {
             '--no-merge[Generate fresh template without merging]' \\
             ${globalOpts}
           ;;
-        link-videos)
-          _arguments \\
-            '--min-score[Minimum similarity score 0-100]:score:(50 60 70 80 90)' \\
-            '--artist[Limit to specific artist]:artist:' \\
-            '--preferred-format[Preferred video format]:format:(mkv mp4 m4v webm avi)' \\
-            '--reset-inventory[Clear inventory and rescan all videos]' \\
-            '--progress[Show visual progress bar]' \\
-            '--no-progress[Disable progress bar]' \\
-            ${globalOpts} \\
-            '1:video-source:_files -/' \\
-            '2:music-library:_files -/'
-          ;;
         sync)
           _arguments \\
             '--file[File containing source paths]:file:_files' \\
@@ -301,32 +285,12 @@ _rf_media() {
             ${globalOpts} \\
             '1:destination:_files -/'
           ;;
-        watch)
-          _arguments \\
-            '--mode[Copy mode to use for processing]:mode:(album filter)' \\
-            '(-r --range)'{-r,--range}'[Range of suffixes for album mode]:range:(001-005 001-010 001-020)' \\
-            '--album-only[Treat detected folders as single albums]' \\
-            '--min-stars[Minimum star rating (1.0-5.0)]:stars:(1 1.5 2 2.5 3 3.5 4 4.5 5)' \\
-            '--min-rating[Minimum rating (0-100)]:rating:(20 40 60 80 100)' \\
-            '--output-folder[Folder name for filtered tracks]:folder:' \\
-            '--preserve-structure[Keep album subfolders in filter mode]' \\
-            '--hardlink[Use hardlinks instead of file copies]' \\
-            '--debounce[Debounce delay in milliseconds]:ms:(1000 2000 5000 10000)' \\
-            ${globalOpts} \\
-            '1:source:_files -/' \\
-            '2:destination:_files -/'
-          ;;
         undo)
           _arguments \\
             '(-l --last)'{-l,--last}'[Number of recent sessions to undo]:count:(1 2 3 5 10)' \\
             '(-s --session)'{-s,--session}'[Undo specific session by ID]:session:' \\
             '--list[List undoable sessions without undoing]' \\
             '--force[Skip confirmation prompt]' \\
-            ${globalOpts}
-          ;;
-        stats)
-          _arguments \\
-            '--tracking-database[Path to SQLite tracking database]:path:_files' \\
             ${globalOpts}
           ;;
         history)
@@ -1541,80 +1505,6 @@ _rf_media() {
                       esac
                       ;;
                   esac
-                  ;;
-              esac
-              ;;
-          esac
-          ;;
-        queue)
-          local -a queue_subcmds
-          queue_subcmds=(
-            'add:Add a job to the queue'
-            'list:List jobs in the queue'
-            'run:Execute pending jobs in the queue'
-            'clear:Remove jobs from the queue'
-          )
-
-          _arguments -C \\
-            ${globalOpts} \\
-            '1: :->queue_subcmd' \\
-            '*:: :->queue_args'
-
-          case \$state in
-            queue_subcmd)
-              _describe -t queue_subcmds 'queue subcommands' queue_subcmds
-              ;;
-            queue_args)
-              case \$line[1] in
-                add)
-                  # add has its own subcommand (copy)
-                  if [[ \$line[2] == "copy" ]]; then
-                    _arguments \\
-                      '(-r --range)'{-r,--range}'[Range of suffixes to create (e.g., 001-010)]:range:(001-005 001-010 001-020 001-050)' \\
-                      '--count[Number of copies to create (auto-detects next range)]:count:(1 2 3 5 10 20 50)' \\
-                      '--album-only[Treat source as single album]' \\
-                      '--hardlink[Use hardlinks instead of file copies]' \\
-                      '--force[Overwrite existing copies]' \\
-                      '--file[Read source paths from file]:file:_files' \\
-                      '--min-stars[Minimum star rating (1.0-5.0)]:stars:(1 1.5 2 2.5 3 3.5 4 4.5 5)' \\
-                      '--min-rating[Minimum rating (0-100)]:rating:(20 40 60 80 100)' \\
-                      '--output-folder[Folder name for filtered tracks]:folder:' \\
-                      '--preserve-structure[Keep album subfolders in output]' \\
-                      '--album-mode[Preserve album folders with only liked tracks]' \\
-                      '(-w --workers)'{-w,--workers}'[Number of parallel workers]:workers:(1 2 4 8)' \\
-                      '(-c --convert)'{-c,--convert}'[Convert audio to format]:format:(alac mp3 aac opus)' \\
-                      '--progress[Show visual progress bar]' \\
-                      '--plex-scan[Trigger Plex library scan after copy]' \\
-                      '--plex-library[Plex library name to scan]:library:' \\
-                      ${globalOpts} \\
-                      '1:source:_files -/' \\
-                      '2:destination:_files -/'
-                  else
-                    _arguments \\
-                      '1:type:(copy)'
-                  fi
-                  ;;
-                list)
-                  _arguments \\
-                    '--status[Filter by job status]:status:(pending running completed failed)' \\
-                    '(-v --verbose)'{-v,--verbose}'[Show detailed job information]' \\
-                    ${globalOpts}
-                  ;;
-                run)
-                  _arguments \\
-                    '(-w --workers)'{-w,--workers}'[Number of parallel workers]:workers:(1 2 4 8)' \\
-                    '--continue-on-error[Continue processing remaining jobs after failure]' \\
-                    '--plex-scan[Trigger Plex scan after queue completion]' \\
-                    '--no-plex-scan[Disable Plex library scan]' \\
-                    ${globalOpts}
-                  ;;
-                clear)
-                  _arguments \\
-                    '--completed[Clear only completed jobs]' \\
-                    '--failed[Clear only failed jobs]' \\
-                    '--pending[Clear only pending jobs]' \\
-                    '(-f --force)'{-f,--force}'[Skip confirmation prompt]' \\
-                    ${globalOpts}
                   ;;
               esac
               ;;

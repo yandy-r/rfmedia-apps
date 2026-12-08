@@ -2,7 +2,7 @@
  * Interactive selection components barrel export.
  *
  * Re-exports all ink-based interactive selection components
- * for use in copy, delete, and queue commands.
+ * for use in copy and delete commands.
  */
 
 // Constants

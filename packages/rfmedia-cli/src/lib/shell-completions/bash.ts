@@ -16,7 +16,7 @@ _rf_media_completions() {
   local cur prev words cword
   _init_completion || return
 
-  local commands="copy clean delete filter history init lidarr link-videos playlist plex plugin queue reconcile stats sync undo verify watch completion mcp"
+  local commands="copy clean delete filter history init lidarr playlist plex plugin reconcile sync undo verify completion mcp"
   local global_opts="--debug --json --output --use-op --help --version"
 
   # Output format choices
@@ -54,10 +54,6 @@ _rf_media_completions() {
   # Init command options
   local init_opts="--path --global --force --no-merge"
 
-  # Link-videos command options
-  local link_videos_opts="--min-score --artist --preferred-format --reset-inventory
-    --progress --no-progress"
-
   # Sync command options
   local sync_opts="--range --min-stars --min-rating --output-folder --preserve-structure
     --album-mode --reset-inventory --delete-downgraded --no-delete-downgraded --force
@@ -65,20 +61,11 @@ _rf_media_completions() {
     --plex-url --plex-token --plex-library --plex-per-source --file --paths --require-space --no-require-space
     --tracking-database --source-idx --source-name --artist --group"
 
-  # Watch command options
-  local watch_opts="--mode --range --album-only --min-stars --min-rating --output-folder
-    --preserve-structure --hardlink --debounce"
-
   # Completion command options
   local completion_opts="--shell --install --force"
 
   # Undo command options
   local undo_opts="--last --session --list --force"
-
-  # Migrate command options
-
-  # Stats command options
-  local stats_opts="--tracking-database"
 
   # History command options
   local history_opts="--from --to --mode --status --command --limit --show-duplicates --tracking-database"
@@ -126,23 +113,8 @@ _rf_media_completions() {
   local plex_media_types="track album artist"
   local plex_query_statuses="pending completed failed"
 
-  # Queue command subcommands and options
-  local queue_subcommands="add list run clear"
-  local queue_add_copy_opts="--range --count --album-only --hardlink --force --file --min-stars --min-rating
-    --output-folder --preserve-structure --album-mode --workers --convert --progress --plex-scan --plex-library"
-  local queue_list_opts="--status --verbose"
-  local queue_run_opts="--workers --continue-on-error --plex-scan --no-plex-scan"
-  local queue_clear_opts="--completed --failed --pending --force"
-  local queue_status_choices="pending running completed failed"
-
   # Convert format choices
   local convert_formats="alac mp3 aac opus"
-
-  # Video format choices
-  local video_formats="mkv mp4 m4v webm avi"
-
-  # Watch mode choices
-  local watch_modes="album filter"
 
   # Completion shell choices
   local completion_shells="bash zsh fish"
@@ -229,7 +201,7 @@ _rf_media_completions() {
 			((i++))
 		fi
 		;;
-      copy|clean|delete|filter|history|init|lidarr|link-videos|playlist|plex|plugin|queue|stats|sync|undo|verify|watch|completion|mcp)
+      copy|clean|delete|filter|history|init|lidarr|playlist|plex|plugin|sync|undo|verify|completion|mcp)
         cmd="\${words[i]}"
         ;;
       reconcile)
@@ -244,10 +216,8 @@ _rf_media_completions() {
 			subcmd="scan"
 		fi
 		;;
-      list|ls|info|dir|show|create|add|run|clear|query|copy|playlist|collection|sync|status|wanted|health|validate-import|discover|search|lookup|presets|plan|apply|auth)
+      list|ls|info|dir|show|create|add|run|query|copy|playlist|collection|sync|status|wanted|health|validate-import|discover|search|lookup|presets|plan|apply|auth)
         if [[ "\$cmd" == "filter" ]]; then
-          subcmd="\${words[i]}"
-        elif [[ "\$cmd" == "queue" ]]; then
           subcmd="\${words[i]}"
         elif [[ "\$cmd" == "plugin" ]]; then
           subcmd="\${words[i]}"
@@ -289,11 +259,6 @@ _rf_media_completions() {
         # lidarr-only leaf, so guard it the same way.
         if [[ "\$cmd" == "lidarr" && -z "\$subcmd" ]]; then
           subcmd="\${words[i]}"
-        fi
-        ;;
-      copy)
-        if [[ "\$cmd" == "queue" && "\$subcmd" == "add" ]]; then
-          subsubcmd="copy"
         fi
         ;;
     esac
@@ -351,10 +316,6 @@ _rf_media_completions() {
       COMPREPLY=(\$(compgen -W "\$convert_formats" -- "\$cur"))
       return
       ;;
-    --preferred-format)
-      COMPREPLY=(\$(compgen -W "\$video_formats" -- "\$cur"))
-      return
-      ;;
     --mode)
       if [[ "\$cmd" == "history" ]]; then
         COMPREPLY=(\$(compgen -W "\$history_modes" -- "\$cur"))
@@ -364,8 +325,6 @@ _rf_media_completions() {
 		COMPREPLY=(\$(compgen -W "\$lidarr_policy_plan_modes" -- "\$cur"))
       elif [[ "\$cmd" == "lidarr" && "\$subcmd" == "sync-ratings" ]]; then
         COMPREPLY=(\$(compgen -W "\$lidarr_sync_ratings_modes" -- "\$cur"))
-      else
-        COMPREPLY=(\$(compgen -W "\$watch_modes" -- "\$cur"))
       fi
       return
       ;;
@@ -484,16 +443,8 @@ _rf_media_completions() {
       COMPREPLY=(\$(compgen -W "20 40 60 80 100" -- "\$cur"))
       return
       ;;
-    --min-score)
-      COMPREPLY=(\$(compgen -W "50 60 70 80 90" -- "\$cur"))
-      return
-      ;;
     --workers|-w)
       COMPREPLY=(\$(compgen -W "1 2 4 8" -- "\$cur"))
-      return
-      ;;
-    --debounce)
-      COMPREPLY=(\$(compgen -W "1000 2000 5000 10000" -- "\$cur"))
       return
       ;;
     --min-files)
@@ -591,13 +542,6 @@ _rf_media_completions() {
       init)
         COMPREPLY=(\$(compgen -W "\$init_opts \$global_opts" -- "\$cur"))
         ;;
-      link-videos)
-        if [[ "\$cur" == -* ]]; then
-          COMPREPLY=(\$(compgen -W "\$link_videos_opts \$global_opts" -- "\$cur"))
-        else
-          _filedir -d
-        fi
-        ;;
       sync)
         if [[ "\$cur" == -* ]]; then
           COMPREPLY=(\$(compgen -W "\$sync_opts \$global_opts" -- "\$cur"))
@@ -605,18 +549,8 @@ _rf_media_completions() {
           _filedir -d
         fi
         ;;
-      watch)
-        if [[ "\$cur" == -* ]]; then
-          COMPREPLY=(\$(compgen -W "\$watch_opts \$global_opts" -- "\$cur"))
-        else
-          _filedir -d
-        fi
-        ;;
       undo)
         COMPREPLY=(\$(compgen -W "\$undo_opts \$global_opts" -- "\$cur"))
-        ;;
-      stats)
-        COMPREPLY=(\$(compgen -W "\$stats_opts \$global_opts" -- "\$cur"))
         ;;
       history)
         COMPREPLY=(\$(compgen -W "\$history_opts \$global_opts" -- "\$cur"))
@@ -1072,38 +1006,6 @@ _rf_media_completions() {
             if [[ "\$cur" == -* ]]; then
               COMPREPLY=(\$(compgen -W "\$plex_auth_logout_opts \$global_opts" -- "\$cur"))
             fi
-          fi
-        fi
-        ;;
-      queue)
-        if [[ -z "\$subcmd" ]]; then
-          # No subcommand yet, complete subcommands
-          COMPREPLY=(\$(compgen -W "\$queue_subcommands" -- "\$cur"))
-        elif [[ "\$subcmd" == "add" ]]; then
-          if [[ -z "\$subsubcmd" ]]; then
-            # Need to complete 'copy' after 'add'
-            COMPREPLY=(\$(compgen -W "copy" -- "\$cur"))
-          elif [[ "\$subsubcmd" == "copy" ]]; then
-            # Complete queue add copy options
-            if [[ "\$cur" == -* ]]; then
-              COMPREPLY=(\$(compgen -W "\$queue_add_copy_opts \$global_opts" -- "\$cur"))
-            else
-              _filedir -d
-            fi
-          fi
-        elif [[ "\$subcmd" == "list" ]]; then
-          if [[ "\$prev" == "--status" ]]; then
-            COMPREPLY=(\$(compgen -W "\$queue_status_choices" -- "\$cur"))
-          elif [[ "\$cur" == -* ]]; then
-            COMPREPLY=(\$(compgen -W "\$queue_list_opts \$global_opts" -- "\$cur"))
-          fi
-        elif [[ "\$subcmd" == "run" ]]; then
-          if [[ "\$cur" == -* ]]; then
-            COMPREPLY=(\$(compgen -W "\$queue_run_opts \$global_opts" -- "\$cur"))
-          fi
-        elif [[ "\$subcmd" == "clear" ]]; then
-          if [[ "\$cur" == -* ]]; then
-            COMPREPLY=(\$(compgen -W "\$queue_clear_opts \$global_opts" -- "\$cur"))
           fi
         fi
         ;;

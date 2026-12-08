@@ -74,7 +74,7 @@ The current schema version is **11**. The database contains these groups of tabl
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Copy and sync tracking  | `operations`, `completed_sources`, `failed_sources`, `inventory`, `completed_album_copies`                         |
 | Undo history            | `history_sessions`, `history_operations`                                                                           |
-| Queue                   | `queue_jobs`, `queue_job_sources`, `queue_job_selections`, `queue_job_selected_items`                              |
+| Legacy queue (unused)   | `queue_jobs`, `queue_job_sources`, `queue_job_selections`, `queue_job_selected_items`                              |
 | Plex queries            | `plex_queries`, `plex_query_results`                                                                               |
 | Playlist features       | `playlist_exports`, `playlist_export_tracks`, `smart_playlists`, `smart_playlist_history`, `smart_playlist_tracks` |
 | Lidarr resilience       | `lidarr_deferred_intents`, `lidarr_metadata_cache`, `lidarr_circuit_state`                                         |
@@ -168,15 +168,15 @@ tracking data before retrying offline reconciliation or evidence-backed verifica
 
 The following database-tracked workflows own general copy-operation inventory rows:
 
-| Producer      | Inventory behavior                                                                |
-| ------------- | --------------------------------------------------------------------------------- |
-| Album copy    | Persists file records in a batch before recording suffix/source completion        |
-| Filter copy   | Persists each accepted final destination before successful completion tracking    |
-| Sync          | Updates the represented destination in its existing one-row-per-source model      |
-| Queue and MCP | Inherit the same behavior when they delegate to album/filter copy or sync actions |
+| Producer    | Inventory behavior                                                                |
+| ----------- | --------------------------------------------------------------------------------- |
+| Album copy  | Persists file records in a batch before recording suffix/source completion        |
+| Filter copy | Persists each accepted final destination before successful completion tracking    |
+| Sync        | Updates the represented destination in its existing one-row-per-source model      |
+| MCP         | Inherits the same behavior when it delegates to album/filter copy or sync actions |
 
-This does not imply that Plex query copy, playlist export/sync, repair, `link-videos`, or untracked
-watch writes create general copy-operation inventory rows. Those surfaces retain their existing
+This does not imply that Plex query copy, playlist export/sync, or repair writes create general
+copy-operation inventory rows. Those surfaces retain their existing
 storage models.
 
 ## Content Fingerprint Contract

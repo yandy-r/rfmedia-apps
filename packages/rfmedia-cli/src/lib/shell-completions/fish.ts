@@ -23,17 +23,13 @@ complete -c rfmedia -n "__fish_use_subcommand" -a "filter" -d "List and inspect 
 complete -c rfmedia -n "__fish_use_subcommand" -a "history" -d "Query operation history with filters"
 complete -c rfmedia -n "__fish_use_subcommand" -a "init" -d "Generate a configuration file template"
 complete -c rfmedia -n "__fish_use_subcommand" -a "lidarr" -d "Lidarr music-management operations"
-complete -c rfmedia -n "__fish_use_subcommand" -a "link-videos" -d "Create hardlinks from music videos to their matching audio tracks"
 complete -c rfmedia -n "__fish_use_subcommand" -a "playlist" -d "Manage M3U playlist generation from filters and Plex playlists"
 complete -c rfmedia -n "__fish_use_subcommand" -a "plex" -d "Plex Media Server operations"
 complete -c rfmedia -n "__fish_use_subcommand" -a "plugin" -d "Manage rfmedia plugins"
-complete -c rfmedia -n "__fish_use_subcommand" -a "queue" -d "Manage batch copy jobs for later execution"
 complete -c rfmedia -n "__fish_use_subcommand" -a "reconcile" -d "Detect and reconcile metadata drift across files, inventory, and media server"
-complete -c rfmedia -n "__fish_use_subcommand" -a "stats" -d "Show operation statistics and storage usage"
 complete -c rfmedia -n "__fish_use_subcommand" -a "sync" -d "Sync previously copied sources, detecting new and updated files"
 complete -c rfmedia -n "__fish_use_subcommand" -a "undo" -d "Undo recent copy/clean operations"
 complete -c rfmedia -n "__fish_use_subcommand" -a "verify" -d "Verify music album copies or filtered track copies exist and match source"
-complete -c rfmedia -n "__fish_use_subcommand" -a "watch" -d "Watch directories for new content and auto-process"
 complete -c rfmedia -n "__fish_use_subcommand" -a "completion" -d "Generate shell completion scripts for bash, zsh, or fish"
 complete -c rfmedia -n "__fish_use_subcommand" -a "mcp" -d "Run the rfmedia MCP server over stdio"
 
@@ -284,15 +280,6 @@ complete -c rfmedia -n "__fish_seen_subcommand_from init" -s g -l global -d "Wri
 complete -c rfmedia -n "__fish_seen_subcommand_from init" -l force -d "Overwrite existing config file"
 complete -c rfmedia -n "__fish_seen_subcommand_from init" -l no-merge -d "Generate fresh template without merging"
 
-# Link-videos command options
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l min-score -d "Minimum similarity score 0-100" -xa "50 60 70 80 90"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l artist -d "Limit to specific artist"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l preferred-format -d "Preferred video format" -xa "mkv mp4 m4v webm avi"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l reset-inventory -d "Clear inventory and rescan all videos"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l progress -d "Show visual progress bar"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -l no-progress -d "Disable progress bar"
-complete -c rfmedia -n "__fish_seen_subcommand_from link-videos" -a "(__fish_complete_directories)" -d "Directory"
-
 # Sync command options
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l file -d "File containing source paths" -r
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l paths -d "Read paths from YAML file" -r -xa "(__fish_complete_suffix .yml; __fish_complete_suffix .yaml)"
@@ -326,27 +313,11 @@ complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l artist -d "Select s
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -l group -d "Select sources by group"
 complete -c rfmedia -n "__fish_seen_subcommand_from sync" -a "(__fish_complete_directories)" -d "Directory"
 
-# Watch command options
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l mode -d "Copy mode to use for processing" -xa "album filter"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -s r -l range -d "Range of suffixes for album mode"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l album-only -d "Treat detected folders as single albums"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l min-stars -d "Minimum star rating (1.0-5.0)" -xa "1 1.5 2 2.5 3 3.5 4 4.5 5"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l min-rating -d "Minimum rating (0-100)" -xa "20 40 60 80 100"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l output-folder -d "Folder name for filtered tracks"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l preserve-structure -d "Keep album subfolders in filter mode"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l hardlink -d "Use hardlinks instead of file copies"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -l debounce -d "Debounce delay in milliseconds" -xa "1000 2000 5000 10000"
-complete -c rfmedia -n "__fish_seen_subcommand_from watch" -a "(__fish_complete_directories)" -d "Directory"
-
 # Undo command options
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -s l -l last -d "Number of recent sessions to undo" -xa "1 2 3 5 10"
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -s s -l session -d "Undo specific session by ID"
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -l list -d "List undoable sessions without undoing"
 complete -c rfmedia -n "__fish_seen_subcommand_from undo" -l force -d "Skip confirmation prompt"
-
-
-# Stats command options
-complete -c rfmedia -n "__fish_seen_subcommand_from stats" -l tracking-database -d "Path to SQLite tracking database" -r
 
 # History command options
 complete -c rfmedia -n "__fish_seen_subcommand_from history" -l from -d "Start date (ISO format or relative)"
@@ -516,113 +487,6 @@ end
 
 complete -c rfmedia -n "__fish_rfmedia_filter_create_active" -s n -l name -d "Filter name (will prompt if not provided)"
 complete -c rfmedia -n "__fish_rfmedia_filter_create_active" -s c -l config -d "Path to config file to save filter" -r
-
-# Queue command - subcommands
-function __fish_rfmedia_queue_needs_subcommand
-  set -l cmd (commandline -opc)
-  # Check if we have 'rfmedia queue' but no subcommand yet
-  if test (count $cmd) -eq 2
-    and test "$cmd[2]" = "queue"
-    return 0
-  end
-  return 1
-end
-
-function __fish_rfmedia_queue_add_needs_type
-  set -l cmd (commandline -opc)
-  # Check if we have 'rfmedia queue add' but no type yet
-  if test (count $cmd) -eq 3
-    and test "$cmd[2]" = "queue"
-    and test "$cmd[3]" = "add"
-    return 0
-  end
-  return 1
-end
-
-function __fish_rfmedia_queue_add_copy_active
-  set -l cmd (commandline -opc)
-  # Check if we have 'rfmedia queue add copy'
-  if test (count $cmd) -ge 4
-    and test "$cmd[2]" = "queue"
-    and test "$cmd[3]" = "add"
-    and test "$cmd[4]" = "copy"
-    return 0
-  end
-  return 1
-end
-
-function __fish_rfmedia_queue_list_active
-  set -l cmd (commandline -opc)
-  if test (count $cmd) -ge 3
-    and test "$cmd[2]" = "queue"
-    and test "$cmd[3]" = "list"
-    return 0
-  end
-  return 1
-end
-
-function __fish_rfmedia_queue_run_active
-  set -l cmd (commandline -opc)
-  if test (count $cmd) -ge 3
-    and test "$cmd[2]" = "queue"
-    and test "$cmd[3]" = "run"
-    return 0
-  end
-  return 1
-end
-
-function __fish_rfmedia_queue_clear_active
-  set -l cmd (commandline -opc)
-  if test (count $cmd) -ge 3
-    and test "$cmd[2]" = "queue"
-    and test "$cmd[3]" = "clear"
-    return 0
-  end
-  return 1
-end
-
-complete -c rfmedia -n "__fish_rfmedia_queue_needs_subcommand" -a "add" -d "Add a job to the queue"
-complete -c rfmedia -n "__fish_rfmedia_queue_needs_subcommand" -a "list" -d "List jobs in the queue"
-complete -c rfmedia -n "__fish_rfmedia_queue_needs_subcommand" -a "run" -d "Execute pending jobs in the queue"
-complete -c rfmedia -n "__fish_rfmedia_queue_needs_subcommand" -a "clear" -d "Remove jobs from the queue"
-
-# Queue add subcommand
-complete -c rfmedia -n "__fish_rfmedia_queue_add_needs_type" -a "copy" -d "Add a copy job to the queue"
-
-# Queue add copy options
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -s r -l range -d "Range of suffixes (e.g., 001-010)"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l count -d "Number of copies to create (auto-detects next range)" -xa "1 2 3 5 10 20 50"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l album-only -d "Treat source as single album"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l hardlink -d "Use hardlinks instead of file copies"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l force -d "Overwrite existing copies"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l file -d "Read source paths from file" -r
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l min-stars -d "Minimum star rating (1.0-5.0)" -xa "1 1.5 2 2.5 3 3.5 4 4.5 5"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l min-rating -d "Minimum rating (0-100)" -xa "20 40 60 80 100"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l output-folder -d "Folder name for filtered tracks"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l preserve-structure -d "Keep album subfolders in output"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l album-mode -d "Preserve album folders with only liked tracks"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -s w -l workers -d "Number of parallel workers" -xa "1 2 4 8"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -s c -l convert -d "Convert audio to format" -xa "alac mp3 aac opus"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l progress -d "Show visual progress bar"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l plex-scan -d "Trigger Plex library scan after copy"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -l plex-library -d "Plex library name to scan"
-complete -c rfmedia -n "__fish_rfmedia_queue_add_copy_active" -a "(__fish_complete_directories)" -d "Directory"
-
-# Queue list options
-complete -c rfmedia -n "__fish_rfmedia_queue_list_active" -l status -d "Filter by job status" -xa "pending running completed failed"
-complete -c rfmedia -n "__fish_rfmedia_queue_list_active" -s v -l verbose -d "Show detailed job information"
-
-# Queue run options
-complete -c rfmedia -n "__fish_rfmedia_queue_run_active" -s w -l workers -d "Number of parallel workers" -xa "1 2 4 8"
-complete -c rfmedia -n "__fish_rfmedia_queue_run_active" -l continue-on-error -d "Continue processing remaining jobs after failure"
-complete -c rfmedia -n "__fish_rfmedia_queue_run_active" -l plex-scan -d "Trigger Plex scan after queue completion"
-complete -c rfmedia -n "__fish_rfmedia_queue_run_active" -l no-plex-scan -d "Disable Plex library scan"
-
-# Queue clear options
-complete -c rfmedia -n "__fish_rfmedia_queue_clear_active" -l completed -d "Clear only completed jobs"
-complete -c rfmedia -n "__fish_rfmedia_queue_clear_active" -l failed -d "Clear only failed jobs"
-complete -c rfmedia -n "__fish_rfmedia_queue_clear_active" -l pending -d "Clear only pending jobs"
-complete -c rfmedia -n "__fish_rfmedia_queue_clear_active" -s f -l force -d "Skip confirmation prompt"
 
 # Plex command - subcommands
 function __fish_rfmedia_plex_needs_subcommand

@@ -37,20 +37,6 @@ clean:
   exclude: []
   useTrash: false
 
-# Watch command default options
-watch:
-  outputFolder: liked-songs
-  hardlink: false
-  debounceMs: 5000
-  albumOnly: false
-  preserveStructure: false
-
-# Link-videos command default options
-linkVideos:
-  minScore: 70
-  preferredFormat: mkv
-  progress: true
-
 # Global options applied to all commands
 global:
   debug: false

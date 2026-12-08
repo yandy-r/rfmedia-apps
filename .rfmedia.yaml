@@ -16,16 +16,6 @@ clean:
   minFiles: 1
   exclude: []
   useTrash: false
-watch:
-  outputFolder: liked-songs
-  hardlink: false
-  debounceMs: 5000
-  albumOnly: false
-  preserveStructure: false
-linkVideos:
-  minScore: 70
-  preferredFormat: mkv
-  progress: true
 global:
   debug: false
 plex:

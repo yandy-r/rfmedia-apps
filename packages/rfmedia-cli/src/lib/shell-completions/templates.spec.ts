@@ -46,6 +46,25 @@ vi.mock("../loaded-config.js", () => ({
   getLoadedLidarrConfig: lidarrCompletionSideEffectSpies.readConfig,
 }));
 
+const topLevelCommandTree = [
+  "copy",
+  "clean",
+  "delete",
+  "filter",
+  "history",
+  "init",
+  "lidarr",
+  "playlist",
+  "plex",
+  "plugin",
+  "reconcile",
+  "sync",
+  "undo",
+  "verify",
+  "completion",
+  "mcp",
+] as const;
+
 const plexCommandTree = {
   plex: ["query", "copy", "playlist", "collection", "sync", "auth"],
   query: ["run", "list"],
@@ -586,6 +605,22 @@ function extractFishArgumentCandidates(script: string, condition: string): strin
 }
 
 describe("shell completion templates", () => {
+  it("locks the top-level command tree across Bash, Zsh, and Fish", () => {
+    const bashScript = generateBashCompletion();
+    const zshScript = generateZshCompletion();
+    const fishScript = generateFishCompletion();
+
+    const shellTopLevelCommands = [
+      extractBashCandidates(bashScript, "commands"),
+      extractZshDescribedCandidates(zshScript, "commands"),
+      extractFishConditionCandidates(fishScript, "__fish_use_subcommand"),
+    ];
+
+    for (const commands of shellTopLevelCommands) {
+      expect([...commands].sort()).toEqual([...topLevelCommandTree].sort());
+    }
+  });
+
   it("locks the plugin command tree across Bash, Zsh, and Fish", () => {
     const bashScript = generateBashCompletion();
     const zshScript = generateZshCompletion();
@@ -794,8 +829,8 @@ printf '%s\\n' "\${COMPREPLY[@]}"
 
   it("includes lidarr plan/apply in bash command completions", () => {
     const script = generateBashCompletion();
-    expect(script).toContain("init lidarr link-videos");
-    expect(script).toContain("|init|lidarr|link-videos|");
+    expect(script).toContain("init lidarr playlist");
+    expect(script).toContain("|init|lidarr|playlist|");
     expect(extractBashCandidates(script, "lidarr_subcommands")).toEqual(lidarrCommandTree.lidarr);
     // The lidarr dispatch arm routes each subcommand to its option set.
     expect(script).toContain("$lidarr_list_opts $lidarr_shared_opts $global_opts");
@@ -1708,7 +1743,7 @@ printf '%s\\n' "\${COMPREPLY[@]}"
       "--max-proposals",
       "--mode",
     ]);
-    // Proves the guarded elif fires ahead of the shared $watch_modes branch.
+    // Proves the guarded elif routes --mode to the sync-ratings modes.
     expect(run(["rfmedia", "lidarr", "sync-ratings", "--mode", '""'])).toEqual([
       "recommend",
       "plan",
@@ -2317,8 +2352,6 @@ printf '%s\\n' "\${COMPREPLY[@]}"
     expect(script).toContain("local cmd=$(__rfmedia_find_command)");
     expect(script).toContain("plex_args)");
     expect(script).toContain("copy_args)");
-    expect(script).toContain("queue_args)");
-    expect(script).toMatch(/if\s+\[\[\s+\$line\[2]\s*==\s*"copy"\s*\]\];?\s*then/);
   });
 
   it("includes dynamic smart filter completion for copy/delete/playlist flags in zsh", () => {

@@ -202,52 +202,6 @@ export interface FileCopyResult {
 }
 
 /**
- * Operation statistics grouped by command type.
- */
-export interface OperationStats {
-  /** Command name (e.g., "copy-album", "copy-filter") */
-  command: string;
-  /** Total number of operations */
-  total: number;
-  /** Number of completed operations */
-  completed: number;
-  /** Number of failed operations */
-  failed: number;
-  /** Number of partial operations */
-  partial: number;
-  /** Success rate as percentage (0-100) */
-  successRate: number;
-}
-
-/**
- * Storage statistics grouped by rating range.
- */
-export interface StorageByRating {
-  /** Rating range label (e.g., "4-5 stars", "Unrated") */
-  range: string;
-  /** Number of files in this rating range */
-  fileCount: number;
-  /** Total size in bytes for this rating range */
-  totalSize: number;
-}
-
-/**
- * Result from the stats command execution.
- */
-export interface StatsResult {
-  /** Operation statistics grouped by command */
-  operations: OperationStats[];
-  /** Total number of files tracked in inventory */
-  totalFiles: number;
-  /** Total storage size in bytes */
-  totalSize: number;
-  /** Storage breakdown by rating ranges */
-  storageByRating: StorageByRating[];
-  /** Success rate breakdown by mode (album and/or filter) */
-  successRateByMode: { album?: number; filter?: number };
-}
-
-/**
  * Group of duplicate operations sharing the same options_hash.
  */
 export interface DuplicateGroup {

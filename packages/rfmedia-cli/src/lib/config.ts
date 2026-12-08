@@ -47,8 +47,6 @@ import type {
   CopyConfigOptions,
   ConflictStrategy,
   CleanConfigOptions,
-  WatchConfigOptions,
-  LinkVideosConfigOptions,
   GlobalConfigOptions,
   PlexAuthConfigOptions,
   PlexConfigOptions,
@@ -693,39 +691,6 @@ function validateCleanConfig(raw: Record<string, unknown>, configPath: string): 
 
   if ("depth" in raw && raw["depth"] !== undefined) {
     config.depth = validateNonNegativeInteger(raw["depth"], "clean.depth", configPath);
-  }
-
-  return config;
-}
-
-/**
- * Validates WatchConfigOptions.
- */
-function validateWatchConfig(raw: Record<string, unknown>, configPath: string): WatchConfigOptions {
-  const config: WatchConfigOptions = {};
-
-  if ("outputFolder" in raw && raw["outputFolder"] !== undefined) {
-    config.outputFolder = validateString(raw["outputFolder"], "watch.outputFolder", configPath);
-  }
-
-  if ("hardlink" in raw && raw["hardlink"] !== undefined) {
-    config.hardlink = validateBoolean(raw["hardlink"], "watch.hardlink", configPath);
-  }
-
-  if ("debounceMs" in raw && raw["debounceMs"] !== undefined) {
-    config.debounceMs = validatePositiveInteger(raw["debounceMs"], "watch.debounceMs", configPath);
-  }
-
-  if ("albumOnly" in raw && raw["albumOnly"] !== undefined) {
-    config.albumOnly = validateBoolean(raw["albumOnly"], "watch.albumOnly", configPath);
-  }
-
-  if ("preserveStructure" in raw && raw["preserveStructure"] !== undefined) {
-    config.preserveStructure = validateBoolean(
-      raw["preserveStructure"],
-      "watch.preserveStructure",
-      configPath,
-    );
   }
 
   return config;
@@ -3166,42 +3131,6 @@ function validateUndoConfig(raw: Record<string, unknown>, configPath: string): U
 }
 
 /**
- * Validates LinkVideosConfigOptions.
- */
-function validateLinkVideosConfig(
-  raw: Record<string, unknown>,
-  configPath: string,
-): LinkVideosConfigOptions {
-  const config: LinkVideosConfigOptions = {};
-
-  if ("minScore" in raw && raw["minScore"] !== undefined) {
-    const value = raw["minScore"];
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 100) {
-      throw new ConfigError(
-        `Expected integer between 0 and 100 for linkVideos.minScore, got ${value}`,
-        configPath,
-        "linkVideos.minScore",
-      );
-    }
-    config.minScore = value;
-  }
-
-  if ("preferredFormat" in raw && raw["preferredFormat"] !== undefined) {
-    config.preferredFormat = validateString(
-      raw["preferredFormat"],
-      "linkVideos.preferredFormat",
-      configPath,
-    );
-  }
-
-  if ("progress" in raw && raw["progress"] !== undefined) {
-    config.progress = validateBoolean(raw["progress"], "linkVideos.progress", configPath);
-  }
-
-  return config;
-}
-
-/**
  * Validates TrackingConfigOptions.
  */
 function validateTrackingConfig(
@@ -4372,17 +4301,6 @@ export function validateConfig(raw: unknown, configPath: string): ConfigFile {
     config.clean = validateCleanConfig(rawObj["clean"] as Record<string, unknown>, configPath);
   }
 
-  if ("watch" in rawObj && rawObj["watch"] !== undefined) {
-    if (
-      typeof rawObj["watch"] !== "object" ||
-      rawObj["watch"] === null ||
-      Array.isArray(rawObj["watch"])
-    ) {
-      throw new ConfigError("watch must be an object", configPath, "watch");
-    }
-    config.watch = validateWatchConfig(rawObj["watch"] as Record<string, unknown>, configPath);
-  }
-
   if ("global" in rawObj && rawObj["global"] !== undefined) {
     if (
       typeof rawObj["global"] !== "object" ||
@@ -4456,20 +4374,6 @@ export function validateConfig(raw: unknown, configPath: string): ConfigFile {
       throw new ConfigError("undo must be an object", configPath, "undo");
     }
     config.undo = validateUndoConfig(rawObj["undo"] as Record<string, unknown>, configPath);
-  }
-
-  if ("linkVideos" in rawObj && rawObj["linkVideos"] !== undefined) {
-    if (
-      typeof rawObj["linkVideos"] !== "object" ||
-      rawObj["linkVideos"] === null ||
-      Array.isArray(rawObj["linkVideos"])
-    ) {
-      throw new ConfigError("linkVideos must be an object", configPath, "linkVideos");
-    }
-    config.linkVideos = validateLinkVideosConfig(
-      rawObj["linkVideos"] as Record<string, unknown>,
-      configPath,
-    );
   }
 
   if ("tracking" in rawObj && rawObj["tracking"] !== undefined) {
@@ -4767,18 +4671,6 @@ export function buildConfigTemplate(): ConfigFile {
       useTrash: false,
       olderThan: null as unknown as undefined,
       depth: null as unknown as undefined,
-    },
-    watch: {
-      outputFolder: "liked-songs",
-      hardlink: false,
-      debounceMs: 5000,
-      albumOnly: false,
-      preserveStructure: false,
-    },
-    linkVideos: {
-      minScore: 70,
-      preferredFormat: "mkv",
-      progress: true,
     },
     global: {
       debug: false,

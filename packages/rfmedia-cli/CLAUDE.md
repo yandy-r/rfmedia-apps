@@ -17,7 +17,6 @@ rfmedia-cli is a TypeScript CLI tool for music library management that replaces 
   - `better-sqlite3` - SQLite database for tracking system
   - `p-limit` - Parallel task processing with concurrency limits
   - `listr2` - Progress display and task management
-  - `chokidar` - File system watching
   - `fast-glob` - File pattern matching
   - `picocolors` - Terminal colors
 
@@ -31,9 +30,7 @@ rfmedia-cli/
 │   │   ├── copy.ts         # Copy command with album/filter modes
 │   │   ├── verify.ts       # Verify command with album/filter modes
 │   │   ├── clean.ts        # Empty directory cleanup command
-│   │   ├── watch.ts        # Directory watch command
 │   │   ├── undo.ts         # Undo/rollback command
-│   │   ├── stats.ts        # Stats command with console formatting (Phase 5)
 │   │   ├── history.ts      # History command with console formatting (Phase 5)
 │   │   ├── playlist.ts     # Smart playlist management command
 │   │   ├── plugin.ts       # Plugin management command
@@ -44,9 +41,7 @@ rfmedia-cli/
 │   │   ├── verify-album.ts # Album mode verification
 │   │   ├── verify-filter.ts # Filter mode verification (includes verifyAlbumMode)
 │   │   ├── clean.ts        # Empty folder detection and removal
-│   │   ├── watch.ts        # Watch mode implementation
 │   │   ├── undo.ts         # Undo execution logic
-│   │   ├── stats.ts        # Statistics query implementation (Phase 5)
 │   │   ├── history.ts      # History query with date parsing (Phase 5)
 │   │   ├── playlist.ts     # Smart playlist create/update/list/show/delete
 │   │   ├── plugin.ts       # Plugin list/info/dir implementations
@@ -92,7 +87,6 @@ rfmedia-cli/
 │       ├── options.ts      # CopyOptions, CleanOptions, CopyMode, etc.
 │       ├── results.ts      # CopyResult, CleanResult, FailedOperation
 │       ├── tracking.ts     # Tracking types (TrackingConfig, TrackingState)
-│       ├── watch.ts        # Watch-specific types
 │       ├── history.ts      # Undo/history types (HistoryEntry, UndoOptions, etc.)
 │       ├── playlist.ts     # Smart playlist types (PlaylistSource, M3UPlaylistResult, etc.)
 │       ├── plugins.ts      # Plugin types (RfmediaPlugin, PluginHook, contexts)
@@ -2206,9 +2200,9 @@ Both scenarios generate unique operation IDs in the database based on:
 
 Located in `src/lib/schema.sql`.
 
-**Analytics Query Usage**: The `rfmedia stats` and `rfmedia history` commands (Phase 5) query these tables for aggregated statistics and filtered history views. See the [Analytics Commands (Phase 5)](#analytics-commands-phase-5) section for specific SQL queries used.
+**Analytics Query Usage**: The `rfmedia history` command (Phase 5) queries these tables for filtered history views. See the [Analytics Commands (Phase 5)](#analytics-commands-phase-5) section for specific SQL queries used.
 
-**`operations` table** - Tracks copy/sync operations (queried by `stats` and `history` commands):
+**`operations` table** - Tracks copy/sync operations (queried by the `history` command):
 
 | Column            | Type    | Description                                       |
 | ----------------- | ------- | ------------------------------------------------- |
@@ -2247,7 +2241,7 @@ Located in `src/lib/schema.sql`.
 | `error_message` | TEXT    | Error description   |
 | `failed_at`     | TEXT    | ISO timestamp       |
 
-**`inventory` table** - Tracks synced files (queried by `stats` for storage statistics):
+**`inventory` table** - Tracks synced files:
 
 | Column          | Type    | Description                          |
 | --------------- | ------- | ------------------------------------ |
@@ -2302,11 +2296,8 @@ Located in `src/lib/schema.sql`.
 | `src/types/tracking.ts`        | `TrackingConfig` with `db` and `operationId` fields                           |
 | `src/types/history.ts`         | `HistoryEntry`, `HistorySession`, `HistorySessionHeader` types                |
 | `src/types/inventory.ts`       | `InventoryContext` interface                                                  |
-| `src/commands/stats.ts`        | Stats CLI interface with console formatting                                   |
 | `src/commands/history.ts`      | History CLI interface with console formatting                                 |
-| `src/actions/stats.ts`         | Statistics query implementation                                               |
 | `src/actions/history.ts`       | History query with date parsing and filtering                                 |
-| `src/actions/stats.test.ts`    | Stats action tests                                                            |
 | `src/actions/history.test.ts`  | History action tests                                                          |
 
 ### Options Hash Format
@@ -2503,126 +2494,7 @@ if (!usingGranularTracking) {
 
 ### Analytics Commands (Phase 5)
 
-Phase 5 introduces analytics commands that query the tracking database to provide operation statistics, storage usage analysis, and filtered history views. These commands support both console output and JSON output for scripting.
-
-#### Stats Command
-
-The `rfmedia stats` command queries the tracking database for aggregated operation statistics and storage usage.
-
-**Command Syntax:**
-
-```bash
-rfmedia stats [options]
-```
-
-**CLI Options:**
-
-| Option                       | Description                                         |
-| ---------------------------- | --------------------------------------------------- |
-| `--tracking-database <path>` | Path to SQLite tracking database (overrides config) |
-
-**What It Provides:**
-
-- Operation statistics grouped by command type (copy-album, copy-filter, sync)
-- Success rates by mode (album vs filter)
-- Total file count and storage size from inventory
-- Storage breakdown by rating ranges (4-5 stars, 3-4 stars, etc.)
-
-**Database Queries:**
-
-The stats command performs four primary queries:
-
-1. **Operation Statistics** (`queryOperationStats`):
-
-```sql
-SELECT
-  command,
-  COUNT(*) as total,
-  SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
-  SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed,
-  SUM(CASE WHEN status = 'partial' THEN 1 ELSE 0 END) as partial
-FROM operations
-GROUP BY command
-ORDER BY total DESC
-```
-
-2. **Success Rate by Mode** (`querySuccessRateByMode`):
-
-```sql
-SELECT
-  mode,
-  COUNT(*) as total,
-  AVG(CASE WHEN status = 'completed' THEN 1.0 ELSE 0.0 END) * 100 as success_rate
-FROM operations
-WHERE mode IS NOT NULL
-GROUP BY mode
-```
-
-3. **Total Storage** (`queryTotalStorage`):
-
-```sql
-SELECT
-  COUNT(*) as total_files,
-  COALESCE(SUM(size), 0) as total_size
-FROM inventory
-```
-
-4. **Storage by Rating** (`queryStorageByRating`):
-
-```sql
-SELECT
-  CASE
-    WHEN rating >= 0.8 THEN '4-5 stars'
-    WHEN rating >= 0.6 THEN '3-4 stars'
-    WHEN rating >= 0.4 THEN '2-3 stars'
-    WHEN rating >= 0.2 THEN '1-2 stars'
-    ELSE 'Unrated'
-  END as rating_range,
-  COUNT(*) as file_count,
-  COALESCE(SUM(size), 0) as total_size
-FROM inventory
-GROUP BY rating_range
-```
-
-**Usage Examples:**
-
-```bash
-# Show operation statistics with default database
-rfmedia stats
-
-# Use custom database path
-rfmedia stats --tracking-database=/custom/path/tracking.db
-
-# JSON output for scripting
-rfmedia stats --json
-```
-
-**JSON Output Format:**
-
-```json
-{
-  "command": "stats",
-  "result": {
-    "operations": [
-      {
-        "command": "copy-album",
-        "total": 10,
-        "completed": 8,
-        "failed": 1,
-        "partial": 1,
-        "successRate": 80.0
-      }
-    ],
-    "totalFiles": 1500,
-    "totalSize": 15000000000,
-    "storageByRating": [
-      { "range": "4-5 stars", "fileCount": 500, "totalSize": 5000000000 },
-      { "range": "3-4 stars", "fileCount": 400, "totalSize": 4000000000 }
-    ],
-    "successRateByMode": { "album": 85.0, "filter": 75.0 }
-  }
-}
-```
+Phase 5 introduces the `history` analytics command, which queries the tracking database to provide filtered history views. It supports both console output and JSON output for scripting.
 
 #### History Command
 
@@ -2794,17 +2666,6 @@ rfmedia history --json
 
 #### Type Definitions
 
-**StatsOptions** (`src/types/options.ts`):
-
-```typescript
-interface StatsOptions {
-  /** Custom path to SQLite tracking database */
-  trackingDatabase?: string;
-  /** Preview mode (no-op for stats, kept for consistency) */
-  dryRun: boolean;
-}
-```
-
 **HistoryOptions** (`src/types/options.ts`):
 
 ```typescript
@@ -2827,33 +2688,6 @@ interface HistoryOptions {
   trackingDatabase?: string;
   /** Preview mode (no-op for history, kept for consistency) */
   dryRun: boolean;
-}
-```
-
-**StatsResult** (`src/types/results.ts`):
-
-```typescript
-interface StatsResult {
-  operations: OperationStats[];
-  totalFiles: number;
-  totalSize: number;
-  storageByRating: StorageByRating[];
-  successRateByMode: { album?: number; filter?: number };
-}
-
-interface OperationStats {
-  command: string;
-  total: number;
-  completed: number;
-  failed: number;
-  partial: number;
-  successRate: number; // Percentage (0-100)
-}
-
-interface StorageByRating {
-  range: string; // e.g., "4-5 stars", "Unrated"
-  fileCount: number;
-  totalSize: number; // Bytes
 }
 ```
 
@@ -2896,141 +2730,12 @@ interface DuplicateSource {
 
 #### Database Tables Queried
 
-The analytics commands query the following tables:
+The `history` command queries the following tables:
 
-| Table               | Command        | Purpose                                   |
-| ------------------- | -------------- | ----------------------------------------- |
-| `operations`        | stats, history | Operation aggregation and history entries |
-| `inventory`         | stats          | Storage size and file counts by rating    |
-| `completed_sources` | history        | Duplicate source detection                |
-
-## Queue Command
-
-The queue command manages batch copy and delete jobs for later execution. Jobs are stored persistently at `~/.rfmedia/queue.json`.
-
-### Subcommands
-
-| Command                                     | Description                   |
-| ------------------------------------------- | ----------------------------- |
-| `queue add copy [source] [dest] [options]`  | Add a copy job to the queue   |
-| `queue add copy --paths <file> [options]`   | Add multi-source copy job     |
-| `queue add delete [paths...] [options]`     | Add a delete job to the queue |
-| `queue add delete --paths <file> [options]` | Add multi-source delete job   |
-| `queue list [--status]`                     | List jobs in the queue        |
-| `queue run [-w N]`                          | Execute pending jobs          |
-| `queue clear [--completed/--failed]`        | Remove jobs from queue        |
-
-### Queue Add Copy Options
-
-#### YAML-Based Input
-
-| Option                   | Description                                                              |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `--paths <file>`         | Read sources and destination from YAML paths file                        |
-| `--source-idx <indices>` | Select sources by index (e.g., `"1,3"` or `"2-5"`) - requires `--paths`  |
-| `--source-name <names>`  | Unified search: matches groups, artist, or basename - requires `--paths` |
-| `--artist <names>`       | Select sources by artist name (case-insensitive) - requires `--paths`    |
-| `--group <names>`        | Select sources by group name (case-insensitive) - requires `--paths`     |
-| `-i, --interactive`      | Interactively select sources before queuing                              |
-
-### Multi-Source Jobs
-
-When using `--paths`, the queue stores resolved `PathEntry[]` in the job's `sources` field:
-
-- YAML paths are resolved at **add time**, not run time
-- Source selection filters (`--source-idx`, `--artist`, etc.) are applied at add time
-- Interactive selection (`--interactive`) filters sources at add time
-- The `CopySelection.sourceSelections` Map (album/track refinements) cannot be serialized - only source-level selection is preserved
-
-**Serialization Strategy:**
-
-1. When `queue add copy --paths` is invoked, YAML is loaded and validated immediately
-2. Source selection filters are applied to reduce the `PathEntry[]`
-3. The filtered `PathEntry[]` is stored in `job.sources` (not the YAML file path)
-4. At run time, the copy action receives `cliSourceEntries` populated from `job.sources`
-5. The original YAML file is NOT required at run time
-
-**Job Types:**
-
-- **Single-source job**: Has `source: string` field (traditional CLI usage)
-- **Multi-source job**: Has `sources: PathEntry[]` field (from `--paths` or `--file`)
-- Jobs have exactly one of these fields, never both
-
-### Usage Examples
-
-```bash
-# Add copy jobs
-rfmedia queue add copy /music/Artist /dest --range=001-005
-rfmedia queue add copy /music/Artist /dest --min-stars=4
-rfmedia queue add copy --paths sources.yml --group=pop-divas
-
-# Add delete jobs
-rfmedia queue add delete /music/Artist /dest --range=008-010
-rfmedia queue add delete /music/Artist /dest --count=3 --trash
-rfmedia queue add delete --paths sources.yml --interactive
-
-# Queue with source filtering
-rfmedia queue add copy --paths sources.yml --artist="Taylor Swift,Beyoncé"
-rfmedia queue add delete --paths sources.yml --source-idx="1,3-5"
-
-# List all jobs (shows type column: copy/delete)
-rfmedia queue list
-
-# List only pending jobs with details
-rfmedia queue list --status=pending --verbose
-
-# Run queue with 2 parallel workers (handles both copy and delete)
-rfmedia queue run --workers=2
-
-# Run queue and continue despite failures
-rfmedia queue run --continue-on-error
-
-# Clear only completed jobs
-rfmedia queue clear --completed
-
-# Force clear all jobs
-rfmedia queue clear --force
-```
-
-### Queue File Format
-
-The queue is stored as JSON at `~/.rfmedia/queue.json`:
-
-```json
-{
-  "version": "1",
-  "updatedAt": "2024-01-15T10:30:00.000Z",
-  "jobs": [
-    {
-      "id": "uuid-1",
-      "jobType": "copy",
-      "addedAt": "2024-01-15T10:00:00.000Z",
-      "source": "/path/to/source",
-      "destination": "/path/to/dest",
-      "options": { ... },
-      "status": "pending"
-    },
-    {
-      "id": "uuid-2",
-      "jobType": "delete",
-      "addedAt": "2024-01-15T10:05:00.000Z",
-      "source": "/path/to/source",
-      "destination": "/path/to/dest",
-      "options": { "useTrash": true, ... },
-      "status": "pending"
-    }
-  ]
-}
-```
-
-### Integration
-
-- **Job Types**: Queue supports both copy and delete operations in the same batch
-- **Tracking**: Each job creates its own operation in the tracking database
-- **History**: Single HistoryRecorder session for entire queue run
-- **Plex**: Batch scan triggered after all jobs complete (configurable)
-- **Graceful Interruption**: Queue state saved on SIGINT
-- **Backward Compatibility**: Jobs without `jobType` field default to 'copy'
+| Table               | Purpose                    |
+| ------------------- | -------------------------- |
+| `operations`        | History entries            |
+| `completed_sources` | Duplicate source detection |
 
 ## Graceful Interruption
 

@@ -26,10 +26,6 @@ export interface ConfigFile {
   copy?: CopyConfigOptions;
   /** Clean command default options */
   clean?: CleanConfigOptions;
-  /** Watch command default options */
-  watch?: WatchConfigOptions;
-  /** Link-videos command default options */
-  linkVideos?: LinkVideosConfigOptions;
   /** Global options applied to all commands */
   global?: GlobalConfigOptions;
   /** Plex Media Server integration options */
@@ -139,22 +135,6 @@ export interface CleanConfigOptions {
    * - Any positive integer N means scan up to N levels deep
    */
   depth?: number;
-}
-
-/**
- * Configuration options for the watch command.
- */
-export interface WatchConfigOptions {
-  /** Output folder name for filter mode (default: "liked-songs") */
-  outputFolder?: string;
-  /** Use hardlinks instead of file copies */
-  hardlink?: boolean;
-  /** Debounce delay in milliseconds before processing */
-  debounceMs?: number;
-  /** Treat detected folders as single albums, not artist folders */
-  albumOnly?: boolean;
-  /** Keep album subfolders in filter mode output */
-  preserveStructure?: boolean;
 }
 
 /**
@@ -497,19 +477,6 @@ export interface UndoConfigOptions {
   maxSizeMB?: number;
   /** Path to SQLite database (defaults to tracking.database) */
   database?: string;
-}
-
-/**
- * Configuration options for the link-videos command.
- * Default options for linking music videos to audio tracks.
- */
-export interface LinkVideosConfigOptions {
-  /** Minimum similarity score (0-100) for matching (default: 70) */
-  minScore?: number;
-  /** Preferred video format when duplicates exist (default: mkv) */
-  preferredFormat?: string;
-  /** Show progress bar */
-  progress?: boolean;
 }
 
 /**

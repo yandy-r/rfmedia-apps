@@ -160,17 +160,17 @@ export interface CopyOptions {
    */
   selection?: CopySelection;
 
-  // Source selection tracking fields (for display in queue list --verbose)
-  // These document what selection was applied at add time; actual filtering
-  // happens at add time and results are stored in cliSourceEntries.
+  // Source selection tracking fields
+  // These document what selection was applied; actual filtering happens before
+  // execution and results are stored in cliSourceEntries.
 
-  /** Stores the --source-idx selection used at add time */
+  /** Stores the --source-idx selection that was applied */
   sourceIdx?: string;
-  /** Stores the --source-name selection used at add time */
+  /** Stores the --source-name selection that was applied */
   sourceName?: string;
-  /** Stores the --artist selection used at add time */
+  /** Stores the --artist selection that was applied */
   sourceArtist?: string;
-  /** Stores the --group selection used at add time */
+  /** Stores the --group selection that was applied */
   sourceGroup?: string;
   /**
    * Runtime-only plan-generation hook (never serialized, like `selection`).
@@ -441,14 +441,6 @@ export interface ParsedPathsYaml {
 export type DateFilter = string;
 
 /**
- * Options for the stats command.
- */
-export interface StatsOptions {
-  /** Custom path to SQLite tracking database */
-  trackingDatabase?: string;
-}
-
-/**
  * Options for the history command.
  */
 export interface HistoryOptions {
@@ -601,16 +593,16 @@ export interface DeleteOptions {
    */
   selection?: DeleteSelection;
 
-  // Source selection tracking fields (for display in queue list --verbose)
-  // These document what selection was applied at add time; actual filtering
-  // happens at add time and results are stored in cliSourceEntries.
+  // Source selection tracking fields
+  // These document what selection was applied; actual filtering happens before
+  // execution and results are stored in cliSourceEntries.
 
-  /** Stores the --source-idx selection used at add time */
+  /** Stores the --source-idx selection that was applied */
   sourceIdx?: string;
-  /** Stores the --source-name selection used at add time */
+  /** Stores the --source-name selection that was applied */
   sourceName?: string;
-  /** Stores the --artist selection used at add time */
+  /** Stores the --artist selection that was applied */
   sourceArtist?: string;
-  /** Stores the --group selection used at add time */
+  /** Stores the --group selection that was applied */
   sourceGroup?: string;
 }

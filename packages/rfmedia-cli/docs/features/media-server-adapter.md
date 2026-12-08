@@ -148,7 +148,7 @@ reactive refresh, and durable secret persistence shipped in
   IP-scoped nonce budget.
 - The credential store is a `0600` file under a `0700` directory, written by atomic
   create-and-rename with full path-safety checks. No secret ever reaches the config file, the
-  tracking database, the queue file, an MCP schema, or a JSON envelope.
+  tracking database, an MCP schema, or a JSON envelope.
 - Reactive refresh after a `401`/`422` is capped at two attempts per process per store.
 
 Deferred, with rationale recorded in `docs/internal/plex-jwt-deferrals.md`:
@@ -221,7 +221,7 @@ Issue [#251](https://github.com/yandy-r/rfmedia-apps/issues/251) is purely addit
 - New config block: `plex.auth` (`mode`, `storePath`, `deviceName`, `refreshMarginSeconds`), all
   optional. An absent block and `mode: static` behave identically.
 - New environment variable: `RFMEDIA_PLEX_AUTH_DIR`.
-- No new MCP argument, no new queue field, and no new `CopyOptions` field — nothing
+- No new MCP argument and no new `CopyOptions` field — nothing
   credential-shaped is serialized to disk outside the credential store.
 
 An install that never runs `rfmedia plex auth login` sees no behavior change whatsoever: with no

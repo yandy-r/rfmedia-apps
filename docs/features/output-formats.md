@@ -38,9 +38,9 @@ rfapps audit --output json
 rfapps drift detect --output json --report-only
 
 # rfmedia examples
-rfmedia stats --output json
+rfmedia history --output json
 rfmedia history --output yaml
-rfmedia stats --output csv
+rfmedia history --output csv
 rfmedia reconcile scan /mnt/media/music --output json
 ```
 
@@ -50,7 +50,7 @@ The `--json` flag continues to work as before:
 
 ```bash
 rfapps status --json
-rfmedia stats --json
+rfmedia history --json
 ```
 
 ### Flag Precedence
@@ -222,30 +222,33 @@ rfapps drift detect --output json --report-only
 }
 ```
 
-**rfmedia stats example:**
+**rfmedia history example:**
 
 ```bash
-rfmedia stats --output json
+rfmedia history --output json --limit=1
 ```
 
 ```json
 {
-  "command": "stats",
+  "command": "history",
   "result": {
-    "operations": [
+    "entries": [
       {
+        "id": 42,
+        "createdAt": "2026-01-18T10:00:00.000Z",
         "command": "copy-album",
-        "total": 10,
-        "completed": 8,
-        "failed": 1,
-        "partial": 1,
-        "successRate": 80.0
+        "mode": "album",
+        "inputFile": null,
+        "optionsHash": "album-001-010",
+        "status": "completed",
+        "totalSources": 10,
+        "completedCount": 10,
+        "failedCount": 0,
+        "startedAt": "2026-01-18T10:00:00.000Z",
+        "endedAt": "2026-01-18T10:05:00.000Z"
       }
     ],
-    "totalFiles": 1500,
-    "totalSize": 15000000000,
-    "storageByRating": [{ "range": "4-5 stars", "fileCount": 500, "totalSize": 5000000000 }],
-    "successRateByMode": { "album": 85.0, "filter": 75.0 }
+    "totalCount": 25
   }
 }
 ```
@@ -288,31 +291,29 @@ running: 33
 healthy: 32
 ```
 
-**rfmedia stats example:**
+**rfmedia history example:**
 
 ```bash
-rfmedia stats --output yaml
+rfmedia history --output yaml --limit=1
 ```
 
 ```yaml
-command: stats
+command: history
 result:
-  operations:
-    - command: copy-album
-      total: 10
-      completed: 8
-      failed: 1
-      partial: 1
-      successRate: 80
-  totalFiles: 1500
-  totalSize: 15000000000
-  storageByRating:
-    - range: 4-5 stars
-      fileCount: 500
-      totalSize: 5000000000
-  successRateByMode:
-    album: 85
-    filter: 75
+  entries:
+    - id: 42
+      createdAt: "2026-01-18T10:00:00.000Z"
+      command: copy-album
+      mode: album
+      inputFile: null
+      optionsHash: album-001-010
+      status: completed
+      totalSources: 10
+      completedCount: 10
+      failedCount: 0
+      startedAt: "2026-01-18T10:00:00.000Z"
+      endedAt: "2026-01-18T10:05:00.000Z"
+  totalCount: 25
 ```
 
 ### CSV (`--output csv`)
@@ -588,8 +589,8 @@ rfapps status --output json | jq -r '.services[].containerId'
 # Get total running count
 rfapps status --output json | jq '.running'
 
-# rfmedia: get operation success rates
-rfmedia stats --output json | jq '.result.operations[] | {command, successRate}'
+# rfmedia: get failed operations
+rfmedia history --output json | jq '.result.entries[] | select(.status == "failed") | {id, command}'
 ```
 
 ### YAML with yq
@@ -606,11 +607,11 @@ rfapps status --output yaml | yq '.total'
 # Get service names as a list
 rfapps status --output yaml | yq '.services[].name'
 
-# rfmedia: get total files tracked
-rfmedia stats --output yaml | yq '.result.totalFiles'
+# rfmedia: get total matching operations
+rfmedia history --output yaml | yq '.result.totalCount'
 
-# Extract storage breakdown
-rfmedia stats --output yaml | yq '.result.storageByRating'
+# Extract command and status for each entry
+rfmedia history --output yaml | yq '.result.entries[] | [.command, .status]'
 ```
 
 ### CSV with standard tools

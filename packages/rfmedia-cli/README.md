@@ -10,8 +10,6 @@ A TypeScript CLI tool for music library management. This tool replaces the legac
 - **Filter Mode**: Copy individual tracks based on star ratings
 - **Smart Filters**: Complex filtering with nested boolean logic (AND/OR groups), supporting genre, year, BPM, and metadata criteria
 - **Sync Mode**: Incrementally sync sources, detecting new files and rating changes
-- **Watch Mode**: Monitor directories and automatically copy new files as they appear
-- **Link Videos**: Create hardlinks from music videos to matching audio tracks (Plex video association)
 - **Audio Conversion**: Convert audio files to ALAC, MP3, AAC, or Opus formats during copy
 - **Parallel Processing**: Process multiple files concurrently for faster operations
 - **Empty Folder Cleanup**: Remove empty album and artist directories
@@ -27,7 +25,7 @@ A TypeScript CLI tool for music library management. This tool replaces the legac
 - **Operation Tracking**: SQLite-based tracking for resumable operations
 - **Metadata Reconciliation**: Three-plane reporting across file tags, SQLite inventory, and the
   media server, with preview-first rating and inventory-stat repair
-- **Table-Based Output**: Clean tables for previews, summaries, stats, and history
+- **Table-Based Output**: Clean tables for previews, summaries, and history
 - **Graceful Interruption**: Safe cancellation of long-running operations with proper cleanup and state preservation
 - **Shell Completion**: Tab completion scripts for bash, zsh, and fish shells
 - **Plugin System**: Extend copy operations with custom processing via four hooks (beforeCopy, afterCopy, processFile, afterBatch), supporting both ESM plugins and external command wrappers
@@ -1067,7 +1065,7 @@ Hard failures — checksum mismatch, malformed/oversized/symlinked plan files, s
 
 **The review section is advisory.** A plan's `review` entries are a snapshot of the dry-run preview at plan time. Apply replays the frozen options, not the entry list: per-file create/skip/overwrite decisions are recomputed against the current filesystem. The staleness checks above exist to flag drift before execution, not to guarantee byte-identical replay.
 
-**Conflict strategy freezing:** `--conflict-strategy` is frozen into a plan only when it was explicitly passed at plan time. When unset, apply replays queue semantics — conflicts degrade to skip. A plan frozen with `ask` prompts per conflict on a TTY and refuses to run non-interactively; regenerate with an explicit strategy (e.g., `skip` or `overwrite`) for scripted applies.
+**Conflict strategy freezing:** `--conflict-strategy` is frozen into a plan only when it was explicitly passed at plan time. When unset, apply replays non-interactive semantics — conflicts degrade to skip. A plan frozen with `ask` prompts per conflict on a TTY and refuses to run non-interactively; regenerate with an explicit strategy (e.g., `skip` or `overwrite`) for scripted applies.
 
 **Audit ledger:** apply outcomes are appended to `~/.config/rfmedia/plans/audit.jsonl` with plan id, checksum, host, status, override codes, and result counts. Recorded: stale aborts, user declines at the confirmation prompt, and every execution outcome (completed, partial, failed — including a crash mid-execution). Not recorded: corrupt-artifact failures (checksum/validation errors exit before the ledger), pre-flight gating failures (non-interactive apply without `--yes`, a frozen `ask` conflict strategy, missing ffmpeg), and check mode (`--dry-run`), which never writes.
 
@@ -1491,163 +1489,6 @@ rfmedia clean /music --depth 0
 rfmedia clean /music
 ```
 
-### `rfmedia watch`
-
-Monitor directories for new files and automatically copy them based on mode settings. This is useful for continuously processing new music as it arrives.
-
-```bash
-rfmedia watch <source> <destination> --mode=<album|filter> [options]
-```
-
-**Options:**
-
-| Option                    | Description                                                 |
-| ------------------------- | ----------------------------------------------------------- |
-| `-m, --mode <mode>`       | **Required.** Watch mode: `album` or `filter`               |
-| `-r, --range <START-END>` | Range of suffixes (album mode) or track names (filter mode) |
-| `--album-only`            | Treat source as single album (not artist folder)            |
-| `--min-stars <1.0-5.0>`   | Minimum star rating (1.0-5.0, supports half-stars like 3.5) |
-| `--min-rating <0-100>`    | Minimum rating on 0-100 scale for filter mode               |
-| `--output-folder <name>`  | Folder name for filtered tracks (default: `liked-songs`)    |
-| `--preserve-structure`    | Keep album subfolders in output (filter mode)               |
-| `--hardlink`              | Use hardlinks instead of file copies                        |
-| `--debounce <ms>`         | Debounce delay in milliseconds (default: 5000)              |
-
-**Examples:**
-
-```bash
-# Watch for new albums and create numbered copies
-rfmedia watch "/music/incoming" /dest --mode=album --range=001-010
-
-# Watch and filter by rating
-rfmedia watch "/music/incoming" /dest --mode=filter --min-stars=4
-
-# Watch for tracks rated 3.5+ stars (supports half-stars)
-rfmedia watch "/music/incoming" /dest --mode=filter --min-stars=3.5
-
-# Custom debounce delay (wait 10 seconds before processing)
-rfmedia watch "/music/incoming" /dest --mode=album --range=001-005 --debounce=10000
-
-# Watch with hardlinks to save space
-rfmedia watch "/music/incoming" /dest --mode=filter --min-stars=3 --hardlink
-```
-
-**Behavior:**
-
-- Uses chokidar to monitor the source directory for file changes
-- Debounces file events to avoid processing incomplete uploads
-- Gracefully shuts down on SIGINT (Ctrl+C) or SIGTERM
-- Continues running until interrupted
-
-**Notes:**
-
-- The watch command runs continuously until stopped
-- Press Ctrl+C to gracefully stop watching
-- Files are processed using the same logic as the `copy` command
-- The `--mode` option is required and must be either `album` or `filter`
-
-### `rfmedia link-videos`
-
-Create hardlinks from music videos to their matching audio tracks in your music library. This enables Plex Media Server to associate music videos with songs.
-
-```bash
-rfmedia link-videos <video-source> <music-library> [options]
-```
-
-**Arguments:**
-
-| Argument        | Description                                           |
-| --------------- | ----------------------------------------------------- |
-| `video-source`  | Directory containing music videos organized by artist |
-| `music-library` | Directory containing your music library               |
-
-**Options:**
-
-| Option                     | Description                                                   |
-| -------------------------- | ------------------------------------------------------------- |
-| `--min-score <N>`          | Minimum similarity score 0-100 (default: 70)                  |
-| `--artist <name>`          | Limit to specific artist                                      |
-| `--preferred-format <ext>` | Preferred video format when duplicates exist (default: `mkv`) |
-| `--reset-inventory`        | Clear inventory and rescan all videos                         |
-| `--progress`               | Show visual progress bar                                      |
-| `--no-progress`            | Disable progress bar                                          |
-
-**Examples:**
-
-```bash
-# Link all videos to matching tracks
-rfmedia link-videos /music-videos /music
-
-# Preview matches without creating links
-rfmedia link-videos /music-videos /music --dry-run
-
-# Link only for a specific artist
-rfmedia link-videos /music-videos /music --artist="Britney Spears"
-
-# Use stricter matching (90% similarity required)
-rfmedia link-videos /music-videos /music --min-score=90
-
-# Prefer MP4 format when duplicate videos exist
-rfmedia link-videos /music-videos /music --preferred-format=mp4
-
-# Reset inventory and rescan all
-rfmedia link-videos /music-videos /music --reset-inventory
-```
-
-**Expected Directory Structure:**
-
-Video source (e.g., `/music-videos/`):
-
-```
-Artist Name/
-├── Song Title (Official HD Video)-video.mkv
-├── Another Song (Official Video)-video.mkv
-└── Third Song-video.mp4
-```
-
-Music library (e.g., `/music/`):
-
-```
-Artist Name (uuid)/
-└── Album Name/
-    ├── Artist Name_Album Name_01_Song Title.flac
-    ├── Artist Name_Album Name_02_Another Song.flac
-    └── Artist Name_Album Name_03_Third Song.flac
-```
-
-**How It Works:**
-
-1. **Scans videos**: Finds all video files in the source, extracts song titles by stripping common suffixes like "(Official HD Video)-video"
-2. **Scans tracks**: Finds all audio tracks in the library, extracts song titles from the structured filename format (`Artist_Album_TrackNum_Title.ext`)
-3. **Matches by artist**: Groups videos and tracks by artist, using fuzzy matching to handle UUID suffixes in library folder names
-4. **Fuzzy matches songs**: Uses Levenshtein distance to find the best matching track for each video, handling Unicode differences (e.g., `…` vs `...`)
-5. **Creates hardlinks**: Links each video file next to its matching audio track with the track's base filename
-
-**Output:**
-
-```
-Britney Spears/Toxic (Official HD Video)-video.mkv
-  -> Britney Spears_In the Zone_06_Toxic.mkv (100%)
-```
-
-**Inventory Tracking:**
-
-The command maintains a JSONL inventory file (`.video-links.{hash}.jsonl`) to track which videos have been processed. This enables incremental operation - running the command multiple times will only process new videos.
-
-**Requirements:**
-
-- Video source and music library must be on the same filesystem (for hardlinks)
-- Video files should be organized in artist subdirectories
-- Music library should use the `Artist_Album_TrackNum_Title.ext` filename format
-
-**Supported Video Formats:**
-
-`mkv`, `mp4`, `avi`, `webm`, `m4v`, `mov`
-
-**Format Priority (when duplicates exist):**
-
-`mkv` > `mov` > `mp4` > `m4v` > `webm` > `avi`
-
 ### `rfmedia completion`
 
 Generate shell completion scripts for bash, zsh, and fish shells. Shell completion enables tab completion for commands, options, and arguments.
@@ -2044,9 +1885,9 @@ rfmedia copy /music/Artist /dest --min-stars=4
 
 The current schema-version-11 database retains the `inventory.content_hash` field introduced in
 schema version 9. Database-tracked album copy, filter copy, and sync operations populate that table.
-Queue and MCP copy routes inherit this behavior when they delegate to those actions. This does not
-extend general copy inventory to Plex query copy, playlist export/sync, repair, `link-videos`, or
-untracked watch operations.
+MCP copy routes inherit this behavior when they delegate to those actions. This does not extend
+general copy inventory to Plex query copy, playlist export/sync, repair, or other untracked
+operations.
 
 Each new successful database inventory row stores `content_hash`, a lowercase SHA-256 fingerprint of
 the final destination bytes at write time:
@@ -3017,140 +2858,6 @@ A `notApplicable` coverage note alone does not cause exit code `1`.
 - [Content Hashing During Copy Operations](docs/features/content-hashing-during-copy-operations.md)
 - [Tracking System](docs/features/tracking-system.md)
 - [File Integrity Verification](../../docs/features/file-integrity-verification.md)
-
-### `rfmedia stats`
-
-Display operation statistics and storage usage from the tracking database. This command provides insights into your copy/sync operations, success rates, and storage distribution by rating.
-
-```bash
-rfmedia stats [options]
-```
-
-**Options:**
-
-| Option                       | Description                                                          |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `--tracking-database <path>` | Path to SQLite tracking database (default: `~/.rfmedia/tracking.db`) |
-
-**What It Shows:**
-
-The stats command queries the tracking database to display:
-
-1. **Operation Statistics** - Breakdown by command type (copy, sync, delete):
-   - Total operations
-   - Completed, failed, and partial counts
-   - Success rate as percentage
-
-2. **Success Rate by Mode** - Separate success rates for album mode vs filter mode operations
-
-3. **Total Storage** - Aggregate file count and storage size from the inventory table
-
-4. **Storage by Rating** - Files grouped by rating ranges (internal database uses normalized 0.0-1.0 scale):
-   - 4-5 stars (internal: rating >= 0.8)
-   - 3-4 stars (internal: rating >= 0.6)
-   - 2-3 stars (internal: rating >= 0.4)
-   - 1-2 stars (internal: rating >= 0.2)
-   - Unrated (internal: rating < 0.2 or NULL)
-
-**Examples:**
-
-```bash
-# View statistics from default database
-rfmedia stats
-
-# Use a custom database location
-rfmedia stats --tracking-database=/custom/path/tracking.db
-
-# JSON output for scripting
-rfmedia stats --json
-```
-
-**Console Output:**
-
-```
-Operation Statistics
-
-┌─────────┬───────┬──────────┬────────┬─────────┬─────────┐
-│ Command │ Total │ Complete │ Failed │ Partial │ Success │
-├─────────┼───────┼──────────┼────────┼─────────┼─────────┤
-│ copy    │    15 │       14 │      0 │       1 │   93.3% │
-│ sync    │     8 │        8 │      0 │       0 │  100.0% │
-│ delete  │     4 │        4 │      0 │       0 │  100.0% │
-└─────────┴───────┴──────────┴────────┴─────────┴─────────┘
-
-Success Rate by Mode
-
-┌────────┬──────────────┐
-│ Mode   │ Success Rate │
-├────────┼──────────────┤
-│ album  │        93.3% │
-│ filter │        90.9% │
-└────────┴──────────────┘
-
-Total Storage
-  Files: 12,456
-  Size:  48.2 GB
-
-Storage by Rating
-
-┌────────────┬───────┬─────────┐
-│ Rating     │ Files │ Size    │
-├────────────┼───────┼─────────┤
-│ 4-5 stars  │ 3,245 │ 12.8 GB │
-│ 3-4 stars  │ 4,892 │ 19.1 GB │
-│ 2-3 stars  │ 2,156 │  8.4 GB │
-│ 1-2 stars  │   856 │  3.3 GB │
-│ Unrated    │ 1,307 │  4.6 GB │
-└────────────┴───────┴─────────┘
-```
-
-**JSON Output:**
-
-```json
-{
-  "command": "stats",
-  "result": {
-    "operations": [
-      {
-        "command": "copy",
-        "total": 15,
-        "completed": 14,
-        "failed": 0,
-        "partial": 1,
-        "successRate": 93.33
-      },
-      {
-        "command": "copy",
-        "total": 22,
-        "completed": 20,
-        "failed": 1,
-        "partial": 1,
-        "successRate": 90.91
-      }
-    ],
-    "totalFiles": 12456,
-    "totalSize": 51781427200,
-    "storageByRating": [
-      { "range": "4-5 stars", "fileCount": 3245, "totalSize": 13743895552 },
-      { "range": "3-4 stars", "fileCount": 4892, "totalSize": 20509409280 },
-      { "range": "2-3 stars", "fileCount": 2156, "totalSize": 9021071360 },
-      { "range": "1-2 stars", "fileCount": 856, "totalSize": 3543348224 },
-      { "range": "Unrated", "fileCount": 1307, "totalSize": 4939702784 }
-    ],
-    "successRateByMode": {
-      "album": 93.33,
-      "filter": 90.91
-    }
-  }
-}
-```
-
-**Notes:**
-
-- The inventory table is populated by database-tracked album copy, filter copy, and sync operations.
-  Dry-run and disabled completed tracking do not populate SQLite inventory.
-- Statistics are read directly from the database - no files are scanned.
-- Success rate is calculated as (completed / total) \* 100.
 
 ### `rfmedia history`
 
@@ -4594,12 +4301,6 @@ clean:
   force: false
   useTrash: false
   depth: 2
-watch:
-  outputFolder: "liked-songs"
-  hardlink: false
-  debounceMs: 5000
-  albumOnly: false
-  preserveStructure: false
 global:
   debug: false
 plex:
@@ -4667,16 +4368,6 @@ filters:
 | `olderThan` | number   | -       | Only delete albums not modified in the past N days                       |
 | `depth`     | number   | `2`     | Maximum directory depth to scan. Use 0 for unlimited recursive scanning. |
 
-#### Watch Options (`watch`)
-
-| Option              | Type    | Default         | Description                      |
-| ------------------- | ------- | --------------- | -------------------------------- |
-| `outputFolder`      | string  | `"liked-songs"` | Folder name for filtered tracks  |
-| `hardlink`          | boolean | `false`         | Use hardlinks instead of copies  |
-| `debounceMs`        | number  | `5000`          | Debounce delay before processing |
-| `albumOnly`         | boolean | `false`         | Treat folders as single albums   |
-| `preserveStructure` | boolean | `false`         | Keep album subfolders in output  |
-
 #### Global Options (`global`)
 
 | Option  | Type    | Default | Description                 |
@@ -4742,14 +4433,6 @@ Prefer `apiKey: "{{ LASTFM_API_KEY }}"` to keep the credential out of the file. 
 is eager for the complete loaded configuration: when this placeholder is present,
 `LASTFM_API_KEY` is required even for an unrelated command. Omit the complete `discovery` section
 when that behavior is not appropriate.
-
-#### Link Videos Options (`linkVideos`)
-
-| Option            | Type    | Default | Description                                   |
-| ----------------- | ------- | ------- | --------------------------------------------- |
-| `minScore`        | number  | `70`    | Minimum similarity score (0-100) for matching |
-| `preferredFormat` | string  | `"mkv"` | Preferred video format when duplicates exist  |
-| `progress`        | boolean | -       | Show visual progress bar                      |
 
 #### Undo Options (`undo`)
 

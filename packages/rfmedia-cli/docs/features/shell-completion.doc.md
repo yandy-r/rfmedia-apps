@@ -217,28 +217,24 @@ rfmedia completion zsh --json
 
 All current rfmedia commands are completed at the top level:
 
-| Command       | Purpose                                              |
-| ------------- | ---------------------------------------------------- |
-| `copy`        | Copy albums or filtered tracks                       |
-| `clean`       | Delete empty album folders                           |
-| `delete`      | Delete previously copied content                     |
-| `filter`      | List and inspect smart filters                       |
-| `history`     | Query operation history                              |
-| `init`        | Generate a configuration template                    |
-| `lidarr`      | Run Lidarr management commands                       |
-| `link-videos` | Hardlink music videos to matching audio tracks       |
-| `playlist`    | Manage M3U playlists                                 |
-| `plex`        | Run Plex operations                                  |
-| `plugin`      | Manage installed rfmedia plugins                     |
-| `queue`       | Manage queued copy jobs                              |
-| `reconcile`   | Reconcile file, inventory, and media-server metadata |
-| `stats`       | Show operation and storage statistics                |
-| `sync`        | Sync previously copied sources                       |
-| `undo`        | Undo copy or clean operations                        |
-| `verify`      | Verify copied album or filtered-track destinations   |
-| `watch`       | Watch directories and process new content            |
-| `completion`  | Generate Bash, Zsh, or Fish completion scripts       |
-| `mcp`         | Run the rfmedia MCP server                           |
+| Command      | Purpose                                              |
+| ------------ | ---------------------------------------------------- |
+| `copy`       | Copy albums or filtered tracks                       |
+| `clean`      | Delete empty album folders                           |
+| `delete`     | Delete previously copied content                     |
+| `filter`     | List and inspect smart filters                       |
+| `history`    | Query operation history                              |
+| `init`       | Generate a configuration template                    |
+| `lidarr`     | Run Lidarr management commands                       |
+| `playlist`   | Manage M3U playlists                                 |
+| `plex`       | Run Plex operations                                  |
+| `plugin`     | Manage installed rfmedia plugins                     |
+| `reconcile`  | Reconcile file, inventory, and media-server metadata |
+| `sync`       | Sync previously copied sources                       |
+| `undo`       | Undo copy or clean operations                        |
+| `verify`     | Verify copied album or filtered-track destinations   |
+| `completion` | Generate Bash, Zsh, or Fish completion scripts       |
+| `mcp`        | Run the rfmedia MCP server                           |
 
 ### Global Options
 
@@ -383,14 +379,12 @@ Intelligent value completion is provided for options that accept specific values
 | `--min-rating`          | `20`, `40`, `60`, `80`, `100`              |
 | `--range`               | `001-005`, `001-010`, `001-020`, `001-050` |
 | `--workers`             | `1`, `2`, `4`, `8`                         |
-| `--mode` (watch)        | `album`, `filter`                          |
+| `--mode` (history)      | `album`, `filter`                          |
 | `--mode` (policy plan)  | `recommend`, `plan`                        |
 | `--mode` (sync-ratings) | `recommend`, `plan`, `apply`               |
 | `--shell` (completion)  | `bash`, `zsh`, `fish`                      |
-| `--preferred-format`    | `mkv`, `mp4`, `m4v`, `webm`, `avi`         |
 | `--min-bitrate`         | `128`, `192`, `256`, `320`                 |
 | `--min-plays`           | `1`, `5`, `10`, `20`, `50`                 |
-| `--debounce`            | `1000`, `2000`, `5000`, `10000`            |
 
 #### Filter name completion (two namespaces)
 
@@ -657,7 +651,6 @@ With `--json`, results are output in JSON format for scripting:
 ## Related Documentation
 
 - README.md - General CLI usage
-- docs/features/watch-mode.doc.md - Watch command options
 - docs/features/sync-command.doc.md - Sync command options
 - docs/features/audio-conversion.doc.md - Convert format options
 - CLAUDE.md - Development patterns and command structure

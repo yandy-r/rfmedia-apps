@@ -101,9 +101,8 @@ so a ranged destination that is not the represented artifact has no inferred fin
 This feature does not add:
 
 - A `--hash`, `--no-hash`, or algorithm-selection option.
-- Routine full-digest logging or changes to JSON, MCP, queue, or completion schemas.
-- Fingerprints for Plex query copy, playlist export/sync, repair/conflict writes, watch operations
-  without inventory, or video linking.
+- Routine full-digest logging or changes to JSON, MCP, or completion schemas.
+- Fingerprints for Plex query copy, playlist export/sync, or repair/conflict writes.
 - One-to-many artifact identity for ranged outputs.
 - Deduplication indexes, conversion-cache keys, signatures, authenticity checks, or atomic
   temporary-file replacement.
