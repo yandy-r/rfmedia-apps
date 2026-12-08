@@ -465,7 +465,7 @@ reversible; a destroyed token is not.
    ```
 
 **Files you touch: `.rfmedia.yaml`, one key.** There is no database schema change and no rewritten
-history, tracking, or queue row — the reason enrollment lives in a dedicated store file rather than
+history or tracking row — the reason enrollment lives in a dedicated store file rather than
 in `tracking.db`.
 
 `rfmedia init --merge` is safe: existing values win, and `token: "{{ PLEX_TOKEN }}"` survives

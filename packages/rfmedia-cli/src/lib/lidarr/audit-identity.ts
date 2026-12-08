@@ -51,10 +51,8 @@ const TRAILING_SEPARATOR_PATTERN = /\/+$/u;
  * and the two never bucket together. Decomposing first also stops uppercase
  * from leaking through compatibility forms with no lowercase mapping ("℡").
  *
- * Exact post-fold equality only. `findBestMatch`/`compareSimilarity` are
- * deliberately unused: `findBestMatch` emits a `logDebug` per pairwise
- * comparison, which would flood an audit over a full library, and a threshold
- * matcher has no tiebreak key to bucket on.
+ * Exact post-fold equality only. `compareSimilarity` is deliberately unused:
+ * a threshold matcher has no tiebreak key to bucket on.
  *
  * @param name - Raw `LidarrArtist.artistName`.
  * @returns The fold key; `""` when nothing survives folding (a name made only

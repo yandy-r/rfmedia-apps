@@ -310,63 +310,6 @@ export interface HistorySessionFilter {
 }
 
 /**
- * Queue job record from the database.
- * Replaces the JSON-based queue file with database storage.
- */
-export interface DbQueueJob {
-  id: string;
-  job_type: "copy" | "delete";
-  added_at: string;
-  destination: string;
-  options_json: string;
-  status: "pending" | "running" | "completed" | "failed";
-  source: string | null;
-  started_at: string | null;
-  completed_at: string | null;
-  error: string | null;
-}
-
-/**
- * Queue job source record from the database.
- * Stores multi-source entries from --paths YAML or --file options.
- */
-export interface DbQueueJobSource {
-  id: number;
-  job_id: string;
-  source_path: string;
-  source_index: number | null;
-  source_name: string | null;
-  source_artist: string | null;
-  source_group: string | null;
-  range_start: number | null;
-  range_end: number | null;
-  count: number | null;
-}
-
-/**
- * Queue job selection record from the database.
- * Preserves interactive selection data that cannot be JSON-serialized (ReadonlyMap).
- */
-export interface DbQueueJobSelection {
-  id: number;
-  job_id: string;
-  source_path: string;
-  selection_type: "copy" | "delete";
-  level: "album" | "track" | null;
-}
-
-/**
- * Queue job selected item record from the database.
- * Individual items selected during interactive mode (albums, tracks, or suffixes).
- */
-export interface DbQueueJobSelectedItem {
-  id: number;
-  selection_id: number;
-  item_type: "album" | "track" | "suffix";
-  item_value: string;
-}
-
-/**
  * Plex query record from the database.
  * Stores metadata about executed Plex queries for history and reuse.
  */

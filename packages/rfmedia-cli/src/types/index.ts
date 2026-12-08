@@ -41,16 +41,11 @@ export type {
   ConflictResolutionResult,
 } from "./conflict.js";
 
-// Watch types
-export type { WatchOptions, WatchProcessResult } from "./watch.js";
-export { IGNORED_EXTENSIONS } from "./watch.js";
-
 // Config types
 export type {
   ConfigFile,
   CopyConfigOptions,
   CleanConfigOptions,
-  WatchConfigOptions,
   GlobalConfigOptions,
   ConfigLoadResult,
   PlexConfigOptions,
@@ -71,7 +66,6 @@ export type {
   LidarrResilienceConfigOptions,
   LidarrSchedulerConfigOptions,
   LidarrSchedulerLaneConfigOptions,
-  LinkVideosConfigOptions,
   UndoConfigOptions,
   TrackingConfigOptions,
   InteractiveConfig,
@@ -86,10 +80,6 @@ export type {
   ProcessFileContext,
   AfterBatchContext,
 } from "./plugins.js";
-
-// Link-videos types
-export type { VideoExtension, LinkVideosOptions, LinkVideosResult } from "./link-videos.js";
-export { VIDEO_EXTENSIONS } from "./link-videos.js";
 
 // Result types
 export type {

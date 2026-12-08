@@ -32,15 +32,6 @@ Interactive delete lets you:
 - Select suffixed copies to remove.
 - Filter by artist or suffix in the selector.
 
-### Queue (Add)
-
-```bash
-rfmedia queue add copy --paths sources.yml --interactive
-rfmedia queue add delete --paths sources.yml --interactive
-```
-
-Queue interactive mode filters sources at queue creation time.
-
 ## Selection Behavior
 
 - **Track selection** uses album grouping for clarity.

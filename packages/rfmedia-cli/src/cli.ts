@@ -11,11 +11,9 @@
  * - Rating-based track filtering (smart filters with nested boolean logic)
  * - Audio format conversion via FFmpeg (ALAC, MP3, AAC, Opus)
  * - Incremental sync with database-backed tracking
- * - Directory watching with file system events
  * - Empty directory cleanup
  * - Undo support with operation history
  * - Plex Media Server library scanning integration
- * - Queue management for batch operations
  *
  * Configuration:
  * - .rfmedia.yaml in current or parent directory
@@ -44,17 +42,13 @@ import { filterCommand } from "./commands/filter.js";
 import { historyCommand } from "./commands/history.js";
 import { initCommand } from "./commands/init.js";
 import { lidarrCommand } from "./commands/lidarr.js";
-import { linkVideosCommand } from "./commands/link-videos.js";
 import { playlistCommand } from "./commands/playlist.js";
 import { plexCommand } from "./commands/plex.js";
 import { pluginCommand } from "./commands/plugin.js";
-import { queueCommand } from "./commands/queue.js";
 import { reconcileCommand } from "./commands/reconcile.js";
-import { statsCommand } from "./commands/stats.js";
 import { syncCommand } from "./commands/sync.js";
 import { undoCommand } from "./commands/undo.js";
 import { verifyCommand } from "./commands/verify.js";
-import { watchCommand } from "./commands/watch.js";
 
 // Register rfmedia-specific error formatters early, before any errors can occur
 registerRfmediaErrorFormatters();
@@ -230,17 +224,13 @@ program.addCommand(filterCommand);
 program.addCommand(historyCommand);
 program.addCommand(initCommand);
 program.addCommand(lidarrCommand);
-program.addCommand(linkVideosCommand);
 program.addCommand(playlistCommand);
 program.addCommand(plexCommand);
 program.addCommand(pluginCommand);
-program.addCommand(queueCommand);
 program.addCommand(reconcileCommand);
-program.addCommand(statsCommand);
 program.addCommand(syncCommand);
 program.addCommand(undoCommand);
 program.addCommand(verifyCommand);
-program.addCommand(watchCommand);
 program
   .command("mcp")
   .description("Run the rfmedia MCP server over stdio")

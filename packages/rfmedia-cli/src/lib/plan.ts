@@ -931,8 +931,7 @@ const _planAllowlistCoversCopyOptions: UnclassifiedCopyOptionKeys extends never 
 void _planAllowlistCoversCopyOptions;
 
 /**
- * Rehydrates live CopyOptions from a plan's frozen execution layer — mirrors
- * the queue's private toCopyOptions (actions/queue.ts).
+ * Rehydrates live CopyOptions from a plan's frozen execution layer.
  *
  * @param plan - Verified plan artifact.
  * @param dryRun - Whether the replay is a dry run.

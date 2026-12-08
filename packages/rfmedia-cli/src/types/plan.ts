@@ -32,7 +32,7 @@ export interface PlanExecutionOptions {
   force: boolean;
   /**
    * Only present when --conflict-strategy was EXPLICITLY passed at plan time
-   * (resolution 5); undefined replays queue semantics (conflicts degrade to skip).
+   * (resolution 5); undefined replays non-interactive semantics (conflicts degrade to skip).
    */
   conflictStrategy?: ConflictStrategy;
   /** Restored (dropped by SerializableCopyOptions). */

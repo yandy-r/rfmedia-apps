@@ -19,7 +19,6 @@ rfmedia copy "/music/Artist" /dest --min-stars=4
 
 # Available in all filtering commands
 rfmedia verify "/music/Artist" /dest --min-stars=3.5
-rfmedia watch "/music/incoming" /dest --mode=filter --min-stars=3.5
 rfmedia sync --file=sources.txt /dest --min-stars=3.5
 ```
 
@@ -175,9 +174,6 @@ rfmedia copy "/music/Artist" /dest --min-stars=3.5
 
 # Verify tracks rated 2.5+ stars
 rfmedia verify "/music/Artist" /dest --min-stars=2.5
-
-# Watch for 4.5+ star tracks
-rfmedia watch "/music/incoming" /dest --mode=filter --min-stars=4.5
 ```
 
 ### Combined with Other Options

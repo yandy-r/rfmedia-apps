@@ -1,13 +1,11 @@
 /**
  * Fuzzy string matching utilities for rfmedia CLI.
  *
- * Provides string normalization and similarity comparison for matching
- * video titles to audio track titles.
+ * Provides string normalization and similarity comparison for suggesting
+ * close matches (e.g. "did you mean" hints for unknown names).
  */
 
 import { distance as levenshteinDistance } from "fastest-levenshtein";
-
-import { logDebug } from "./logger.js";
 
 /**
  * Unicode replacements for normalization.
@@ -125,102 +123,4 @@ export function findClosestMatch(
   }
 
   return bestCandidate;
-}
-
-/**
- * Result of finding the best match from candidates.
- */
-export interface BestMatchResult<T> {
-  /** The matched item */
-  item: T;
-  /** The target string that was matched */
-  target: string;
-  /** Similarity score (0-1) */
-  score: number;
-}
-
-/**
- * Finds the best matching item from a list of candidates.
- *
- * @param query - The string to match
- * @param candidates - Array of candidate items
- * @param getTarget - Function to extract the target string from each candidate
- * @param minScore - Minimum score threshold (0-1, default: 0)
- * @returns The best match result, or null if no match meets the threshold
- *
- * @example
- * const tracks = [
- *   { title: "Born to Make You Happy", path: "..." },
- *   { title: "Baby One More Time", path: "..." },
- * ];
- *
- * const result = findBestMatch(
- *   "Born To Make You Happy",
- *   tracks,
- *   (t) => t.title,
- *   0.7
- * );
- * // Returns: { item: { title: "Born to Make You Happy", ... }, target: "Born to Make You Happy", score: 1.0 }
- */
-export function findBestMatch<T>(
-  query: string,
-  candidates: T[],
-  getTarget: (item: T) => string,
-  minScore = 0,
-): BestMatchResult<T> | null {
-  if (candidates.length === 0) {
-    return null;
-  }
-
-  let bestMatch: BestMatchResult<T> | null = null;
-
-  for (const candidate of candidates) {
-    const target = getTarget(candidate);
-    const score = compareSimilarity(query, target);
-
-    logDebug(`  Comparing "${query}" vs "${target}": ${(score * 100).toFixed(1)}%`);
-
-    if (score >= minScore && (bestMatch === null || score > bestMatch.score)) {
-      bestMatch = { item: candidate, target, score };
-    }
-  }
-
-  return bestMatch;
-}
-
-/**
- * Checks if an artist name fuzzy-matches another.
- * Used to match artist directories that may contain UUIDs.
- *
- * @param videoArtist - Artist name from video directory
- * @param libraryArtist - Artist name from library directory (may contain UUID)
- * @param minScore - Minimum score threshold (0-1, default: 0.8)
- * @returns true if artists match above the threshold
- *
- * @example
- * artistsMatch("Britney Spears", "Britney Spears (45a663b5)")
- * // Returns: true
- *
- * artistsMatch("Britney Spears", "Christina Aguilera")
- * // Returns: false
- */
-export function artistsMatch(videoArtist: string, libraryArtist: string, minScore = 0.8): boolean {
-  if (videoArtist.toLowerCase() === libraryArtist.toLowerCase()) {
-    return true;
-  }
-
-  // Try to strip UUID from library artist name (pattern: "Artist Name (uuid)")
-  const uuidPattern = /\s*\([a-f0-9-]+\)\s*$/i;
-  const libraryArtistClean = libraryArtist.replace(uuidPattern, "");
-
-  if (videoArtist.toLowerCase() === libraryArtistClean.toLowerCase()) {
-    return true;
-  }
-
-  const score = compareSimilarity(videoArtist, libraryArtistClean);
-  logDebug(
-    `Artist match: "${videoArtist}" vs "${libraryArtist}" (cleaned: "${libraryArtistClean}"): ${(score * 100).toFixed(1)}%`,
-  );
-
-  return score >= minScore;
 }

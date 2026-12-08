@@ -255,7 +255,7 @@ When `loadConfig()` exhausts all 12 search paths without finding a valid file, i
 
 3. **Single entry.** The cache holds at most one config file. If a hypothetical future feature loaded multiple config files in one process, only the most recent would be cached.
 
-4. **No cross-process sharing.** The cache cannot be accessed by other processes. If multiple rfmedia commands run in parallel (e.g., from a queue), each maintains its own independent cache.
+4. **No cross-process sharing.** The cache cannot be accessed by other processes. If multiple rfmedia commands run in parallel (e.g., from a shell script), each maintains its own independent cache.
 
 5. **stat() overhead on every check.** Each cache validity check performs a filesystem `stat()` call. This is fast (sub-millisecond on local filesystems) but is not free. For the typical case of 1-2 `loadConfig()` calls per process, this overhead is negligible compared to the cost of the full load pipeline.
 
