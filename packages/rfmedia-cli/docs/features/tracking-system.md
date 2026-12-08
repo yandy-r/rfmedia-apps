@@ -59,7 +59,8 @@ The tracking database is the only source of resume state.
 - **Granular ranges.** With a range, completion is recorded per album suffix in
   `completed_album_copies`. A wider range processes only the missing suffixes.
 - **Reset.** `--reset-completed` starts a new copy operation instead of reusing the existing one.
-  `rfmedia sync --reset-inventory` does the same for sync inventory.
+  `rfmedia sync --reset-inventory` does the same for sync inventory. Existing destinations are
+  skipped without an inventory row unless `--force` is also passed.
 - **Disable.** `--no-track-completed` or `copy.trackCompleted: false` turns copy tracking off. The
   database is still opened when undo history is enabled.
 - **Dry run.** Copy dry runs do not open or write the database. Sync dry runs read prior inventory

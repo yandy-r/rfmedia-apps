@@ -276,7 +276,7 @@ _rf_media() {
             '--output-folder[Folder name for filtered tracks]:folder:' \\
             '--preserve-structure[Keep album subfolders in output]' \\
             '--album-mode[Preserve album folders with only liked tracks]' \\
-            '--reset-inventory[Clear inventory and rescan all sources]' \\
+            '--reset-inventory[Start a fresh inventory (existing destinations are skipped unless --force)]' \\
             '--delete-downgraded[Delete files when rating falls below threshold]' \\
             '--no-delete-downgraded[Skip deletion of downgraded files]' \\
             '--force[Force re-copy even if file appears unchanged]' \\

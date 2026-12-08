@@ -1331,7 +1331,7 @@ rfmedia sync --paths=<yaml-file> [options]
 | `--output-folder <name>`  | Folder name for filtered tracks (default: `liked-songs`)                                 |
 | `--preserve-structure`    | Keep album subfolders in output                                                          |
 | `--album-mode`            | Preserve album folders with only liked tracks                                            |
-| `--reset-inventory`       | Start a fresh inventory instead of reusing the previous compatible run                   |
+| `--reset-inventory`       | Start a fresh inventory; existing destinations are skipped unless `--force` is passed    |
 | `--delete-downgraded`     | Delete files when rating falls below threshold (default)                                 |
 | `--no-delete-downgraded`  | Skip deletion of downgraded files                                                        |
 | `--force`                 | Force re-copy even if file appears unchanged                                             |
@@ -1353,8 +1353,8 @@ rfmedia sync /dest --file=paths.txt --min-rating=50
 # Preview what would be synced
 rfmedia sync /dest --file=paths.txt --min-rating=50 --dry-run
 
-# Force resync everything (reset inventory)
-rfmedia sync /dest --file=paths.txt --min-rating=50 --reset-inventory
+# Rebuild inventory from scratch (--force re-copies existing destinations so rows are recorded)
+rfmedia sync /dest --file=paths.txt --min-rating=50 --reset-inventory --force
 
 # Album mode sync
 rfmedia sync /dest --file=paths.txt --range=001-005
@@ -2019,7 +2019,7 @@ completion, sync inventory, and undo history all live there.
 - Rerunning copy with the same tracking identifier and options reuses the operation. Completed
   sources are skipped and failed sources are retried.
 - `--reset-completed` starts a new copy operation. `rfmedia sync --reset-inventory` starts a new
-  sync inventory.
+  sync inventory; add `--force` to rebuild it over files already at the destination.
 - `--no-track-completed` (or `copy.trackCompleted: false`) disables copy tracking.
 - Dry runs never write tracking state.
 
