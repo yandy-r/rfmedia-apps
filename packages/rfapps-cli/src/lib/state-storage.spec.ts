@@ -15,7 +15,6 @@ vi.mock("@rfmedia/common", () => ({
 }));
 
 import {
-  getDeployment,
   getLatestDeployment,
   maskSensitiveEnvVars,
   recordDeployment,
@@ -72,7 +71,7 @@ describe("state storage", () => {
     });
 
     expect(id).toBe(1);
-    expect(getDeployment(db, id)).toEqual({
+    expect(getLatestDeployment(db, "plex")).toEqual({
       id: 1,
       timestamp: "2026-01-01T00:00:00.000Z",
       service: "plex",
@@ -99,7 +98,8 @@ describe("state storage", () => {
       planId: "update-plan-1",
     });
 
-    expect(getDeployment(db, id)).toMatchObject({
+    expect(getLatestDeployment(db, "plex")).toMatchObject({
+      id,
       action: "update",
       imageId: "sha256:local-image-id",
       imageDigest: "plex@sha256:repository-digest",
@@ -122,7 +122,8 @@ describe("state storage", () => {
       planId: "update-plan-1",
     });
 
-    expect(getDeployment(db, id)).toMatchObject({
+    expect(getLatestDeployment(db, "plex")).toMatchObject({
+      id,
       action: "update",
       imageId: undefined,
       imageDigest: undefined,
@@ -133,7 +134,6 @@ describe("state storage", () => {
   });
 
   it("returns undefined when deployment queries find no row", () => {
-    expect(getDeployment(db, 1)).toBeUndefined();
     expect(getLatestDeployment(db, "missing")).toBeUndefined();
   });
 
@@ -183,7 +183,8 @@ describe("state storage", () => {
       ]),
     ).toEqual([1, 2]);
 
-    expect(getDeployment(db, 1)).toMatchObject({
+    expect(getLatestDeployment(db, "plex")).toMatchObject({
+      id: 1,
       service: "plex",
       action: "deploy",
       imageTag: "plex:latest",
@@ -193,7 +194,8 @@ describe("state storage", () => {
       status: "success",
       planId: "plan-1",
     });
-    expect(getDeployment(db, 2)).toMatchObject({
+    expect(getLatestDeployment(db, "sonarr")).toMatchObject({
+      id: 2,
       service: "sonarr",
       action: "delete",
       status: "failed",

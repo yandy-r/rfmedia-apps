@@ -499,16 +499,6 @@ export async function execDockerCompose(
 }
 
 /**
- * Check if Docker is available
- */
-export async function isDockerAvailable(): Promise<boolean> {
-  const result = await execDocker(["version", "--format", "{{.Server.Version}}"], {
-    timeout: 10000,
-  });
-  return result.success;
-}
-
-/**
  * List running containers
  *
  * @param all - Include stopped containers

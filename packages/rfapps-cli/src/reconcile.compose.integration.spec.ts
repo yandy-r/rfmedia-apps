@@ -6,15 +6,13 @@ import { promisify } from "node:util";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import {
-  getComposeContainerObservations,
-  isDockerAvailable,
-  reconcileService,
-} from "./lib/docker.js";
+import { getComposeContainerObservations, execDocker, reconcileService } from "./lib/docker.js";
 
 const execFileAsync = promisify(execFile);
 const smokeRequested = process.env["RFAPPS_RUN_COMPOSE_INTEGRATION"] === "1";
-const dockerAvailable = smokeRequested ? await isDockerAvailable() : false;
+const dockerAvailable = smokeRequested
+  ? (await execDocker(["version", "--format", "{{.Server.Version}}"], { timeout: 10000 })).success
+  : false;
 const fixtureImage = process.env["RFAPPS_RECONCILE_FIXTURE_IMAGE"] ?? "busybox:1.36";
 
 const environmentKeys = ["PATH", "RFAPPS_DOCKER_ARG_LOG", "RFAPPS_REAL_DOCKER"] as const;

@@ -45,7 +45,6 @@ import {
   inspectContainerIdentity,
   inspectContainers,
   inspectImageDefaultEnvironments,
-  isDockerAvailable,
   isImageInUse,
   listContainers,
   pruneImages,
@@ -257,9 +256,8 @@ describe("docker command utilities", () => {
   });
 
   it("builds common docker and compose command arguments", async () => {
-    for (let i = 0; i < 15; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
+    for (let i = 0; i < 14; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
 
-    await isDockerAvailable();
     await listContainers(true, "json", { timeout: 500 });
     await getContainerStats(["plex"], false);
     await pullImages("compose.yml", ["plex"], { profiles: ["media"] });
@@ -280,7 +278,6 @@ describe("docker command utilities", () => {
     await imageExists("plex:latest");
 
     const calls = childProcessMocks.spawn.mock.calls.map((call) => call[1]);
-    expect(calls).toContainEqual(["version", "--format", "{{.Server.Version}}"]);
     expect(calls).toContainEqual(["ps", "-a", "--format", "json"]);
     expect(calls).toContainEqual(["stats", "--format", "json", "plex"]);
     expect(calls).toContainEqual([

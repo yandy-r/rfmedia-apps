@@ -79,17 +79,6 @@ function isCacheValid(cacheKey: string, ttlMs: number = DEFAULT_STATUS_CACHE_TTL
 }
 
 /**
- * Clear the status cache.
- *
- * Call this when you know the container state has changed
- * (e.g., after starting/stopping services).
- */
-export function clearServiceStatusCache(): void {
-  statusCache = null;
-  logDebug("Service status cache cleared");
-}
-
-/**
  * Service status entry containing state and health information
  */
 export interface ServiceStatusEntry {

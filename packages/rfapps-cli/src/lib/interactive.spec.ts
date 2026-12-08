@@ -24,7 +24,6 @@ vi.mock("./docker.js", () => ({
 
 vi.mock("./service-status.js", () => ({
   getServiceStatusMap: vi.fn(),
-  clearServiceStatusCache: vi.fn(),
 }));
 
 vi.mock("@rfmedia/common", () => ({
@@ -209,16 +208,5 @@ describe("Input Validation", () => {
       expect(MAX_FILTER_LENGTH).toBeGreaterThan(0);
       expect(MAX_FILTER_LENGTH).toBeLessThanOrEqual(256);
     });
-  });
-});
-
-describe("Service Status Cache", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("should export clearServiceStatusCache function", async () => {
-    const serviceStatusModule = await import("./service-status.js");
-    expect(typeof serviceStatusModule.clearServiceStatusCache).toBe("function");
   });
 });

@@ -2,11 +2,10 @@
  * State storage operations for rfapps CLI.
  *
  * Provides CRUD operations for deployment state records including
- * recording deployments, updating status, and querying by ID or service.
+ * recording deployments, updating status, and querying by service.
  *
  * Key functions:
  * - {@link recordDeployment} - Insert new deployment records
- * - {@link getDeployment} - Fetch by ID
  * - {@link getLatestDeployment} - Fetch most recent for a service
  *
  * Generational snapshots:
@@ -225,37 +224,6 @@ export function recordDeployment(db: DbConnection, entry: StateEntryInput): numb
   const deploymentId = insert(entry);
   logDebug(`Recorded deployment ${deploymentId}: ${entry.service} (${entry.action})`);
   return deploymentId;
-}
-
-/**
- * Gets a deployment record by its id.
- *
- * @param db - Database connection
- * @param id - Deployment record id
- * @returns The deployment entry if found, undefined otherwise
- *
- * @example
- * ```typescript
- * const deployment = getDeployment(db, 42);
- * if (deployment) {
- *   console.log(`Service: ${deployment.service}, Status: ${deployment.status}`);
- * }
- * ```
- */
-export function getDeployment(db: DbConnection, id: number): StateEntry | undefined {
-  const stmt = db.prepare(`
-    SELECT id, timestamp, service, action, image_tag, image_id, image_digest,
-           config_snapshot, status, plan_id, error_message
-    FROM deployments
-    WHERE id = ?
-  `);
-
-  const row = stmt.get(id) as StateEntryRow | undefined;
-  if (!row) {
-    return undefined;
-  }
-
-  return rowToStateEntry(row);
 }
 
 /**
