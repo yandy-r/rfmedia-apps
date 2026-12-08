@@ -19,9 +19,8 @@ function dependencies() {
   const loadInspectActions = vi
     .fn()
     .mockResolvedValue({ executeTagList: vi.fn(), executeTagShow: vi.fn() });
-  const loadSuggestAction = vi.fn().mockResolvedValue({ executeTagSuggest: vi.fn() });
-  const injected: TagCommandDependencies = { loadInspectActions, loadSuggestAction };
-  return { loadInspectActions, loadSuggestAction, dependencies: injected };
+  const injected: TagCommandDependencies = { loadInspectActions };
+  return { loadInspectActions, dependencies: injected };
 }
 
 describe("registerTagCommand", () => {
@@ -44,19 +43,14 @@ describe("registerTagCommand", () => {
     // configuration into a subcommand at creation time, so a later call never lands.
     expect(list.stdout).toContain("Global Options:");
 
-    const suggest = spawnTagHelp("suggest");
+    const show = spawnTagHelp("show");
 
-    expect(suggest.status, suggest.stderr).toBe(0);
-    expect(suggest.stdout).toContain("Usage: rfapps tag suggest [options]");
-    expect(suggest.stdout).toContain("-s, --service <name>");
-    expect(suggest.stdout).toContain("--services <names>");
-    expect(suggest.stdout).toContain("-g, --group <name>");
-    expect(suggest.stdout).toContain("--rule <ids>");
-    expect(suggest.stdout).toContain("--list-rules");
-    expect(suggest.stdout).toContain("--include-tagged");
-    expect(suggest.stdout).toContain("-o, --out <path>");
-    expect(suggest.stdout).toContain("--json");
-    expect(suggest.stdout).toContain("Global Options:");
+    expect(show.status, show.stderr).toBe(0);
+    expect(show.stdout).toContain("Usage: rfapps tag show [options]");
+    expect(show.stdout).toContain("-s, --service <name>");
+    expect(show.stdout).toContain("--services <names>");
+    expect(show.stdout).toContain("--json");
+    expect(show.stdout).toContain("Global Options:");
   }, 30_000);
 
   it("does not load any action while registering or rendering help", () => {
@@ -65,16 +59,11 @@ describe("registerTagCommand", () => {
     registerTagCommand(program, fixture.dependencies);
 
     const tag = program.commands.find((candidate) => candidate.name() === "tag");
-    expect(tag?.commands.map((subcommand) => subcommand.name())).toEqual([
-      "list",
-      "show",
-      "suggest",
-    ]);
+    expect(tag?.commands.map((subcommand) => subcommand.name())).toEqual(["list", "show"]);
 
     tag?.helpInformation();
     tag?.commands.forEach((subcommand) => subcommand.helpInformation());
 
     expect(fixture.loadInspectActions).not.toHaveBeenCalled();
-    expect(fixture.loadSuggestAction).not.toHaveBeenCalled();
   });
 });

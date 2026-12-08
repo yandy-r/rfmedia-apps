@@ -13,11 +13,11 @@ tool execution. It does not parse raw YAML directly.
 
 Audit does not start, stop, recreate, remove, or prune containers. It does not
 write compose/config files, save plans, record deployment state, inspect running
-containers, query registries, emit SARIF, or apply remediations.
+containers, query registries, or apply remediations.
 
 `rfapps doctor` aggregates audit-derived security findings under its `security`
-category. `rfapps lint` remains the production-readiness command and owns SARIF
-output and lint suppressions.
+category. `rfapps lint` remains the production-readiness command and owns lint
+suppressions.
 
 ## Usage
 

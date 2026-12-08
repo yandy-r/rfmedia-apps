@@ -391,10 +391,8 @@ lib/command-options.ts addServiceTargetOptions   one --tag declaration, reused a
   -> lib/interactive-selection.ts resolveServicesWithInteractive   RESULT = BASE ∩ TAGS
   -> lib/errors.ts TagSelectorEmptyError -> ExitCode.UsageError
 
-commands/tag.ts (list | show | suggest)          read-only; there is no set/add/remove in v1
+commands/tag.ts (list | show)                    read-only; there is no set/add/remove in v1
   -> actions/tag.ts           list / show renderers
-  -> actions/tag-suggest.ts   -> lib/tags/tag-inference.ts inferTags / renderTagFragment
-                              -> lib/tags/tag-inference-rules.ts TAG_INFERENCE_RULES
 lib/validation.ts validateTagReferences / validateTagLayerOwnership   warnings, never errors
 ```
 
@@ -435,9 +433,8 @@ Invariants:
   typechecking clean. Additionally there is **no config-level default tag filter** — `--tag` is always
   explicit CLI input, so an MCP `rfapps.plan` / `rfapps.deploy` call can never be silently narrowed, the
   exact hazard recorded above for `ScanConfig`;
-- **no state lock, and read-only in v1.** `rfapps tag list/show/suggest` take no lock because they mutate
-  nothing; `tag suggest --out` writes a _new_ fragment with `flag: "wx"` and refuses an existing path, and
-  never edits a config file. `tag set/add/remove` does not exist — the config writer is deferred to #328;
+- **no state lock, and read-only in v1.** `rfapps tag list/show` take no lock because they mutate nothing
+  and never edit a config file. `tag set/add/remove` does not exist — the config writer is deferred to #328;
 - **the Commander `--tag` collector never throws.** It only accumulates
   (`(value, previous) => [...(previous ?? []), value]`); pattern validation happens later, in the action.
   Throwing inside an `argParser` calls `process.exit(1)` before `.action()` runs, which would bypass the

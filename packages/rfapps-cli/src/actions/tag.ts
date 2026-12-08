@@ -281,8 +281,8 @@ function renderTagListProse(result: TagListResult): void {
 /**
  * List every effective tag and the services carrying it.
  *
- * An empty taxonomy is a success: the command exits 0 and points at
- * `rfapps tag suggest` rather than failing on a fleet nobody has tagged yet.
+ * An empty taxonomy is a success: the command exits 0 and points at the `tags:`
+ * block rather than failing on a fleet nobody has tagged yet.
  *
  * @param rawOptions - Raw Commander option values for `rfapps tag list`
  * @param globalOptions - Program-level options (`--output`, `--json`, ...)
@@ -310,7 +310,7 @@ export async function executeTagList(
 
   if (result.totalTags === 0) {
     console.error(`No tags are defined in ${result.source}.`);
-    console.error("Run `rfapps tag suggest` to infer a starter taxonomy to paste there.");
+    console.error("Author a taxonomy under `tags.mapping` there to start tagging services.");
     return;
   }
 

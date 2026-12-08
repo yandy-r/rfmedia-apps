@@ -43,7 +43,7 @@ export { parseComposeFile } from "./validation.js";
 // Unified service-targeting selector (`-s`, `--services`, `-g`, `--tag`)
 export { applyTagAxis, explicitSelectorFlagNames } from "./selector.js";
 
-// Hierarchical service tagging: grammar, index, suggestions, and inference
+// Hierarchical service tagging: grammar, index, and suggestions
 export { findClosestTag, getTagIndex } from "./tags/index.js";
 
 // Pre-deploy conflict validation

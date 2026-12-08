@@ -67,8 +67,8 @@ deployments with a focus on security and ease of management.
   CVE reporting on `plan` and a fail-closed pre-mutation gate on `deploy`
 - [rfapps Harden Command](features/rfapps-harden-command.md) - Non-destructive compose hardening
   proposals, override fragments, and alias-safe `--apply`
-- [rfapps Tag Selector](features/rfapps-tag-selector.md) - Hierarchical `--tag` service targeting,
-  the read-only `rfapps tag` inspection group, and taxonomy inference
+- [rfapps Tag Selector](features/rfapps-tag-selector.md) - Hierarchical `--tag` service targeting
+  and the read-only `rfapps tag` inspection group
 - [Deployment History](features/deployment-history.md) - View deployment history for services
 - [Deployment Rollback](features/deployment-rollback.md) - Rollback services to previous deployment
   states

@@ -143,7 +143,7 @@ export const LINT_RULES: EvaluableLintRule[] = [
 ];
 
 /** Metadata for runtime drift findings (not evaluated statically) */
-export const RUNTIME_DRIFT_RULES: LintRule[] = [
+const RUNTIME_DRIFT_RULES: LintRule[] = [
   {
     id: "runtime-drift-image",
     severity: "warn",

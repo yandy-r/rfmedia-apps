@@ -23,8 +23,6 @@ rfapps stop -s plex --tag "media/**"         # assertion: exits 2 if plex is not
 rfapps tag list                              # every effective tag and its services
 rfapps tag list --tree                       # indented hierarchy
 rfapps tag show -s plex                      # declared vs effective tags
-rfapps tag suggest                           # paste-ready tags: fragment
-rfapps tag suggest --out tags.yaml           # refuses to clobber an existing file
 ```
 
 | Pattern         | Selects                                                     |
@@ -572,7 +570,7 @@ rfapps deploy --dry-run
 - [rfapps Native Backup](rfapps-backup.md) - Cold filesystem backup and offline verification
 - [rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md) - `--scan` CVE reporting and the deploy gate
 - [rfapps Harden Command](rfapps-harden-command.md) - Compose hardening proposals, overrides, and `--apply`
-- [rfapps Tag Selector](rfapps-tag-selector.md) - `--tag` glob semantics, the `tag` command group, and inference
+- [rfapps Tag Selector](rfapps-tag-selector.md) - `--tag` glob semantics, and the `tag` command group
 - [Secrets Management](secrets-management.md) - 1Password `op://` references
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions
 - [JSON Output](json-output.md) - Scripting support

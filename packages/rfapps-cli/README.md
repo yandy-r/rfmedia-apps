@@ -769,7 +769,7 @@ JSON output is versioned with `schemaVersion: "audit.v1"`:
 
 The default exit threshold is `critical`. Use `--fail-on none` for always-zero advisory automation
 or a stricter threshold for CI. `rfapps doctor` includes audit-derived security findings under its
-`security` category, while `rfapps lint` remains the production-readiness and SARIF command.
+`security` category, while `rfapps lint` remains the production-readiness command.
 
 ### harden
 
@@ -2044,7 +2044,6 @@ rfapps lint [options]
 | `-e, --env-file <path>` | Path to environment file                                                                                  |
 | `-p, --profile <name>`  | Docker Compose profile to use                                                                             |
 | `--json`                | Output findings in JSON format                                                                            |
-| `--sarif`               | Output findings in SARIF 2.1.0 format (CI integrations)                                                   |
 | `--runtime`             | Include runtime drift findings from running containers                                                    |
 | `--list-rules`          | List available lint rules and exit                                                                        |
 | `--fail-on <severity>`  | Exit with error when findings meet or exceed severity (`none`, `info`, `warn`, `error`; default: `error`) |
@@ -2096,8 +2095,7 @@ When `review_first` findings exist, a banner reminds you that info-level rules m
 workload. Optional `contextNote` lines explain compose signals (writable bind mounts, `cap_add`,
 devices, root user, database/cache images) without changing rule behavior or exit codes.
 
-`--json` includes `group` and `contextNote` on each finding. `--sarif` maps `group` to
-`result.properties.tags` and `contextNote` to `result.properties.contextNote`.
+`--json` includes `group` and `contextNote` on each finding.
 
 **Suppressing findings via `.rfapps.yaml`:**
 
@@ -2132,36 +2130,25 @@ state lock.
 ```bash
 rfapps tag list    [--tree] [-f <compose>] [-e <env-file>] [-p <profile>] [--json]
 rfapps tag show    -s <service> | --services <names>   [-f] [-e] [-p] [--json]
-rfapps tag suggest [-s <service>] [--services <names>] [-g <group>]
-                   [--rule <ids>] [--list-rules] [--include-tagged]
-                   [-o|--out <path>] [-f] [-e] [-p] [--json]
 ```
 
-| Option                  | Applies To    | Description                                              |
-| ----------------------- | ------------- | -------------------------------------------------------- |
-| `--tree`                | list          | Render the taxonomy as an indented tree                  |
-| `-s, --service <name>`  | show, suggest | Target a specific service                                |
-| `--services <names>`    | show, suggest | Target comma-separated services                          |
-| `-g, --group <name>`    | suggest       | Target a configured service group                        |
-| `--rule <ids>`          | suggest       | Restrict inference to a comma-separated rule allowlist   |
-| `--list-rules`          | suggest       | Print the inference rule catalog and exit                |
-| `--include-tagged`      | suggest       | Include services whose proposed tags are already present |
-| `-o, --out <path>`      | suggest       | Write the YAML fragment to `<path>` instead of stdout    |
-| `-f, --compose <path>`  | all           | Path to Docker Compose file                              |
-| `-e, --env-file <path>` | all           | Path to environment file                                 |
-| `-p, --profile <name>`  | all           | Docker Compose profile to use                            |
-| `--json`                | all           | Emit the versioned `tags.v1` result as JSON              |
+| Option                  | Applies To | Description                                 |
+| ----------------------- | ---------- | ------------------------------------------- |
+| `--tree`                | list       | Render the taxonomy as an indented tree     |
+| `-s, --service <name>`  | show       | Target a specific service                   |
+| `--services <names>`    | show       | Target comma-separated services             |
+| `-f, --compose <path>`  | all        | Path to Docker Compose file                 |
+| `-e, --env-file <path>` | all        | Path to environment file                    |
+| `-p, --profile <name>`  | all        | Docker Compose profile to use               |
+| `--json`                | all        | Emit the versioned `tags.v1` result as JSON |
 
 ```bash
 rfapps tag list                            # every effective tag and its services
 rfapps tag list --tree                     # indented hierarchy
 rfapps tag show -s plex                    # declared vs effective tags
-rfapps tag suggest --list-rules            # inference rule catalog
-rfapps tag suggest --out tags.yaml         # paste-ready fragment; refuses to clobber
 ```
 
-Tags are authored by hand in the `tags:` section of `rfapps.config.yaml`; `rfapps tag suggest` only
-proposes a block to paste there. A service tagged `media/automation/tv` implicitly carries
+Tags are authored by hand in the `tags:` section of `rfapps.config.yaml`. A service tagged `media/automation/tv` implicitly carries
 `media/automation` and `media`, so store leaf paths only.
 
 Selection with tags happens on the operating commands through the repeatable `--tag <pattern>` flag,

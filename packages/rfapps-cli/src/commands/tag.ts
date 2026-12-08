@@ -1,17 +1,17 @@
 /**
  * The `rfapps tag` command group — **read-only** (design §6.1).
  *
- * `list`, `show`, and `suggest` inspect the hierarchical tag taxonomy and propose
- * additions to it. None of them writes configuration, none takes the global state
- * lock, and there is deliberately no mutation subcommand in v1: the config writer is
- * tracked separately so that a taxonomy edit gets its own review.
+ * `list` and `show` inspect the hierarchical tag taxonomy. Neither writes
+ * configuration, neither takes the global state lock, and there is deliberately no
+ * mutation subcommand in v1: the config writer is tracked separately so that a
+ * taxonomy edit gets its own review.
  *
  * **The subcommand names are load-bearing.** `resolveStateLockOperation` (`cli.ts`)
  * tests `ALWAYS_MUTATING_COMMANDS.has(commandName)` against the **bare** subcommand
  * name, so a `tag` subcommand named `apply`, `build`, `delete`, `deploy`, `prune`,
  * `pull`, `rebuild`, `rollback`, or `stop` would silently acquire the global state
- * lock on a read-only command. `list` / `show` / `suggest` avoid that set, which is
- * why `resolveStateLockOperation` needs no edit. Anyone adding a subcommand here must
+ * lock on a read-only command. `list` / `show` avoid that set, which is why
+ * `resolveStateLockOperation` needs no edit. Anyone adding a subcommand here must
  * re-check that list — and anyone adding one that genuinely writes must revisit the
  * lock decision rather than inherit this one.
  *
@@ -25,10 +25,7 @@
 import type { Command } from "commander";
 
 import type { RawTagListOptions, RawTagShowOptions, TagGlobalOptions } from "../actions/tag.js";
-import type { RawTagSuggestOptions } from "../actions/tag-suggest.js";
 import { InvalidArgumentError } from "../lib/errors.js";
-import { TAG_INFERENCE_RULE_IDS } from "../lib/tags/tag-inference-rules.js";
-import type { TagInferenceRuleId } from "../types/tags.js";
 
 type ExecuteTagList = (
   rawOptions: RawTagListOptions,
@@ -37,11 +34,6 @@ type ExecuteTagList = (
 
 type ExecuteTagShow = (
   rawOptions: RawTagShowOptions,
-  globalOptions: TagGlobalOptions,
-) => Promise<void>;
-
-type ExecuteTagSuggest = (
-  rawOptions: RawTagSuggestOptions,
   globalOptions: TagGlobalOptions,
 ) => Promise<void>;
 
@@ -57,12 +49,10 @@ export interface TagCommandDependencies {
     executeTagList: ExecuteTagList;
     executeTagShow: ExecuteTagShow;
   }>;
-  loadSuggestAction(): Promise<{ executeTagSuggest: ExecuteTagSuggest }>;
 }
 
 const defaultDependencies: TagCommandDependencies = {
   loadInspectActions: () => import("../actions/tag.js"),
-  loadSuggestAction: () => import("../actions/tag-suggest.js"),
 };
 
 /** Rejects a flag that was supplied but names nothing. */
@@ -101,46 +91,6 @@ export function parseServicesList(value: string | undefined): string[] | undefin
 }
 
 /**
- * Parses and validates the `--rule` allowlist against the inference catalog.
- *
- * Validation lives here rather than in the engine because `TagInferenceRuleId` is a
- * closed union: the engine may assume every id it receives is real, and an unknown id
- * must fail as a usage error with the catalog attached instead of silently narrowing
- * the run to zero rules.
- *
- * @param value - The raw comma-separated `--rule` value
- * @returns The validated rule ids, or `undefined` when the flag was absent
- * @throws {InvalidArgumentError} When any id is not in the catalog
- */
-export function parseTagRuleIds(value: string | undefined): TagInferenceRuleId[] | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  const requested = value
-    .split(",")
-    .map((id) => id.trim())
-    .filter((id) => id !== "");
-
-  if (requested.length === 0) {
-    throw new InvalidArgumentError("--rule", value, "Must name at least one inference rule", [
-      ...TAG_INFERENCE_RULE_IDS,
-    ]);
-  }
-
-  const known = new Set<string>(TAG_INFERENCE_RULE_IDS);
-  const unknown = requested.filter((id) => !known.has(id));
-
-  if (unknown.length > 0) {
-    throw new InvalidArgumentError("--rule", unknown.join(","), "Unknown inference rule", [
-      ...TAG_INFERENCE_RULE_IDS,
-    ]);
-  }
-
-  return requested as TagInferenceRuleId[];
-}
-
-/**
  * Validate `rfapps tag show` values Commander has parsed.
  *
  * Also invoked from the root CLI pre-action hook, so a usage error surfaces before any
@@ -161,27 +111,14 @@ export function validateTagShowOptions(options: RawTagShowOptions): void {
   }
 }
 
-/**
- * Validate `rfapps tag suggest` values Commander has parsed.
- *
- * @throws {InvalidArgumentError} When a scope flag is blank or `--rule` names an unknown id
- */
-export function validateTagSuggestOptions(options: RawTagSuggestOptions): void {
-  requireNonBlank("--service", options.service, "a service");
-  requireNonBlank("--group", options.group, "a service group");
-  requireNonBlank("--out", options.out, "a destination file");
-  parseServicesList(options.services);
-  parseTagRuleIds(options.rule);
-}
-
-/** Register the read-only `tag` inspection and inference command group. */
+/** Register the read-only `tag` inspection command group. */
 export function registerTagCommand(
   program: Command,
   dependencies: TagCommandDependencies = defaultDependencies,
 ): void {
   // `.configureHelp()` MUST be chained before the subcommands are created:
   // Commander copies the parent's help configuration into a subcommand at
-  // creation time, so a later call never reaches `list`, `show`, or `suggest`.
+  // creation time, so a later call never reaches `list` or `show`.
   const tag = program
     .command("tag")
     .description("Inspect the hierarchical service tag taxonomy")
@@ -191,8 +128,7 @@ export function registerTagCommand(
       `
 Every subcommand is read-only: none writes configuration, none mutates Docker,
 and none acquires the rfapps state lock. Tags are authored by hand in the
-'tags:' section of rfapps.config.yaml; 'tag suggest' only proposes a block to
-paste there.
+'tags:' section of rfapps.config.yaml.
 
 Selection with tags happens on the operating commands via --tag <pattern>,
 for example:
@@ -200,7 +136,7 @@ for example:
   rfapps deploy --tag "media/streaming" --yes
 
 Exit codes:
-  0  Inspection completed (including zero tags and zero proposals)
+  0  Inspection completed (including zero tags)
   1  The compose file could not be read
   2  Invalid usage, a malformed tag pattern, or a malformed tags.mapping`,
     );
@@ -248,42 +184,5 @@ against.`,
       validateTagShowOptions(options);
       const { executeTagShow } = await dependencies.loadInspectActions();
       await executeTagShow(options, program.opts());
-    });
-
-  tag
-    .command("suggest")
-    .description("Infer a starter tag taxonomy from compose and configuration")
-    .option("-s, --service <name>", "Target a specific service")
-    .option("--services <names>", "Comma-separated service targets")
-    .option("-g, --group <name>", "Target a service group")
-    .option("--rule <ids>", "Comma-separated inference rule allowlist")
-    .option("--list-rules", "Print the inference rule catalog and exit")
-    .option("--include-tagged", "Include services whose tags are already present")
-    .option("-o, --out <path>", "Write the YAML fragment to this path instead of stdout")
-    .option("-f, --compose <path>", "Path to Docker Compose file")
-    .option("-e, --env-file <path>", "Path to environment file")
-    .option("-p, --profile <name>", "Docker Compose profile to use")
-    .option("--json", "Output in JSON format")
-    .addHelpText(
-      "after",
-      `
-Writes NOTHING to configuration. The YAML fragment goes to stdout (prose goes
-to stderr, so 'rfapps tag suggest > fragment.yaml' captures only the block) or
-to --out <path>, which refuses to overwrite an existing file.
-
-The fragment is a PASTE SOURCE, not a loadable config layer: 'tags:' layers
-wholesale, so saving a partial block as .rfapps.yaml shadows the whole fleet
-taxonomy instead of extending it.
-
-By default only services that would gain something are proposed, which makes
-repeated runs idempotent; --include-tagged shows everything.
-
-If the Docker CLI is unavailable the run degrades to the configuration-only
-rules and reports which rules were skipped.`,
-    )
-    .action(async (options: RawTagSuggestOptions) => {
-      validateTagSuggestOptions(options);
-      const { executeTagSuggest } = await dependencies.loadSuggestAction();
-      await executeTagSuggest(options, program.opts());
     });
 }

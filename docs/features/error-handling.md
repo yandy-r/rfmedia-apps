@@ -129,16 +129,16 @@ Every tag surface is read-only, so tags add no new exit codes and no `--fail-on`
 failure mode instead: a `--tag` pattern that selects nothing is an **error**, never a silent
 selection of everything.
 
-| Code | Tag condition                                                                                                                                 |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | `tag list` / `tag show` / `tag suggest` completed, including an empty taxonomy and zero proposals                                             |
-| `1`  | The compose file could not be read                                                                                                            |
-| `2`  | Malformed pattern, `--tag` matched no services, malformed `tags.mapping`, a rejected flag combination, `--output csv`, or an existing `--out` |
+| Code | Tag condition                                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| `0`  | `tag list` / `tag show` completed, including an empty taxonomy                                                           |
+| `1`  | The compose file could not be read                                                                                       |
+| `2`  | Malformed pattern, `--tag` matched no services, malformed `tags.mapping`, a rejected flag combination, or `--output csv` |
 
 The usage errors are: a malformed pattern (`net*`, `a//b`, depth greater than 8, or a trailing
 `/*`); a `--tag` that matched no services on a selector command; a `tags.mapping` value that is not
-a valid tag path; `--tag` with `backup --all`; `--tag` with `update --from-plan`; `--output csv` on
-`tag list` or `tag show`; and `tag suggest --out` naming a path that already exists.
+a valid tag path; `--tag` with `backup --all`; `--tag` with `update --from-plan`; and `--output csv`
+on `tag list` or `tag show`.
 
 The empty-match rule is the load-bearing one. An empty rfapps service list is an overloaded sentinel
 meaning "no explicit target, let Compose operate on the whole project", so a glob that matched

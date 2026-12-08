@@ -173,23 +173,6 @@ describe("Lint Action", () => {
         }),
       );
     });
-
-    it("should emit SARIF to stdout without calling formatOutput", async () => {
-      await executeLint({ sarif: true }, {});
-
-      expect(formatOutput).not.toHaveBeenCalled();
-      expect(stdoutWriteSpy).toHaveBeenCalled();
-
-      const written = String(stdoutWriteSpy.mock.calls[0]?.[0] ?? "");
-      const sarif = JSON.parse(written.trim()) as {
-        version: string;
-        runs: Array<{ tool: { driver: { name: string } }; results: unknown[] }>;
-      };
-
-      expect(sarif.version).toBe("2.1.0");
-      expect(sarif.runs[0]?.tool.driver.name).toBe("rfapps-lint");
-      expect(sarif.runs[0]?.results.length).toBeGreaterThan(0);
-    });
   });
 
   describe("--list-rules", () => {

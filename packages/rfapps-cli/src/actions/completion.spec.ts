@@ -144,14 +144,13 @@ function getHardenCommand(): Command {
   return command;
 }
 
-function getTagSubcommands(): { list: Command; show: Command; suggest: Command } {
+function getTagSubcommands(): { list: Command; show: Command } {
   const program = new Command();
   registerTagCommand(program, {
     loadInspectActions: async () => ({
       executeTagList: async () => {},
       executeTagShow: async () => {},
     }),
-    loadSuggestAction: async () => ({ executeTagSuggest: async () => {} }),
   });
   const group = program.commands.find((candidate) => candidate.name() === "tag");
   if (group === undefined) throw new Error("tag command was not registered");
@@ -160,7 +159,7 @@ function getTagSubcommands(): { list: Command; show: Command; suggest: Command }
     if (command === undefined) throw new Error(`tag ${name} command was not registered`);
     return command;
   };
-  return { list: find("list"), show: find("show"), suggest: find("suggest") };
+  return { list: find("list"), show: find("show") };
 }
 
 function getCommanderLongOptions(command: Command): string[] {
@@ -187,7 +186,6 @@ const BACKUP_VERIFY_FISH_GUARD =
 const TAG_FISH_GUARDS = {
   list: "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from list",
   show: "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from show; and not __fish_seen_subcommand_from drift",
-  suggest: "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest",
 } as const;
 
 const DRIFT_SHOW_FISH_GUARD =
@@ -773,7 +771,6 @@ describe("completion action", () => {
     const required = [
       "from-plan",
       "no-restore-on-failure",
-      "sarif",
       "list-rules",
       "runtime",
       "check-updates",
@@ -799,28 +796,23 @@ describe("completion action", () => {
     const commanderOptions = {
       list: getCommanderLongOptions(subcommands.list),
       show: getCommanderLongOptions(subcommands.show),
-      suggest: getCommanderLongOptions(subcommands.suggest),
     };
     expect(commanderOptions.list).toContain("tree");
-    expect(commanderOptions.suggest).toEqual(
-      expect.arrayContaining(["rule", "list-rules", "include-tagged", "out"]),
-    );
 
     for (const shell of shells) {
       const script = await render(shell);
-      for (const subcommand of ["list", "show", "suggest"] as const) {
+      for (const subcommand of ["list", "show"] as const) {
         expect(
           [...new Set(getTagSubcommandCompletionOptions(subcommand, shell, script))].sort(),
           `${shell}:tag ${subcommand}`,
         ).toEqual(commanderOptions[subcommand]);
       }
-      // Guards an empty `${tagValues}` / `${tagRuleIds}` interpolation. The option-name
+      // Guards an empty `${tagValues}` interpolation. The option-name
       // parity assertions above are structurally blind to it: a script that offers no
       // tag values at all still advertises the flag names correctly.
       expect(script, shell).toContain("media/streaming");
       // Ancestor closure: `media` is never authored in mockConfig.tags.mapping.
       expect(script, shell).toContain("media/automation");
-      expect(script, shell).toContain("tag-infer-ingress");
     }
 
     // `--tag` is comma-separated, so every shell needs segment-aware value completion

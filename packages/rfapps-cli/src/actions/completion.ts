@@ -20,12 +20,11 @@ import { loadConfig } from "../lib/config.js";
 import { ConfigValidationError, InvalidArgumentError, ConfigNotFoundError } from "../lib/errors.js";
 import { HARDEN_RULE_IDS } from "../lib/hardening.js";
 // Imported by direct module path, never through the tags barrel or the lib barrel:
-// the barrels additionally pull in the inference engine and the whole `lib` surface,
+// the barrels additionally pull in the whole `lib` surface,
 // which this action does not need. `tag-index.js` transitively imports the config
 // module and `node:fs/promises`, so this module's spec must mock BOTH of those
 // completely enough to satisfy those imports — see the mock factories at the top of
 // `completion.spec.ts`.
-import { TAG_INFERENCE_RULE_IDS } from "../lib/tags/tag-inference-rules.js";
 import { assertTagList, assertTagMapping } from "../lib/tags/tag-index.js";
 import { compareTags, normalizeTag, tagAncestors } from "../lib/tags/tag-path.js";
 import type { RfappsConfig, TagPath } from "../types/index.js";
@@ -44,13 +43,6 @@ interface CompletionOptions {
  * completable without editing three templates.
  */
 const hardenRuleIds = HARDEN_RULE_IDS.join(" ");
-
-/**
- * Space-separated tag inference rule ids, interpolated into the `--rule` value
- * completion of `rfapps tag suggest` in every shell. Derived from the catalog so a
- * new rule is completable without editing three templates.
- */
-const tagRuleIds = TAG_INFERENCE_RULE_IDS.join(" ");
 
 /**
  * How `tags.mapping` is attributed in a completion-time diagnostic.
@@ -239,7 +231,7 @@ _rfapps_completions() {
   local state_rebuild_opts="--mode --rewrite --confirm-project --running-only --backup-dir --show-unchanged --compose --env-file --profile"
 
   # Lint command options
-  local lint_opts="--service --services --group --tag --no-sidecars --compose --env-file --profile --json --sarif --runtime --list-rules --fail-on"
+  local lint_opts="--service --services --group --tag --no-sidecars --compose --env-file --profile --json --runtime --list-rules --fail-on"
 
   # Audit command options
   local audit_opts="--service --services --group --tag --no-sidecars --compose --env-file --profile --json --fail-on"
@@ -253,7 +245,6 @@ _rfapps_completions() {
   # Tag command options (read-only inspection group)
   local tag_list_opts="--tree --compose --env-file --profile --json"
   local tag_show_opts="--service --services --compose --env-file --profile --json"
-  local tag_suggest_opts="--service --services --group --rule --list-rules --include-tagged --out --compose --env-file --profile --json"
 
   # Profile choices (loaded from config)
   local profiles="${profiles}"
@@ -266,9 +257,6 @@ _rfapps_completions() {
 
   # Effective tag paths, ancestor-closed (loaded from config at generation time)
   local tags="${tagValues}"
-
-  # Tag inference rule ids for tag suggest --rule
-  local tag_rules="${tagRuleIds}"
 
   # Completion shell choices
   local shells="bash zsh fish"
@@ -331,7 +319,7 @@ _rfapps_completions() {
           esac
         elif [[ "\$cmd" == "tag" ]] && [[ \$((i + 1)) -lt \$cword ]]; then
           case "\${words[i+1]}" in
-            list|show|suggest)
+            list|show)
               subcmd="\${words[i+1]}"
               ;;
           esac
@@ -475,13 +463,7 @@ _rfapps_completions() {
       return
       ;;
     --rule)
-      # --rule names harden rules everywhere except tag suggest, where it names
-      # tag inference rules.
-      if [[ "\$cmd" == "tag" ]]; then
-        COMPREPLY=(\$(compgen -W "\$tag_rules" -- "\$cur"))
-      else
-        COMPREPLY=(\$(compgen -W "${hardenRuleIds}" -- "\$cur"))
-      fi
+      COMPREPLY=(\$(compgen -W "${hardenRuleIds}" -- "\$cur"))
       return
       ;;
   esac
@@ -651,7 +633,7 @@ _rfapps_completions() {
           if [[ "\$cur" == -* ]]; then
             COMPREPLY=(\$(compgen -W "\$global_opts" -- "\$cur"))
           else
-            COMPREPLY=(\$(compgen -W "list show suggest" -- "\$cur"))
+            COMPREPLY=(\$(compgen -W "list show" -- "\$cur"))
           fi
         else
           # Within a tag subcommand
@@ -661,9 +643,6 @@ _rfapps_completions() {
               ;;
             show)
               COMPREPLY=(\$(compgen -W "\$tag_show_opts \$global_opts" -- "\$cur"))
-              ;;
-            suggest)
-              COMPREPLY=(\$(compgen -W "\$tag_suggest_opts \$global_opts" -- "\$cur"))
               ;;
           esac
         fi
@@ -1128,7 +1107,6 @@ _rfapps() {
             '--tag[Narrow targets by tag pattern]:tag:${zshTagAction}' \\
             '--no-sidecars[Disable automatic sidecar linking]' \\
             '--json[Output findings in JSON format]' \\
-            '--sarif[Output findings in SARIF 2.1.0 format]' \\
             '--runtime[Include runtime drift findings from running containers]' \\
             '--list-rules[List available lint rules and exit]' \\
             '--fail-on[Exit when findings meet or exceed severity]:severity:(none info warn error)' \\
@@ -1317,14 +1295,13 @@ _rfapps() {
           tag_commands=(
             'list:List every effective tag and the services carrying it'
             'show:Show the declared and effective tags of specific services'
-            'suggest:Infer a starter tag taxonomy from compose and configuration'
           )
           # Helper to find tag subcommand
           __rfapps_find_tag_cmd() {
             local word
             for word in "\${words[@]}"; do
               case \$word in
-                list|show|suggest) echo \$word; return ;;
+                list|show) echo \$word; return ;;
               esac
             done
           }
@@ -1353,21 +1330,6 @@ _rfapps() {
                     \${global_opts[@]} \\
                     '(-s --service)'{-s,--service}'[Target a specific service]:service:(\$(__rfapps_get_services))' \\
                     '--services[Target multiple services]: :__rfapps_services_values' \\
-                    '(-f --compose)'{-f,--compose}'[Docker Compose file]:file:_files' \\
-                    '(-e --env-file)'{-e,--env-file}'[Environment file]:file:_files' \\
-                    '(-p --profile)'{-p,--profile}'[Docker Compose profile]:profile:(${profiles})' \\
-                    '--json[Output in JSON format]'
-                  ;;
-                suggest)
-                  _arguments \\
-                    \${global_opts[@]} \\
-                    '(-s --service)'{-s,--service}'[Target a specific service]:service:(\$(__rfapps_get_services))' \\
-                    '--services[Target multiple services]: :__rfapps_services_values' \\
-                    '(-g --group)'{-g,--group}'[Target a service group]:group:(${groups})' \\
-                    '--rule[Restrict to specific inference rules]:rules:_values -s , rule ${tagRuleIds}' \\
-                    '--list-rules[List available inference rules and exit]' \\
-                    '--include-tagged[Include services whose tags are already present]' \\
-                    '(-o --out)'{-o,--out}'[Write the YAML fragment to this path]:file:_files' \\
                     '(-f --compose)'{-f,--compose}'[Docker Compose file]:file:_files' \\
                     '(-e --env-file)'{-e,--env-file}'[Environment file]:file:_files' \\
                     '(-p --profile)'{-p,--profile}'[Docker Compose profile]:profile:(${profiles})' \\
@@ -1764,7 +1726,6 @@ complete -c rfapps -n "__fish_seen_subcommand_from lint" -s g -l group -d "Targe
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l tag -d "Narrow targets by hierarchical tag pattern" -xa "(__rfapps_complete_tags)"
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l no-sidecars -d "Disable automatic sidecar linking"
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l json -d "Output findings in JSON format"
-complete -c rfapps -n "__fish_seen_subcommand_from lint" -l sarif -d "Output findings in SARIF 2.1.0 format"
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l runtime -d "Include runtime drift findings from running containers"
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l list-rules -d "List available lint rules and exit"
 complete -c rfapps -n "__fish_seen_subcommand_from lint" -l fail-on -d "Exit when findings meet or exceed severity" -xa "none info warn error"
@@ -1885,9 +1846,8 @@ complete -c rfapps -n "__fish_seen_subcommand_from state; and __fish_seen_subcom
 complete -c rfapps -n "__fish_seen_subcommand_from state; and __fish_seen_subcommand_from rebuild" -s p -l profile -d "Docker Compose profile" -xa "${profiles}"
 
 # Tag command - subcommands
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and not __fish_seen_subcommand_from list show suggest" -a "list" -d "List every effective tag and the services carrying it"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and not __fish_seen_subcommand_from list show suggest" -a "show" -d "Show the declared and effective tags of specific services"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and not __fish_seen_subcommand_from list show suggest" -a "suggest" -d "Infer a starter tag taxonomy from compose and configuration"
+complete -c rfapps -n "__fish_seen_subcommand_from tag; and not __fish_seen_subcommand_from list show" -a "list" -d "List every effective tag and the services carrying it"
+complete -c rfapps -n "__fish_seen_subcommand_from tag; and not __fish_seen_subcommand_from list show" -a "show" -d "Show the declared and effective tags of specific services"
 
 # Tag list options
 complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from list" -l tree -d "Render the taxonomy as an indented tree"
@@ -1903,19 +1863,6 @@ complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcomma
 complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from show; and not __fish_seen_subcommand_from drift" -s e -l env-file -d "Environment file" -r
 complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from show; and not __fish_seen_subcommand_from drift" -s p -l profile -d "Docker Compose profile" -xa "${profiles}"
 complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from show; and not __fish_seen_subcommand_from drift" -l json -d "Output in JSON format"
-
-# Tag suggest options
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s s -l service -d "Target a specific service" -xa "(__rfapps_get_services)"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -l services -d "Target multiple services" -xa "(__rfapps_complete_services_list)"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s g -l group -d "Target a service group" -xa "${groups}"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -l rule -d "Restrict to specific inference rules" -xa "${tagRuleIds}"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -l list-rules -d "List available inference rules and exit"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -l include-tagged -d "Include services whose tags are already present"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s o -l out -d "Write the YAML fragment to this path" -r
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s f -l compose -d "Docker Compose file" -r
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s e -l env-file -d "Environment file" -r
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -s p -l profile -d "Docker Compose profile" -xa "${profiles}"
-complete -c rfapps -n "__fish_seen_subcommand_from tag; and __fish_seen_subcommand_from suggest" -l json -d "Output in JSON format"
 `;
 }
 

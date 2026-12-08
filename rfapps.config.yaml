@@ -224,7 +224,6 @@ lint:
 # Layering REPLACES, it does not merge: a `tags:` block in any higher-precedence
 # layer (.rfapps.yaml, ~/.rfapps.yaml) wholly shadows this one.
 #
-# Generate a starting point with `rfapps tag suggest --out tags.yaml`.
 # tags:
 #   mapping:
 #     traefik:

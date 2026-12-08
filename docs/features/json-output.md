@@ -814,7 +814,7 @@ jq '.services[] | select(.restore.status == "succeeded")' update-result.json
 
 ### tag Command
 
-The three `rfapps tag` subcommands each emit exactly one `tags.v1` document on stdout; prose,
+The two `rfapps tag` subcommands each emit exactly one `tags.v1` document on stdout; prose,
 warnings, and the winning configuration layer stay on stderr. Every subcommand carries a local
 `--json`, which is checked before the global `--output`, so `rfapps tag list --json` works even
 though `--output` always has a value.
@@ -876,43 +876,11 @@ rfapps tag show -s plex --json
 }
 ```
 
-`rfapps tag suggest --json` returns the proposals plus the same YAML fragment the text mode prints:
-
-```bash
-rfapps tag suggest --json
-```
-
-```json
-{
-  "schemaVersion": "tags.v1",
-  "proposals": [
-    {
-      "service": "traefik",
-      "tags": ["network/ingress", "platform/core"],
-      "rules": ["tag-infer-ingress", "tag-infer-profile"],
-      "confidence": "high",
-      "alreadyPresent": false
-    }
-  ],
-  "unresolved": ["arr-scripts"],
-  "skippedRules": [],
-  "degraded": false,
-  "fragment": "tags:\n  mapping:\n    traefik:\n      - network/ingress\n      - platform/core\n",
-  "writtenTo": "/abs/path/tags-fragment.yaml"
-}
-```
-
-`degraded` is `true` when the Docker CLI was unavailable and the label- and image-based rules were
-skipped; `skippedRules` names them. `writtenTo` appears only when `--out` was supplied. Zero
-proposals is a success, not an error.
-
 Useful tag queries:
 
 ```bash
 jq -r '.tags[] | select(.declared) | .tag' tags.json          # authored tags only
 jq -r '.untaggedServices[]' tags.json                          # what still needs tagging
-jq -r '.fragment' suggest.json > tags-fragment.yaml            # the paste block
-jq -r '.proposals[] | select(.confidence == "high") | .service' suggest.json
 ```
 
 `rfapps tag list` and `rfapps tag show` reject `--output csv` with a usage error (exit `2`): both
