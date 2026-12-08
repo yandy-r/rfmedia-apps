@@ -321,15 +321,7 @@ export interface LidarrPresetDiffResult {
 
 // ── Apply outcomes and durable journal ──
 
-export type LidarrPresetApplyOutcomeStatus =
-  | "succeeded"
-  | "satisfied"
-  | "failed"
-  | "uncertain"
-  | "not-attempted";
-
 export type LidarrPresetDispatchState = "not-dispatched" | "dispatched" | "dispatch-unknown";
-export type LidarrPresetVerificationState = "not-started" | "verified" | "failed" | "inconclusive";
 
 export interface LidarrPresetSafeError {
   readonly code: string;

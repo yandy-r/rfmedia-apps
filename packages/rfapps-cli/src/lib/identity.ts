@@ -151,42 +151,6 @@ function requireDockerContextEndpoint(result: DockerExecResult): string {
   return endpoint;
 }
 
-/**
- * Determine whether the effective Docker authority is client-local.
- *
- * DOCKER_HOST takes precedence when present. Otherwise the active context
- * endpoint is inspected. Only validated unix and Windows named-pipe endpoints
- * are considered local; endpoint evidence never crosses this boolean boundary.
- */
-export async function isLocalDockerAuthority(
-  envTool?: EnvToolExecConfig,
-  runDocker: DockerCommandRunner = execDocker,
-  probeDockerHost: DockerHostProbe = effectiveDockerHost,
-): Promise<boolean> {
-  try {
-    const dockerHost = await probeDockerHost(envTool);
-    if (dockerHost !== "") return classifyDockerEndpoint(dockerHost);
-    const execution = {
-      captureOutput: true,
-      streamOutput: false,
-      maxStdoutBytes: DOCKER_ENDPOINT_MAX_BYTES,
-      maxStderrBytes: DOCKER_ENDPOINT_MAX_BYTES,
-      maxRetries: 1,
-      envTool,
-    } satisfies DockerExecOptions;
-    const contextName = requireDockerContextName(await runDocker(["context", "show"], execution));
-    const endpoint = requireDockerContextEndpoint(
-      await runDocker(
-        ["context", "inspect", contextName, "--format", "{{json .Endpoints.docker.Host}}"],
-        execution,
-      ),
-    );
-    return classifyDockerEndpoint(endpoint);
-  } catch {
-    throw new Error("Unable to classify Docker authority locality");
-  }
-}
-
 /** Classify locality using one already-captured effective execution environment. */
 export async function isLocalDockerAuthorityFromEnvironment(
   environment: Record<string, string>,

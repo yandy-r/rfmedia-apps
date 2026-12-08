@@ -1571,16 +1571,8 @@ interface PlexPlaylistSource {
   playlistName: string;
 }
 
-// Union type with type guards
+// Union type, narrowed with switch (source.type)
 type PlaylistSource = FilterPlaylistSource | PlexPlaylistSource;
-
-function isFilterPlaylistSource(source: PlaylistSource): source is FilterPlaylistSource {
-  return source.type === "filter";
-}
-
-function isPlexPlaylistSource(source: PlaylistSource): source is PlexPlaylistSource {
-  return source.type === "plex-playlist";
-}
 ```
 
 **M3UPlaylistOptions** - Options for creating a playlist:

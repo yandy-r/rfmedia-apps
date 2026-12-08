@@ -1145,7 +1145,6 @@ const COMPOSE_OBSERVATION_MAX_OUTPUT_BYTES = 1024 * 1024;
 const COMPOSE_OBSERVATION_MAX_ITEMS = 4096;
 const COMPOSE_OBSERVATION_MAX_FIELD_BYTES = 1024;
 const RECONCILE_ACTION_MAX_OUTPUT_BYTES = 256 * 1024;
-const IMAGE_ENVIRONMENT_MAX_OUTPUT_BYTES = 1024 * 1024;
 const IMAGE_ENVIRONMENT_BATCH_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 const IMAGE_ENVIRONMENT_BATCH_MAX_IMAGES = 256;
 const IMAGE_ENVIRONMENT_MAX_ITEMS = 4096;
@@ -1853,21 +1852,6 @@ export async function inspectImageDefaultEnvironments(
     defaults.set(inspectedId, normalizeImageDefaultEnvironment(payload));
   }
   return defaults;
-}
-
-export async function inspectImageDefaultEnvironment(
-  imageId: string,
-  options: DockerExecOptions = {},
-): Promise<Readonly<Record<string, string>>> {
-  const normalized = imageId.toLowerCase();
-  const defaults = await inspectImageDefaultEnvironments([normalized], {
-    ...options,
-    maxStdoutBytes: Math.min(
-      normalizeCaptureLimit(options.maxStdoutBytes, IMAGE_ENVIRONMENT_MAX_OUTPUT_BYTES),
-      IMAGE_ENVIRONMENT_MAX_OUTPUT_BYTES,
-    ),
-  });
-  return defaults.get(normalized)!;
 }
 
 /**

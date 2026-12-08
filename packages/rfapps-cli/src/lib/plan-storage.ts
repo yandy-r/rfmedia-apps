@@ -1627,19 +1627,3 @@ async function cleanupOldPlans(planDir: string): Promise<void> {
     );
   }
 }
-
-/**
- * Delete a plan file
- */
-export async function deletePlan(planPath: string): Promise<boolean> {
-  try {
-    await unlink(planPath);
-    logDebug(`Deleted plan: ${planPath}`);
-    return true;
-  } catch (error) {
-    logWarn(
-      `Failed to delete plan ${planPath}: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return false;
-  }
-}

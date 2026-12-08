@@ -994,14 +994,3 @@ export async function getDriftForService(
 export function hasImportableDrift(drift: ServiceDrift): boolean {
   return drift.categories.some((category) => category !== "runtime-status");
 }
-
-/**
- * Format a drift summary line
- */
-export function formatDriftDiff(drift: ServiceDrift): string {
-  if (!drift.hasDrift) {
-    return `${drift.service}: unchanged`;
-  }
-  const categories = drift.categories.join(", ");
-  return `${drift.service}: drift (${categories})`;
-}

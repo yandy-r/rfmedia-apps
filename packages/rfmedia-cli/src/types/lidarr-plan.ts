@@ -92,11 +92,6 @@ export interface LidarrCascadeBudgetAssessment {
   readonly provenance: "configured-per-plan";
 }
 
-export type LidarrCascadeWarningCode =
-  | "indexer-query-budget-exceeded"
-  | "acquisition-budget-exceeded"
-  | "budget-assessment-incomplete";
-
 /** Stable warning evidence derived from one budget assessment. */
 export type LidarrCascadeWarning =
   | {
@@ -1274,12 +1269,6 @@ export interface LidarrPlanApplySummary {
 }
 
 export type LidarrPlanApplyStatus = "checked" | "completed" | "partial" | "failed";
-
-/** Invocation-scoped destructive authority; never persisted in plan or history. */
-export interface LidarrArtistDeleteAuthorization {
-  readonly allowArtistDelete: boolean;
-  readonly allowFileDelete: boolean;
-}
 
 /** Best-effort apply-time scan result, isolated from deletion outcomes. */
 export interface LidarrApplyScanResult {

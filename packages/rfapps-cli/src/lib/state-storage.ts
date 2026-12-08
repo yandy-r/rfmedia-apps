@@ -6,7 +6,6 @@
  *
  * Key functions:
  * - {@link recordDeployment} - Insert new deployment records
- * - {@link updateDeploymentStatus} - Update status after deployment completes
  * - {@link getDeployment} - Fetch by ID
  * - {@link getLatestDeployment} - Fetch most recent for a service
  *
@@ -226,41 +225,6 @@ export function recordDeployment(db: DbConnection, entry: StateEntryInput): numb
   const deploymentId = insert(entry);
   logDebug(`Recorded deployment ${deploymentId}: ${entry.service} (${entry.action})`);
   return deploymentId;
-}
-
-/**
- * Updates the status of an existing deployment record.
- *
- * Can also set an error message when updating to failed status.
- *
- * @param db - Database connection
- * @param id - Deployment record id to update
- * @param status - New deployment status
- * @param errorMessage - Optional error message (typically for failed status)
- *
- * @example
- * ```typescript
- * // Mark deployment as failed with error message
- * updateDeploymentStatus(db, deploymentId, "failed", "Container failed to start");
- *
- * // Mark deployment as rolled back
- * updateDeploymentStatus(db, deploymentId, "rolled_back");
- * ```
- */
-export function updateDeploymentStatus(
-  db: DbConnection,
-  id: number,
-  status: DeploymentStatus,
-  errorMessage?: string,
-): void {
-  const stmt = db.prepare(`
-    UPDATE deployments
-    SET status = ?, error_message = ?
-    WHERE id = ?
-  `);
-
-  stmt.run(status, errorMessage ?? null, id);
-  logDebug(`Updated deployment ${id} status to: ${status}`);
 }
 
 /**

@@ -2,15 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   McpSchemaValidationError,
-  mcpSchema,
   schemaArray,
+  schemaBoolean,
   schemaEnum,
-  schemaNumber,
   schemaObject,
   schemaOptional,
   schemaString,
   schemaUnion,
-  validateSchema,
 } from "./schema.js";
 
 describe("mcp schema utilities", () => {
@@ -18,7 +16,7 @@ describe("mcp schema utilities", () => {
     const schema = schemaObject({
       service: schemaString(),
       profile: schemaOptional(schemaString()),
-      force: mcpSchema.boolean(),
+      force: schemaBoolean(),
     });
 
     const parsed = schema.parse({
@@ -55,22 +53,6 @@ describe("mcp schema utilities", () => {
         expected: "no additional properties",
       });
       expect(validationError.issues[0]?.message).toContain("extra");
-    }
-  });
-
-  it("returns validation failure envelopes without throwing", () => {
-    const schema = schemaObject({
-      limit: schemaNumber({ integer: true, minimum: 1 }),
-    });
-
-    const result = validateSchema(schema, { limit: 0 });
-
-    expect(result.success).toBe(false);
-    if (result.success === false) {
-      expect(result.error.issues[0]).toMatchObject({
-        path: "$.limit",
-        expected: "number(min=1)",
-      });
     }
   });
 

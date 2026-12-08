@@ -4840,25 +4840,6 @@ export function buildConfigTemplate(): ConfigFile {
   };
 }
 
-/**
- * Generates a configuration file template in YAML format.
- *
- * YAML is the preferred format as it's more human-readable and supports comments.
- *
- * @returns YAML string with formatted config template
- */
-export function generateYamlConfigTemplate(): string {
-  const template = buildConfigTemplate();
-  return yaml.dump(template, {
-    indent: 2,
-    lineWidth: -1, // Don't wrap lines
-    quotingType: '"',
-    forceQuotes: false,
-    skipInvalid: true,
-    noRefs: true,
-  });
-}
-
 const INIT_FILTER_EXAMPLES_COMMENT_HEADER = "# --- rfmedia init filter examples (commented) ---";
 const INIT_FILTER_EXAMPLES_COMMENT_FOOTER = "# --- end rfmedia init filter examples ---";
 

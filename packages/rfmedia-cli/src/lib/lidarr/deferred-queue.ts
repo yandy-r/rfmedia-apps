@@ -17,7 +17,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { logDebug } from "../logger.js";
 import {
   claimDeferredIntent,
-  clearDeferredIntentRows,
   getDeferredIntentRow,
   insertDeferredIntent,
   listDeferredIntentRows,
@@ -373,25 +372,6 @@ export function completeClaimedDeferredIntent(
     { status: "succeeded", attempts: intent.attempts },
     nowIso,
   );
-}
-
-/**
- * Delete deferred intents by id and/or status (AND semantics when both are
- * provided).
- *
- * @param db - Open tracking database connection (schema v10+).
- * @param filter - Ids and/or statuses to delete (at least one required).
- * @returns Number of intents deleted.
- * @throws {Error} When neither `ids` nor `statuses` is provided.
- */
-export function clearDeferredIntents(
-  db: DbConnection,
-  filter: {
-    readonly ids?: readonly string[];
-    readonly statuses?: readonly LidarrDeferredIntentStatus[];
-  },
-): number {
-  return clearDeferredIntentRows(db, { ids: filter.ids, statuses: filter.statuses });
 }
 
 /** Memoized circuit rejection for one scope during a single replay pass. */

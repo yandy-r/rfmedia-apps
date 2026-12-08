@@ -44,7 +44,6 @@ import {
   imageExists,
   inspectContainerIdentity,
   inspectContainers,
-  inspectImageDefaultEnvironment,
   inspectImageDefaultEnvironments,
   isDockerAvailable,
   isImageInUse,
@@ -2068,19 +2067,17 @@ describe("docker command utilities", () => {
       ]),
     });
 
-    await expect(inspectImageDefaultEnvironment(LOCAL_IMAGE_ID)).resolves.toEqual({
-      PATH: "/usr/bin",
-      EMPTY: "",
-      VALUE: "with=equals",
-    });
+    await expect(inspectImageDefaultEnvironments([LOCAL_IMAGE_ID])).resolves.toEqual(
+      new Map([[LOCAL_IMAGE_ID, { PATH: "/usr/bin", EMPTY: "", VALUE: "with=equals" }]]),
+    );
 
     mockSpawnResult({
       stdout: JSON.stringify([{ Id: LOCAL_IMAGE_ID, Config: { Env: ["invalid"] } }]),
     });
-    await expect(inspectImageDefaultEnvironment(LOCAL_IMAGE_ID)).rejects.toMatchObject({
+    await expect(inspectImageDefaultEnvironments([LOCAL_IMAGE_ID])).rejects.toMatchObject({
       code: "IMAGE_INSPECTION_INVALID",
     });
-    await expect(inspectImageDefaultEnvironment("not-an-image-id")).rejects.toMatchObject({
+    await expect(inspectImageDefaultEnvironments(["not-an-image-id"])).rejects.toMatchObject({
       code: "INVALID_IMAGE_IDENTITY",
     });
   });

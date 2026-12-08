@@ -96,14 +96,6 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 │  2. Compare: rating >= normalizedThreshold                      │
 │  3. No rounding - preserves float precision                     │
 └─────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    normalizedToStars(rating)                    │
-├─────────────────────────────────────────────────────────────────┤
-│  Returns: rating * 5 (no Math.round())                          │
-│  Example: 0.7 -> 3.5 stars (previously rounded to 4)            │
-└─────────────────────────────────────────────────────────────────┘
 ```
 
 ## Implementation Files
@@ -133,16 +125,6 @@ function parseFloatArg(value: string, optionName: string = "value"): number {
     throw new Error(`${optionName} must be between 1.0 and 5.0, got ${parsed}`);
   }
   return parsed;
-}
-```
-
-### normalizedToStars (ratings.ts)
-
-```typescript
-// Before: return Math.round(rating * 5);
-// After:
-export function normalizedToStars(rating: number): number {
-  return rating * 5; // Preserves float precision
 }
 ```
 
@@ -227,7 +209,7 @@ rfmedia copy "/music/Artist" /dest --min-stars=3.5 --preserve-structure
 
 ### Why Remove Math.round()?
 
-The original `normalizedToStars()` function rounded the result, preventing half-star precision. For a track with normalized rating 0.7 (3.5 stars), rounding would return 4, preventing precise filtering at the 3.5 threshold.
+Rounding a normalized rating to whole stars loses half-star precision. A track with normalized rating 0.7 (3.5 stars) would round to 4, so filtering at the 3.5 threshold would be imprecise.
 
 ### Why Threshold Comparison on Normalized Scale?
 

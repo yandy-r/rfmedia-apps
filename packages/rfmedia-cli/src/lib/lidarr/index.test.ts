@@ -514,7 +514,6 @@ describe("barrel re-export surface", () => {
   it("re-exports the deferred-queue domain and CRUD modules", () => {
     expect(typeof lidarrBarrel.enqueueDeferredIntent).toBe("function");
     expect(typeof lidarrBarrel.listDeferredIntents).toBe("function");
-    expect(typeof lidarrBarrel.clearDeferredIntents).toBe("function");
     expect(typeof lidarrBarrel.replayDeferredIntents).toBe("function");
     expect(typeof lidarrBarrel.insertDeferredIntent).toBe("function");
     expect(typeof lidarrBarrel.selectDueDeferredIntents).toBe("function");

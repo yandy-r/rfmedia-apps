@@ -73,7 +73,6 @@ export type PolicyPlanCohort =
 
 /** Stable expected-refusal codes. Broken proposal invariants are failures, not refusals. */
 export const POLICY_PLAN_REFUSAL_CODES = ["unsupported-producer", "conflicting-intent"] as const;
-export type PolicyPlanRefusalCode = (typeof POLICY_PLAN_REFUSAL_CODES)[number];
 
 interface PolicyPlanRefusalBase {
   readonly decisionKey: PolicyDecisionKey;
@@ -118,9 +117,6 @@ export type PolicyPlanMonitoringArtifact = Extract<
   }
 >;
 
-/** The two unchanged strict-v3 plan families this command may seal. */
-export type PolicyPlanArtifact = PolicyPlanProfileArtifact | PolicyPlanMonitoringArtifact;
-
 /** One sealed artifact correlated to every proposal that contributed to it. */
 export type PolicyPlanOutcome =
   | {
@@ -144,7 +140,6 @@ export const POLICY_PLAN_STATUSES = [
   "partial",
   "failed",
 ] as const;
-export type PolicyPlanStatus = (typeof POLICY_PLAN_STATUSES)[number];
 
 /** Total proposal and artifact accounting for one run. */
 export interface PolicyPlanSummary {

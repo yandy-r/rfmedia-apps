@@ -19,7 +19,6 @@ import { getDeferredIntentRow } from "./deferred-queue-db.js";
 import {
   enqueueDeferredIntent,
   listDeferredIntents,
-  clearDeferredIntents,
   replayDeferredIntents,
   type EnqueueDeferredIntentInput,
   type LidarrIntentExecutor,
@@ -222,18 +221,6 @@ describe("Lidarr Deferred Queue Domain API", () => {
       ).toEqual([target.id]);
       expect(listDeferredIntents(db, { idempotencyKeys: ["missing"] })).toEqual([]);
       expect(listDeferredIntents(db, { idempotencyKeys: [] })).toEqual([]);
-    });
-  });
-
-  describe("clearDeferredIntents", () => {
-    it("clears by ids and by statuses, returning the removed count", () => {
-      const first = enqueue();
-      const second = enqueue();
-
-      expect(clearDeferredIntents(db, { ids: [second.id] })).toBe(1);
-      expect(clearDeferredIntents(db, { statuses: ["pending"] })).toBe(1);
-      expect(getDeferredIntentRow(db, first.id)).toBeUndefined();
-      expect(getDeferredIntentRow(db, second.id)).toBeUndefined();
     });
   });
 

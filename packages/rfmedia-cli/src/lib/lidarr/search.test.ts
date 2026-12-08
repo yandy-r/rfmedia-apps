@@ -9,7 +9,6 @@ import {
   pageLidarrSearchCandidates,
   rankLidarrSearchCandidates,
   resolveLidarrSearchPageOptions,
-  shapeLidarrSearchCandidates,
 } from "./search.js";
 
 const ARTIST_ID = "a74b1b7f-71a5-4011-9441-d0b5e4122711";
@@ -205,23 +204,5 @@ describe("pageLidarrSearchCandidates", () => {
 
     expect(page.results[0]).not.toBe(ranked[0]);
     expect(Object.isFrozen(page.results[0])).toBe(true);
-  });
-});
-
-describe("shapeLidarrSearchCandidates", () => {
-  it("deduplicates and ranks before slicing", () => {
-    const page = shapeLidarrSearchCandidates(
-      [artist(ARTIST_ID, "Artist"), artist(ARTIST_ID, "Duplicate"), album(ALBUM_ID, "Album")],
-      { offset: 1, limit: 1 },
-    );
-
-    expect(page).toEqual({
-      results: [{ kind: "album", foreignId: ALBUM_ID, name: "Album", rank: 2 }],
-      total: 2,
-      limit: 1,
-      offset: 1,
-      returned: 1,
-      hasMore: false,
-    });
   });
 });
