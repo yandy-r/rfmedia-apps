@@ -1455,6 +1455,9 @@ services:
     environment:
       <<: *common-env
       AUTH: off
+      # Traefik terminates TLS and forwards plain HTTP; without this, Praxrr's CSRF guard rejects
+      # every browser save (Origin https://… vs listener http://…). See YAN-3382.
+      PRAXRR_TRUSTED_ORIGINS: https://praxrr.${DOMAIN2}
       PRAXRR_PCD_MIGRATION_MODE: ${PRAXRR_PCD_MIGRATION_MODE:-hybrid}
       PRAXRR_PCD_MIGRATION_ALLOW_LEGACY_FALLBACK: ${PRAXRR_PCD_MIGRATION_ALLOW_LEGACY_FALLBACK:-false}
       PRAXRR_DEFAULT_DB_URL: ${PRAXRR_DEFAULT_DB_URL:-https://github.com/${PRAXRR_DEFAULT_DB_GIT_USERNAME}/praxrr-db}
