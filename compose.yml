@@ -1454,7 +1454,7 @@ services:
       timeout: 5s
     environment:
       <<: *common-env
-      AUTH: off
+      AUTH: on
       # Traefik terminates TLS and forwards plain HTTP; without this, Praxrr's CSRF guard rejects
       # every browser save (Origin https://… vs listener http://…). See YAN-3382.
       PRAXRR_TRUSTED_ORIGINS: https://praxrr.${DOMAIN2}
