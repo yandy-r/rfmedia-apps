@@ -7,6 +7,9 @@
     "node": ">=24.22.1"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
+    "js-yaml": "4.3.3",
+    "katex": "0.19.1",
     "markdown-it": "14.3.3",
     "vite": "7.3.7"
   },
