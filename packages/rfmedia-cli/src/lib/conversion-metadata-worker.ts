@@ -84,5 +84,5 @@ if (send === undefined) {
   await new Promise<void>((resolve) => {
     send.call(process, payload, () => resolve());
   });
-  process.disconnect();
+  process.disconnect?.();
 }

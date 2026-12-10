@@ -87,6 +87,6 @@ if (send === undefined) {
     const response: ConversionRatingWorkerResponse = isRequest(payload)
       ? writeRating(payload)
       : { ok: false, message: "node-id3 conversion write failed" };
-    send.call(process, response, () => process.disconnect());
+    send.call(process, response, () => process.disconnect?.());
   });
 }

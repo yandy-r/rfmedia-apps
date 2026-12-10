@@ -8,7 +8,7 @@
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { constants, createReadStream, createWriteStream } from "node:fs";
-import type { BigIntStats, Dirent } from "node:fs";
+import type { BigIntStats, Dirent, Stats } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import {
   link,
@@ -1216,7 +1216,7 @@ export async function moveToTrash(path: string): Promise<void> {
  * @returns Stats object
  * @throws Error if stat fails
  */
-export async function getStats(path: string): Promise<Awaited<ReturnType<typeof stat>>> {
+export async function getStats(path: string): Promise<Stats> {
   try {
     return await stat(path);
   } catch (err) {
