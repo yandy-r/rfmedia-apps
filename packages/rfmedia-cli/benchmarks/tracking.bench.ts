@@ -8,22 +8,22 @@
  * Database mode routes through better-sqlite3 (operations + completed_sources
  * tables).
  *
- * Fixtures are built with top-level await because vitest benchmark mode
- * does not run beforeAll/afterAll hooks; cleanup happens on process exit.
+ * Fixtures are built once per scale with top-level await; cleanup happens
+ * on process exit. Each benchmark runs in its own test via benchCase().
  *
  * Run with: npm run bench --workspace packages/rfmedia-cli
  */
 
 import path from "node:path";
 
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 
 import { loadTrackingState, recordCompleted } from "../src/lib/completed-tracker.js";
 import { createOperation, initializeDatabase } from "../src/lib/db.js";
 import type { DbConnection } from "../src/types/db.js";
 import type { TrackingConfig } from "../src/types/tracking.js";
 import {
-  benchOptionsFor,
+  benchCase,
   benchScales,
   createBenchRoot,
   registerBenchCleanup,
@@ -76,22 +76,22 @@ for (const scale of benchScales()) {
   }
 
   describe(`tracking ${scale} entries`, () => {
-    bench(
+    benchCase(
       `database: record ${scale} completions`,
       () => {
         for (let index = 0; index < scale; index++) {
           recordCompleted(dbWrite, `/bench/library/db-write-${writeCounter++}`);
         }
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "database: load tracking state",
       () => {
         loadTrackingState(dbRead);
       },
-      benchOptionsFor(scale),
+      scale,
     );
   });
 }

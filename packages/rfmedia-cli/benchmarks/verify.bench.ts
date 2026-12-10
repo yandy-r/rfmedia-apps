@@ -5,15 +5,15 @@
  * each scale against one inventory-backed, pre-copied destination.
  * One iteration = one full album-mode verification of scale files.
  *
- * Fixtures are built with top-level await because vitest benchmark mode
- * does not run beforeAll/afterAll hooks; cleanup happens on process exit.
+ * Fixtures are built once per scale with top-level await; cleanup happens
+ * on process exit. Each benchmark runs in its own test via benchCase().
  *
  * Run with: npm run bench --workspace packages/rfmedia-cli
  */
 
 import path from "node:path";
 
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 
 import { executeAlbumCopy } from "../src/actions/copy-album.js";
 import { executeAlbumVerify } from "../src/actions/verify-album.js";
@@ -21,7 +21,7 @@ import { closeDatabase, createOperation, initializeDatabase } from "../src/lib/d
 import type { VerificationTier } from "../src/types/options.js";
 import type { TrackingConfig } from "../src/types/tracking.js";
 import {
-  benchOptionsFor,
+  benchCase,
   benchScales,
   benchTrackBytes,
   buildArtistLibrary,
@@ -91,28 +91,28 @@ for (const scale of benchScales()) {
   };
 
   describe(`warm-cache verify ${scale} files (${fixtureMiB.toFixed(2)} MiB logical content)`, () => {
-    bench(
+    benchCase(
       `quick metadata [files/s = hz × ${scale}]`,
       async () => {
         await runTier("quick");
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       `default stored fingerprint [files/s = hz × ${scale}; MiB/s = hz × ${fixtureMiB.toFixed(2)}]`,
       async () => {
         await runTier("default");
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       `deep fingerprint + bytes [files/s = hz × ${scale}; MiB/s = hz × ${fixtureMiB.toFixed(2)}]`,
       async () => {
         await runTier("deep");
       },
-      benchOptionsFor(scale),
+      scale,
     );
   });
 }
