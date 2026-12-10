@@ -10,6 +10,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # Exact-pinned by the Lidarr codegen contract; upgraded by hand with the review in
+      # packages/rfmedia-cli/docs/features/lidarr-generated-client.md.
+      - dependency-name: "@hey-api/openapi-ts"
     groups:
       npm-minor-and-patch:
         update-types:
