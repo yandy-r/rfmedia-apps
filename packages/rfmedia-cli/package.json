@@ -46,7 +46,7 @@
     "@inkjs/ui": "^2.0.0",
     "@rfmedia/common": "*",
     "better-sqlite3": "^12.6.2",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "check-disk-space": "^3.4.0",
     "cli-truncate": "^5.1.1",
     "cli-progress": "^3.12.0",
