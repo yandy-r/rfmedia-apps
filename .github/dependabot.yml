@@ -15,9 +15,9 @@ updates:
       # packages/rfmedia-cli/docs/features/lidarr-generated-client.md.
       - dependency-name: "@hey-api/openapi-ts"
     groups:
-      npm-minor-and-patch:
+      # Patch-only: Dependabot labels 0.x minor bumps as "minor", and those can break.
+      npm-patch:
         update-types:
-          - minor
           - patch
 
   - package-ecosystem: github-actions
