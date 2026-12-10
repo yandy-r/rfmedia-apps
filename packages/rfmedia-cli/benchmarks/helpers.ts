@@ -20,7 +20,8 @@ import { mkdir, mkdtemp, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { BenchOptions } from "vitest";
+import { test } from "vitest";
+import type { BenchFn, BenchRunOptions } from "vitest";
 
 import { setJsonMode } from "../src/lib/logger.js";
 import type { CopyOptions, CopyRange, VerifyOptions } from "../src/types/options.js";
@@ -60,11 +61,11 @@ export function benchScales(): number[] {
 }
 
 /**
- * Returns bounded tinybench options for a given scale so large fixtures
+ * Returns bounded tinybench run options for a given scale so large fixtures
  * cannot run for minutes (tinybench honors `iterations` as a minimum even
  * after `time` has elapsed).
  */
-export function benchOptionsFor(scale: number): BenchOptions {
+export function benchOptionsFor(scale: number): BenchRunOptions {
   return {
     time: 500,
     iterations: scale >= 1000 ? 3 : 5,
@@ -72,6 +73,28 @@ export function benchOptionsFor(scale: number): BenchOptions {
     warmupIterations: 1,
     throws: true,
   };
+}
+
+/**
+ * Per-benchmark test timeout. Vitest 5 runs each benchmark inside a regular
+ * test, so the default 5s test timeout would cut off large-scale fixtures.
+ */
+export const BENCH_TEST_TIMEOUT_MS = 10 * 60 * 1000;
+
+/**
+ * Registers one benchmark using the Vitest 5 `bench` test-context fixture.
+ *
+ * Wraps `fn` in a test named `name` and runs it with the bounded
+ * {@link benchOptionsFor} options for `scale`.
+ *
+ * @param name - Benchmark (and test) name shown in the results table
+ * @param fn - Function measured on every iteration
+ * @param scale - Fixture scale used to bound iteration counts
+ */
+export function benchCase(name: string, fn: BenchFn, scale: number): void {
+  test(name, { timeout: BENCH_TEST_TIMEOUT_MS }, async ({ bench }) => {
+    await bench(name, fn).run(benchOptionsFor(scale));
+  });
 }
 
 /**
@@ -84,9 +107,8 @@ export function silenceCliOutput(): void {
 }
 
 /**
- * Cleanup registry. Vitest benchmark mode does not execute beforeAll/afterAll
- * lifecycle hooks, so fixtures are built with top-level await and torn down
- * synchronously on process exit (LIFO order).
+ * Cleanup registry. Fixtures are built once per scale with top-level await
+ * and torn down synchronously on process exit (LIFO order).
  */
 const cleanups: Array<() => void> = [];
 let exitHookInstalled = false;

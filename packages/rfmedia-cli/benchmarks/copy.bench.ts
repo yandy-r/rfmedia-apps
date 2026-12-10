@@ -5,22 +5,22 @@
  * copies and hardlinks. One iteration = one full album-mode copy of the
  * fixture library (scale files), so files/sec = hz x scale.
  *
- * Fixtures are built with top-level await because vitest benchmark mode
- * does not run beforeAll/afterAll hooks; cleanup happens on process exit.
+ * Fixtures are built once per scale with top-level await; cleanup happens
+ * on process exit. Each benchmark runs in its own test via benchCase().
  *
  * Run with: npm run bench --workspace packages/rfmedia-cli
  */
 
 import path from "node:path";
 
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 
 import { executeAlbumCopy } from "../src/actions/copy-album.js";
 import { closeDatabase, createOperation, initializeDatabase } from "../src/lib/db.js";
 import type { CopyOptions } from "../src/types/options.js";
 import type { TrackingConfig } from "../src/types/tracking.js";
 import {
-  benchOptionsFor,
+  benchCase,
   benchScales,
   buildArtistLibrary,
   createBenchRoot,
@@ -69,15 +69,15 @@ for (const scale of benchScales()) {
   process.once("exit", () => closeDatabase(trackingDb));
 
   describe(`copy ${scale} files`, () => {
-    bench(
+    benchCase(
       "copy (force overwrite)",
       async () => {
         await executeAlbumCopy(source, copyDest, makeCopyOptions());
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "copy with SQLite inventory baseline (hash disabled)",
       async () => {
         const options = makeCopyOptions({
@@ -92,10 +92,10 @@ for (const scale of benchScales()) {
           createTrackingBaselineConfig(),
         );
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "copy with content hashing + SQLite inventory",
       async () => {
         await executeAlbumCopy(
@@ -106,23 +106,23 @@ for (const scale of benchScales()) {
           createTrackingConfig(),
         );
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "hardlink (force overwrite)",
       async () => {
         await executeAlbumCopy(source, hardlinkDest, makeCopyOptions({ hardlink: true }));
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "dry-run preview",
       async () => {
         await executeAlbumCopy(source, copyDest, makeCopyOptions({ dryRun: true }));
       },
-      benchOptionsFor(scale),
+      scale,
     );
   });
 }

@@ -8,17 +8,17 @@
  * terminal output with the work being measured; deletion itself is a
  * non-idempotent rm of the found set.
  *
- * Fixtures are built with top-level await because vitest benchmark mode
- * does not run beforeAll/afterAll hooks; cleanup happens on process exit.
+ * Fixtures are built once per scale with top-level await; cleanup happens
+ * on process exit. Each benchmark runs in its own test via benchCase().
  *
  * Run with: npm run bench --workspace packages/rfmedia-cli
  */
 
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 
 import { findEmptyAlbums, findEmptyArtists } from "../src/actions/clean.js";
 import {
-  benchOptionsFor,
+  benchCase,
   benchScales,
   buildCleanLibrary,
   createBenchRoot,
@@ -34,28 +34,28 @@ for (const scale of benchScales()) {
   const emptyAlbums = await findEmptyAlbums(library);
 
   describe(`clean scan ${scale} files`, () => {
-    bench(
+    benchCase(
       "findEmptyAlbums (default depth)",
       async () => {
         await findEmptyAlbums(library);
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "findEmptyAlbums (unlimited depth)",
       async () => {
         await findEmptyAlbums(library, { depth: 0 });
       },
-      benchOptionsFor(scale),
+      scale,
     );
 
-    bench(
+    benchCase(
       "findEmptyArtists (cascade analysis)",
       async () => {
         await findEmptyArtists(library, emptyAlbums);
       },
-      benchOptionsFor(scale),
+      scale,
     );
   });
 }
