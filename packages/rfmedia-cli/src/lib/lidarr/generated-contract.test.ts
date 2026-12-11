@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createClient } from "./generated/client/index.js";
+import { buildClientParams } from "./generated/core/params.gen.js";
 import {
   deleteApiV1AlbumById,
   getApiV1Album,
@@ -269,7 +270,7 @@ describe("generated Lidarr NodeNext contract", () => {
     expect(metadataProfiles).toMatchObject({ data: METADATA_PROFILES });
     expect(qualityProfiles).toMatchObject({ data: QUALITY_PROFILES });
     expect(tags).toMatchObject({ data: TAGS });
-    expect(editor.response.status).toBe(202);
+    expect(editor.response?.status).toBe(202);
     const expectedRequests = [
       "PUT /api/v1/artist/editor",
       "GET /api/v1/artist/1",
@@ -697,5 +698,15 @@ describe("generated Lidarr NodeNext contract", () => {
     expect(TAGS[0]?.label).toBe("Favorite");
     expect(ROOT_FOLDERS[0]?.path).toBe("/music");
     expect(WANTED_PAGE.records).toEqual([]);
+  });
+});
+
+describe("generated request parameter builder (GHSA-hhx9-57xq-r5rw)", () => {
+  it("keeps a $query___proto__ key from replacing the query slot prototype", () => {
+    const params = buildClientParams([{ $query___proto__: { polluted: true } }], [{ args: [] }]);
+
+    expect(Object.getPrototypeOf(params.query)).toBeNull();
+    expect((params.query as Record<string, unknown>)["polluted"]).toBeUndefined();
+    expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
   });
 });

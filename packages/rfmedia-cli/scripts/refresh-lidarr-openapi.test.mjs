@@ -157,7 +157,7 @@ function createFixture() {
     schemaVersion: 1,
     upstream: { commit: "b".repeat(40) },
     snapshot: { sha256: "old" },
-    generator: { package: "@hey-api/openapi-ts", version: "0.93.0" },
+    generator: { package: "@hey-api/openapi-ts", version: "0.97.3" },
   };
   write(join(root, "openapi/lidarr-v1.json"), oldSnapshot);
   write(join(root, "openapi/lidarr-v1.manifest.json"), `${JSON.stringify(oldManifest, null, 2)}\n`);

@@ -1914,6 +1914,11 @@ export class LidarrClient implements LidarrClientApi {
       if (callerSignal?.aborted === true) {
         throw callerAbortReason(callerSignal);
       }
+      // Since @hey-api/openapi-ts 0.97, the bundled client returns success-body JSON
+      // parse failures as a result `error` instead of throwing them.
+      if (error instanceof SyntaxError) {
+        throw invalidResponseError(operation);
+      }
       const response = result["response"];
       if (response instanceof Response && !response.ok) {
         throw classifyLidarrStatus(

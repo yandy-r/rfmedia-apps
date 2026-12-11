@@ -69,7 +69,7 @@
     "which": "^7.0.0"
   },
   "devDependencies": {
-    "@hey-api/openapi-ts": "0.93.0",
+    "@hey-api/openapi-ts": "0.97.3",
     "@types/better-sqlite3": "^7.6.13",
     "@types/cli-progress": "^3.11.6",
     "@types/js-yaml": "^4.0.9",
