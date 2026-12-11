@@ -14,9 +14,24 @@ import {
 } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
-import { createRequire } from "node:module";
+import { createRequire, register, registerHooks } from "node:module";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// @hey-api/openapi-ts needs the JS compiler API that TypeScript 7 removed;
+// serve it the TypeScript 6 API instead (see typescript6-api-hook.mjs).
+if (typeof registerHooks === "function") {
+  registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier === "typescript" && context.parentURL?.includes("/@hey-api/")) {
+        return nextResolve("typescript6", context);
+      }
+      return nextResolve(specifier, context);
+    },
+  });
+} else {
+  register("./typescript6-api-hook.mjs", import.meta.url);
+}
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const defaultPackageRoot = resolve(scriptDir, "..");
@@ -587,7 +602,9 @@ function validateGeneratedTree(outputRoot) {
 
 function defaultCompile(packageRoot, outputRoot, stagingRoot) {
   const require = createRequire(pathToFileURL(join(packageRoot, "package.json")));
-  const tsc = require.resolve("typescript/bin/tsc");
+  // TypeScript 7 does not export ./bin/tsc, so resolve the CLI through the
+  // package.json export (present in both TS 6 and TS 7 layouts).
+  const tsc = join(dirname(require.resolve("typescript/package.json")), "bin", "tsc");
   const configPath = join(stagingRoot, "tsconfig.codegen.json");
   writeFileSync(
     configPath,

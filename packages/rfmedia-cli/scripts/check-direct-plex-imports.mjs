@@ -5,7 +5,10 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import ts from "typescript";
+// TypeScript 7 ships no JS compiler API (its package root exports only the
+// version), so this audit stays on the TypeScript 6 API via the typescript6
+// alias until a stable TS 7 API exists.
+import ts from "typescript6";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const defaultPackageRoot = resolve(scriptDir, "..");
