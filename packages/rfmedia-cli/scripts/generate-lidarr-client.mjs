@@ -275,8 +275,8 @@ function statExists(path) {
 
 function validateToolchain(packageRoot, manifest) {
   const generator = assertObject(manifest.generator, "manifest generator");
-  if (generator.package !== "@hey-api/openapi-ts" || generator.version !== "0.93.0") {
-    fail("Manifest generator identity must be @hey-api/openapi-ts@0.93.0.");
+  if (generator.package !== "@hey-api/openapi-ts" || generator.version !== "0.97.3") {
+    fail("Manifest generator identity must be @hey-api/openapi-ts@0.97.3.");
   }
   const packageJson = readJson(join(packageRoot, "package.json"), "rfmedia package.json");
   if (packageJson.devDependencies?.[generator.package] !== generator.version) {

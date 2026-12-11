@@ -229,7 +229,7 @@ function createFixture() {
     "BodyInit | null | undefined",
     "RequestInit['body']",
   );
-  const tarball = "https://registry.npmjs.org/@hey-api/openapi-ts/-/openapi-ts-0.93.0.tgz";
+  const tarball = "https://registry.npmjs.org/@hey-api/openapi-ts/-/openapi-ts-0.97.3.tgz";
   const integrity = "sha512-fixture";
   const manifest = {
     schemaVersion: 1,
@@ -248,7 +248,7 @@ function createFixture() {
     },
     generator: {
       package: "@hey-api/openapi-ts",
-      version: "0.93.0",
+      version: "0.97.3",
       tarball,
       integrity,
       config: {
@@ -266,11 +266,11 @@ function createFixture() {
     },
     bundledClient: {
       plugin: "@hey-api/client-fetch",
-      versionIdentity: "bundled-with-@hey-api/openapi-ts@0.93.0",
+      versionIdentity: "bundled-with-@hey-api/openapi-ts@0.97.3",
       bundle: true,
       provenance: {
         sourcePackage: "@hey-api/openapi-ts",
-        sourceVersion: "0.93.0",
+        sourceVersion: "0.97.3",
         sourceTarball: tarball,
         sourceIntegrity: integrity,
         rawFileSha256: rawHashes,
@@ -309,16 +309,16 @@ export default {
   write(join(root, "tsconfig.json"), `${JSON.stringify({ compilerOptions: { strict: true } })}\n`);
   write(
     join(root, "package.json"),
-    `${JSON.stringify({ type: "module", devDependencies: { "@hey-api/openapi-ts": "0.93.0" } })}\n`,
+    `${JSON.stringify({ type: "module", devDependencies: { "@hey-api/openapi-ts": "0.97.3" } })}\n`,
   );
   write(
     join(root, "package-lock.json"),
     `${JSON.stringify({
       lockfileVersion: 3,
       packages: {
-        "": { devDependencies: { "@hey-api/openapi-ts": "0.93.0" } },
+        "": { devDependencies: { "@hey-api/openapi-ts": "0.97.3" } },
         "node_modules/@hey-api/openapi-ts": {
-          version: "0.93.0",
+          version: "0.97.3",
           resolved: tarball,
           integrity,
           dev: true,
@@ -328,7 +328,7 @@ export default {
   );
   write(
     join(root, "node_modules/@hey-api/openapi-ts/package.json"),
-    `${JSON.stringify({ name: "@hey-api/openapi-ts", version: "0.93.0", exports: { "./package.json": "./package.json" } })}\n`,
+    `${JSON.stringify({ name: "@hey-api/openapi-ts", version: "0.97.3", exports: { "./package.json": "./package.json" } })}\n`,
   );
   const generate = async (_config, output) => writeTree(output, rawFiles);
   const compile = async () => {};
@@ -385,7 +385,7 @@ test("snapshot, config, and manifest drift fail closed", async (t) => {
   });
   await t.test("manifest", async () => {
     await withFixture(async ({ root, manifest, generate, compile }) => {
-      manifest.generator.version = "0.93.1";
+      manifest.generator.version = "0.97.4";
       writeFileSync(join(root, "openapi/lidarr-v1.manifest.json"), `${JSON.stringify(manifest)}\n`);
       await assert.rejects(
         runLidarrGeneration({ packageRoot: root, generate, compile }),

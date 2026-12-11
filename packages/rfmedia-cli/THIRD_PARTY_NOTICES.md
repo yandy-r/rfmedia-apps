@@ -21,9 +21,9 @@ The local snapshot is byte-identical to the immutable upstream Git blob. Its Git
 
 ## Hey API Generator and Bundled Fetch Client
 
-- Generator: `@hey-api/openapi-ts@0.93.0`, MIT license
+- Generator: `@hey-api/openapi-ts@0.97.3`, MIT license
 - Client plugin: `@hey-api/client-fetch`, MIT license
-- Distribution mode: client source bundled by `@hey-api/openapi-ts@0.93.0`; no separate runtime
+- Distribution mode: client source bundled by `@hey-api/openapi-ts@0.97.3`; no separate runtime
   package dependency
 - Reproducible identity: exact generator package, tarball integrity, configuration, and raw/normalized
   bundled-runtime hashes in `openapi/lidarr-v1.manifest.json`
