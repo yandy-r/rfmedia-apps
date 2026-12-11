@@ -50,7 +50,7 @@
     "check-disk-space": "^3.4.0",
     "cli-truncate": "^6.2.0",
     "cli-progress": "^3.12.0",
-    "console-table-printer": "^2.14.0",
+    "console-table-printer": "^2.16.1",
     "commander": "^14.0.0",
     "fast-glob": "^3.0.0",
     "fastest-levenshtein": "^1.0.16",
