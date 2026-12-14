@@ -498,7 +498,7 @@ export interface SmartPlaylistTrackInfo {
  * (origin, idempotency_key) via INSERT OR IGNORE.
  */
 export interface DbLidarrDeferredIntent {
-  /** UUID primary key (queue_jobs TEXT-PK precedent: replay-stable ids). */
+  /** UUID primary key (replay-stable ids). */
   id: string;
   /** Credential-free canonical Lidarr origin — never the API key. */
   origin: string;

@@ -142,69 +142,6 @@ CREATE INDEX IF NOT EXISTS idx_history_operations_session_occurred
   ON history_operations(session_id, occurred_at);
 CREATE INDEX IF NOT EXISTS idx_history_operations_type ON history_operations(operation_type);
 
--- Queue jobs (replaces ~/.rfmedia/queue.json)
--- Stores batch jobs for copy and delete operations with interactive selection support
-CREATE TABLE IF NOT EXISTS queue_jobs (
-  id TEXT PRIMARY KEY,              -- UUID
-  job_type TEXT NOT NULL,           -- 'copy' | 'delete'
-  added_at TEXT NOT NULL,           -- ISO timestamp
-  destination TEXT NOT NULL,
-  options_json TEXT NOT NULL,       -- SerializableCopyOptions/DeleteOptions as JSON
-  status TEXT NOT NULL DEFAULT 'pending',  -- 'pending' | 'running' | 'completed' | 'failed'
-  source TEXT,                      -- Single source path (nullable for multi-source jobs)
-  started_at TEXT,                  -- ISO timestamp (nullable)
-  completed_at TEXT,                -- ISO timestamp (nullable)
-  error TEXT                        -- Error message for failed jobs (nullable)
-);
-
--- Composite index serves status-filtered job listing ordered by added_at
--- (e.g., next pending job) without a separate sort step
-CREATE INDEX IF NOT EXISTS idx_queue_jobs_status_added ON queue_jobs(status, added_at);
-CREATE INDEX IF NOT EXISTS idx_queue_jobs_job_type ON queue_jobs(job_type);
-
--- Multi-source entries (from --paths YAML or --file)
-CREATE TABLE IF NOT EXISTS queue_job_sources (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  job_id TEXT NOT NULL,
-  source_path TEXT NOT NULL,
-  source_index INTEGER,             -- --source-idx selection
-  source_name TEXT,                 -- --source-name selection
-  source_artist TEXT,               -- --artist selection
-  source_group TEXT,                -- --group selection
-  range_start INTEGER,              -- Per-source range override
-  range_end INTEGER,                -- Per-source range override
-  count INTEGER,                    -- Per-source count override
-  FOREIGN KEY (job_id) REFERENCES queue_jobs(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_queue_job_sources_job ON queue_job_sources(job_id);
-
--- Interactive selections (preserves ReadonlyMap data)
--- Stores user's interactive suffix/album/track selections that would otherwise be lost in JSON serialization
-CREATE TABLE IF NOT EXISTS queue_job_selections (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  job_id TEXT NOT NULL,
-  source_path TEXT NOT NULL,
-  selection_type TEXT NOT NULL,     -- 'copy' | 'delete'
-  level TEXT,                       -- 'album' | 'track' (copy only, nullable for delete)
-  FOREIGN KEY (job_id) REFERENCES queue_jobs(id) ON DELETE CASCADE,
-  UNIQUE(job_id, source_path)
-);
-
-CREATE INDEX IF NOT EXISTS idx_queue_job_selections_job ON queue_job_selections(job_id);
-
--- Selected items (albums, tracks, or suffixes)
--- Individual items selected during interactive mode
-CREATE TABLE IF NOT EXISTS queue_job_selected_items (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  selection_id INTEGER NOT NULL,
-  item_type TEXT NOT NULL,          -- 'album' | 'track' | 'suffix'
-  item_value TEXT NOT NULL,         -- Album name, track path, or suffix path
-  FOREIGN KEY (selection_id) REFERENCES queue_job_selections(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_queue_job_selected_items_selection ON queue_job_selected_items(selection_id);
-
 -- Plex query history and results storage
 -- Stores query metadata for `plex query` command results
 CREATE TABLE IF NOT EXISTS plex_queries (
@@ -323,7 +260,7 @@ CREATE INDEX IF NOT EXISTS idx_smart_playlist_tracks_history_id ON smart_playlis
 -- Version 10: Lidarr resilience layer (issue #195)
 -- Deferred mutation intents replayed explicitly after Lidarr/metadata outages
 CREATE TABLE IF NOT EXISTS lidarr_deferred_intents (
-  id TEXT PRIMARY KEY,                       -- UUID (queue_jobs TEXT-PK precedent: replay-stable ids for #202)
+  id TEXT PRIMARY KEY,                       -- UUID (replay-stable ids for #202)
   origin TEXT NOT NULL,
   operation TEXT NOT NULL,
   tier TEXT NOT NULL,
@@ -347,7 +284,7 @@ CREATE INDEX IF NOT EXISTS idx_lidarr_deferred_intents_origin
 
 -- Persistent metadata cache served stale only under explicit --allow-stale
 CREATE TABLE IF NOT EXISTS lidarr_metadata_cache (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,      -- schema convention (TEXT-PK exception is queue_jobs only)
+  id INTEGER PRIMARY KEY AUTOINCREMENT,      -- schema convention (TEXT-PK exception is lidarr_deferred_intents only)
   origin TEXT NOT NULL,
   category TEXT NOT NULL,
   discriminator TEXT NOT NULL DEFAULT '',
@@ -397,7 +334,9 @@ CREATE TABLE IF NOT EXISTS bridge_identity_snapshots (
 -- Version 10: Added Lidarr resilience tables (lidarr_deferred_intents,
 --             lidarr_metadata_cache, lidarr_circuit_state) for issue #195
 -- Version 11: Added bridge_identity_snapshots for Plex-Lidarr artist identity mapping
-INSERT OR IGNORE INTO metadata (key, value) VALUES ('schema_version', '11');
+-- Version 12: Dropped the unused queue tables (queue_jobs, queue_job_sources,
+--             queue_job_selections, queue_job_selected_items)
+INSERT OR IGNORE INTO metadata (key, value) VALUES ('schema_version', '12');
 
 -- Migration from version 1 to version 2
 -- The completed_album_copies table is created via CREATE IF NOT EXISTS, so no explicit migration needed.
@@ -430,3 +369,8 @@ UPDATE metadata SET value = '8' WHERE key = 'schema_version' AND CAST(value AS I
 -- The inventory.content_hash column is created for new databases by CREATE TABLE.
 -- Existing databases get the column from application migration code because
 -- SQLite does not support ADD COLUMN IF NOT EXISTS.
+
+-- Migration from version 11 to version 12
+-- The queue tables were last used by the removed `rfmedia queue` command.
+-- Application migration code drops them (children first) from existing
+-- databases; new databases never create them.

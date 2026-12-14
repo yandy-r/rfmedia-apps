@@ -3,10 +3,8 @@
  *
  * Pure persistence layer for the Lidarr resilience deferred-intent queue
  * (issue #195): every function is `(db: DbConnection, ...)`-shaped and free
- * of domain logic (queue-db.ts sibling precedent). Replay orchestration,
- * idempotency-key derivation, and backoff policy live in `deferred-queue.ts`.
- *
- * Never uses `queue_*` tables — those belong to the copy-job queue.
+ * of domain logic. Replay orchestration, idempotency-key derivation, and
+ * backoff policy live in `deferred-queue.ts`.
  */
 
 import { logDebug } from "../logger.js";

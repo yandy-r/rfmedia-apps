@@ -30,7 +30,7 @@ Before scanning:
 - choose an absolute, non-symlink local music root;
 - configure a media-server connection and credential;
 - identify the media-server music library, either with `--library` or `plex.libraryName`; and
-- have an existing schema-version-11 rfmedia tracking database.
+- have an existing schema-version-12 rfmedia tracking database.
 
 The source path and the paths reported by the media server must describe the same host-visible
 files. A container path such as `/music/Artist/Track.flac` does not match a host path such as
@@ -585,7 +585,7 @@ existing file with `--tracking-database`.
 
 ### Database Is a Symlink, Old, New, Active, or Oversized
 
-Read-only acquisition requires an existing non-symlink regular schema-version-11 database. It
+Read-only acquisition requires an existing non-symlink regular schema-version-12 database. It
 rejects:
 
 - schema versions older or newer than 11;
