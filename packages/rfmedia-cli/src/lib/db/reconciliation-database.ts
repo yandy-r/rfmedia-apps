@@ -21,7 +21,7 @@ import type {
   ReconciliationDatabaseWritableResult,
 } from "../../types/db.js";
 
-const SUPPORTED_READ_ONLY_SCHEMA_VERSION = 11;
+const SUPPORTED_READ_ONLY_SCHEMA_VERSION = 12;
 export const READ_ONLY_DATABASE_MAX_BYTES = 256 * 1024 * 1024;
 const GENERATION_CHANGED_AFTER_REVIEW =
   "Tracking database generation changed after reconciliation review.";

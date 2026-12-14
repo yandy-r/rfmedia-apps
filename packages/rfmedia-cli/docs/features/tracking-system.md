@@ -6,7 +6,7 @@ database. This document describes that database, resume behavior, and granular r
 ## Overview
 
 The tracking database consolidates operation progress, file inventory, granular album-range
-completion, undo history, queue state, Plex/playlist feature state, Lidarr resilience state, and
+completion, undo history, Plex/playlist feature state, Lidarr resilience state, and
 Plex-Lidarr identity snapshots into one queryable store. Metadata reconciliation consumes
 operation-scoped inventory evidence; it does not reinterpret `inventory` as one canonical global
 catalog.
@@ -66,15 +66,14 @@ The tracking database is the only source of resume state.
 - **Dry run.** Copy dry runs do not open or write the database. Sync dry runs read prior inventory
   through a read-only handle and write nothing.
 
-## Schema Version 11
+## Schema Version 12
 
-The current schema version is **11**. The database contains these groups of tables:
+The current schema version is **12**. The database contains these groups of tables:
 
 | Area                    | Tables                                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Copy and sync tracking  | `operations`, `completed_sources`, `failed_sources`, `inventory`, `completed_album_copies`                         |
 | Undo history            | `history_sessions`, `history_operations`                                                                           |
-| Legacy queue (unused)   | `queue_jobs`, `queue_job_sources`, `queue_job_selections`, `queue_job_selected_items`                              |
 | Plex queries            | `plex_queries`, `plex_query_results`                                                                               |
 | Playlist features       | `playlist_exports`, `playlist_export_tracks`, `smart_playlists`, `smart_playlist_history`, `smart_playlist_tracks` |
 | Lidarr resilience       | `lidarr_deferred_intents`, `lidarr_metadata_cache`, `lidarr_circuit_state`                                         |
@@ -97,7 +96,7 @@ tracking.
 ### Inventory
 
 The inventory `content_hash` field was introduced in schema version 9 and remains unchanged in
-schema version 11:
+schema version 12:
 
 ```sql
 CREATE TABLE inventory (
@@ -143,7 +142,7 @@ credential-free Plex origin, Plex machine ID, stable Plex library section ID, ca
 origin, and artist entity kind. Payload and resolver versions are stored separately from the
 database schema version.
 
-`rfmedia lidarr reconcile` writes snapshot document version 2 into this existing schema-version-11
+`rfmedia lidarr reconcile` writes snapshot document version 2 into this existing schema-version-12
 table after a complete live observation validates. Snapshot v2 contains every Plex resolution
 outcome and a bounded minimal projection of every Lidarr artist, which is required to reproduce
 truthful reverse gaps offline. The payload-only v1-to-v2 change does not add a table, column, index,
@@ -154,7 +153,7 @@ The live cache replacement is a short atomic same-scope upsert. It is observatio
 a Plex or Lidarr mutation, and a failed or older replacement does not erase a newer valid
 generation.
 
-Offline reconciliation opens an existing schema-version-11 database read-only. It filters compatible
+Offline reconciliation opens an existing schema-version-12 database read-only. It filters compatible
 snapshot-v2 metadata by both canonical origins, artist kind, and optional stable Plex library ID,
 then requires exactly one full scope. It never chooses the newest row, merges scopes, migrates the
 database, refreshes the cache, or writes SQLite sidecars. Cached evidence is always reported as
@@ -213,7 +212,7 @@ database. Default and deep verification select the database in this order:
 3. `tracking.database`
 4. The existing default-path search described above
 
-Verification then opens only an existing, non-symlink, regular schema-version-11 database. It reads
+Verification then opens only an existing, non-symlink, regular schema-version-12 database. It reads
 an immutable in-memory snapshot, capped at 256 MiB before file loading, with SQLite `query_only`
 enabled. It does not initialize a missing database, migrate an older schema, accept a newer schema,
 change journal mode, write metadata or inventory, backfill fingerprints, or create WAL/SHM/journal
@@ -238,7 +237,7 @@ ranged artifacts.
 ## Metadata Reconciliation Consumer
 
 `rfmedia reconcile scan` and the default `rfmedia reconcile apply` preview reuse the hardened
-read-only snapshot contract above. They require an existing schema-version-11 database and never
+read-only snapshot contract above. They require an existing schema-version-12 database and never
 initialize, create, migrate, checkpoint, change journal mode, or write it. They also reject active
 SQLite sidecars rather than creating or consuming mutable WAL state.
 
@@ -255,7 +254,7 @@ missing or stale inventory row, so prior operation history remains available.
 File-tag writes, media-server requests, and SQLite updates cannot share one atomic transaction.
 External targets run before the guarded database update, each target retains its own outcome, and
 an executed apply performs a fresh post-apply scan so partial convergence is visible. Metadata
-reconciliation adds no table, column, or schema migration; the current schema remains version 11.
+reconciliation adds no table, column, or schema migration; the current schema remains version 12.
 
 ## Write and Failure Ordering
 
@@ -278,7 +277,7 @@ or schema migration, inventory write, or completion write.
 ## Schema Migrations
 
 Database initialization performs a compatibility preflight before applying schema DDL to an existing
-versioned database. A database newer than schema version 11 is rejected unchanged so that an older
+versioned database. A database newer than schema version 12 is rejected unchanged so that an older
 CLI cannot rewrite it.
 
 The version-8 to version-9 migration:
@@ -289,7 +288,12 @@ The version-8 to version-9 migration:
 
 The migration deliberately does not scan destination files or backfill historical rows. Migration
 then creates the Lidarr resilience tables at version 10 and `bridge_identity_snapshots` at version
-11 using idempotent schema DDL. Reopening a version-11 database performs no schema churn.
+11 using idempotent schema DDL.
+
+The version-11 to version-12 migration drops the unused queue tables (`queue_job_selected_items`,
+`queue_job_selections`, `queue_job_sources`, then `queue_jobs`) left behind by the removed
+`rfmedia queue` command. Any rows in them are deleted with the tables. New databases never create
+them. Reopening a version-12 database performs no schema churn.
 
 ## Data Flow
 

@@ -1883,7 +1883,7 @@ rfmedia copy /music/Artist /dest --min-stars=4
 
 ### Inventory Content Fingerprints
 
-The current schema-version-11 database retains the `inventory.content_hash` field introduced in
+The current schema-version-12 database retains the `inventory.content_hash` field introduced in
 schema version 9. Database-tracked album copy, filter copy, and sync operations populate that table.
 MCP copy routes inherit this behavior when they delegate to those actions. This does not extend
 general copy inventory to Plex query copy, playlist export/sync, repair, or other untracked
@@ -2586,8 +2586,8 @@ rfmedia verify --file=<sources.txt> <destination> [selection options]
 | Selection    | Required evidence                                                                                         | Content reads                                                            | Database                              |
 | ------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
 | `--quick`    | Current source/destination size and integer-millisecond modification time                                 | None                                                                     | Not resolved or opened                |
-| No tier flag | Destination SHA-256 equals the exact stored final-artifact fingerprint                                    | One full destination hash read                                           | Existing schema version 11, read-only |
-| `--deep`     | Default evidence, then bounded-memory source/destination byte comparison when byte identity is meaningful | Destination hash plus applicable source and destination comparison reads | Existing schema version 11, read-only |
+| No tier flag | Destination SHA-256 equals the exact stored final-artifact fingerprint                                    | One full destination hash read                                           | Existing schema version 12, read-only |
+| `--deep`     | Default evidence, then bounded-memory source/destination byte comparison when byte identity is meaningful | Destination hash plus applicable source and destination comparison reads | Existing schema version 12, read-only |
 
 `--quick` and `--deep` conflict. The no-flag behavior is the `default` tier, not an
 existence-only check. `--verify-size` is additive and never replaces the evidence required by the
@@ -2599,7 +2599,7 @@ source-relative path, exact derived destination path, and conversion identity. A
 different operation, destination, conversion, or historically unrepresented ranged output.
 
 `--tracking-database` takes precedence over configured database paths. The resolved database must
-already exist at schema version 11. Verification opens it read-only and never creates, migrates,
+already exist at schema version 12. Verification opens it read-only and never creates, migrates,
 refreshes, or backfills it. Quick mode bypasses database resolution.
 
 Converted outputs can pass default verification against the stored hash of their final converted

@@ -46,6 +46,7 @@ import {
   READ_ONLY_DATABASE_MAX_BYTES,
   RECONCILIATION_INVENTORY_MAX_CANDIDATES,
 } from "./db.js";
+import { LEGACY_QUEUE_TABLES } from "./migrations.js";
 
 describe("Database Initialization", () => {
   let tempDir: string;
@@ -80,8 +81,8 @@ describe("Database Initialization", () => {
     expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
   });
 
-  it("reports schema version 11", () => {
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+  it("reports schema version 12", () => {
+    expect(getCurrentSchemaVersion(db)).toBe(12);
   });
 
   it("creates inventory content_hash column", () => {
@@ -191,7 +192,7 @@ describe("Database Initialization", () => {
     expect(db.pragma("journal_mode", { simple: true })).toBe("wal");
   });
 
-  it("reopens an existing version 11 database without schema churn", async () => {
+  it("reopens an existing version 12 database without schema churn", async () => {
     const dbPath = join(tempDir, "test.db");
     const before = db
       .prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY type, name")
@@ -247,7 +248,7 @@ describe("Database compatibility preflight", () => {
 
     db = await initializeDatabase(dbPath);
 
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+    expect(getCurrentSchemaVersion(db)).toBe(12);
   });
 
   it("rejects a future schema before changing schema or journal mode", async () => {
@@ -255,7 +256,7 @@ describe("Database compatibility preflight", () => {
     const futureDb = new Database(dbPath);
     futureDb.exec(`
       CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-      INSERT INTO metadata (key, value) VALUES ('schema_version', '12');
+      INSERT INTO metadata (key, value) VALUES ('schema_version', '13');
       CREATE TABLE future_only (id INTEGER PRIMARY KEY, value TEXT NOT NULL);
       INSERT INTO future_only (id, value) VALUES (1, 'preserve-me');
     `);
@@ -263,7 +264,7 @@ describe("Database compatibility preflight", () => {
     const before = snapshotDatabase(dbPath);
 
     await expect(initializeDatabase(dbPath)).rejects.toThrow(
-      "Database schema version 12 is newer than supported version 11",
+      "Database schema version 13 is newer than supported version 12",
     );
 
     expect(snapshotDatabase(dbPath)).toEqual(before);
@@ -345,6 +346,7 @@ describe("Version 8 index migration", () => {
     db.exec(`
       CREATE INDEX IF NOT EXISTS idx_completed_operation ON completed_sources(operation_id);
       CREATE INDEX IF NOT EXISTS idx_inventory_operation ON inventory(operation_id);
+      CREATE TABLE queue_jobs (id TEXT PRIMARY KEY, status TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS idx_queue_jobs_status ON queue_jobs(status);
       UPDATE metadata SET value = '7' WHERE key = 'schema_version';
     `);
@@ -357,9 +359,91 @@ describe("Version 8 index migration", () => {
     expect(indexes).not.toContain("idx_completed_operation");
     expect(indexes).not.toContain("idx_inventory_operation");
     expect(indexes).not.toContain("idx_queue_jobs_status");
-    expect(indexes).toContain("idx_queue_jobs_status_added");
     expect(indexes).toContain("idx_history_operations_session_occurred");
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+    expect(getCurrentSchemaVersion(db)).toBe(12);
+  });
+});
+
+describe("Version 12 queue table removal", () => {
+  let tempDir: string;
+  let db: DbConnection | undefined;
+
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), "rfmedia-db-test-"));
+  });
+
+  afterEach(async () => {
+    db?.close();
+    db = undefined;
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  function tableNames(database: DbConnection): string[] {
+    return database
+      .prepare("SELECT name FROM sqlite_schema WHERE type = 'table'")
+      .pluck()
+      .all() as string[];
+  }
+
+  it("never creates queue tables in a new database", async () => {
+    db = await initializeDatabase(join(tempDir, "new.db"));
+
+    const tables = tableNames(db);
+    for (const table of LEGACY_QUEUE_TABLES) {
+      expect(tables).not.toContain(table);
+    }
+  });
+
+  it("drops populated queue tables from a version 11 database and keeps other data", async () => {
+    const dbPath = join(tempDir, "v11.db");
+    db = await initializeDatabase(dbPath);
+    const operationId = createOperation(db, {
+      command: "copy-filter",
+      mode: "filter",
+      inputFile: "/fixtures/queue.yml",
+      optionsHash: "filter-r80",
+      ratingKey: "r80",
+      rangeKey: null,
+      convertKey: "flac",
+    });
+    db.exec(`
+      CREATE TABLE queue_jobs (id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'pending');
+      CREATE INDEX idx_queue_jobs_status_added ON queue_jobs(status);
+      CREATE TABLE queue_job_sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        job_id TEXT NOT NULL REFERENCES queue_jobs(id) ON DELETE CASCADE
+      );
+      CREATE TABLE queue_job_selections (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        job_id TEXT NOT NULL REFERENCES queue_jobs(id) ON DELETE CASCADE
+      );
+      CREATE TABLE queue_job_selected_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        selection_id INTEGER NOT NULL REFERENCES queue_job_selections(id) ON DELETE CASCADE
+      );
+      INSERT INTO queue_jobs (id) VALUES ('job-1');
+      INSERT INTO queue_job_sources (job_id) VALUES ('job-1');
+      INSERT INTO queue_job_selections (job_id) VALUES ('job-1');
+      INSERT INTO queue_job_selected_items (selection_id) VALUES (1);
+      UPDATE metadata SET value = '11' WHERE key = 'schema_version';
+    `);
+    db.close();
+
+    db = await initializeDatabase(dbPath);
+
+    expect(getCurrentSchemaVersion(db)).toBe(12);
+    const tables = tableNames(db);
+    for (const table of LEGACY_QUEUE_TABLES) {
+      expect(tables).not.toContain(table);
+    }
+    expect(
+      db
+        .prepare("SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'idx_queue_%'")
+        .all(),
+    ).toEqual([]);
+    expect(db.prepare("SELECT command FROM operations WHERE id = ?").pluck().get(operationId)).toBe(
+      "copy-filter",
+    );
   });
 });
 
@@ -442,7 +526,7 @@ describe("Version 9 content hash migration", () => {
     const rows = getInventory(db, 1);
 
     expect(columns.map((column) => column.name)).toContain("content_hash");
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+    expect(getCurrentSchemaVersion(db)).toBe(12);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.content_hash).toBeNull();
   });
@@ -524,7 +608,7 @@ describe("Version 10 Lidarr resilience migration", () => {
       "idx_lidarr_deferred_intents_origin",
       "idx_lidarr_deferred_intents_status",
     ]);
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+    expect(getCurrentSchemaVersion(db)).toBe(12);
     expect(db.prepare("SELECT COUNT(*) FROM operations").pluck().get()).toBe(1);
   });
 });
@@ -575,7 +659,7 @@ describe("Version 11 bridge identity snapshot migration", () => {
 
     db = await initializeDatabase(dbPath);
 
-    expect(getCurrentSchemaVersion(db)).toBe(11);
+    expect(getCurrentSchemaVersion(db)).toBe(12);
     expect(
       db
         .prepare(
@@ -784,7 +868,7 @@ describe("Read-only fingerprint access", () => {
       .all();
   }
 
-  it("opens only an existing schema-v11 database with query_only enabled", async () => {
+  it("opens only an existing schema-v12 database with query_only enabled", async () => {
     const dbPath = join(tempDir, "tracking.db");
     await createCurrentDatabase(dbPath);
     const readOnly = await closeWritableAndOpenReadOnly(dbPath);
@@ -825,7 +909,7 @@ describe("Read-only fingerprint access", () => {
       },
     );
 
-    expect(version).toBe(11);
+    expect(version).toBe(12);
   });
 
   it("holds an immediate authority lease across external work and returns the committed generation", async () => {
@@ -839,7 +923,7 @@ describe("Read-only fingerprint access", () => {
     const lease = openReconciliationDatabaseAuthorityLease(dbPath, reviewed.generation);
 
     expect(lease.connection.inTransaction).toBe(true);
-    expect(getCurrentSchemaVersion(lease.connection)).toBe(11);
+    expect(getCurrentSchemaVersion(lease.connection)).toBe(12);
     lease.connection
       .prepare("INSERT INTO metadata (key, value) VALUES (?, ?)")
       .run("authority_lease", "committed");
@@ -1445,7 +1529,7 @@ describe("Read-only fingerprint access", () => {
         },
         () => undefined,
       ),
-    ).toThrow("Database schema version 10 is not the required reconciliation version 11.");
+    ).toThrow("Database schema version 10 is not the required reconciliation version 12.");
     const probe = new Database(dbPath, { readonly: true, fileMustExist: true });
     expect(getCurrentSchemaVersion(probe)).toBe(10);
     probe.close();
@@ -1476,8 +1560,8 @@ describe("Read-only fingerprint access", () => {
   });
 
   it.each([
-    ["older", "10", "older than required version 11"],
-    ["newer", "12", "newer than supported version 11"],
+    ["older", "11", "older than required version 12"],
+    ["newer", "13", "newer than supported version 12"],
   ])("rejects a %s schema without migrating it", async (_label, version, message) => {
     const dbPath = join(tempDir, `${_label}.db`);
     await createCurrentDatabase(dbPath);

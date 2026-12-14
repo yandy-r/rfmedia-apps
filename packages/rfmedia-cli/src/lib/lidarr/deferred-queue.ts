@@ -51,7 +51,7 @@ export type LidarrDeferredIntentStatus =
  * `lidarr_deferred_intents` row).
  */
 export interface LidarrDeferredIntent {
-  /** UUID primary key (queue_jobs TEXT-PK precedent; replay-stable for #202 --resume). */
+  /** UUID primary key (replay-stable for #202 --resume). */
   readonly id: string;
   /** Credential-free canonical Lidarr origin — never the API key. */
   readonly origin: string;
