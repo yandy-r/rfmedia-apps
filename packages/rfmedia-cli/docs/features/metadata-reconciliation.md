@@ -588,7 +588,7 @@ existing file with `--tracking-database`.
 Read-only acquisition requires an existing non-symlink regular schema-version-12 database. It
 rejects:
 
-- schema versions older or newer than 11;
+- schema versions older or newer than 12;
 - `-wal`, `-shm`, or `-journal` sidecars;
 - a file that changes while its immutable snapshot is read; and
 - files larger than 256 MiB.
