@@ -1569,20 +1569,6 @@ interface PlexPlaylistSource {
 type PlaylistSource = FilterPlaylistSource | PlexPlaylistSource;
 ```
 
-**M3UPlaylistOptions** - Options for creating a playlist:
-
-```typescript
-interface M3UPlaylistOptions {
-  name: string;
-  outputPath: string;
-  source: PlaylistSource;
-  relativePaths?: boolean;
-  baseDir?: string;
-  force?: boolean;
-  dryRun?: boolean;
-}
-```
-
 **M3UPlaylistResult** - Result from playlist creation:
 
 ```typescript

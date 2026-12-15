@@ -48,25 +48,6 @@ export interface FailedOperation {
 }
 
 /**
- * Album completeness verification result.
- */
-export type VerifyStatus = "complete" | "incomplete" | "missing";
-
-/**
- * Result from album completeness verification.
- */
-export interface VerifyResult {
-  /** Overall status of the verification */
-  status: VerifyStatus;
-  /** Number of files expected in destination */
-  expectedFiles: number;
-  /** Number of files actually present */
-  actualFiles: number;
-  /** List of missing file names (if incomplete) */
-  missingFiles: string[];
-}
-
-/**
  * File verification status for verify command.
  */
 export type FileVerifyStatus =
@@ -186,20 +167,6 @@ export interface VerifyCommandResult {
  * Represents the method used to create a file copy.
  */
 export type CopyMethod = "hardlink" | "copy";
-
-/**
- * Result from a single file copy operation.
- */
-export interface FileCopyResult {
-  /** Source file path */
-  source: string;
-  /** Destination file path */
-  destination: string;
-  /** Method used to create the copy */
-  method: CopyMethod;
-  /** Whether the operation was skipped (file exists) */
-  skipped: boolean;
-}
 
 /**
  * Group of duplicate operations sharing the same options_hash.

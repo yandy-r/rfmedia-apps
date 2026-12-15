@@ -112,24 +112,6 @@ export interface LintResult {
 }
 
 /**
- * Options for running lint analysis
- */
-export interface LintOptions {
-  /** Path to compose file */
-  composePath: string;
-  /** Target services (undefined means all) */
-  services?: string[];
-  /** Compose profiles to use */
-  profiles?: string[];
-  /** Minimum severity that causes a non-zero exit code */
-  failOn: LintFailOn;
-  /** Whether to include runtime container inspection */
-  runtime: boolean;
-  /** Per-rule or per-service suppressions */
-  ignore?: LintIgnoreEntry[];
-}
-
-/**
  * Suppression entry for lint findings
  */
 export interface LintIgnoreEntry {

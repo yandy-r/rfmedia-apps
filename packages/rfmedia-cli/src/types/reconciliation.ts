@@ -12,15 +12,6 @@ export type ReconciliationPlane = "file" | "database" | "server";
 /** Metadata fields observed by the V1 reconciliation scan. */
 export type ReconciliationField = "rating" | "artist" | "genre" | "year";
 
-/** Closed observation states for one plane's field evidence. */
-export type ReconciliationObservationState =
-  | "present"
-  | "missing"
-  | "unavailable"
-  | "invalid"
-  /** @internal Reserved for pure-engine inputs; command acquisition fails before producing a result. */
-  | "failed";
-
 /**
  * One plane's evidence for a finding.
  *
@@ -85,17 +76,6 @@ export type ReconciliationRequestedFields = readonly ["rating"];
 /** Requested mutation operations represented by the V1 public contract. */
 export type ReconciliationRequestedOperations = readonly ["rating", "database-stat-refresh"];
 
-/** One requested mutation operation. */
-export type ReconciliationRequestedOperation = ReconciliationRequestedOperations[number];
-
-/** Closed lifecycle states for a rating target. */
-export type RatingTargetOutcomeStatus =
-  | "planned"
-  | "applied"
-  | "skipped"
-  | "unsupported"
-  | "failed";
-
 interface RatingTargetOutcomeBase {
   readonly kind: "rating";
   readonly path: string;
@@ -132,17 +112,11 @@ export type RatingTargetOutcome =
       readonly code: "read-failed" | "stale-evidence" | "write-failed" | "verification-failed";
     });
 
-/** Closed reason codes for rating target outcomes. */
-export type RatingTargetOutcomeCode = RatingTargetOutcome["code"];
-
 /** Integer-millisecond mtime and byte size used for inventory freshness. */
 export interface ReconciliationFileStat {
   readonly mtime: number;
   readonly size: number;
 }
-
-/** Closed lifecycle states for a database stat-refresh target. */
-export type DatabaseStatOutcomeStatus = "planned" | "applied" | "skipped" | "failed";
 
 interface DatabaseStatOutcomeBase {
   readonly kind: "database-stat";
@@ -179,9 +153,6 @@ export type DatabaseStatOutcome =
         | "write-failed"
         | "verification-failed";
     });
-
-/** Closed reason codes for database stat-refresh outcomes. */
-export type DatabaseStatOutcomeCode = DatabaseStatOutcome["code"];
 
 /** Any planned or executed V1 target outcome. */
 export type ReconciliationTargetOutcome = RatingTargetOutcome | DatabaseStatOutcome;
@@ -271,9 +242,6 @@ export interface ReconciliationCounts {
   readonly databaseStatOutcomes: ReconciliationDatabaseStatOutcomeCounts;
 }
 
-/** Closed states for fresh post-apply verification. */
-export type ReconciliationPostApplyStatus = "verified" | "incomplete" | "failed" | "cancelled";
-
 interface ReconciliationPostApplyBase {
   readonly checkedPaths: number;
   readonly requestedRatingDrift: number;
@@ -354,6 +322,3 @@ export interface ReconciliationResult {
   readonly outcomes: readonly ReconciliationTargetOutcome[];
   readonly postApply: ReconciliationPostApply | null;
 }
-
-/** Explicitly named alias for consumers that pin the V1 result contract. */
-export type ReconciliationResultV1 = ReconciliationResult;

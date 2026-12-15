@@ -99,7 +99,7 @@ rfapps-cli/
 │       ├── config.ts       # RfappsConfig, SidecarConfig, ProfileConfig
 │       ├── drift.ts        # DriftResult, ServiceDrift
 │       ├── index.ts        # Barrel: only types callers import through it
-│       ├── interactive.ts  # ServiceDisplayInfo, InteractiveSelectionResult
+│       ├── interactive.ts  # ServiceDisplayInfo
 │       ├── options.ts      # GlobalOptions, DeployOptions, etc.
 │       ├── plan.ts         # DeploymentPlan, ServiceChange, ChangeType
 │       ├── results.ts      # StatusResult, DeployResult, etc.

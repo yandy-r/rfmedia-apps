@@ -176,11 +176,6 @@ export interface AfterBatchHook {
  */
 export type PluginHook = BeforeCopyHook | AfterCopyHook | ProcessFileHook | AfterBatchHook;
 
-/**
- * String literal union of valid hook type values.
- */
-export type PluginHookType = PluginHook["type"];
-
 // ============================================================================
 // Type Guards
 // ============================================================================
@@ -269,56 +264,6 @@ export interface RfmediaPlugin {
   enabled?: boolean;
   /** Array of hooks this plugin provides */
   hooks?: PluginHook[];
-}
-
-// ============================================================================
-// External Command Plugin
-// ============================================================================
-
-/**
- * Hook configuration for external command plugins.
- * Maps hook types to enabled state or custom arguments.
- */
-export interface ExternalCommandHooksConfig {
-  /** Run after each file copy. True to enable, or custom args string. */
-  afterCopy?: boolean | string;
-  /** Run after all sources complete. True to enable, or custom args string. */
-  afterBatch?: boolean | string;
-}
-
-/**
- * External command plugin interface for YAML-configured command wrappers.
- *
- * Enables integration with external tools (beets, MusicBrainz Picard, etc.)
- * without writing code. Configured in `.rfmedia.yaml`.
- *
- * @example
- * // In .rfmedia.yaml:
- * plugins:
- *   commands:
- *     - name: beets-import
- *       command: beet
- *       args: ['import', '-q', '{destPath}']
- *       timeout: 300000
- *       hooks:
- *         afterBatch: true
- */
-export interface ExternalCommandPlugin {
-  /** Unique name for this command plugin */
-  name: string;
-  /** Command to execute (must be in PATH) */
-  command: string;
-  /**
-   * Command arguments. Supports placeholders:
-   * - {sourcePath}: Source file path
-   * - {destPath}: Destination file/directory path
-   * - {metadata}: JSON-encoded metadata (for processFile hooks)
-   */
-  args?: string[];
-  /** Timeout in milliseconds. Default is 60000 (1 minute). */
-  timeout?: number;
-  /** Which hooks to run this command on */
-  hooks: ExternalCommandHooksConfig;
 }
 
 // ============================================================================
