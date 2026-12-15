@@ -21,7 +21,7 @@ Add these variables to your `.env.local` file:
 ```bash
 # Authentik Core
 AUTHENTIK_SECRET_KEY=generate-a-random-50-char-string
-AUTHENTIK_TAG=2025.10
+AUTHENTIK_TAG=2025.12
 AUTHENTIK_IMAGE=ghcr.io/goauthentik/server
 
 # Database Configuration

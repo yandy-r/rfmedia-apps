@@ -116,7 +116,7 @@ Configuration for the Authentik identity provider.
 | Variable                 | Description                         | Required | Default                      | Example                         |
 | ------------------------ | ----------------------------------- | -------- | ---------------------------- | ------------------------------- |
 | `AUTHENTIK_SECRET_KEY`   | Secret key for Authentik encryption | Yes      | -                            | `random_secret_key`             |
-| `AUTHENTIK_TAG`          | Authentik Docker image tag          | No       | `2025.10`                    | `2025.10`                       |
+| `AUTHENTIK_TAG`          | Authentik Docker image tag          | No       | `2025.12`                    | `2025.12`                       |
 | `AUTHENTIK_IMAGE`        | Authentik Docker image              | No       | `ghcr.io/goauthentik/server` | -                               |
 | `AUTHENTIK_TOKEN`        | API token for Authentik proxy       | Yes      | -                            | -                               |
 | `AUTHENTIK_HOST_BROWSER` | Browser-accessible Authentik URL    | Yes      | -                            | `https://authentik.example.com` |
