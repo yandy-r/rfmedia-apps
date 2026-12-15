@@ -66,15 +66,16 @@ rfapps history [options]
 
 ### Valid Action Types
 
-| Action     | Description                                    |
-| ---------- | ---------------------------------------------- |
-| `deploy`   | Service was deployed with `rfapps deploy`      |
-| `rebuild`  | Service was rebuilt with `rfapps rebuild`      |
-| `delete`   | Service was removed with `rfapps delete`       |
-| `prune`    | Service was pruned with `rfapps prune`         |
-| `apply`    | Service was deployed via `rfapps apply`        |
-| `update`   | Managed image update was attempted             |
-| `rollback` | Service was rolled back with `rfapps rollback` |
+| Action     | Description                                                    |
+| ---------- | -------------------------------------------------------------- |
+| `deploy`   | Service was deployed with `rfapps deploy`                      |
+| `rebuild`  | Service was rebuilt with `rfapps rebuild`                      |
+| `delete`   | Service was removed with `rfapps delete`                       |
+| `prune`    | Service was pruned with `rfapps prune`                         |
+| `apply`    | Service was deployed via `rfapps apply`                        |
+| `update`   | Managed image update was attempted                             |
+| `rollback` | Service was rolled back with `rfapps rollback`                 |
+| `import`   | Externally-created running service adopted via `rfapps import` |
 
 ## Generation Snapshots
 

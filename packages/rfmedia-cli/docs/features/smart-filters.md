@@ -92,14 +92,30 @@ The dry-run output shows which files match and which are filtered out.
 ```bash
 # List all defined filters
 rfmedia filter list
+rfmedia filter list --json
 
 # Show detailed filter definition
 rfmedia filter show high-rated-rock
+rfmedia filter show high-rated-rock --json
 ```
 
-Output example:
+`filter list` output example:
 
+```text
+Smart Filters:
+────────────────────────────────────────────────────────────
+Filter Name                        Match     Rules
+────────────────────────────────────────────────────────────
+high-quality-rock                    AND         3
+ambient-chill                         OR         2
+recent-favorites                     AND         4
+────────────────────────────────────────────────────────────
+Total: 3 filter(s)
 ```
+
+`filter show` output example:
+
+```text
 Filter: high-rated-rock
 ------------------------------------------------------------
 Match: AND (all rules must pass)
@@ -112,11 +128,18 @@ Rules:
 
 ### Creating Filters Interactively
 
-Use the interactive builder to create filters step by step:
+Use the interactive builder (requires a TTY terminal) to create filters step by step:
 
 ```bash
-rfmedia filter create
+rfmedia filter create [options]
+rfmedia filter create -n my-filter
+rfmedia filter create -n my-filter -c ./custom-config.yaml
 ```
+
+| Option                | Description                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `-n, --name <name>`   | Filter name (prompts interactively if omitted)                                             |
+| `-c, --config <path>` | Path to config file to save filter (default: searches for `.rfmedia.yaml`/`.rfmedia.json`) |
 
 The wizard guides you through:
 
@@ -125,6 +148,9 @@ The wizard guides you through:
 3. Adding rules or nested groups
 4. Previewing the filter
 5. Saving to your config file
+
+Example filter configs are included in `packages/rfmedia-cli/examples/filters-basic.yaml` and
+`packages/rfmedia-cli/examples/filters-advanced.yaml`.
 
 ## Filter Syntax
 
@@ -1036,8 +1062,31 @@ Error: Filter "my-filter" not found. Available filters: other-filter
 rfmedia filter list
 ```
 
+### JSON vs YAML Filter Syntax
+
+`rfmedia` uses the **first valid config file found** and does **not** merge configs across
+locations. Within each directory, `.rfmedia.yaml`/`.yml` takes precedence over `.rfmedia.json`.
+
+| Feature             | JSON                        | YAML                                       |
+| ------------------- | --------------------------- | ------------------------------------------ |
+| Rule discriminator  | Required: `"type": "rule"`  | Optional (inferred from `field` presence)  |
+| Group discriminator | Required: `"type": "group"` | Optional (inferred from `match` + `rules`) |
+| Comments            | Not supported               | Supported with `#`                         |
+| Operator quoting    | Required: `">="`            | Required: `">="`                           |
+| String values       | Required: `"Rock"`          | Optional: `Rock` or `"Rock"`               |
+| Nesting             | Verbose with brackets       | Clean with indentation                     |
+
+Migration tips from JSON to YAML:
+
+1. Validate with `--dry-run` against a test filter before switching.
+2. Back up `.rfmedia.json` before creating `.rfmedia.yaml` (YAML takes priority in the same
+   directory).
+3. Run `rfmedia copy --debug ...` to confirm which config file was loaded.
+
 ## Related Documentation
 
-- [README.md](../../README.md) - Command reference and usage examples
+- [Copy Command Reference](copy-command.md) - Using `--filter` with `rfmedia copy`
+- [Configuration Reference](configuration.md) - `.rfmedia.yaml` locations and schema
+- [README.md](../../README.md) - Installation, quick start, and command overview
 - [tracking-system.md](tracking-system.md) - Operation tracking details
 - [half-star-ratings.doc.md](half-star-ratings.doc.md) - Rating precision information

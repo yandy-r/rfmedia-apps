@@ -36,15 +36,18 @@ rfapps audit --fail-on none
 Audit reuses the same targeting and compose override behavior as other rfapps
 commands.
 
-| Option                  | Description                         |
-| ----------------------- | ----------------------------------- |
-| `-s, --service <name>`  | Target one service                  |
-| `--services <names>`    | Target comma-separated services     |
-| `-g, --group <name>`    | Target a configured service group   |
-| `--no-sidecars`         | Disable automatic sidecar expansion |
-| `-f, --compose <path>`  | Use a specific compose file         |
-| `-e, --env-file <path>` | Use a specific environment file     |
-| `-p, --profile <name>`  | Use a Docker Compose profile        |
+| Option                  | Description                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `-s, --service <name>`  | Target one service                                                               |
+| `--services <names>`    | Target comma-separated services                                                  |
+| `-g, --group <name>`    | Target a configured service group                                                |
+| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable)                          |
+| `--no-sidecars`         | Disable automatic sidecar expansion                                              |
+| `--fail-on <severity>`  | Exit non-zero at or above severity (`none`, `info`, `warn`, `error`, `critical`) |
+| `--json`                | Output findings in JSON format                                                   |
+| `-f, --compose <path>`  | Use a specific compose file                                                      |
+| `-e, --env-file <path>` | Use a specific environment file                                                  |
+| `-p, --profile <name>`  | Use a Docker Compose profile                                                     |
 
 ## Rules
 

@@ -30,6 +30,7 @@ Creation accepts these selection and configuration options:
 | `-s, --service <name>`  | Select one service                                          |
 | `--services <names>`    | Select comma-separated services                             |
 | `-g, --group <name>`    | Select a configured service group                           |
+| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable)     |
 | `--all`                 | Explicitly select every service in the resolved Compose app |
 | `--no-sidecars`         | Disable configured sidecar expansion                        |
 | `--destination <dir>`   | Existing directory that will contain the generated bundle   |
@@ -37,8 +38,8 @@ Creation accepts these selection and configuration options:
 | `-e, --env-file <path>` | Use another environment file                                |
 | `-p, --profile <name>`  | Use another Compose profile                                 |
 
-`--destination` is always required. `--all` cannot be combined with `--service`, `--services`, or
-`--group`.
+`--destination` is always required. `--all` cannot be combined with `--service`, `--services`,
+`--group`, or `--tag`.
 
 In an interactive terminal with text or table output, omitting a target opens the existing service
 selector. An explicit target or `--all` is required in a non-interactive terminal, in JSON or YAML
@@ -296,7 +297,7 @@ copy bundles off-host according to your recovery objectives.
 ## Related Documentation
 
 - [Backup and Restore Guide](../guides/backup-restore.md)
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md#backup)
+- [rfapps CLI README](../../packages/rfapps-cli/README.md)
 - [Output Formats](output-formats.md)
 - [JSON Output](json-output.md)
 - [Error Handling](error-handling.md)

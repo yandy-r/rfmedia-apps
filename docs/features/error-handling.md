@@ -113,6 +113,28 @@ See [rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md).
 Cancelling the `--apply` confirmation prompt exits `0`, matching `drift import`: declining a
 proposed mutation is a decision, not a failure.
 
+### Staged Rollout Exit Semantics
+
+A halted `rfapps deploy --staged` rollout is an operational failure, not a success. Every service
+in a skipped batch is recorded in `failed[]` with code `STAGE_NOT_ATTEMPTED`:
+
+- Exits `1` by default when any batch halts or fails.
+- Exits `3` when `--allow-partial` is passed **and** at least one service came up healthy.
+- A canary halt at batch 1 with zero healthy services exits `1` even with `--allow-partial`.
+- `--staged --on-failure continue` uses the same outcome scoring.
+
+See [rfapps Staged Rollout](rfapps-staged-rollout.md).
+
+### Lint Exit Semantics
+
+| Code | Meaning           | Description                                                                |
+| ---- | ----------------- | -------------------------------------------------------------------------- |
+| `0`  | Success           | No findings at or above `--fail-on` threshold (default: `error` and above) |
+| `1`  | Operational error | Findings meet or exceed `--fail-on`, or Docker/runtime inspection failed   |
+| `2`  | Usage error       | Invalid arguments, unknown service/group, or invalid `lint.ignore` rule id |
+
+See [rfapps Lint Command](rfapps-lint-command.md).
+
 The usage errors are `--apply` with `--out`; `--allow-reformat` or `--no-backup` without `--apply`;
 `--apply` with a machine format and without `--yes`; `--out` on an existing file; `--apply` that
 needs `--allow-reformat`; and an unknown rule id, service target, or profile.

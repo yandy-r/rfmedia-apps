@@ -745,6 +745,137 @@ rfmedia copy /music/Artist /dest --min-stars=3 --range=001-005
 # Creates new copies with 3+ star tracks (different content)
 ```
 
+### Direct Source Paths
+
+When using direct source paths (without `--file`), tracking uses the destination path as the
+identifier:
+
+```bash
+# First run - processes Artist1 and Artist2
+rfmedia copy /music/Artist1 /music/Artist2 /dest --range=001-005
+
+# Adding a third artist - Artist1 and Artist2 are skipped
+rfmedia copy /music/Artist1 /music/Artist2 /music/Artist3 /dest --range=001-005
+```
+
+### Output Indicators and Summary
+
+When granular tracking is active, console output reports:
+
+| Message                                                            | Meaning                                                         |
+| ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `Found N previously completed album copies (granular tracking)`    | Loaded tracking state from database                             |
+| `Skipping N already tracked suffix(es)`                            | Suffixes that were completed in a previous run                  |
+| `Source has completed suffixes but processing for range expansion` | Source was previously completed but has new suffixes to process |
+| `Tracking: Database (operation #N)`                                | Using database mode with operation ID                           |
+
+Example overall summary:
+
+```text
+=== Overall Summary ===
+Sources: 100 total | 95 processed | 5 skipped (completed) | 0 failed
+Files: 450 created | 50 skipped | 0 failed
+Time: 12m 34s (7.5 sources/min)
+Tracking: Database (operation #42)
+```
+
+## Troubleshooting
+
+### Database Not Being Populated
+
+| Cause                       | Solution                                                     |
+| --------------------------- | ------------------------------------------------------------ |
+| Tracking disabled in config | Set `copy.trackCompleted: true` in `.rfmedia.yaml`           |
+| CLI flag override           | Remove `--no-track-completed` from command                   |
+| Permission issues           | Ensure write access to `~/.config/rfmedia/` or `~/.rfmedia/` |
+| Wrong database location     | Check `tracking.database` path in `.rfmedia.yaml`            |
+
+A destination write, fingerprint, or inventory persistence failure marks the affected file or
+source as failed and prevents a new completion marker.
+
+### Inventory Table Empty
+
+Album copy, filter copy, and sync populate `inventory` when SQLite tracking is active. An empty
+table usually means the run was a dry-run, tracking was disabled, no file reached successful
+inventory persistence, or a different database path was used.
+
+| Table                    | Used By                 | Purpose                                                        |
+| ------------------------ | ----------------------- | -------------------------------------------------------------- |
+| `operations`             | album/filter copy, sync | Tracks operation metadata and status                           |
+| `completed_sources`      | album/filter copy, sync | Records successfully processed source paths                    |
+| `failed_sources`         | album/filter copy, sync | Records sources that failed with error messages                |
+| `completed_album_copies` | album/filter range copy | Tracks individual album-suffix completions for range expansion |
+| `inventory`              | album/filter copy, sync | Tracks source snapshots, represented destinations, and hashes  |
+
+Inspect stored fingerprints (historical pre-v9 rows may show `NULL`):
+
+```bash
+sqlite3 ~/.config/rfmedia/tracking.db \
+  "SELECT source_path, relative_path, dest_path, content_hash FROM inventory LIMIT 20;"
+```
+
+### Range Expansion Not Working
+
+If running an expanded range (e.g., `001-020` after `001-002`) reprocesses all suffixes:
+
+1. Verify `copy.trackCompleted: true` is enabled.
+2. Confirm the operation ID matches (same input file and options).
+3. Confirm the source path matches exactly (paths are case-sensitive).
+
+```bash
+sqlite3 ~/.config/rfmedia/tracking.db \
+  "SELECT album_name, GROUP_CONCAT(suffix) AS suffixes FROM completed_album_copies WHERE source_path = '/music/Artist' GROUP BY album_name;"
+```
+
+### Tracking Not Resuming
+
+Options that change the operation identity (`options_hash`) create a separate operation:
+
+| Option                         | Impact                                               |
+| ------------------------------ | ---------------------------------------------------- |
+| `--range`                      | Different ranges create different operations         |
+| `--min-stars` / `--min-rating` | Different thresholds create different operations     |
+| `--convert`                    | Different output formats create different operations |
+| Input file path                | Different input files create different operations    |
+
+Passing `--reset-completed` clears tracking and starts fresh.
+
+### Database Location Issues
+
+Default resolution prefers an existing `~/.config/rfmedia/tracking.db`, then an existing legacy
+`~/.rfmedia/tracking.db`, unless `tracking.database` (or `undo.database` / `--tracking-database`)
+is set. Find all tracking databases and check config precedence:
+
+```bash
+find ~ -name "tracking.db" 2>/dev/null
+ls -la .rfmedia.yaml .rfmedia.yml .rfmedia.json ~/.config/rfmedia/config.yaml ~/.rfmedia.yaml 2>/dev/null
+```
+
+### Database Corruption or Migration Issues
+
+```bash
+# Check database integrity and schema
+sqlite3 ~/.config/rfmedia/tracking.db "PRAGMA integrity_check;"
+sqlite3 ~/.config/rfmedia/tracking.db ".schema"
+
+# Reset the database (loses tracking history; next non-dry-run operation recreates it)
+rm ~/.config/rfmedia/tracking.db
+```
+
+### Debugging Tracking Issues
+
+Run with `--debug` for verbose logs, or query recent state directly:
+
+```bash
+sqlite3 -header -column ~/.config/rfmedia/tracking.db \
+  "SELECT id, command, options_hash, status, completed_count, failed_count
+   FROM operations ORDER BY created_at DESC LIMIT 5;"
+
+sqlite3 -header -column ~/.config/rfmedia/tracking.db \
+  "SELECT source_path, error_message FROM failed_sources
+   WHERE operation_id = (SELECT MAX(id) FROM operations);"
+```
+
 ## Implementation Files
 
 | File                              | Purpose                                                        |

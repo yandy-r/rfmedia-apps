@@ -17,10 +17,9 @@ deployments with a focus on security and ease of management.
 
 ### Reference Documentation
 
-- [rfapps CLI Reference](../packages/rfapps-cli/README.md#commands) - Complete command reference for
-  the TypeScript CLI
-- [rfapps CLI README](../packages/rfapps-cli/README.md) - Package documentation and development
-  guide
+- [rfapps CLI Command Overview](../packages/rfapps-cli/README.md#commands) - Install, quick start,
+  and command index for the TypeScript CLI
+- [rfapps CLI README](../packages/rfapps-cli/README.md) - Package overview and development guide
 - [Environment Variables Reference](reference/environment-variables.md) - All configuration
   variables
 - [Architecture Diagrams](reference/architecture-diagram.md) - Visual service relationships and data
@@ -47,9 +46,14 @@ deployments with a focus on security and ease of management.
 
 **CLI Features:**
 
+- [rfapps Service Lifecycle Commands](features/rfapps-service-lifecycle.md) - Core lifecycle
+  commands (`status`, `pull`, `build`, `deploy`, `stop`, `rebuild`, `delete`, `prune`), targeting,
+  and `--parallel`
+- [rfapps Staged Rollout](features/rfapps-staged-rollout.md) - Health-gated canary and batch
+  rollouts for `deploy --staged`
 - [Service Conflict Detection](features/service-conflict-detection.md) - Opt-in, fail-closed deploy
   preflight for Docker-owned port, volume, and network conflicts
-- [Managed Image Update Command](../packages/rfapps-cli/README.md#update) - Preview-first image
+- [Managed Image Update Command](features/rfapps-update-command.md) - Preview-first image
   updates with reviewed plans, target verification, and exact same-daemon image recovery
 - [Plan/Apply Workflow](features/plan-apply-workflow.md) - Terraform-inspired preview and apply
   workflow
@@ -59,12 +63,18 @@ deployments with a focus on security and ease of management.
   reconcile/import paths
 - [rfapps Reconcile Command](features/rfapps-reconcile-command.md) - Report-first desired-state
   comparison with explicitly authorized, target-only convergence
+- [rfapps Import Command](features/rfapps-import-command.md) - Report-first adoption of externally
+  created running containers into `rfapps` state
 - [rfapps State Rebuild](features/rfapps-state-rebuild.md) - Report-first reconstruction of the
   state database from Docker runtime, with mandatory backup and atomic replacement
+- [rfapps State Mutation Locking](features/rfapps-state-locking.md) - Cross-process mutation locks
+  and `rfapps force-unlock`
 - [rfapps Native Backup](features/rfapps-backup.md) - Cold filesystem backup of Compose bind
   directories and named volumes, with offline integrity verification
 - [rfapps Vulnerability Scanning](features/rfapps-vulnerability-scanning.md) - Opt-in `--scan` image
   CVE reporting on `plan` and a fail-closed pre-mutation gate on `deploy`
+- [rfapps Lint Command](features/rfapps-lint-command.md) - Compose production-readiness lint rules,
+  runtime drift, and `lint.ignore` suppressions
 - [rfapps Harden Command](features/rfapps-harden-command.md) - Non-destructive compose hardening
   proposals, override fragments, and alias-safe `--apply`
 - [rfapps Tag Selector](features/rfapps-tag-selector.md) - Hierarchical `--tag` service targeting
@@ -354,7 +364,7 @@ The project uses `rfapps` (TypeScript CLI) for all Docker operations:
 `rfapps update` is operator-invoked and sequential; it does not schedule unattended updates.
 Recovery is image-only under the current Compose configuration and does not restore volumes,
 application data, databases, or migrations. See the
-[`update` command reference](../packages/rfapps-cli/README.md#update),
+[`update` command reference](features/rfapps-update-command.md),
 [plan/apply workflow](features/plan-apply-workflow.md),
 [deployment history](features/deployment-history.md),
 [rollback](features/deployment-rollback.md), [healthchecks](features/service-healthchecks.md),
@@ -362,9 +372,8 @@ application data, databases, or migrations. See the
 [secrets management](features/secrets-management.md) guides.
 
 `rfapps reconcile` reports deterministic desired-versus-actual actions without mutation by
-default. See the [`reconcile` command reference](../packages/rfapps-cli/README.md#reconcile) and
-[reconciliation guide](features/rfapps-reconcile-command.md) for explicit `--auto-apply`
-authorization and target-only safety boundaries.
+default. See the [reconciliation guide](features/rfapps-reconcile-command.md) for explicit
+`--auto-apply` authorization and target-only safety boundaries.
 
 `rfapps backup` creates private manifest-last bundles after quiescing detected writers across the
 resolved Compose project. `rfapps backup verify <manifest>` is offline, read-only, and requires

@@ -56,6 +56,23 @@ other rfapps commands read the default path.
 If you see that warning, your other rfapps commands are reading a different file than the one being
 rebuilt. Resolve that split before trusting a verification step.
 
+## Options
+
+```text
+rfapps state export  [-o <path>] [--db <path>]
+rfapps state rebuild [--rewrite] [--show-unchanged] [--db <path>] [-f <compose>] [-e <env-file>] [-p <profile>]
+```
+
+| Option                  | Applies To          | Description                                                               |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------- |
+| `-o, --out <path>`      | `export`            | Destination path (default: `<stateDir>/backups/state-<timestamp>.db`)     |
+| `--db <path>`           | `export`, `rebuild` | Explicit state database path (overrides `RFAPPS_STATE_DB_PATH` / default) |
+| `--rewrite`             | `rebuild`           | Authorize replacing the state database (mandatory backup written first)   |
+| `--show-unchanged`      | `rebuild`           | Include `carried`, `absent`, and `orphaned` services in the report        |
+| `-f, --compose <path>`  | `rebuild`           | Path to Docker Compose file                                               |
+| `-e, --env-file <path>` | `rebuild`           | Path to environment file                                                  |
+| `-p, --profile <name>`  | `rebuild`           | Docker Compose profile to use                                             |
+
 ## Recovery Sequence
 
 Run every step from the directory containing `compose.yml`, or pass `-f, --compose <path>`.

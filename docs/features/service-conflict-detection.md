@@ -43,7 +43,7 @@ The option belongs to `deploy` only. It does not add conflict validation to `pla
 Validation uses the services Docker Compose may start, not only the names typed at the command
 line:
 
-1. `--service`, `--services`, or `--group` selects the initial services.
+1. `--service`, `--services`, `--group`, or `--tag` selects the initial services.
 2. Enabled sidecar mappings expand that selection. `--no-sidecars` disables this step.
 3. Transitive `depends_on` dependencies are included.
 4. Providers referenced through `network_mode: service:<service>` are included.

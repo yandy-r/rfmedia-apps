@@ -211,6 +211,8 @@ None of these sections has an environment-variable override: there are no `RFAPP
 Generate a configuration file from your `compose.yml`:
 
 ```bash
+rfapps init [options]
+
 # Create project-specific config (.rfapps.yaml)
 rfapps init
 
@@ -226,6 +228,16 @@ rfapps init --force
 # Generate JSON instead of YAML
 rfapps init --json
 ```
+
+| Option         | Description                                              |
+| -------------- | -------------------------------------------------------- |
+| `-g, --global` | Create global config (`~/.rfapps.yaml`) instead of local |
+| `--json`       | Generate JSON format instead of YAML                     |
+| `-f, --force`  | Overwrite existing configuration file                    |
+| `--dry-run`    | Preview generated configuration without writing          |
+
+`rfapps init` parses `compose.yml` to detect services, auto-detects `-ts` sidecar pairs, assigns
+services to profiles, and generates predefined service groups.
 
 ### Auto-Detection Logic
 
@@ -388,21 +400,46 @@ groups:
     - mynewservice-ts
 ```
 
+### Suppress Lint Findings (`lint.ignore`)
+
+Configure `lint.ignore` in `.rfapps.yaml` to suppress specific `rfapps lint` rule/service
+combinations. Ignored findings are omitted from output and excluded from exit-code calculation:
+
+```yaml
+lint:
+  ignore:
+    # Suppress a rule for all services
+    - rule: read-only-rootfs
+
+    # Suppress a rule for one service
+    - rule: resource-limits-missing
+      service: plex
+
+    # Suppress all rules for a service
+    - rule: "*"
+      service: legacy-helper
+```
+
+The shipped `rfapps.config.yaml` exempts `plex` from `resource-limits-missing` because GPU
+transcoding memory limits are host-dependent. See [rfapps Lint Command](rfapps-lint-command.md).
+
 ## Environment Variables
 
 Override configuration via environment variables:
 
-| Variable                  | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `RFAPPS_COMPOSE_PATH`     | Override compose file path                             |
-| `RFAPPS_ENV_FILE`         | Override environment file path                         |
-| `RFAPPS_ENV_TOOL`         | Override environment tool (`op`, `none`)               |
-| `RFAPPS_DEFAULT_PROFILE`  | Override default profile                               |
-| `RFAPPS_SIDECARS_ENABLED` | Enable/disable sidecar linking (`true`, `false`)       |
-| `RFAPPS_HEALTH_TIMEOUT`   | Override health check timeout (seconds)                |
-| `RFAPPS_WAIT_FOR_READY`   | Override readiness waiting behavior (`true`, `false`)  |
-| `RFAPPS_PARALLEL_ENABLED` | Enable parallel execution by default (`true`, `false`) |
-| `RFAPPS_PARALLEL_WORKERS` | Override maximum concurrent workers (number)           |
+| Variable                  | Description                                             |
+| ------------------------- | ------------------------------------------------------- |
+| `RFAPPS_DEBUG`            | Enable debug mode (same as `--debug`)                   |
+| `RFAPPS_COMPOSE_PATH`     | Override compose file path                              |
+| `RFAPPS_ENV_FILE`         | Override environment file path                          |
+| `RFAPPS_ENV_TOOL`         | Override environment tool (`op`, `none`)                |
+| `RFAPPS_DEFAULT_PROFILE`  | Override default profile                                |
+| `RFAPPS_SIDECARS_ENABLED` | Enable/disable sidecar linking (`true`, `false`)        |
+| `RFAPPS_HEALTH_TIMEOUT`   | Override health check timeout (seconds)                 |
+| `RFAPPS_WAIT_FOR_READY`   | Override readiness waiting behavior (`true`, `false`)   |
+| `RFAPPS_PARALLEL_ENABLED` | Enable parallel execution by default (`true`, `false`)  |
+| `RFAPPS_PARALLEL_WORKERS` | Override maximum concurrent workers (number)            |
+| `RFAPPS_STATE_DB_PATH`    | Override state database path (`state export`/`rebuild`) |
 
 Example:
 

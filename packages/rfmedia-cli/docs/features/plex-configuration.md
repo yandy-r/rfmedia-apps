@@ -632,6 +632,28 @@ Example `.gitignore`:
 .rfmedia.json
 ```
 
+## Per-Source Scanning and Scan Behavior
+
+When copying multiple sources via `--file`, `--paths`, or multiple CLI arguments, `--plex-per-source`
+(or `plex.scanPerSource: true`) triggers a targeted path-based scan after each source completes
+instead of waiting for the entire batch:
+
+```bash
+rfmedia copy /dest --file=sources.txt --range=001-005 --plex-per-source
+```
+
+- New content appears in Plex immediately after each source completes.
+- Uses path-based scanning so only affected directories are refreshed.
+- Scan failures (network errors, 401 auth errors, library not found) are logged as warnings and do
+  not fail the copy operation.
+- If destination path matching fails, `rfmedia` falls back to a full library scan.
+
+Supported Plex library scan endpoints:
+
+- Scan all libraries: `GET /library/sections/all/refresh`
+- Scan specific library: `GET /library/sections/{id}/refresh`
+- Scan specific path: `GET /library/sections/{id}/refresh?path={path}`
+
 ## Troubleshooting
 
 ### Connection Errors

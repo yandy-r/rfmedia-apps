@@ -35,6 +35,22 @@ rfapps drift reconcile -s plex --yes
 rfapps drift import -s plex --backup --yes
 ```
 
+### Options
+
+| Option                  | Applies To       | Description                                                  |
+| ----------------------- | ---------------- | ------------------------------------------------------------ |
+| `-s, --service <name>`  | all              | Target a specific service                                    |
+| `--services <names>`    | all              | Target multiple services (comma-separated)                   |
+| `-g, --group <name>`    | all              | Target a service group                                       |
+| `--tag <pattern>`       | all              | Narrow targets by hierarchical tag pattern (repeatable)      |
+| `--no-sidecars`         | all              | Disable automatic sidecar linking                            |
+| `--show-unchanged`      | `detect`         | Include services with no detected drift in output            |
+| `--report-only`         | `detect`, `show` | Exit `0` even when drift is detected                         |
+| `--backup`              | `import`         | Write a timestamped backup of `compose.yml` before modifying |
+| `-f, --compose <path>`  | all              | Path to Docker Compose file                                  |
+| `-e, --env-file <path>` | all              | Path to environment file                                     |
+| `-p, --profile <name>`  | all              | Docker Compose profile to use                                |
+
 ## Reconciliation
 
 Use top-level `rfapps reconcile` for a deterministic desired-versus-actual report. Bare execution

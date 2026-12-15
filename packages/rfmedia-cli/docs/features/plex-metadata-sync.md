@@ -371,9 +371,9 @@ file, so they inherit the result rather than causing another source transcode.
 
 - [Metadata Reconciliation](metadata-reconciliation.md) - Three-plane drift reports and
   capability-bounded rating/stat repair
-- [Plex Integration](../../README.md#plex-integration) - Plex configuration overview
+- [Plex Configuration](plex-configuration.md) - Plex configuration and enrollment overview
 - [Media Server Adapter](media-server-adapter.md) - Generic capabilities and private Plex conversion
-- [Plex Playlist Operations](../../README.md#plex-playlist-operations) - Export and sync playlists
+- [Plex Playlist Export](../../../../docs/features/plex-playlist-export.md) - Export and sync playlists
 - [Plex Filters](plex-filters.md) - Complex query filtering
 
 ## Technical Notes

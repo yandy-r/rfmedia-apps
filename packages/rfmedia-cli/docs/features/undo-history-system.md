@@ -319,6 +319,18 @@ Currently, detailed operation viewing requires direct database queries (see Data
 ### Using the Undo Command
 
 ```bash
+rfmedia undo [options]
+```
+
+| Option               | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `-l, --last <N>`     | Undo the last N sessions (default: `1`)      |
+| `-s, --session <id>` | Undo a specific session by ID                |
+| `--list`             | List available undo sessions without undoing |
+| `-f, --force`        | Skip confirmation prompt                     |
+| `--dry-run`          | Preview undo actions without modifying files |
+
+```bash
 # Undo the most recent session
 rfmedia undo
 
@@ -512,11 +524,16 @@ cp ~/.rfmedia/tracking.db ~/.rfmedia/tracking.db.bak
 # Check integrity
 sqlite3 ~/.rfmedia/tracking.db "PRAGMA integrity_check"
 
-# If corrupted, remove and let rfmedia recreate
+# If corrupted, remove and let the next non-dry-run command recreate it
 rm ~/.rfmedia/tracking.db
+```
 
-# Next command will create fresh database
-rfmedia copy /source /dest --range=001-001 --dry-run
+### Clearing History
+
+Clear all undo history sessions without deleting operation tracking tables:
+
+```bash
+sqlite3 ~/.rfmedia/tracking.db "DELETE FROM history_operations; DELETE FROM history_sessions;"
 ```
 
 ## Key Files

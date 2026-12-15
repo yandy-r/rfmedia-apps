@@ -27,6 +27,38 @@ handling, multiple-source input, and file input apply in every tier. A tier chan
 used for each expected artifact; it does not change which artifacts are expected or which files
 are reported as extra.
 
+## Options
+
+| Option                           | Description                                                                |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| `-r, --range <START-END>`        | Range of suffixes to verify (e.g., `001-010`)                              |
+| `--album-only`                   | Treat source as a single album                                             |
+| `--file <path>`                  | Read source paths and optional per-source ranges from a file               |
+| `--min-stars <1.0-5.0>`          | Minimum star rating for filter mode; half-stars are supported              |
+| `--min-rating <0-100>`           | Minimum rating on the 0-100 scale for filter mode                          |
+| `--output-folder <name>`         | Folder name for filtered tracks (default: `liked-songs`)                   |
+| `--preserve-structure`           | Expect album subfolders in filter output                                   |
+| `--album-mode`                   | Verify numbered album folders containing only selected tracks              |
+| `--min-duration <MM:SS>`         | Minimum track duration in filter mode                                      |
+| `--max-duration <MM:SS>`         | Maximum track duration in filter mode                                      |
+| `--min-bitrate <kbps>`           | Minimum bitrate in filter mode                                             |
+| `--codec <format>`               | Required codec in filter mode                                              |
+| `--min-plays <N>`                | Minimum POPM play count in filter mode                                     |
+| `-w, --workers <N>`              | Parallel workers (default: auto)                                           |
+| `-c, --convert <format>`         | Expected destination conversion: `alac`, `mp3`, `aac`, or `opus`           |
+| `--quick`                        | Metadata-only verification with no database or content reads               |
+| `--deep`                         | Stored SHA-256 plus applicable source/destination byte comparison          |
+| `--tracking-database <path>`     | Existing SQLite database for default/deep fingerprint evidence             |
+| `--verify-size`                  | Add a source/destination size precheck for non-converted content           |
+| `--no-verify-size`               | Skip the optional size precheck                                            |
+| `--fix`                          | Apply authorized repairs and re-run the selected tier                      |
+| `--force`                        | Select overwrite/removal without prompting during `--fix`                  |
+| `--trash`                        | Move authorized extra files to trash during `--fix`                        |
+| `--conflict-strategy <strategy>` | Use `skip`, `overwrite`, `rename`, or `ask` during repair (default: `ask`) |
+| `--progress`                     | Show a visual progress bar                                                 |
+| `--no-progress`                  | Disable the progress bar                                                   |
+| `--dry-run`                      | Preview verification or `--fix` discrepancies without modifying files      |
+
 ## Selecting a Tier
 
 | Selection    | Evidence and guarantee                                                                                                                                          | Content-read cost                                                                 | Tracking database             |
@@ -154,6 +186,21 @@ rfmedia verify /music/Artist /backup --range=001-005
 rfmedia verify /music/Artist/Album /backup --range=001-003 --album-only
 ```
 
+Expected directory structure (Album mode):
+
+```text
+/backup/
+└── Artist/
+    ├── Album1-001/
+    │   ├── track1.flac
+    │   ├── track2.flac
+    │   └── cover.jpg
+    └── Album1-002/
+        ├── track1.flac
+        ├── track2.flac
+        └── cover.jpg
+```
+
 ### Filter mode
 
 Filter mode retains the copy command's rating and metadata filters, output folder, preserved
@@ -163,6 +210,21 @@ structure, conversion naming, and duplicate-name mapping.
 rfmedia verify /music/Artist /backup --min-stars=4
 rfmedia verify /music/Artist /backup --min-rating=80 --preserve-structure
 rfmedia verify /music/Artist /backup --min-rating=80 --album-mode --range=001-003
+```
+
+Expected directory structure (Filter + `--album-mode` + `--range`):
+
+```text
+/backup/
+└── Artist/
+    ├── Album1-001/
+    │   ├── liked_track1.flac     # Only tracks meeting threshold
+    │   ├── liked_track5.flac
+    │   └── liked_track8.flac
+    └── Album1-002/
+        ├── liked_track1.flac
+        ├── liked_track5.flac
+        └── liked_track8.flac
 ```
 
 ### Range precedence

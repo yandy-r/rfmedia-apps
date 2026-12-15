@@ -215,19 +215,28 @@ Converting the threshold to normalized scale (0.0-1.0) before comparison avoids 
 
 The `parseFloatArg()` function uses `parseFloat()` to accept both integer (`4`) and decimal (`3.5`) input formats, supporting the full 1.0-5.0 range.
 
-## Precision Considerations
+## Precision and Format Compatibility
 
-When using half-star ratings with MP3 files (POPM format), be aware of quantization:
+When using half-star ratings with MP3 files (POPM format), be aware of quantization and format
+differences:
 
-- POPM stores 0-255, giving ~0.02 star precision
-- A track rated at exactly 3.5 stars might store as 178/255
-- When read back: 178/255 \* 5 = 3.49 stars
-- With threshold 3.5: track might be filtered out due to rounding
+- **MP3 (POPM)**: Reads POPM frames from ID3v2.3 and ID3v2.4 tags (Windows Media Player,
+  MediaMonkey, MusicBee, etc.). Stores 0–255 (~0.02 star precision); `POPM=0` means unrated (not
+  0 stars). A 3.5-star track stored as `178/255` reads back as `3.49` stars — for critical
+  half-star filtering of MP3 files, consider a slightly lower threshold (e.g., `3.49`) or
+  `--min-rating`.
+- **FLAC / OGG / Opus (Vorbis comments)**: Reads the `RATING` field and auto-detects `0-1`, `0-5`,
+  or `0-100` scales with arbitrary float precision.
+- **M4A / AAC (iTunes)**: iTunes stores ratings in its database rather than file metadata, so files
+  rated only in iTunes appear unrated; ratings written by third-party tools into MP4 atom metadata
+  may be detected.
 
-For critical half-star filtering of MP3 files, consider using slightly lower thresholds (e.g., 3.49 instead of 3.5) or use the `--min-rating` option for more precise control.
+### Supported Audio Formats
+
+`flac`, `wav`, `mp3`, `ogg`, `opus`, `m4a`, `aac`, `wma`, `aiff`, `ape`, `wv`, `alac`
 
 ## Related Documentation
 
-- README.md - User-facing documentation with half-star examples
-- CLAUDE.md - Technical details for rating detection
-- docs/features/audio-conversion.doc.md - Format handling details
+- [Copy Command Reference](copy-command.md) - Filter mode options and half-star examples
+- [CLAUDE.md](../../CLAUDE.md) - Technical details for rating detection
+- [Audio Conversion](audio-conversion.doc.md) - Format handling details
