@@ -342,6 +342,7 @@ services:
   authentik-db:
     <<: *service-base
     container_name: authentik-db
+    hostname: authentik-db
     networks:
       apps: {}
     logging: *logging-default
@@ -371,6 +372,7 @@ services:
   authentik-redis:
     <<: *service-base
     container_name: authentik-redis
+    hostname: authentik-redis
     networks:
       apps: {}
     command: --save 60 1 --loglevel warning
@@ -388,6 +390,7 @@ services:
   authentik-media:
     <<: *service-base
     container_name: authentik-media
+    hostname: authentik-media
     networks:
       apps: {}
     logging: *logging-default
@@ -928,6 +931,7 @@ services:
   homarr:
     <<: *service-base
     container_name: homarr
+    hostname: homarr
     networks:
       apps: {}
     logging: *logging-default
@@ -1685,6 +1689,7 @@ services:
     command: daemon --docker
     networks:
       apps: {}
+    logging: *logging-default
     healthcheck:
       test: ["CMD-SHELL", "tr '\\000' ' ' </proc/1/cmdline | grep -Eq 'ofelia|daemon'"]
       interval: 20s
@@ -1703,6 +1708,7 @@ services:
   kometa:
     <<: *service-base
     container_name: kometa
+    hostname: kometa
     networks:
       apps: {}
     logging: *logging-default
@@ -1725,6 +1731,7 @@ services:
   tautulli:
     <<: *service-base
     container_name: tautulli
+    hostname: tautulli
     networks:
       apps: {}
     logging: *logging-default
@@ -1939,6 +1946,7 @@ services:
     hostname: immich-postgres
     networks:
       apps: {}
+    logging: *logging-default
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
       start_period: 30s
