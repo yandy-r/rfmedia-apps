@@ -324,5 +324,5 @@ rfmedia copy /music/Artist /dest
 ## Related Documentation
 
 - README.md - Copy command usage examples
-- CLAUDE.md - Per-path range support section
+- [README.md](../../README.md) - Per-path range support
 - TODO.md - Recently completed section

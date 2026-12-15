@@ -982,6 +982,6 @@ describe("Cleanup handler execution", () => {
 
 - **Content Hashing During Copy Operations** - See [the fingerprint contract](./content-hashing-during-copy-operations.md) for signal-aware stream hashing and new-path-only cleanup
 - **File Integrity Verification** - See [the verification guide](../../../../docs/features/file-integrity-verification.md) for the separate immediate source/destination comparison
-- **Parallel Processing** - See `CLAUDE.md` section "Parallel Processing Pattern" for details on `processInParallel()` and abort signal integration
-- **Tracking System** - See `CLAUDE.md` section "Tracking System Architecture" for how tracking state is preserved on interruption
-- **Undo/History System** - See `CLAUDE.md` section "Undo/History System" for how history sessions are finalized on abort
+- **Parallel Processing** - See [parallel-processing.doc.md](parallel-processing.doc.md) for details on `processInParallel()` and abort signal integration
+- **Tracking System** - See [tracking-system.md](tracking-system.md) for how tracking state is preserved on interruption
+- **Undo/History System** - See [undo-history-system.md](undo-history-system.md) for how history sessions are finalized on abort

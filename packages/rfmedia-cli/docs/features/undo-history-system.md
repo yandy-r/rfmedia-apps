@@ -535,4 +535,3 @@ rfmedia copy /source /dest --range=001-001 --dry-run
 ## Related Documentation
 
 - [Tracking System](tracking-system.md) - Tracking database, resume, and range expansion
-- [CLAUDE.md](../../CLAUDE.md) - Undo/History System section
