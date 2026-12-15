@@ -28,10 +28,6 @@ import { isFilterRule, isFilterGroup } from "../types/filters.js";
 import type { MediaFilterNode } from "../types/media-filters.js";
 import { isMediaFilterRule, isMediaFilterGroup } from "../types/media-filters.js";
 
-// ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-
 /**
  * Options for the filter list action.
  */
@@ -109,10 +105,6 @@ export interface FilterCreateResult {
   /** Whether the file was created (vs updated) */
   created: boolean;
 }
-
-// ============================================================================
-// ENTRY FUNCTIONS
-// ============================================================================
 
 /**
  * Executes the filter list action.
@@ -253,7 +245,6 @@ export async function executeFilterCreate(
   logInfo("╚════════════════════════════════════════╝");
   logInfo("");
 
-  // Step 1: Get filter name
   let filterName = options.name;
   if (!filterName) {
     filterName = await inputText("Enter filter name:", { required: true });
@@ -271,17 +262,14 @@ export async function executeFilterCreate(
   logInfo(`Creating filter: ${filterName}`);
   logInfo("");
 
-  // Step 2: Build the filter rules
   const filter = await buildFilterInteractive();
 
-  // Step 3: Preview the filter
   logInfo("");
   logInfo("═══ Filter Preview ═══");
   logInfo("");
   logInfo(formatRuleTree(filter));
   logInfo("");
 
-  // Step 4: Confirm and save
   const shouldSave = await confirm("Save this filter?");
   if (!shouldSave) {
     throw new Error("Filter creation cancelled by user");
@@ -298,7 +286,6 @@ export async function executeFilterCreate(
     };
   }
 
-  // Step 5: Write to config file
   const { configPath, created } = await saveFilterToConfig(filterName, filter, options.configPath);
 
   logInfo("");
@@ -311,10 +298,6 @@ export async function executeFilterCreate(
     created,
   };
 }
-
-// ============================================================================
-// INTERACTIVE BUILDER HELPERS
-// ============================================================================
 
 /**
  * Returns the default path for YAML config file.
@@ -663,10 +646,6 @@ function convertRuleToConfigFormat(rule: SmartFilterRule): Record<string, unknow
     };
   }
 }
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
 
 /**
  * Counts total rules in a filter (including nested groups).

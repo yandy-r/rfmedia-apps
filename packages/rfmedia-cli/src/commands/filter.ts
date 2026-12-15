@@ -21,10 +21,6 @@ import type {
   FilterCreateResult,
 } from "../actions/filter.js";
 
-// ============================================================================
-// JSON OUTPUT INTERFACES
-// ============================================================================
-
 /**
  * JSON output structure for filter list command.
  */
@@ -52,10 +48,6 @@ interface FilterCreateJsonOutput {
   result: FilterCreateResult;
 }
 
-// ============================================================================
-// FILTER COMMAND WITH SUBCOMMANDS
-// ============================================================================
-
 /**
  * Filter command for managing smart filter definitions.
  *
@@ -65,10 +57,6 @@ interface FilterCreateJsonOutput {
  * - create: Interactively create a new filter
  */
 export const filterCommand = new Command("filter").description("Manage smart filter definitions");
-
-// ============================================================================
-// LIST SUBCOMMAND
-// ============================================================================
 
 filterCommand
   .command("list")
@@ -113,10 +101,6 @@ filterCommand
     }
   });
 
-// ============================================================================
-// SHOW SUBCOMMAND
-// ============================================================================
-
 filterCommand
   .command("show <name>")
   .description("Display detailed filter definition")
@@ -149,10 +133,6 @@ filterCommand
       process.exitCode = 1;
     }
   });
-
-// ============================================================================
-// CREATE SUBCOMMAND
-// ============================================================================
 
 filterCommand
   .command("create")
@@ -189,10 +169,6 @@ filterCommand
       process.exitCode = 1;
     }
   });
-
-// ============================================================================
-// CONSOLE OUTPUT FORMATTERS
-// ============================================================================
 
 /**
  * Formats filter list result for console output using tables.

@@ -171,7 +171,6 @@ function extractPlexPathInfo(filePath: string): { artistName: string; albumName:
 /**
  * Gets the destination filename, handling conversion extension changes.
  *
- * @param originalFilename - Original filename
  * @param convertFormat - If set, change extension to match format
  * @returns Filename with appropriate extension
  */

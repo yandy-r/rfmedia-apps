@@ -96,7 +96,6 @@ export async function selectOption<T>(message: string, options: SelectOption<T>[
  * Prompts the user for text input.
  *
  * @param message - The prompt message to display
- * @param options - Optional configuration
  * @param options.defaultValue - Default value if user presses Enter without input
  * @param options.required - If true, re-prompts on empty input (default: false)
  * @returns The user's input (trimmed)
@@ -146,7 +145,6 @@ export async function inputText(
  * Re-prompts on non-numeric input.
  *
  * @param message - The prompt message to display
- * @param options - Optional configuration
  * @param options.defaultValue - Default value if user presses Enter without input
  * @param options.min - Minimum allowed value
  * @param options.max - Maximum allowed value

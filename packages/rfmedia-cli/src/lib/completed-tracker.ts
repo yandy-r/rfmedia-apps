@@ -154,7 +154,6 @@ export function loadTrackingState({ db, operationId }: TrackingConfig): Tracking
  * are tracked independently.
  *
  * @param db - Database connection
- * @param operationId - Operation ID
  * @param sourcePath - Source directory path
  * @param ratingKey - Rating filter key (undefined = all, null = no filter, string = specific filter)
  * @returns Map of album name to set of completed suffixes
@@ -198,7 +197,6 @@ export function loadCompletedAlbumCopiesForSource(
  * contains "artist/album" by splitting the album_name.
  *
  * @param db - Database connection
- * @param operationId - Operation ID
  * @param libraryRoot - Library root path (e.g., /data/media/music)
  * @param ratingKey - Rating filter key (undefined = all, null = no filter, string = specific filter)
  * @returns Map of artist path to Map of album name to set of completed suffixes
@@ -288,7 +286,6 @@ export function getPendingSuffixes(completedSuffixes: Set<string>, range: CopyRa
  * be processed when using granular tracking.
  *
  * @param db - Database connection
- * @param operationId - Operation ID
  * @param sourcePath - Source directory path
  * @param range - Range to check (e.g., 001-020)
  * @param ratingKey - Rating key (e.g., "r50", "s3", null)

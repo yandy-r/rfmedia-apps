@@ -11,10 +11,6 @@
 import type { DbSmartPlaylist } from "./db.js";
 import type { FailedOperation } from "./results.js";
 
-// ============================================================================
-// PlaylistSource Discriminated Union
-// ============================================================================
-
 /**
  * Playlist source using a named smart filter from configuration.
  *
@@ -74,10 +70,6 @@ export interface PlexPlaylistSource {
  */
 export type PlaylistSource = FilterPlaylistSource | PlexPlaylistSource;
 
-// ============================================================================
-// M3U Playlist Options and Results
-// ============================================================================
-
 /**
  * Information about a single track in an M3U playlist.
  */
@@ -109,10 +101,6 @@ export interface M3UPlaylistResult {
   /** Number of tracks skipped (e.g., missing files) */
   skipped: number;
 }
-
-// ============================================================================
-// Playlist Update and Show Results
-// ============================================================================
 
 /**
  * Result from updating one or more smart playlists.

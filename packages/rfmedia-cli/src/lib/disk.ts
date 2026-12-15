@@ -63,7 +63,6 @@ export class InsufficientSpaceError extends Error {
 /**
  * Formats a byte count into a human-readable string.
  *
- * @param bytes - Number of bytes
  * @returns Formatted string with appropriate unit (B, KB, MB, GB, TB)
  */
 export function formatBytes(bytes: number): string {

@@ -201,10 +201,6 @@ export function handleCliError(error: unknown): never {
   process.exit(formatted.exitCode);
 }
 
-// =============================================================================
-// Built-in Formatters
-// =============================================================================
-
 registerErrorFormatter({
   canHandle: (error): error is PromptInterruptedError => error instanceof PromptInterruptedError,
   formatMessage: (error) => error.message,

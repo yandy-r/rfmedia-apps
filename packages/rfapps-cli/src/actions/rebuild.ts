@@ -263,9 +263,6 @@ export async function executeRebuild(
   };
 
   if (useParallel && services.length > 0) {
-    // -------------------------------------------------------------------------
-    // Parallel execution path
-    // -------------------------------------------------------------------------
     try {
       const graph = await computeExecutionPhases(
         finalConfig.composePath,
@@ -587,9 +584,6 @@ export async function executeRebuild(
       }
     }
   } else {
-    // -------------------------------------------------------------------------
-    // Sequential execution path (existing behavior, unchanged)
-    // -------------------------------------------------------------------------
     try {
       // Phase 1: Stop services
       logInfo(`Phase 1/4: Stopping services...`);

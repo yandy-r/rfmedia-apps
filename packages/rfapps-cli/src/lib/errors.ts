@@ -85,7 +85,6 @@ export class ProfileNotFoundError extends Error {
    * Creates a new ProfileNotFoundError.
    *
    * @param profileName - The profile name that was not found
-   * @param validProfiles - List of valid profile names
    * @param suggestion - Optional fuzzy-match suggestion
    */
   constructor(profileName: string, validProfiles: string[], suggestion?: string) {
@@ -154,7 +153,6 @@ export class ConfigValidationError extends Error {
    * Creates a new ConfigValidationError.
    *
    * @param field - The configuration field that is invalid
-   * @param configSource - The source of the configuration
    * @param reason - The reason the configuration is invalid
    */
   constructor(field: string, configSource: string, reason: string) {
@@ -392,10 +390,8 @@ export class InvalidArgumentError extends Error {
   /**
    * Creates a new InvalidArgumentError.
    *
-   * @param argument - The argument name
    * @param value - The invalid value that was provided
    * @param reason - The reason the value is invalid
-   * @param validValues - Optional list of valid values
    */
   constructor(argument: string, value: string, reason: string, validValues?: string[]) {
     super(`Invalid value '${value}' for ${argument}: ${reason}`);

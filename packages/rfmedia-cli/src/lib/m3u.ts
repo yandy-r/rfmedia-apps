@@ -74,7 +74,6 @@ function titleFromFilename(filePath: string): string {
  * Formats track info for the EXTINF line.
  * Format: #EXTINF:duration,artist - title
  *
- * @param track - Track information
  * @returns Formatted EXTINF line without the leading #EXTINF:
  */
 function formatExtInf(track: M3UTrackInfo): string {

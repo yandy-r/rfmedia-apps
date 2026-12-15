@@ -102,7 +102,6 @@ async function copyOrConvertFile(
 /**
  * Gets the destination filename, handling conversion extension changes.
  *
- * @param originalFilename - Original filename
  * @param convertFormat - If set, change extension to match format
  * @returns Filename with appropriate extension
  */
@@ -192,7 +191,6 @@ function buildFilterDestPath(
  * @param source - Source directory
  * @param destination - Destination directory
  * @param options - Copy options
- * @param inventoryContext - Inventory context
  * @param dryRun - Whether this is a dry run
  * @param classification - Inventory classification authorizing this write
  * @returns Object with success status and counts

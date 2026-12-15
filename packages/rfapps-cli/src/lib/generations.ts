@@ -180,7 +180,6 @@ export function getGenerations(db: DbConnection, options: GenerationsOptions): G
  * Finds a specific generation for a service by its generation number.
  *
  * @param db - Database connection
- * @param service - Service name
  * @param generation - Per-service generation number
  * @returns The generation entry if found, undefined otherwise
  *
@@ -253,7 +252,6 @@ export function findLatestGenerationByImageId(
  * time — i.e., the configuration the service was running at that moment.
  *
  * @param db - Database connection
- * @param service - Service name
  * @param isoTime - ISO 8601 timestamp to query at
  * @returns The generation entry if one existed at that time, undefined otherwise
  *

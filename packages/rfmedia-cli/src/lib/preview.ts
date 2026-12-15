@@ -28,7 +28,6 @@ import type { CopyRange, ConvertFormat } from "../types/options.js";
 /**
  * Formats a byte count into a human-readable string.
  *
- * @param bytes - Number of bytes
  * @returns Human-readable string (e.g., "350MB", "1.4GB")
  */
 export function formatBytes(bytes: number): string {
@@ -440,10 +439,6 @@ export async function formatVerboseSuffixPreview(
   }
 }
 
-// ============================================================================
-// Filter Mode Preview Functions
-// ============================================================================
-
 /**
  * Collects preview information for filter mode.
  *
@@ -451,7 +446,6 @@ export async function formatVerboseSuffixPreview(
  * @param filteredCount - Number of files that were filtered out
  * @param source - Source directory path
  * @param destination - Destination directory path
- * @param outputFolder - Output folder name
  * @param options - Preview options
  * @returns Filter preview result
  */

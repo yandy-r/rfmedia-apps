@@ -74,10 +74,6 @@ const CHECKSUM_PATTERN = /^sha256:[0-9a-f]{64}$/u;
 const PLAN_ARTIFACT_SUBJECT = "Plan artifact";
 const PLAN_AUDIT_SUBJECT = "Plan audit ledger";
 
-// ---------------------------------------------------------------------------
-// Shared helpers
-// ---------------------------------------------------------------------------
-
 function hasCode(error: unknown, code: string): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === code;
 }
@@ -151,10 +147,6 @@ function orUndef<T>(value: T | null | undefined): T | undefined {
   return value ?? undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Plan directory resolution
-// ---------------------------------------------------------------------------
-
 /**
  * Resolves the managed plans directory.
  *
@@ -176,9 +168,7 @@ export function getAuditLedgerPath(): string {
   return join(getDefaultPlanDir(), "audit.jsonl");
 }
 
-// ---------------------------------------------------------------------------
 // Canonicalization (fixed key order; undefined omitted by JSON.stringify)
-// ---------------------------------------------------------------------------
 
 function canonicalizeCopyRange(range: CopyRange): CopyRange {
   return { start: range.start, end: range.end, padWidth: range.padWidth };
@@ -390,10 +380,6 @@ export function computePlanChecksum(plan: Omit<CopyPlanV1, "payloadChecksum">): 
   const canonical = JSON.stringify(canonicalizePlanBody(plan), null, 2);
   return `sha256:${createHash("sha256").update(canonical, "utf-8").digest("hex")}`;
 }
-
-// ---------------------------------------------------------------------------
-// Allowlist validator
-// ---------------------------------------------------------------------------
 
 const FORBIDDEN_KEYS = new Set([
   "__proto__",
@@ -868,10 +854,6 @@ export function assertCopyPlanV1(value: unknown): asserts value is CopyPlanV1 {
   if (!CHECKSUM_PATTERN.test(checksum)) fail("plan.payloadChecksum must match sha256:<hex>");
 }
 
-// ---------------------------------------------------------------------------
-// Execution layer freezing / rehydration
-// ---------------------------------------------------------------------------
-
 /**
  * Freezes the binding execution layer from live CopyOptions. Copies every
  * allowlisted field faithfully; callers strip a non-explicit
@@ -941,10 +923,6 @@ export function planToCopyOptions(plan: CopyPlanV1, dryRun: boolean): CopyOption
   return { ...plan.execution, dryRun };
 }
 
-// ---------------------------------------------------------------------------
-// Source fingerprinting
-// ---------------------------------------------------------------------------
-
 /**
  * Recursively aggregates a source directory into a fingerprint: fileCount,
  * totalBytes, and the maximum `Math.trunc(stat.mtimeMs)` over regular files
@@ -1004,10 +982,6 @@ export async function fingerprintSourceDir(dirPath: string): Promise<PlanSourceF
   return { path: resolvedPath, exists: true, fileCount, totalBytes, maxMtimeMs };
 }
 
-// ---------------------------------------------------------------------------
-// Plan assembly
-// ---------------------------------------------------------------------------
-
 /** Inputs for {@link buildCopyPlan}; everything else is filled automatically. */
 export interface BuildCopyPlanArgs {
   destination: string;
@@ -1046,10 +1020,8 @@ export function buildCopyPlan(args: BuildCopyPlanArgs): CopyPlanV1 {
   return { ...body, payloadChecksum: computePlanChecksum(body) };
 }
 
-// ---------------------------------------------------------------------------
 // Hardened artifact IO (ported from rfapps plan-storage, adapted to
 // PlanArtifactError and COPY_PLAN_MAX_BYTES)
-// ---------------------------------------------------------------------------
 
 function validateArtifactPath(inputPath: string): string {
   if (
@@ -1203,10 +1175,6 @@ export async function readPlanArtifact(inputPath: string): Promise<CopyPlanV1> {
   }
   return { ...canonicalizePlanBody(body), payloadChecksum };
 }
-
-// ---------------------------------------------------------------------------
-// Staleness matrix (world drift only)
-// ---------------------------------------------------------------------------
 
 function makeFinding(
   severity: PlanStalenessSeverity,
@@ -1437,10 +1405,6 @@ export async function checkStaleness(
   return { findings, errors, overridden: [], warnings: nativeWarnings };
 }
 
-// ---------------------------------------------------------------------------
-// Apply audit ledger
-// ---------------------------------------------------------------------------
-
 /**
  * Appends one JSONL record to the audit ledger as a SINGLE write() of
  * `JSON.stringify(record) + "\n"`, opening with
@@ -1529,10 +1493,6 @@ export async function findPlanApplications(planId: string): Promise<PlanApplicat
   }
   return records;
 }
-
-// ---------------------------------------------------------------------------
-// Plans directory maintenance
-// ---------------------------------------------------------------------------
 
 /**
  * Deletes the oldest managed `plan-*.json` artifacts beyond `max` (mtime

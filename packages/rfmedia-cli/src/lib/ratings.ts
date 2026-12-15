@@ -390,10 +390,6 @@ export function meetsPlayCountThreshold(
   return counter >= minPlays;
 }
 
-// ============================================================================
-// Duration Parsing and Metadata Filtering
-// ============================================================================
-
 /**
  * Parse duration string in MM:SS or M:SS format to seconds.
  *
@@ -538,10 +534,6 @@ export function hasMetadataFilters(filter: RatingFilter): boolean {
     filter.minPlays !== undefined
   );
 }
-
-// ============================================================================
-// Smart Filter Evaluation (Recursive Filter Rule Evaluation)
-// ============================================================================
 
 /**
  * Maximum recursion depth for nested filter groups.
@@ -821,10 +813,6 @@ export function evaluateSmartFilter(metadata: ExtendedMetadata, filter: SmartFil
 
   return evaluateFilterGroup(metadata, rootGroup, 0);
 }
-
-// ============================================================================
-// Verbose Smart Filter Evaluation (Per-Rule Results for Dry-Run Preview)
-// ============================================================================
 
 /**
  * Result of evaluating a single filter rule.

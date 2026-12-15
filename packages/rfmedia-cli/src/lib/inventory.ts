@@ -205,7 +205,6 @@ function loadInventoryFromDb(db: DbConnection, operationId: number): LoadedInven
  * present in the entry, supporting smart filter evaluation.
  *
  * @param db - Database connection
- * @param operationId - Operation ID
  * @param source - Source directory path
  * @param entry - File inventory entry with optional extended metadata
  */
@@ -254,7 +253,6 @@ export interface BasicFileMetadata {
 /**
  * Gets file stats (mtime, size) for comparison.
  *
- * @param filePath - Path to the file
  * @returns Object with mtime (epoch ms) and size (bytes)
  */
 export async function getFileMetadata(filePath: string): Promise<BasicFileMetadata> {

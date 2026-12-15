@@ -281,7 +281,6 @@ function truncateString(str: string, maxLength: number): string {
 /**
  * Formats timestamp as a short display string for tables.
  *
- * @param isoTimestamp - ISO timestamp string
  * @returns Short formatted date/time string
  */
 function formatTimestampShort(isoTimestamp: string): string {

@@ -191,10 +191,6 @@ playlistCommand
     });
   });
 
-// ============================================================================
-// Console Formatting Helpers
-// ============================================================================
-
 /**
  * Maximum display widths for table columns.
  */
@@ -267,7 +263,6 @@ function truncateString(str: string, maxLength: number): string {
  * - "3d ago" for days < 7
  * - "Jan 15" for older dates
  *
- * @param isoTimestamp - ISO timestamp string
  * @returns Relative time string
  */
 function formatRelativeTime(isoTimestamp: string): string {
@@ -299,7 +294,6 @@ function formatRelativeTime(isoTimestamp: string): string {
  *
  * Shows "today HH:MM" for same-day entries, otherwise "Mon DD HH:MM".
  *
- * @param isoTimestamp - ISO timestamp string
  * @returns Formatted date/time string
  */
 function formatHistoryTimestamp(isoTimestamp: string): string {

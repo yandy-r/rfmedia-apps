@@ -693,9 +693,6 @@ export async function executeDeploy(
   }
 
   if (useParallel && services.length > 0) {
-    // -------------------------------------------------------------------------
-    // Parallel execution path
-    // -------------------------------------------------------------------------
     try {
       const graph =
         preparedValidationGraph ??
@@ -1040,9 +1037,6 @@ export async function executeDeploy(
       }
     }
   } else {
-    // -------------------------------------------------------------------------
-    // Sequential execution path (existing behavior, unchanged)
-    // -------------------------------------------------------------------------
     try {
       // Phase 1: Pull images (unless --skip-pull)
       // Always stream output - pulling can be slow and users need feedback

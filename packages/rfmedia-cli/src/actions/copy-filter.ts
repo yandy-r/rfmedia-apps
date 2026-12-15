@@ -114,10 +114,6 @@ import type {
   AfterBatchContext,
 } from "../types/index.js";
 
-// ============================================================================
-// Verbose Filter Output Helpers
-// ============================================================================
-
 /**
  * Threshold for warning about verbose output with large file counts.
  * When verbose mode is enabled and file count exceeds this, a warning is shown.
@@ -331,7 +327,6 @@ async function copyOrConvertFile(
 /**
  * Gets the destination filename, handling conversion extension changes.
  *
- * @param originalFilename - Original filename
  * @param convertFormat - If set, change extension to match format
  * @returns Filename with appropriate extension
  */
@@ -2257,7 +2252,6 @@ export async function executeFilterCopy(
  *
  * @param sourceEntries - Source paths with per-path ranges
  * @param trackingState - Source-level tracking state
- * @param trackingConfig - Tracking configuration
  * @param options - Copy options
  * @returns Filtered pending sources and skip count
  */

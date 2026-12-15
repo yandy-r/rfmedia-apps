@@ -791,7 +791,6 @@ export async function convertFileWithValidation(
  * Non-audio files are never converted.
  * Audio files are converted only when a format is specified.
  *
- * @param filePath - Path to the file
  * @param format - Optional conversion format
  * @returns true if the file should be converted
  */

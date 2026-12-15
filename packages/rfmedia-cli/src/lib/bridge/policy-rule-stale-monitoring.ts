@@ -155,7 +155,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
     const causes: PolicyBlockingCause[] = [];
     const checks: PolicyThresholdCheck[] = [];
 
-    // Step 2 — monitoring state. A structural gate, so `configPath` is null.
+    // Monitoring state. A structural gate, so `configPath` is null.
     const monitoredCheck: PolicyThresholdCheck = {
       signal: "lidarrArtists",
       label: "monitored",
@@ -174,7 +174,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
       });
     }
 
-    // Step 3 — play observation, carrying all three fail-closed poisonings.
+    // Play observation, carrying all three fail-closed poisonings.
     const playsObservation = lookupArtistPlays(input.plays, link);
     let plays: number | null = null;
     if (playsObservation.status === "observed") {
@@ -220,7 +220,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
       plays = 0;
     }
 
-    // Step 4 — the rating veto. Always active (the config schema admits 1.0-5.0
+    // The rating veto. Always active (the config schema admits 1.0-5.0
     // only, so there is no disabling value). It refuses rather than guessing.
     let ratingCheck: PolicyThresholdCheck | undefined;
     const plexArtist = ratingsAvailable ? input.ratings.byPlexId.get(link.plexId) : undefined;
@@ -248,7 +248,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
       }
     }
 
-    // Step 5 — the acquisition gate. An absent statistics block is a refusal.
+    // The acquisition gate. An absent statistics block is a refusal.
     if (config.minTrackFileCount > 0) {
       const statistics = artist.statistics;
       if (statistics === undefined) {
@@ -284,7 +284,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
       continue;
     }
 
-    // Step 6 — the play ceiling. `plays` is non-null here by construction: every
+    // The play ceiling. `plays` is non-null here by construction: every
     // unavailable observation produced a cause above, except the deliberate
     // gate-2-disabled zero. The guard is belt-and-braces, never a fallback.
     if (plays === null) {
@@ -318,7 +318,7 @@ export function evaluateStaleMonitoringCleanup(input: PolicyEvaluationInput): Po
       continue;
     }
 
-    // Step 7 — optional recency conjunct. Every earlier safety gate, including
+    // Optional recency conjunct. Every earlier safety gate, including
     // the absolute play ceiling, has already had precedence. The raw timestamp
     // and configured day count are stable fingerprint material; the moving age
     // is reserved for summary prose.

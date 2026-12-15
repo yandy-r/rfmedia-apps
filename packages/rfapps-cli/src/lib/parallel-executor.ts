@@ -277,10 +277,6 @@ export async function mapDockerOperation(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Internal helpers
-// ---------------------------------------------------------------------------
-
 /**
  * Per-service execution result used internally before aggregation.
  */

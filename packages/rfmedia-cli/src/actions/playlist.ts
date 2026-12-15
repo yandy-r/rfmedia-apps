@@ -51,10 +51,6 @@ import type {
 } from "../types/playlist.js";
 import type { FailedOperation, SmartFilter, ConfigFile } from "../types/index.js";
 
-// ============================================================================
-// Options Interfaces
-// ============================================================================
-
 /**
  * Options for creating a playlist.
  */
@@ -123,10 +119,6 @@ interface FilterPlaylistCandidate extends M3UTrackInfo, SeparationTrack {
   year?: number;
   bpm?: number;
 }
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
 
 /**
  * Loads a named filter from the configuration.
@@ -258,10 +250,6 @@ function printDryRunTrackPreview(tracks: M3UTrackInfo[], output: string): void {
   }
   console.error("");
 }
-
-// ============================================================================
-// Main Actions
-// ============================================================================
 
 /**
  * Creates a new M3U playlist from a filter or Plex playlist source.
@@ -722,10 +710,6 @@ async function executePlexPlaylistCreate(
   result.skipped = pathResult.missing.length;
   return result;
 }
-
-// ============================================================================
-// Update, List, Show, and Delete Actions
-// ============================================================================
 
 /**
  * Updates existing playlist(s) by re-evaluating their source.

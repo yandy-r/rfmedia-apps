@@ -280,9 +280,6 @@ export async function executeApply(
   const needsRecreate = plan.services.some((s) => s.changeType === "recreate");
 
   if (useParallel && servicesToDeploy.length > 0) {
-    // -------------------------------------------------------------------------
-    // Parallel execution path
-    // -------------------------------------------------------------------------
     try {
       const graph = await computeExecutionPhases(
         finalConfig.composePath,
@@ -500,9 +497,6 @@ export async function executeApply(
       process.exitCode = 1;
     }
   } else {
-    // -------------------------------------------------------------------------
-    // Sequential execution path (existing behavior, unchanged)
-    // -------------------------------------------------------------------------
     try {
       // Phase 1: Pull images for services with image changes
       const servicesWithImageChanges = plan.services

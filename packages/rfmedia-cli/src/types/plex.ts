@@ -264,13 +264,9 @@ export interface PlexQueryOptions {
   /** Filter by mood tag (e.g., 'Relaxing', 'Energetic') */
   mood?: string;
 
-  // ==========================================================================
-  // NEGATIVE OPERATOR FIELDS
-  // ==========================================================================
   // These fields support exclusion filters using Plex API's != operator.
   // For text fields: != means "does not contain" (substring exclusion).
   // Only the !=-based "not*" filters documented below are currently supported.
-  // ==========================================================================
 
   /** Exclude genre (does not contain) - uses Plex API genre!= */
   notGenre?: string;
@@ -765,10 +761,6 @@ export interface PlaylistExportResult {
   totalSize: number;
 }
 
-// ============================================================================
-// Metadata Sync Types
-// ============================================================================
-
 /**
  * Sync direction discriminated union.
  * Uses discriminated union pattern for exhaustive type checking.
@@ -880,10 +872,6 @@ export interface SyncComparison {
   /** Whether ratings differ */
   isDifferent: boolean;
 }
-
-// ============================================================================
-// Collection Types
-// ============================================================================
 
 /**
  * Plex-shaped collection compatibility projection.
