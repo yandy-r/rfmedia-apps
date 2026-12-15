@@ -190,6 +190,8 @@ When adding or modifying services:
 
 4. **Network:**
    - Use `apps` network with explicit `hostname` for all services
+   - Exception: a service with `network_mode: service:<name>` (`traefik`) takes its network and
+     hostname from that service; Docker rejects `hostname` there
    - Add Docktail labels when direct tailnet access is required (media streaming, etc.)
 
 5. **Traefik labels** (for web services):

@@ -36,6 +36,7 @@ export type LintRuleId =
   | "restart-policy-missing"
   | "healthcheck-missing"
   | "log-rotation-missing"
+  | "hostname-missing"
   | "resource-limits-missing"
   | "no-new-privileges-missing"
   | "cap-drop-missing"
@@ -206,6 +207,10 @@ export interface LintComposeVolumeMount {
 export interface LintComposeService {
   /** Container image reference */
   image?: string;
+  /** Container hostname */
+  hostname?: string;
+  /** Network mode (e.g. "service:traefik-ts", "host") */
+  network_mode?: string;
   /** Restart policy (e.g. "unless-stopped") */
   restart?: string;
   /** Deploy configuration */

@@ -12,6 +12,7 @@ import type { LintComposeConfig, LintComposeService, LintRuleId } from "../types
 /** Service that satisfies all production-readiness lint rules */
 function compliantService(): LintComposeService {
   return {
+    hostname: "app",
     restart: "unless-stopped",
     healthcheck: { test: ["CMD", "true"] },
     logging: { options: { "max-size": "10m" } },
@@ -38,8 +39,8 @@ describe("evaluateLint", () => {
   });
 
   describe("rule catalog", () => {
-    it("defines exactly 8 production-readiness rules", () => {
-      expect(LINT_RULES).toHaveLength(8);
+    it("defines exactly 9 production-readiness rules", () => {
+      expect(LINT_RULES).toHaveLength(9);
     });
   });
 
@@ -62,6 +63,9 @@ describe("evaluateLint", () => {
             break;
           case "log-rotation-missing":
             delete service.logging;
+            break;
+          case "hostname-missing":
+            delete service.hostname;
             break;
           case "resource-limits-missing":
             delete service.deploy?.resources?.limits?.memory;
@@ -123,6 +127,8 @@ describe("evaluateLint", () => {
           delete service.healthcheck;
         } else if (ruleId === "log-rotation-missing") {
           delete service.logging;
+        } else if (ruleId === "hostname-missing") {
+          delete service.hostname;
         } else if (ruleId === "resource-limits-missing") {
           service.deploy = { resources: { limits: {} } };
         } else if (ruleId === "no-new-privileges-missing") {
@@ -293,6 +299,51 @@ describe("evaluateLint", () => {
       const result = evaluateLint(composeConfig({ app: compliantService() }), undefined, []);
 
       expect(findingRuleIds(result, "app")).not.toContain("log-rotation-missing");
+    });
+  });
+
+  describe("hostname-missing", () => {
+    it.each([undefined, ""])("fires when hostname is %j", (hostname) => {
+      const result = evaluateLint(
+        composeConfig({ app: { ...compliantService(), hostname } }),
+        undefined,
+        [],
+      );
+
+      expect(findingRuleIds(result, "app")).toContain("hostname-missing");
+    });
+
+    it("passes when hostname is set", () => {
+      const result = evaluateLint(composeConfig({ app: compliantService() }), undefined, []);
+
+      expect(findingRuleIds(result, "app")).not.toContain("hostname-missing");
+    });
+
+    it.each(["service:traefik-ts", "container:vpn", "host"])(
+      "passes when network_mode %s shares another network namespace",
+      (networkMode) => {
+        const service: LintComposeService = {
+          ...compliantService(),
+          hostname: undefined,
+          network_mode: networkMode,
+        };
+
+        const result = evaluateLint(composeConfig({ app: service }), undefined, []);
+
+        expect(findingRuleIds(result, "app")).not.toContain("hostname-missing");
+      },
+    );
+
+    it("still fires for network modes with their own namespace", () => {
+      const service: LintComposeService = {
+        ...compliantService(),
+        hostname: undefined,
+        network_mode: "bridge",
+      };
+
+      const result = evaluateLint(composeConfig({ app: service }), undefined, []);
+
+      expect(findingRuleIds(result, "app")).toContain("hostname-missing");
     });
   });
 

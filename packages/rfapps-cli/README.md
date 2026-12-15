@@ -2026,8 +2026,8 @@ After generation, review and customize the file to match your setup.
 ### lint
 
 Check resolved Docker Compose configuration for production-readiness issues (restart policies,
-health checks, log rotation, resource limits, security hardening). Optionally compare running
-containers for runtime drift.
+health checks, log rotation, hostnames, resource limits, security hardening). Optionally compare
+running containers for runtime drift.
 
 ```bash
 rfapps lint [options]
@@ -2086,10 +2086,10 @@ to always exit `0` while still printing findings.
 
 Text output splits findings into two advisory groups:
 
-| Group          | Severities      | Meaning                                                          |
-| -------------- | --------------- | ---------------------------------------------------------------- |
-| `recommended`  | `error`, `warn` | Operational gaps (restart, healthcheck, logs, privileged mode)   |
-| `review_first` | `info`          | Optional security/resource hardening — review workload fit first |
+| Group          | Severities      | Meaning                                                                  |
+| -------------- | --------------- | ------------------------------------------------------------------------ |
+| `recommended`  | `error`, `warn` | Operational gaps (restart, healthcheck, logs, hostname, privileged mode) |
+| `review_first` | `info`          | Optional security/resource hardening — review workload fit first         |
 
 When `review_first` findings exist, a banner reminds you that info-level rules may not suit every
 workload. Optional `contextNote` lines explain compose signals (writable bind mounts, `cap_add`,

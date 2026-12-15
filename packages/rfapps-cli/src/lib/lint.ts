@@ -47,6 +47,19 @@ function hasLogRotation(service: LintComposeService): boolean {
   return maxSize !== undefined && maxSize !== "";
 }
 
+/** Whether the service takes its hostname from the container or host whose network it joins */
+function sharesNetworkNamespace(service: LintComposeService): boolean {
+  const mode = service.network_mode;
+  return (
+    mode !== undefined &&
+    (mode === "host" || mode.startsWith("service:") || mode.startsWith("container:"))
+  );
+}
+
+function hasHostname(service: LintComposeService): boolean {
+  return service.hostname !== undefined && service.hostname !== "";
+}
+
 function hasMemoryLimit(service: LintComposeService): boolean {
   const memory = service.deploy?.resources?.limits?.memory;
   return memory !== undefined && memory !== "";
@@ -100,6 +113,16 @@ export const LINT_RULES: EvaluableLintRule[] = [
     remediation:
       "Configure `logging.options.max-size` (and typically `max-file`) on the json-file driver or an equivalent rotation-capable driver.",
     evaluate: (service) => !hasLogRotation(service),
+  },
+  {
+    id: "hostname-missing",
+    severity: "warn",
+    title: "Hostname not set",
+    rationale:
+      "Without an explicit hostname, the container reports its ID, which changes on every recreate and makes logs and peer identity hard to trace.",
+    remediation:
+      "Set `hostname` to the service name. Services that share a network namespace (`network_mode: service:`, `container:`, or `host`) are exempt.",
+    evaluate: (service) => !sharesNetworkNamespace(service) && !hasHostname(service),
   },
   {
     id: "resource-limits-missing",
