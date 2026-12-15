@@ -11,10 +11,10 @@ The copy command supports parallel processing via the `-w, --workers` option. Th
 ### Command Line Option
 
 ```bash
-rfmedia-cli copy <source> <destination> --range=001-010 --workers=4
+rfmedia copy <source> <destination> --range=001-010 --workers=4
 
 # Short form
-rfmedia-cli copy <source> <destination> -r 001-010 -w 4
+rfmedia copy <source> <destination> -r 001-010 -w 4
 ```
 
 ### Default Behavior
@@ -134,6 +134,13 @@ Parallel processing collects all errors without stopping on first failure. This 
 
 _Actual performance depends on disk speed, file sizes, and system resources._
 
+Tuning guidance:
+
+- For SSD storage, higher worker counts (4–8) are beneficial.
+- For spinning disks (HDD), 2–4 workers are typically optimal due to seek times.
+- Audio conversion (`--convert`) benefits significantly from parallelism, whereas plain file copies
+  are I/O bound and may not scale linearly with worker count.
+
 ## Progress Reporting
 
 The `onProgress` callback enables UI updates during parallel processing:
@@ -151,5 +158,5 @@ Debug logging shows progress at the DEBUG log level.
 
 ## Related Documentation
 
-- README.md - Copy command usage examples
-- CLAUDE.md - Development patterns for parallel processing
+- [Copy Command Reference](copy-command.md) - Copy command options and `--workers` usage
+- [CLAUDE.md](../../CLAUDE.md) - Development patterns for parallel processing

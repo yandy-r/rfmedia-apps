@@ -163,7 +163,7 @@ rfapps deploy -g infra-stack --staged --on-failure continue --yes  # Attempt eve
 the first failing batch; later services keep running their previous containers. A halt exits `1`
 (or `3` with `--allow-partial`) and prints a resume command scoped to the remaining services.
 `--batch-size` and `--on-failure` require `--staged`. See
-[rfapps CLI README](../../packages/rfapps-cli/README.md) for the full contract.
+[rfapps Staged Rollout](rfapps-staged-rollout.md) for the full contract.
 
 ### Stopping and Cleanup
 
@@ -562,11 +562,13 @@ rfapps deploy --dry-run
 
 **Features:**
 
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command docs
+- [rfapps CLI README](../../packages/rfapps-cli/README.md) - Installation, quick start, and command overview
+- [rfapps Service Lifecycle Commands](rfapps-service-lifecycle.md) - Core lifecycle options and parallel execution
+- [rfapps Staged Rollout](rfapps-staged-rollout.md) - Health-gated batch rollouts for `deploy --staged`
 - [Sidecar Linking](sidecar-linking.md) - Tailscale integration
 - [Plan/Apply Workflow](plan-apply-workflow.md) - Preview changes
 - [rfapps Plan Intelligence](rfapps-plan-intelligence.md) - `--explain` cause and impact annotations
-- [rfapps Update Command](../../packages/rfapps-cli/README.md#update) - Managed image update reference
+- [rfapps Update Command](rfapps-update-command.md) - Managed image update reference
 - [rfapps Native Backup](rfapps-backup.md) - Cold filesystem backup and offline verification
 - [rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md) - `--scan` CVE reporting and the deploy gate
 - [rfapps Harden Command](rfapps-harden-command.md) - Compose hardening proposals, overrides, and `--apply`

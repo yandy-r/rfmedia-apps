@@ -790,8 +790,19 @@ Dry-run output shows:
 - Preview of the first 10 tracks
 - Any files that would be skipped
 
+## Comparison with Plex Playlist Export
+
+| Feature          | `rfmedia playlist create` | `rfmedia plex playlist export` |
+| ---------------- | ------------------------- | ------------------------------ |
+| Output           | M3U playlist file         | Copied audio files             |
+| Source           | Filter OR Plex playlist   | Plex playlist only             |
+| Disk space usage | Minimal (text file only)  | Full file copies               |
+| Portability      | Requires original files   | Self-contained                 |
+| Update support   | Yes (`playlist update`)   | Manual re-export               |
+| History tracking | Yes (in database)         | No                             |
+
 ## Related Documentation
 
 - [Smart Filters](../../packages/rfmedia-cli/docs/features/smart-filters.md) - Comprehensive guide to filter syntax and evaluation
 - [Plex Playlist Export](plex-playlist-export.md) - Direct Plex playlist file export (alternative approach)
-- [rfmedia CLI README](../../packages/rfmedia-cli/README.md) - Complete command reference
+- [rfmedia CLI README](../../packages/rfmedia-cli/README.md) - Installation, quick start, and command overview

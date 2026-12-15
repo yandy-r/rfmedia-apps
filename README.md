@@ -82,19 +82,17 @@ rfapps backup    # Create or verify cold filesystem backup bundles
 ```
 
 Managed image updates are preview-first, operator-invoked, and sequential. See the
-[`update` command reference](packages/rfapps-cli/README.md#update) and
+[`update` command reference](docs/features/rfapps-update-command.md) and
 [Plan/Apply Workflow](docs/features/plan-apply-workflow.md). Recovery restores an exact prior image
 on the same Docker daemon; it does not roll back volumes, application data, databases, or migrations.
 
 Reconciliation is report-only by default. See the
-[`reconcile` command reference](packages/rfapps-cli/README.md#reconcile) and
 [rfapps Reconcile Command](docs/features/rfapps-reconcile-command.md) guide for deterministic
 reports and explicitly authorized, target-only `--auto-apply` behavior.
 
 Native backup archives eligible Compose bind directories and named volumes after stopping every
 detected writer in the resolved project, then restores the exact captured containers.
 `rfapps backup verify <manifest>` validates a published bundle later without config or Docker. See
-the [`backup` command reference](packages/rfapps-cli/README.md#backup) and
 [rfapps Native Backup](docs/features/rfapps-backup.md). Database-native dumps remain necessary for
 application-level consistency.
 
@@ -224,7 +222,7 @@ Detailed documentation is available in the `docs/` directory:
 
 - [Documentation Index](docs/README.md) - Complete documentation overview
 - [Getting Started Guide](docs/guides/getting-started.md) - Full setup walkthrough
-- [rfapps CLI Reference](packages/rfapps-cli/README.md#commands) - Complete CLI documentation
+- [rfapps CLI Command Overview](packages/rfapps-cli/README.md#commands) - Install, quick start, and command overview
 
 ### Feature Documentation
 
@@ -237,7 +235,9 @@ Detailed documentation is available in the `docs/` directory:
   Traefik HTTPS routing
 - [Tailscale Integration](docs/features/tailscale-integration.md) - Secure remote access
 - [Sidecar Linking](docs/features/sidecar-linking.md) - CLI sidecar expansion (pairs `traefik` with `traefik-ts`)
-- [Managed Image Update Command](packages/rfapps-cli/README.md#update) - Preview, review, apply,
+- [rfapps Service Lifecycle Commands](docs/features/rfapps-service-lifecycle.md) - `status`, `pull`, `build`, `deploy`, `stop`, `rebuild`, `delete`, `prune`, and `--parallel`
+- [rfapps Staged Rollout](docs/features/rfapps-staged-rollout.md) - Health-gated batch rollouts for `deploy --staged`
+- [Managed Image Update Command](docs/features/rfapps-update-command.md) - Preview, review, apply,
   verify, and exact-image recovery
 - [Plan/Apply Workflow](docs/features/plan-apply-workflow.md) - Ordinary deployment plans and managed
   update routing

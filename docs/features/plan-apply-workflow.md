@@ -100,20 +100,27 @@ rfapps plan [options]
 
 ### Options
 
-| Option               | Short | Description                                              |
-| -------------------- | ----- | -------------------------------------------------------- |
-| `--service <name>`   | `-s`  | Target a specific service                                |
-| `--services <names>` |       | Target multiple services (comma-separated)               |
-| `--group <name>`     | `-g`  | Target a service group                                   |
-| `--no-sidecars`      |       | Disable automatic sidecar linking                        |
-| `--apply`            |       | Immediately apply the plan after generation              |
-| `--out <path>`       | `-o`  | Custom plan output path                                  |
-| `--show-unchanged`   |       | Show unchanged services in output                        |
-| `--check-updates`    |       | Check registry for newer image versions                  |
-| `--explain`          |       | Annotate changes with likely cause and dependency impact |
-| `--compose <path>`   | `-f`  | Path to Docker Compose file                              |
-| `--env-file <path>`  | `-e`  | Path to environment file                                 |
-| `--profile <name>`   | `-p`  | Docker Compose profile to use                            |
+| Option                      | Short | Description                                                     |
+| --------------------------- | ----- | --------------------------------------------------------------- |
+| `--service <name>`          | `-s`  | Target a specific service                                       |
+| `--services <names>`        |       | Target multiple services (comma-separated)                      |
+| `--group <name>`            | `-g`  | Target a service group                                          |
+| `--tag <pattern>`           |       | Narrow targets by hierarchical tag pattern (repeatable)         |
+| `--no-sidecars`             |       | Disable automatic sidecar linking                               |
+| `--apply`                   |       | Immediately apply the plan after generation                     |
+| `--out <path>`              | `-o`  | Custom plan output path                                         |
+| `--show-unchanged`          |       | Show unchanged services in output                               |
+| `--check-updates`           |       | Check registry for newer image versions                         |
+| `--explain`                 |       | Annotate changes with likely cause and dependency impact        |
+| `--scan`                    |       | Scan resolved images for known vulnerabilities                  |
+| `--scanner <name>`          |       | Scanner backend: `trivy` or `grype` (default: `trivy`)          |
+| `--scan-fail-on <severity>` |       | Gate `--apply` at or above severity (default: `none`, advisory) |
+| `--compose <path>`          | `-f`  | Path to Docker Compose file                                     |
+| `--env-file <path>`         | `-e`  | Path to environment file                                        |
+| `--profile <name>`          | `-p`  | Docker Compose profile to use                                   |
+
+For pre-apply CVE gating with `--scan`, `--scanner`, and `--scan-fail-on`, see
+[rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md).
 
 ### Change Types
 
@@ -561,9 +568,9 @@ rfapps update -g media-stack --out .rfapps/plans/media-update-new.json
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
 - [rfapps Plan Intelligence](rfapps-plan-intelligence.md) - `--explain` cause annotations, dependency impact, and limitations
-- [rfapps Update Command](../../packages/rfapps-cli/README.md#update) - Managed update options and safety contract
+- [rfapps Update Command](rfapps-update-command.md) - Managed update options and safety contract
 - [rfapps Reconcile Command](rfapps-reconcile-command.md) - Same-process report and convergence contract
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
+- [rfapps CLI README](../../packages/rfapps-cli/README.md) - Installation, quick start, and command overview
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
 - [JSON Output Mode](json-output.md) - Machine-readable output for scripting
 - [Secrets Management](secrets-management.md) - Environment variable encryption

@@ -123,6 +123,28 @@ Use `rfapps lint --fail-on` when a CI threshold on this subject matter is wanted
 
 See [rfapps Harden Command](rfapps-harden-command.md).
 
+### Staged Rollout Exit Semantics
+
+A halted `rfapps deploy --staged` rollout is an operational failure, not a success. Every service
+in a skipped batch is recorded in `failed[]` with code `STAGE_NOT_ATTEMPTED`:
+
+- Exits `1` by default when any batch halts or fails.
+- Exits `3` when `--allow-partial` is passed **and** at least one service came up healthy.
+- A canary halt at batch 1 with zero healthy services exits `1` even with `--allow-partial`.
+- `--staged --on-failure continue` uses the same outcome scoring.
+
+See [rfapps Staged Rollout](rfapps-staged-rollout.md).
+
+### Lint Exit Semantics
+
+| Code | Meaning           | Description                                                                |
+| ---- | ----------------- | -------------------------------------------------------------------------- |
+| `0`  | Success           | No findings at or above `--fail-on` threshold (default: `error` and above) |
+| `1`  | Operational error | Findings meet or exceed `--fail-on`, or Docker/runtime inspection failed   |
+| `2`  | Usage error       | Invalid arguments, unknown service/group, or invalid `lint.ignore` rule id |
+
+See [rfapps Lint Command](rfapps-lint-command.md).
+
 ### Tag Selector Exit Semantics
 
 Every tag surface is read-only, so tags add no new exit codes and no `--fail-on`. They add one

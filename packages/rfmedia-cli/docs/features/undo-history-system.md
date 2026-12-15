@@ -319,6 +319,17 @@ Currently, detailed operation viewing requires direct database queries (see Data
 ### Using the Undo Command
 
 ```bash
+rfmedia undo [options]
+```
+
+| Option               | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `-l, --last <N>`     | Undo the last N sessions (default: `1`)      |
+| `-s, --session <id>` | Undo a specific session by ID                |
+| `--list`             | List available undo sessions without undoing |
+| `-f, --force`        | Skip confirmation prompt                     |
+
+```bash
 # Undo the most recent session
 rfmedia undo
 
@@ -503,20 +514,35 @@ PRAGMA integrity_check;
 
 ### Recovery from Corrupted Database
 
-If the database is corrupted:
+First identify the active database used by `undo` (resolution order: `undo.database` →
+`tracking.database` → existing `~/.config/rfmedia/tracking.db` → existing legacy
+`~/.rfmedia/tracking.db`). Deleting the active database also removes tracking history and stored
+inventory fingerprints; if both default files exist, removing only `~/.config/rfmedia/tracking.db`
+causes subsequent commands to fall back to `~/.rfmedia/tracking.db`.
 
 ```bash
+# Set DB_PATH to your active database (for example ~/.config/rfmedia/tracking.db)
+DB_PATH=~/.config/rfmedia/tracking.db
+
 # Backup existing database
-cp ~/.rfmedia/tracking.db ~/.rfmedia/tracking.db.bak
+cp "$DB_PATH" "${DB_PATH}.bak"
 
 # Check integrity
-sqlite3 ~/.rfmedia/tracking.db "PRAGMA integrity_check"
+sqlite3 "$DB_PATH" "PRAGMA integrity_check"
 
-# If corrupted, remove and let rfmedia recreate
-rm ~/.rfmedia/tracking.db
+# If corrupted, remove the active database (and legacy fallback if present) so the next
+# non-dry-run command recreates a fresh database
+rm "$DB_PATH"
+```
 
-# Next command will create fresh database
-rfmedia copy /source /dest --range=001-001 --dry-run
+### Clearing History
+
+Clear all undo history sessions from the active database without deleting operation tracking
+tables:
+
+```bash
+DB_PATH=~/.config/rfmedia/tracking.db
+sqlite3 "$DB_PATH" "DELETE FROM history_operations; DELETE FROM history_sessions;"
 ```
 
 ## Key Files

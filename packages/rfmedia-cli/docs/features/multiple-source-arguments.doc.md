@@ -259,6 +259,55 @@ interface CopyOptions {
 }
 ```
 
+## File Input Format (`--file`)
+
+When using `--file` to read source paths from a text file:
+
+- One path per line; empty lines and `#` comments are skipped
+- Leading/trailing whitespace is trimmed and surrounding quotes are stripped
+
+```text
+# Artists to process
+/music/Artist One
+/music/Artist Two
+'/music/Artist With Spaces'
+```
+
+### Per-Path Range and Count Support
+
+Each line in `--file` can include a comma-separated suffix (`path,START-END` or `path,COUNT`):
+
+```text
+# Explicit range: creates Album1-001 through Album1-005
+/music/Artist1/Album1,001-005
+
+# Auto-count: auto-detects the next 5 copies (e.g., 004-008 if 001-003 exist)
+/music/Artist2/Album2,5
+
+# No suffix: uses CLI default or config copy.range
+/music/Artist3/Album3
+```
+
+| Suffix                | Detected As  | Example                           |
+| --------------------- | ------------ | --------------------------------- |
+| Contains hyphen (`-`) | Range        | `001-003` -> copies 001, 002, 003 |
+| Pure digits only      | Count        | `5` -> auto-detects next 5 copies |
+| Invalid format        | Part of path | `abc` -> treated as `/path,abc`   |
+
+**5-Level Precedence (highest to lowest):**
+
+1. CLI `--range` (overrides all per-path suffixes)
+2. CLI `--count` (auto-detects range independently per source)
+3. Per-path count (`path,5`)
+4. Per-path range (`path,001-003`)
+5. Config `copy.range` in `.rfmedia.yaml`
+
+**Behavior notes:**
+
+- Only the **last** comma on a line is treated as a delimiter, so paths containing commas still work.
+- Values like `1-5` are parsed as a range even without leading zeros; counts `< 1` are rejected.
+- Paths without a per-path range/count require CLI `--range`/`--count` or `copy.range` in config.
+
 ## Design Decisions
 
 ### Why --count Auto-Detects Per Source?
@@ -323,6 +372,6 @@ rfmedia copy /music/Artist /dest
 
 ## Related Documentation
 
-- README.md - Copy command usage examples
-- [README.md](../../README.md) - Per-path range support
-- TODO.md - Recently completed section
+- [Copy Command Reference](copy-command.md) - Full `rfmedia copy` options and modes
+- [YAML Paths Configuration](paths-yaml.md) - Structured `--paths` YAML alternative
+- [README.md](../../README.md) - Installation, quick start, and command overview

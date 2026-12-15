@@ -56,6 +56,26 @@ other rfapps commands read the default path.
 If you see that warning, your other rfapps commands are reading a different file than the one being
 rebuilt. Resolve that split before trusting a verification step.
 
+## Options
+
+```text
+rfapps state export  [-o <path>]
+rfapps state rebuild [--mode <salvage|runtime-only>] [--rewrite] [--confirm-project <name>] [--running-only] [--backup-dir <path>] [--show-unchanged] [-f <compose>] [-e <env-file>] [-p <profile>]
+```
+
+| Option                     | Applies To | Description                                                                                |
+| -------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| `-o, --out <path>`         | `export`   | Backup destination file (default: `<stateDir>/backups/state-<timestamp>.db`)               |
+| `--mode <mode>`            | `rebuild`  | Reconstruction mode: `salvage` (default, keeps readable rows) or `runtime-only` (discards) |
+| `--rewrite`                | `rebuild`  | Authorize replacing the state database (mandatory backup written first)                    |
+| `--confirm-project <name>` | `rebuild`  | Compose project name; required by `--mode runtime-only`                                    |
+| `--running-only`           | `rebuild`  | Only reconstruct services whose container is currently running                             |
+| `--backup-dir <path>`      | `rebuild`  | Directory for the mandatory pre-rewrite backup                                             |
+| `--show-unchanged`         | `rebuild`  | Include `carried`, `absent`, and `orphaned` services in the report                         |
+| `-f, --compose <path>`     | `rebuild`  | Path to Docker Compose file                                                                |
+| `-e, --env-file <path>`    | `rebuild`  | Path to environment file                                                                   |
+| `-p, --profile <name>`     | `rebuild`  | Docker Compose profile to use                                                              |
+
 ## Recovery Sequence
 
 Run every step from the directory containing `compose.yml`, or pass `-f, --compose <path>`.

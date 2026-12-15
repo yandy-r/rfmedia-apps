@@ -31,18 +31,19 @@ rfapps reconcile -s plex --auto-apply --dry-run
 rfapps reconcile [options]
 ```
 
-| Option                       | Description                                     |
-| ---------------------------- | ----------------------------------------------- |
-| `-s, --service <name>`       | Target one service                              |
-| `--services <names>`         | Target comma-separated services                 |
-| `-g, --group <name>`         | Target a configured service group               |
-| `--no-sidecars`              | Disable configured sidecar expansion            |
-| `--auto-apply`               | Apply the reviewed reconciliation actions       |
-| `--show-unchanged`           | Include unchanged services in human/flat output |
-| `--health-timeout <seconds>` | Set the positive readiness timeout per target   |
-| `-f, --compose <path>`       | Use a specific Docker Compose file              |
-| `-e, --env-file <path>`      | Use a specific environment file                 |
-| `-p, --profile <name>`       | Use a configured Docker Compose profile         |
+| Option                       | Description                                             |
+| ---------------------------- | ------------------------------------------------------- |
+| `-s, --service <name>`       | Target one service                                      |
+| `--services <names>`         | Target comma-separated services                         |
+| `-g, --group <name>`         | Target a configured service group                       |
+| `--tag <pattern>`            | Narrow targets by hierarchical tag pattern (repeatable) |
+| `--no-sidecars`              | Disable configured sidecar expansion                    |
+| `--auto-apply`               | Apply the reviewed reconciliation actions               |
+| `--show-unchanged`           | Include unchanged services in human/flat output         |
+| `--health-timeout <seconds>` | Set the positive readiness timeout per target           |
+| `-f, --compose <path>`       | Use a specific Docker Compose file                      |
+| `-e, --env-file <path>`      | Use a specific environment file                         |
+| `-p, --profile <name>`       | Use a configured Docker Compose profile                 |
 
 Global options include `--dry-run`, `--yes`, `--verbose`, `--json`,
 `--output <json|yaml|csv|table|text>`, and `--use-op <file>`.

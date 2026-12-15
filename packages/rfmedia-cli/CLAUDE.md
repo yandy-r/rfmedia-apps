@@ -202,7 +202,7 @@ Reference implementation: `src/actions/copy-filter.test.ts`. Debugging guide:
 4. Add completion candidates to **all three** generators in `src/lib/shell-completions/` and to the
    tree literal in `templates.spec.ts`; the spec asserts order-sensitive equality across bash, zsh
    and fish.
-5. Document it in `README.md` and, for a substantial feature, a `docs/features/` page.
+5. Document it in the `README.md` command overview and add/update its `docs/features/` page.
 
 References: `completion` (simple command) and `plex auth` (subcommand group with a JSON envelope
 and typed error taxonomy: `src/commands/plex-auth.ts`, `src/actions/plex-auth.ts`,
@@ -223,26 +223,28 @@ The client is generated. Run `npm run codegen:lidarr` rather than editing genera
 Read the matching page before changing a feature. Paths are relative to this package unless they
 start with `/`.
 
-| Area                                    | Documentation                                                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Copy ranges, `--count`, per-path ranges | `docs/features/multiple-source-arguments.doc.md`, `README.md`                                                 |
-| Tracking, resume, range expansion       | `docs/features/tracking-system.md`                                                                            |
-| Undo and history                        | `docs/features/undo-history-system.md`                                                                        |
-| Verify and auto-fix                     | `docs/features/verify-command.doc.md`, `docs/features/verify-auto-fix.doc.md`                                 |
-| Sync                                    | `docs/features/sync-command.doc.md`                                                                           |
-| Smart filters                           | `docs/features/smart-filters.md`                                                                              |
-| Audio conversion                        | `docs/features/audio-conversion.doc.md`                                                                       |
-| Ratings                                 | `docs/features/half-star-ratings.doc.md`                                                                      |
-| Parallel processing                     | `docs/features/parallel-processing.doc.md`                                                                    |
-| Graceful interruption                   | `docs/features/graceful-interruption.md`                                                                      |
-| Conflict resolution                     | `docs/features/conflict-resolution.md`                                                                        |
-| Plugins                                 | `docs/features/plugins.md`                                                                                    |
-| Shell completion                        | `docs/features/shell-completion.doc.md`                                                                       |
-| Plex configuration and `plex auth`      | `docs/features/plex-configuration.md`                                                                         |
-| Plex adapter, caching, filters          | `docs/features/media-server-adapter.md`, `docs/features/plex-api-caching.md`, `docs/features/plex-filters.md` |
-| Plex collections and metadata sync      | `docs/features/plex-collections.md`, `docs/features/plex-metadata-sync.md`                                    |
-| Plex playlist export                    | `/docs/features/plex-playlist-export.md`                                                                      |
-| Smart playlists (M3U)                   | `/docs/features/smart-playlists.md`                                                                           |
-| Lidarr                                  | `docs/features/lidarr-*.md`                                                                                   |
-| Reconciliation                          | `docs/features/metadata-reconciliation.md`, `docs/features/plex-lidarr-reconciliation.md`                     |
-| Config and `paths.yaml`                 | `docs/features/config-validation-caching.md`, `docs/features/paths-yaml.md`                                   |
+| Area                                | Documentation                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Copy command, plan/apply, hardlinks | `docs/features/copy-command.md`, `docs/features/multiple-source-arguments.doc.md`                             |
+| Delete and clean                    | `docs/features/delete-and-clean.md`                                                                           |
+| Tracking, resume, range expansion   | `docs/features/tracking-system.md`                                                                            |
+| Operation history, undo             | `docs/features/history-command.md`, `docs/features/undo-history-system.md`                                    |
+| Verify and auto-fix                 | `docs/features/verify-command.doc.md`, `docs/features/verify-auto-fix.doc.md`                                 |
+| Sync                                | `docs/features/sync-command.doc.md`                                                                           |
+| Smart filters                       | `docs/features/smart-filters.md`                                                                              |
+| Audio conversion                    | `docs/features/audio-conversion.doc.md`                                                                       |
+| Ratings                             | `docs/features/half-star-ratings.doc.md`                                                                      |
+| Parallel processing                 | `docs/features/parallel-processing.doc.md`                                                                    |
+| Graceful interruption               | `docs/features/graceful-interruption.md`                                                                      |
+| Conflict resolution                 | `docs/features/conflict-resolution.md`                                                                        |
+| Plugins                             | `docs/features/plugins.md`                                                                                    |
+| Shell completion                    | `docs/features/shell-completion.doc.md`                                                                       |
+| MCP server                          | `docs/features/mcp-server.md`                                                                                 |
+| Plex configuration and `plex auth`  | `docs/features/plex-configuration.md`                                                                         |
+| Plex adapter, caching, filters      | `docs/features/media-server-adapter.md`, `docs/features/plex-api-caching.md`, `docs/features/plex-filters.md` |
+| Plex collections and metadata sync  | `docs/features/plex-collections.md`, `docs/features/plex-metadata-sync.md`                                    |
+| Plex playlist export                | `/docs/features/plex-playlist-export.md`                                                                      |
+| Smart playlists (M3U)               | `/docs/features/smart-playlists.md`                                                                           |
+| Lidarr                              | `docs/features/lidarr-*.md`                                                                                   |
+| Reconciliation                      | `docs/features/metadata-reconciliation.md`, `docs/features/plex-lidarr-reconciliation.md`                     |
+| Config, `init`, and `paths.yaml`    | `docs/features/configuration.md`, `docs/features/config-validation-caching.md`, `docs/features/paths-yaml.md` |

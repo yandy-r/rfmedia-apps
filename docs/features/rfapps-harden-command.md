@@ -19,6 +19,7 @@ rfapps harden [options]
 | `-s, --service <name>`  | Target one service                                      |
 | `--services <names>`    | Target comma-separated services                         |
 | `-g, --group <name>`    | Target a configured service group                       |
+| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable) |
 | `--no-sidecars`         | Disable automatic sidecar expansion                     |
 | `--apply`               | Edit `compose.yml` in place after confirmation          |
 | `-o, --out <path>`      | Write a compose override fragment to `<path>`           |
@@ -69,8 +70,9 @@ fragment that gets printed.
 skip both: `text` and `table` are prompted, and the three machine formats are refused without
 `--yes`. Nothing reaches the destructive path unconfirmed.
 
-`--apply` takes the same rfapps state-mutation lock that `rfapps drift import` takes, because both
-write `compose.yml`. Propose mode and `--out` take no lock.
+`--apply` takes the global rfapps state-mutation lock (operation `harden`), matching
+`rfapps drift import` because both write `compose.yml`. Propose mode, `--out`, and global
+`--dry-run` take no lock.
 
 Rule selection and suppression come from the `harden:` section of `rfapps.config.yaml`:
 
@@ -445,7 +447,7 @@ behaviour, and reporting that as a failure would train operators to ignore the e
 - [rfapps Drift Command](rfapps-drift-command.md)
 - [rfapps Configuration](rfapps-configuration.md)
 - [Docker Compose Extensions](docker-compose-extensions.md)
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md#harden)
+- [rfapps CLI README](../../packages/rfapps-cli/README.md)
 - [Output Formats](output-formats.md)
 - [JSON Output](json-output.md)
 - [Error Handling](error-handling.md)

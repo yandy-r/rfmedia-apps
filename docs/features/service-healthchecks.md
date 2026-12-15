@@ -11,6 +11,32 @@ It defines:
 - Where root/process fallback probes are intentionally retained.
 - How managed image updates verify the target separately from its dependencies.
 
+## `rfapps health` Command
+
+Check dependency readiness for target services:
+
+```bash
+rfapps health [options]
+```
+
+`rfapps health` uses dependency-aware readiness checks (container state, container health, and TCP
+probe reachability). By default it waits until dependencies are ready or timeout; pass
+`--no-wait-for-ready` for an immediate snapshot.
+
+| Option                       | Description                                             |
+| ---------------------------- | ------------------------------------------------------- |
+| `-s, --service <name>`       | Target a specific service                               |
+| `--services <names>`         | Target multiple services (comma-separated)              |
+| `-g, --group <name>`         | Target a service group                                  |
+| `--tag <pattern>`            | Narrow targets by hierarchical tag pattern (repeatable) |
+| `--no-sidecars`              | Disable automatic sidecar linking                       |
+| `--wait-for-ready`           | Wait for dependencies to become ready                   |
+| `--no-wait-for-ready`        | Return immediate dependency readiness snapshot          |
+| `--health-timeout <seconds>` | Readiness timeout (defaults to `healthCheck.timeout`)   |
+| `-f, --compose <path>`       | Path to Docker Compose file                             |
+| `-e, --env-file <path>`      | Path to environment file                                |
+| `-p, --profile <name>`       | Docker Compose profile to use                           |
+
 ## Managed Update Verification
 
 Container health policy and managed update verification are related but not interchangeable.

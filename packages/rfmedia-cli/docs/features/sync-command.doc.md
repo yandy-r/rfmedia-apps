@@ -22,6 +22,15 @@ Use `--file` or `--paths` to select sources, then choose filter mode with `--min
 `--min-rating`, or album mode with `--range`. YAML source definitions can provide the mode and its
 options.
 
+| Option                   | Description                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `--file <path>`          | File containing source paths to sync (mutually exclusive with `--paths`)        |
+| `--paths <path>`         | Read destination, sources, and options from YAML file (mutually exclusive)      |
+| `--source-idx <indices>` | Select sources by 1-based index (e.g., `"1,3"` or `"2-5"`) - requires `--paths` |
+| `--source-name <names>`  | Unified search matching groups, artist, or basename - requires `--paths`        |
+| `--artist <names>`       | Select sources by artist (case-insensitive) - requires `--paths`                |
+| `--group <names>`        | Select sources by group (case-insensitive) - requires `--paths`                 |
+
 ### Filter Options
 
 | Option                   | Description                                   |
@@ -72,6 +81,13 @@ rfmedia sync /dest --file=paths.txt --min-rating=50 --no-delete-downgraded
 
 # Album range with final-output conversion
 rfmedia sync /dest --file=paths.txt --range=001-005 --convert=mp3
+
+# Using YAML-based paths (destination comes from YAML)
+rfmedia sync --paths paths.yml
+rfmedia sync --paths paths.yml --source-idx 1-5
+rfmedia sync --paths paths.yml --group pop-divas
+rfmedia sync --paths paths.yml --artist britney
+rfmedia sync --paths paths.yml --dry-run
 ```
 
 ## Inventory and Operation Identity
@@ -168,7 +184,24 @@ The summary is still displayed, and a Plex scan is not triggered.
 ## Output and Errors
 
 Sync output ends with counts for new, updated, unchanged, deleted, and failed files. Routine output
-does not print full content hashes.
+does not print full content hashes:
+
+```text
+Scanning 5 sources for changes...
+
+/music/Artist1
+  New files: 3
+  Rating changes: 1
+  Unchanged: 45
+  Rating downgrades (to delete): 2
+
+=== Sync Summary ===
+Sources scanned: 5
+New files copied: 8
+Updated files copied: 2
+Downgraded files deleted: 2
+Unchanged files: 156
+```
 
 Missing sources and individual file failures are collected and reported while other sources continue.
 An inventory-persistence failure is a file failure, not a warning that can be followed by successful

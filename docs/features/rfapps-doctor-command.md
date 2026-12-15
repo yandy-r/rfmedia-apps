@@ -41,19 +41,22 @@ rfapps doctor --fail-on warn
 | State history   | Yes     | `state`    | Reads existing deployment history only                  |
 | Image freshness | No      | `updates`  | Requires `--check-updates` and never saves a plan       |
 
-## Targeting
+## Options
 
 Doctor reuses the same targeting behavior as other rfapps commands:
 
-| Option                  | Description                           |
-| ----------------------- | ------------------------------------- |
-| `-s, --service <name>`  | Target one service                    |
-| `--services <names>`    | Target comma-separated services       |
-| `-g, --group <name>`    | Target a configured service group     |
-| `--no-sidecars`         | Disable automatic sidecar expansion   |
-| `-f, --compose <path>`  | Use a specific compose file           |
-| `-e, --env-file <path>` | Use a specific environment file       |
-| `-p, --profile <name>`  | Use a specific Docker Compose profile |
+| Option                  | Description                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `-s, --service <name>`  | Target one service                                                                  |
+| `--services <names>`    | Target comma-separated services                                                     |
+| `-g, --group <name>`    | Target a configured service group                                                   |
+| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable)                             |
+| `--no-sidecars`         | Disable automatic sidecar expansion                                                 |
+| `--check-updates`       | Query container registries for newer image versions (read-only; never saves a plan) |
+| `--fail-on <severity>`  | Exit non-zero at or above severity (`none`, `info`, `warn`, `error`, `critical`)    |
+| `-f, --compose <path>`  | Use a specific compose file                                                         |
+| `-e, --env-file <path>` | Use a specific environment file                                                     |
+| `-p, --profile <name>`  | Use a specific Docker Compose profile                                               |
 
 ## Severity and Exit Codes
 

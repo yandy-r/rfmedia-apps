@@ -211,18 +211,19 @@ Add the group under `groups:` in the root `rfapps.config.yaml`.
 
 ## Feature Reference
 
-| Area                        | Documentation                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Configuration               | `/docs/features/rfapps-configuration.md`                                                                                       |
-| Plan/apply, managed update  | `/docs/features/plan-apply-workflow.md`, `/docs/features/rfapps-plan-intelligence.md`                                          |
-| History, rollback, state    | `/docs/features/deployment-history.md`, `/docs/features/deployment-rollback.md`, `/docs/features/rfapps-state-rebuild.md`      |
-| Backup                      | `/docs/features/rfapps-backup.md`                                                                                              |
-| Vulnerability scanning      | `/docs/features/rfapps-vulnerability-scanning.md`                                                                              |
-| Harden, audit, lint, doctor | `/docs/features/rfapps-harden-command.md`, `/docs/features/rfapps-audit-command.md`, `/docs/features/rfapps-doctor-command.md` |
-| Drift and reconcile         | `/docs/features/rfapps-drift-command.md`, `/docs/features/rfapps-reconcile-command.md`                                         |
-| Tag selector                | `/docs/features/rfapps-tag-selector.md`                                                                                        |
-| Sidecar linking, profiles   | `/docs/features/sidecar-linking.md`, `/docs/features/compose-profiles.md`                                                      |
-| Interactive selection       | `/docs/features/interactive-cli.md`                                                                                            |
-| Errors and output formats   | `/docs/features/error-handling.md`, `/docs/features/output-formats.md`, `/docs/features/json-output.md`                        |
-| MCP server                  | `/docs/features/rfapps-mcp-server.md`                                                                                          |
-| Secrets                     | `/docs/features/secrets-management.md`                                                                                         |
+| Area                        | Documentation                                                                                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Configuration               | `/docs/features/rfapps-configuration.md`                                                                                                                                                                       |
+| Service lifecycle, parallel | `/docs/features/rfapps-service-lifecycle.md`, `/docs/features/rfapps-staged-rollout.md`                                                                                                                        |
+| Plan/apply, managed update  | `/docs/features/plan-apply-workflow.md`, `/docs/features/rfapps-plan-intelligence.md`, `/docs/features/rfapps-update-command.md`                                                                               |
+| History, rollback, state    | `/docs/features/deployment-history.md`, `/docs/features/deployment-rollback.md`, `/docs/features/rfapps-import-command.md`, `/docs/features/rfapps-state-rebuild.md`, `/docs/features/rfapps-state-locking.md` |
+| Backup                      | `/docs/features/rfapps-backup.md`                                                                                                                                                                              |
+| Vulnerability scanning      | `/docs/features/rfapps-vulnerability-scanning.md`                                                                                                                                                              |
+| Harden, audit, lint, doctor | `/docs/features/rfapps-harden-command.md`, `/docs/features/rfapps-audit-command.md`, `/docs/features/rfapps-lint-command.md`, `/docs/features/rfapps-doctor-command.md`                                        |
+| Drift and reconcile         | `/docs/features/rfapps-drift-command.md`, `/docs/features/rfapps-reconcile-command.md`                                                                                                                         |
+| Tag selector                | `/docs/features/rfapps-tag-selector.md`                                                                                                                                                                        |
+| Sidecar linking, profiles   | `/docs/features/sidecar-linking.md`, `/docs/features/compose-profiles.md`                                                                                                                                      |
+| Interactive selection       | `/docs/features/interactive-cli.md`                                                                                                                                                                            |
+| Errors and output formats   | `/docs/features/error-handling.md`, `/docs/features/output-formats.md`, `/docs/features/json-output.md`                                                                                                        |
+| MCP server                  | `/docs/features/rfapps-mcp-server.md`                                                                                                                                                                          |
+| Secrets                     | `/docs/features/secrets-management.md`                                                                                                                                                                         |

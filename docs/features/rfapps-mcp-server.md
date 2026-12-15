@@ -203,4 +203,5 @@ registry and adapters.
 - stdio JSON-RPC transport using the same envelope semantics
 
 rfapps remains the authoritative reference for shared MCP architecture, while rfmedia documents its
-own tool catalog and command-level usage in `packages/rfmedia-cli/README.md`.
+own tool catalog and command-level usage in
+[packages/rfmedia-cli/docs/features/mcp-server.md](../../packages/rfmedia-cli/docs/features/mcp-server.md).

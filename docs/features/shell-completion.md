@@ -109,6 +109,19 @@ location. If the shell argument is omitted, rfapps attempts to detect the curren
 
 2. Fish automatically loads completions from this directory - no additional configuration needed.
 
+## Command Options
+
+```bash
+rfapps completion [shell] [options]
+```
+
+| Option                | Description                                      |
+| --------------------- | ------------------------------------------------ |
+| `[shell]`             | Target shell (`bash`, `zsh`, `fish`)             |
+| `-s, --shell <shell>` | Target shell (alternative to argument)           |
+| `--install`           | Install completion script to shell configuration |
+| `--force`             | Skip confirmation prompts during installation    |
+
 ## Available Completions
 
 ### Commands
@@ -309,7 +322,7 @@ according to the option type:
 Completion only inserts command text. It does not run image detection, authorize mutation, answer a
 confirmation prompt, or execute an update. A bare `rfapps update` remains preview-only; mutation
 still requires running the command with `--apply` and approving it, or explicitly supplying global
-`--yes`. See the [rfapps update command reference](../../packages/rfapps-cli/README.md#update) for
+`--yes`. See the [rfapps update command reference](rfapps-update-command.md) for
 the preview, approval, verification, and image-only recovery contract.
 
 ### Harden Completion Behavior
@@ -643,11 +656,11 @@ script is written, so editing `tags.mapping` changes what `--tag <TAB>` offers o
 ## Related Documentation
 
 - [Quick Reference](quick-reference.md) - One-page command reference card
-- [rfapps Update Command](../../packages/rfapps-cli/README.md#update) - Preview and managed image update workflow
+- [rfapps Update Command](rfapps-update-command.md) - Preview and managed image update workflow
 - [rfapps Reconcile Command](rfapps-reconcile-command.md) - Report-first desired-versus-actual
   convergence
 - [rfapps Native Backup](rfapps-backup.md) - Backup selection, safety, and verification contract
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - Complete command documentation
+- [rfapps CLI README](../../packages/rfapps-cli/README.md) - Installation, quick start, and command overview
 - [Getting Started Guide](../guides/getting-started.md) - Initial setup walkthrough
 - [Dry-Run Mode](dry-run-mode.md) - Preview actions without executing
 - [JSON Output Mode](json-output.md) - Machine-readable output for scripting

@@ -390,7 +390,7 @@ there is nothing to gate on.
 
 ## Related Documentation
 
-- [rfapps CLI Reference](../../packages/rfapps-cli/README.md#tag)
+- [rfapps CLI README](../../packages/rfapps-cli/README.md)
 - [rfapps Configuration](rfapps-configuration.md)
 - [Output Formats](output-formats.md)
 - [JSON Output](json-output.md)
