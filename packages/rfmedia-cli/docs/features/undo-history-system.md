@@ -514,25 +514,35 @@ PRAGMA integrity_check;
 
 ### Recovery from Corrupted Database
 
-If the database is corrupted:
+First identify the active database used by `undo` (resolution order: `undo.database` →
+`tracking.database` → existing `~/.config/rfmedia/tracking.db` → existing legacy
+`~/.rfmedia/tracking.db`). Deleting the active database also removes tracking history and stored
+inventory fingerprints; if both default files exist, removing only `~/.config/rfmedia/tracking.db`
+causes subsequent commands to fall back to `~/.rfmedia/tracking.db`.
 
 ```bash
+# Set DB_PATH to your active database (for example ~/.config/rfmedia/tracking.db)
+DB_PATH=~/.config/rfmedia/tracking.db
+
 # Backup existing database
-cp ~/.rfmedia/tracking.db ~/.rfmedia/tracking.db.bak
+cp "$DB_PATH" "${DB_PATH}.bak"
 
 # Check integrity
-sqlite3 ~/.rfmedia/tracking.db "PRAGMA integrity_check"
+sqlite3 "$DB_PATH" "PRAGMA integrity_check"
 
-# If corrupted, remove and let the next non-dry-run command recreate it
-rm ~/.rfmedia/tracking.db
+# If corrupted, remove the active database (and legacy fallback if present) so the next
+# non-dry-run command recreates a fresh database
+rm "$DB_PATH"
 ```
 
 ### Clearing History
 
-Clear all undo history sessions without deleting operation tracking tables:
+Clear all undo history sessions from the active database without deleting operation tracking
+tables:
 
 ```bash
-sqlite3 ~/.rfmedia/tracking.db "DELETE FROM history_operations; DELETE FROM history_sessions;"
+DB_PATH=~/.config/rfmedia/tracking.db
+sqlite3 "$DB_PATH" "DELETE FROM history_operations; DELETE FROM history_sessions;"
 ```
 
 ## Key Files

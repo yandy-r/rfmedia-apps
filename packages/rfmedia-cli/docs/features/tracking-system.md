@@ -853,13 +853,29 @@ ls -la .rfmedia.yaml .rfmedia.yml .rfmedia.json ~/.config/rfmedia/config.yaml ~/
 
 ### Database Corruption or Migration Issues
 
-```bash
-# Check database integrity and schema
-sqlite3 ~/.config/rfmedia/tracking.db "PRAGMA integrity_check;"
-sqlite3 ~/.config/rfmedia/tracking.db ".schema"
+First confirm which database file is active (resolution order: `tracking.database` /
+`undo.database` in config → existing `~/.config/rfmedia/tracking.db` → existing legacy
+`~/.rfmedia/tracking.db`).
 
-# Reset the database (loses tracking history; next non-dry-run operation recreates it)
-rm ~/.config/rfmedia/tracking.db
+> **Warning:** Deleting the active database permanently removes **operation tracking history**,
+> **stored `inventory` content fingerprints** (breaking default/`--deep` `verify` and incremental
+> `sync` baselines), and **pending `undo` history sessions**. Always back up the file first. Also
+> check whether both `~/.config/rfmedia/tracking.db` and `~/.rfmedia/tracking.db` exist: removing
+> only the XDG file causes the next command to fall back to the legacy file instead of creating a
+> fresh database.
+
+```bash
+# Replace DB_PATH with your active tracking database path
+DB_PATH=~/.config/rfmedia/tracking.db
+
+# Back up first, then check integrity and schema
+cp "$DB_PATH" "${DB_PATH}.bak"
+sqlite3 "$DB_PATH" "PRAGMA integrity_check;"
+sqlite3 "$DB_PATH" ".schema"
+
+# If corrupt, remove the active database (and any legacy fallback if you want a clean slate;
+# the next non-dry-run operation recreates a fresh database)
+rm "$DB_PATH"
 ```
 
 ### Debugging Tracking Issues

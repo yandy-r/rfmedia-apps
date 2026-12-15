@@ -27,6 +27,10 @@ values while adding new template options:
 - Existing custom or future top-level config keys are preserved.
 - For YAML configs, a commented filter example block is appended for reference.
 
+> **Warning:** If an existing config file cannot be parsed (for example due to invalid YAML or
+> JSON), `rfmedia init` falls back to writing a fresh template — discarding existing values even
+> without `--no-merge`. Back up and validate your existing config before merging.
+
 Pass `--force --no-merge` to replace the config file with a fresh template.
 
 ### Examples
@@ -103,14 +107,15 @@ undo:
   enabled: true
   retentionDays: 30
   maxSizeMB: 100
-  database: null
-tracking:
-  database: null
+  # Omit `database` (do not set `null`) to use the default tracking.db path
+# tracking:
+#   database: "/custom/path/tracking.db"
 filters:
   high-rated:
     match: all
     rules:
-      - field: rating
+      - type: rule
+        field: rating
         operator: ">="
         value: 4.0
 ```

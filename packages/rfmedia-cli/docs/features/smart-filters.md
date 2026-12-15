@@ -1067,14 +1067,14 @@ rfmedia filter list
 `rfmedia` uses the **first valid config file found** and does **not** merge configs across
 locations. Within each directory, `.rfmedia.yaml`/`.yml` takes precedence over `.rfmedia.json`.
 
-| Feature             | JSON                        | YAML                                       |
-| ------------------- | --------------------------- | ------------------------------------------ |
-| Rule discriminator  | Required: `"type": "rule"`  | Optional (inferred from `field` presence)  |
-| Group discriminator | Required: `"type": "group"` | Optional (inferred from `match` + `rules`) |
-| Comments            | Not supported               | Supported with `#`                         |
-| Operator quoting    | Required: `">="`            | Required: `">="`                           |
-| String values       | Required: `"Rock"`          | Optional: `Rock` or `"Rock"`               |
-| Nesting             | Verbose with brackets       | Clean with indentation                     |
+| Feature             | JSON                        | YAML                                              |
+| ------------------- | --------------------------- | ------------------------------------------------- |
+| Rule discriminator  | Required: `"type": "rule"`  | Required: `type: rule` (shared schema validator)  |
+| Group discriminator | Required: `"type": "group"` | Required: `type: group` (shared schema validator) |
+| Comments            | Not supported               | Supported with `#`                                |
+| Operator quoting    | Required: `">="`            | Required: `">="`                                  |
+| String values       | Required: `"Rock"`          | Optional: `Rock` or `"Rock"`                      |
+| Nesting             | Verbose with brackets       | Clean with indentation                            |
 
 Migration tips from JSON to YAML:
 

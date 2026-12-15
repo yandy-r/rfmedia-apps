@@ -176,24 +176,29 @@ Delete Docker services with a 4-phase process: stop, remove, volumes (optional),
 rfapps delete [options]
 ```
 
-| Option                  | Description                                             |
-| ----------------------- | ------------------------------------------------------- |
-| `-s, --service <name>`  | Target a specific service                               |
-| `--services <names>`    | Target multiple services (comma-separated)              |
-| `-g, --group <name>`    | Target a service group                                  |
-| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable) |
-| `--no-sidecars`         | Disable automatic sidecar linking                       |
-| `--volumes`             | Also remove volumes                                     |
-| `--images`              | Also prune unused images                                |
-| `-f, --compose <path>`  | Path to Docker Compose file                             |
-| `-e, --env-file <path>` | Path to environment file                                |
+| Option                  | Description                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `-s, --service <name>`  | Target a specific service                                                       |
+| `--services <names>`    | Target multiple services (comma-separated)                                      |
+| `-g, --group <name>`    | Target a service group                                                          |
+| `--tag <pattern>`       | Narrow targets by hierarchical tag pattern (repeatable)                         |
+| `--no-sidecars`         | Disable automatic sidecar linking                                               |
+| `--volumes`             | Run `docker compose down -v --remove-orphans` (project-wide; see warning below) |
+| `--images`              | Also prune unused images                                                        |
+| `-f, --compose <path>`  | Path to Docker Compose file                                                     |
+| `-e, --env-file <path>` | Path to environment file                                                        |
 
 **Phases:**
 
 1. **Stop** - Stop running containers
 2. **Remove** - Remove stopped containers
-3. **Volumes** - Remove associated volumes (only with `--volumes`)
+3. **Volumes** - Remove Compose project volumes via `docker compose down -v --remove-orphans` (only with `--volumes`; **project-wide**, not restricted to `-s`/`-g` targets)
 4. **Prune** - Prune unused images (only with `--images`)
+
+> **Warning (`--volumes` scope):** Passing `--volumes` invokes `docker compose down -v --remove-orphans`
+> without a service selector. Even when combined with `-s <service>` or `-g <group>`, it can stop
+> other containers and remove other volumes in the same Compose project — not only those belonging
+> to the targeted service.
 
 **Examples:**
 

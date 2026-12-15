@@ -102,7 +102,13 @@ Interactive delete behavior:
 
 - Groups suffixed copies by artist and displays their suffixes.
 - Filters by artist or suffix in the selector.
-- Interactive selection overrides `--range` and `--count`.
+- Interactive selection overrides `--range` and selects which suffixed folders to remove.
+- **Warning (flat filter mode):** When both an unsuffixed folder (e.g., `liked-songs`) and
+  suffixed folders (e.g., `liked-songs-001`) exist in flat filter mode, selecting a suffixed folder
+  without passing `--range` or `--count` will also delete the unsuffixed folder — even though the
+  selector only displays suffixed folders and confirmation lists only the artist. Passing `--count`
+  prevents this extra unsuffixed deletion, so interactive selection does not completely override
+  `--count`.
 
 ## Related Documentation
 

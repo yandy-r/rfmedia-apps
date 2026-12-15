@@ -59,7 +59,12 @@ rfmedia delete --paths=sources.yml --source-name "divas" --interactive
 - Requires a TTY terminal (will not run in CI or with piped input)
 - Cannot be combined with `--json` output
 - Shows existing suffixed copies in the destination grouped by artist
-- Interactive selection overrides `--range` and `--count`
+- Interactive selection overrides `--range` and selects which suffixed folders to remove
+- **Warning (flat filter mode):** If both an unsuffixed folder (e.g., `liked-songs`) and suffixed
+  folders (e.g., `liked-songs-001`) exist, selecting only a suffixed folder without `--range` or
+  `--count` also deletes the unsuffixed folder (even though the selector does not list it and
+  confirmation shows only the artist). Passing `--count` prevents that unsuffixed deletion, so
+  selection does not completely override `--count`.
 
 ## `rfmedia clean`
 

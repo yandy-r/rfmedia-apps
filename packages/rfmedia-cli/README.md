@@ -13,13 +13,16 @@ integration, M3U smart playlists, plugins, and an MCP stdio server.
 
 ### From Monorepo Root
 
-Build and link globally:
+Install dependencies, build `@rfmedia/common` and `rfmedia-cli`, and link globally:
 
 ```bash
+npm install
+npm run build:rfmedia
 npm run link:rfmedia
 ```
 
-Or run directly from source without building:
+Or run directly from source without building `rfmedia-cli` (after `npm install` and
+`npm run build:common`):
 
 ```bash
 npm run rfmedia -- <command> [options]
@@ -28,13 +31,21 @@ npm run rfmedia -- <command> [options]
 npm run rfmedia -- copy "/music/Artist" /dest --range=001-005 --dry-run
 ```
 
+> **Note (`--use-op`):** `npm run rfmedia` (and `npm run dev` / `npm start` inside the package)
+> invoke `cli.ts`/`dist/cli.js` directly and bypass `bootstrap.ts`, so `--use-op` does not inject
+> secrets through those scripts. Use the linked `rfmedia` binary (`./dist/bootstrap.js`) or wrap
+> with `scripts/with-secrets.sh -- <command>` when injecting 1Password secrets.
+
 ### Inside `packages/rfmedia-cli`
+
+After installing workspace dependencies and building `@rfmedia/common` from the monorepo root
+(`npm install && npm run build:common`):
 
 ```bash
 cd packages/rfmedia-cli
-npm install
 npm run build
-npm start -- <command> [options]   # or ./dist/cli.js <command> [options]
+./dist/bootstrap.js <command> [options]   # full entrypoint (supports --use-op)
+npm start -- <command> [options]          # runs dist/cli.js directly (bypasses --use-op)
 ```
 
 ## Quick Start
@@ -164,9 +175,9 @@ Available on all commands:
 Run from `packages/rfmedia-cli`:
 
 ```bash
-npm run dev -- <command>   # Run directly with tsx (no build required)
+npm run dev -- <command>   # Run src/cli.ts with tsx (bypasses bootstrap.ts / --use-op)
 npm run typecheck          # TypeScript check + Lidarr codegen check + Plex architecture guard
-npm run build              # Compile TypeScript to dist/
+npm run build              # Compile TypeScript to dist/ (requires packages/rf-common built)
 npm run test:run           # Run Vitest once (npm test = watch mode)
 npm run test:coverage      # Run tests with coverage report
 npm run clean              # Remove compiled files
