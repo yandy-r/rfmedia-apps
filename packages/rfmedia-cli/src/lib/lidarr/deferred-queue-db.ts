@@ -2,7 +2,7 @@
  * Row-level CRUD for the `lidarr_deferred_intents` table (schema v10).
  *
  * Pure persistence layer for the Lidarr resilience deferred-intent queue
- * (issue #195): every function is `(db: DbConnection, ...)`-shaped and free
+ *: every function is `(db: DbConnection, ...)`-shaped and free
  * of domain logic. Replay orchestration, idempotency-key derivation, and
  * backoff policy live in `deferred-queue.ts`.
  */

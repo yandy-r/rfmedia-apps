@@ -1,5 +1,5 @@
 /**
- * The `rfmedia lidarr policy plan` contract (issue #311).
+ * The `rfmedia lidarr policy plan` contract.
  *
  * ZERO VALUE IMPORTS. Every import in this module is type-only and erased at
  * compile time. The command imports the mode and option vocabularies statically,

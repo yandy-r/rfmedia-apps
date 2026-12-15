@@ -1,5 +1,5 @@
 /**
- * Lazy `rfmedia lidarr policy evaluate|plan` command group (#209, #311).
+ * Lazy `rfmedia lidarr policy evaluate|plan` command group.
  *
  * `policy` keeps the unchanged read-only evaluator beside the review-first plan
  * composer. Both leaves validate before loading the shared actions barrel.

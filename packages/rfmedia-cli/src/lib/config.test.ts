@@ -156,7 +156,7 @@ describe("validateConfig", () => {
     });
   });
 
-  // Issue #312 drift guards. These pin the exact message text of the primitives that
+  // Drift guards. These pin the exact message text of the primitives that
   // move to ./config-validation.js. Before this block, validateString,
   // validateStringArray, rejectUnknownConfigKeys and requireConfigObject had zero
   // message coverage, and three of the four raw `got ${value}` tails were ungated.

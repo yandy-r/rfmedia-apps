@@ -1,5 +1,5 @@
 /**
- * Tests for the Lidarr circuit breaker (issue #195).
+ * Tests for the Lidarr circuit breaker.
  *
  * Pure-function transition matrix with injected `nowIso` (windowed failure
  * counting, Retry-After cooldown floor, crashed-probe self-heal), SQLite

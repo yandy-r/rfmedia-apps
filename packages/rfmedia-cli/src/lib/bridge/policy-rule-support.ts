@@ -1,6 +1,5 @@
 /**
- * Shared evaluator primitives for the consumption policy rules (issue #209,
- * design §4.1). Role analogue of `src/lib/lidarr/audit-check-support.ts`.
+ * Shared evaluator primitives for the consumption policy rules (design §4.1). Role analogue of `src/lib/lidarr/audit-check-support.ts`.
  *
  * Zero I/O: nothing here may import a client, an adapter, or a database module.
  * This module also declares NO types — every shape comes from

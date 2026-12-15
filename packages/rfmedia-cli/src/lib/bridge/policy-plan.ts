@@ -1,5 +1,5 @@
 /**
- * Pure proposal projection for `rfmedia lidarr policy plan` (issue #311).
+ * Pure proposal projection for `rfmedia lidarr policy plan`.
  *
  * The projector performs no I/O and never interprets the inert handoff argv.
  * Every proposal is validated before a projection is returned, then appears

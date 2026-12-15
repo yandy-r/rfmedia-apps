@@ -11,9 +11,8 @@ not be treated as interchangeable.
 | Automatic fingerprint producer | During tracked finalization | What SHA-256 fingerprint did the final destination artifact have then?   |
 | `rfmedia verify`               | Later, without copying      | Does the current destination satisfy the selected verification evidence? |
 
-Issue #41 introduced copy-time read-back verification. The producer work associated with issue #111
-and PRs #233 and #248 stores final-artifact fingerprints. Issue #116 consumes those fingerprints
-later through tiered, read-only verification.
+Copy-time read-back verification came first. The fingerprint producer stores final-artifact
+fingerprints, and tiered, read-only verification consumes those fingerprints later.
 
 All SHA-256 checks described here provide local integrity evidence. They are not digital signatures,
 do not prove who created an artifact, and do not establish that its source was authentic or trusted.
@@ -152,11 +151,8 @@ or mixed evidence. File handles are closed on success, failure, and cancellation
 
 Routine output reports outcomes without printing full content hashes.
 
-## Related Issues and Documentation
+## Related Documentation
 
-- Issue #41: copy-time source/destination read-back verification
-- Issue #111 and PRs #233 and #248: final-artifact fingerprint production
-- Issue #116: tiered read-only fingerprint consumption
 - [Content Hashing During Copy Operations](../../packages/rfmedia-cli/docs/features/content-hashing-during-copy-operations.md)
 - [Tracking System](../../packages/rfmedia-cli/docs/features/tracking-system.md)
 - [Graceful Interruption](../../packages/rfmedia-cli/docs/features/graceful-interruption.md)

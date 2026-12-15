@@ -1,5 +1,5 @@
 /**
- * The four Plex credential use-cases behind `rfmedia plex auth …` (issue #251).
+ * The four Plex credential use-cases behind `rfmedia plex auth …`.
  *
  * This module owns `login`, `status` and `logout` and is the single import
  * surface for all four verbs: `refresh` lives in `enrollment-refresh.ts` and is

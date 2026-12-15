@@ -79,7 +79,7 @@ healthCheck:
   retries: 2
   waitForReady: false
 docker:
-  sshRetry: # NOTE: currently unplumbed into action call paths (issue #246); inert.
+  sshRetry: # NOTE: currently unplumbed into action call paths; inert.
     maxRetries: 3
     delayMs: 100
 `;

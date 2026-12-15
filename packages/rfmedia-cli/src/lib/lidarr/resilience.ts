@@ -1,5 +1,5 @@
 /**
- * Lidarr resilience decorator (issue #195).
+ * Lidarr resilience decorator.
  *
  * `createResilientLidarrClient` wraps the existing `LidarrClientApi` facade
  * from the OUTSIDE — transport, generated code, and the `LidarrError`
@@ -13,7 +13,7 @@
  *   no breaker read, no DB open before dispatch. The persisted circuit
  *   breaker is fed on the failure path only; windowed counting guarantees
  *   failures spread across healthy weeks can never trip it.
- * - Gated tiers (`requiresHealthGate: true`; #196's lanes): every call runs
+ * - Gated tiers (`requiresHealthGate: true`; the execution lanes): every call runs
  *   through `ensureTierHealthy` first — breaker gates, then a fresh health
  *   probe — and records breaker success after a completed call.
  *
@@ -49,7 +49,7 @@ export const RETRY_BASE_DELAY_MS = 500;
 /**
  * Timeout-specific retry base delay. A timed-out instance is slow, not down;
  * retrying it after half a second only compounds the load (errors.ts intent:
- * "so #195 can apply timeout-specific backoff").
+ * "so the resilience layer can apply timeout-specific backoff").
  */
 export const TIMEOUT_RETRY_BASE_DELAY_MS = 2_000;
 

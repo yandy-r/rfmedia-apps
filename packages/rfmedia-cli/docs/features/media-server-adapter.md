@@ -136,8 +136,7 @@ Every authenticated request is owned by `src/lib/adapters/plex/client.ts` and fo
 ### JWT Enrollment Lifecycle
 
 Automatic JWT enrollment, PIN authorization, Ed25519 key and client-identity storage, proactive and
-reactive refresh, and durable secret persistence shipped in
-[#251](https://github.com/yandy-r/rfmedia-apps/issues/251). They are exposed as
+reactive refresh, and durable secret persistence have shipped. They are exposed as
 `rfmedia plex auth login | status | refresh | logout` and are documented in
 [plex-configuration.md](plex-configuration.md).
 
@@ -214,7 +213,7 @@ The adapter refactor itself required no user migration, and that remains true. E
 configuration, flags, commands, MCP and JSON fields, saved-query storage, human output, and shell
 completion candidates are unchanged.
 
-Issue [#251](https://github.com/yandy-r/rfmedia-apps/issues/251) is purely additive on top of it:
+JWT enrollment is purely additive on top of it:
 
 - New commands: `rfmedia plex auth login | status | refresh | logout`, with bash, zsh, and fish
   completions.
@@ -225,5 +224,5 @@ Issue [#251](https://github.com/yandy-r/rfmedia-apps/issues/251) is purely addit
   credential-shaped is serialized to disk outside the credential store.
 
 An install that never runs `rfmedia plex auth login` sees no behavior change whatsoever: with no
-store file on disk the resolver is byte-identical to the pre-#251 gate. Rolling back is one config
+store file on disk the resolver is byte-identical to the pre-enrollment gate. Rolling back is one config
 key; see [plex-configuration.md](plex-configuration.md).

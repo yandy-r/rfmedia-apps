@@ -221,7 +221,7 @@ describe("Lidarr preset origin lock", () => {
   // Bounds the non-throwing release above. Without this, widening the guard until it
   // discards everything still ships green and every genuine release failure is
   // lost. A locks directory that gained foreign write bits fails the parent
-  // safety walk on the PRE-read pass, so nothing is unlinked; pre-#288 this
+  // safety walk on the PRE-read pass, so nothing is unlinked; before the secure-store migration this
   // threw too (`assertSafeDirectory`), and it must keep throwing.
   it("still surfaces a genuine release failure it must not swallow", async () => {
     const storageDirectory = join(await makeTempRoot(), "state");

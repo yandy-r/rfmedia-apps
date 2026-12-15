@@ -1,6 +1,5 @@
 /**
- * Credential rotation for an enrolled install — `rfmedia plex auth refresh`
- * (issue #251).
+ * Credential rotation for an enrolled install — `rfmedia plex auth refresh`.
  *
  * LOCK BEFORE NETWORK. The store lock is acquired before the nonce request, not
  * merely before the write, so the rotation itself is serialized across

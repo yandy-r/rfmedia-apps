@@ -1,5 +1,5 @@
 /**
- * Contextual plan annotations (issue #152).
+ * Contextual plan annotations.
  *
  * Turns data the plan generator already holds into ranked `ChangeReason` records
  * plus a declared-dependency `ServiceImpact`, so `rfapps plan --explain` can say

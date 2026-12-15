@@ -7,7 +7,7 @@
  * `undefined` when the connection cannot be resolved; the required resolver
  * throws a typed configuration error the actions surface to the user.
  *
- * Since issue #195 the required resolver returns the facade wrapped in the
+ * The required resolver returns the facade wrapped in the
  * resilience decorator ({@link createResilientLidarrClient}) — transparently,
  * with an additive second parameter — so every action inherits retry,
  * circuit-breaker, and stale-cache behavior with zero call-site churn.
@@ -276,7 +276,7 @@ export function resolveRequiredLidarrExecutionContext(
  * Resolves a required Lidarr client, throwing when the connection is missing or
  * invalid. Actions call this so failures surface as typed configuration errors.
  *
- * The returned client is the facade wrapped in the #195 resilience decorator:
+ * The returned client is the facade wrapped in the resilience decorator:
  * the policy comes from the loaded `lidarr.resilience` config (design §5
  * defaults applied via {@link resolveResiliencePolicy}), the credential-free
  * canonical origin scopes breaker/cache state, and the optional `resilience`

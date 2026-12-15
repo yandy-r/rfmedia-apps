@@ -1,5 +1,5 @@
 /**
- * Tests for the persistent Lidarr metadata cache (schema v10, issue #195).
+ * Tests for the persistent Lidarr metadata cache (schema v10).
  *
  * Uses real better-sqlite3 temp-file databases (never :memory:) per the repo
  * DB-test pattern. TTL/staleness behavior is driven through the injected

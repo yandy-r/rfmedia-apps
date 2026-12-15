@@ -1,5 +1,5 @@
 /**
- * The `rfmedia lidarr policy` contract (issue #209).
+ * The `rfmedia lidarr policy` contract.
  *
  * ZERO VALUE IMPORTS. Every `import` in this module carries the `type` keyword
  * and is erased at compile time; nothing here may import a value from

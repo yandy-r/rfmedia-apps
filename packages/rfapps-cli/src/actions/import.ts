@@ -400,7 +400,7 @@ export async function executeImport(
     }
 
     // Single atomic batch. Candidates have no prior history (getDeploymentCount
-    // === 0), so each baseline is that service's first generation (#1). Any
+    // === 0), so each baseline is that service's first generation. Any
     // uninspectable service was already excluded and wrote no row, keeping it
     // importable on a later run.
     const timestamp = new Date().toISOString();

@@ -89,7 +89,7 @@ export interface SecureStoreLockRecord {
   /**
    * Opaque caller-supplied binding, re-asserted on read. Absent when the caller
    * supplied none, so a record written without one is byte-identical to a
-   * pre-#288 record.
+   * pre-migration record.
    */
   readonly binding?: string;
 }
@@ -153,7 +153,7 @@ export interface SecureStoreLockOptions {
    * Opaque caller-supplied binding written into the record and re-asserted on
    * every read during acquisition. A record carrying a different binding is
    * treated as unparseable, so acquisition fails `SECURE_STORE_CORRUPT`. A
-   * pre-#288 record carrying the same value under `originDigest` instead
+   * pre-migration record carrying the same value under `originDigest` instead
    * satisfies the expectation — see {@link satisfiesBinding}.
    */
   readonly binding?: string;
@@ -189,7 +189,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Key under which a pre-#288 `lidarr/profile-preset-persistence.ts` wrote the
+ * Key under which a pre-migration `lidarr/profile-preset-persistence.ts` wrote the
  * binding it now supplies as {@link SecureStoreLockOptions.binding}.
  */
 const LEGACY_BINDING_KEY = "originDigest";
@@ -404,7 +404,7 @@ function isStale(
  * Passing `maxAgeMs: null` disables the age rule entirely, leaving the
  * same-host-dead-pid rule as the only steal. Passing a `binding` makes an
  * existing record carrying a different one unparseable, so acquisition fails
- * `SECURE_STORE_CORRUPT` rather than waiting behind a foreign owner; a pre-#288
+ * `SECURE_STORE_CORRUPT` rather than waiting behind a foreign owner; a pre-migration
  * record carrying the expected value under `originDigest` is accepted so that
  * the steal rules still apply to it.
  *

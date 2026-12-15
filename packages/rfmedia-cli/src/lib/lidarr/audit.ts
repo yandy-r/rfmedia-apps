@@ -1,5 +1,5 @@
 /**
- * The `rfmedia lidarr audit` engine (issue #211).
+ * The `rfmedia lidarr audit` engine.
  *
  * Pure and synchronous: gathered data in, a frozen {@link LidarrAuditReport}
  * out. Every concern that a single check must NOT own lives here — selection,

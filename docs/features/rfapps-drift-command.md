@@ -74,7 +74,7 @@ force-recreate implementation. New automation should use `rfapps reconcile --aut
 Reconciliation is same-process and does not save a reconcile plan, history record, generation, or
 rollback artifact. It does not pull registry updates, run a background daemon, or configure a
 maintenance schedule. Version 1 permits explicitly authorized actions through an allow-all policy
-seam; issue #169 owns future maintenance-window policy. See
+seam; maintenance-window policy is future work. See
 [rfapps Reconcile Command](rfapps-reconcile-command.md) for options, result semantics, and exits.
 
 ## Drift Categories

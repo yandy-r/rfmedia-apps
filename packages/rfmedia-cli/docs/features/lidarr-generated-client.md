@@ -2,11 +2,10 @@
 
 ## Decision and Status
 
-Issue #194 replaced the temporary handwritten Lidarr endpoint layer with a complete, private Fetch
-SDK generated from a committed official OpenAPI snapshot. Issue #199 extends the required generated
-contract for artist profile and tag management, and issue #222 adds search and typed lookup. The
-discovery implementation in issue #203 consumes root-folder reads and artist creation for its
-sealed handoff. The quality preset work in issue #213 consumes the already-generated custom-format,
+A complete, private Fetch SDK generated from a committed official OpenAPI snapshot replaced the
+temporary handwritten Lidarr endpoint layer. The required generated contract also covers artist
+profile and tag management, search, and typed lookup. Discovery consumes root-folder reads and
+artist creation for its sealed handoff. The quality preset work consumes the already-generated custom-format,
 quality-profile, and naming operations. All generated modules remain behind the stable
 `LidarrClientApi` facade.
 Generated operation names and wire types are maintainer implementation details, not package or
@@ -159,7 +158,7 @@ deliberately absent from that allowlist. Preset apply dispatches those writes as
 in the `destructive` scheduler lane with zero facade retries, so neither layer automatically repeats
 a write whose dispatch result is uncertain.
 
-Issue #213 did not refresh `openapi/lidarr-v1.json` or its manifest. It only began consuming
+The quality preset work did not refresh `openapi/lidarr-v1.json` or its manifest. It only began consuming
 operations already committed in the generated SDK and extended the offline generator assertions so
 future regeneration fails closed if the required operations, request envelopes, or endpoints
 disappear. The immutable provenance values above therefore remain unchanged.
@@ -200,7 +199,7 @@ releases, writable models, raw response fields, and generated types do not escap
 
 ## Discovery Artist-Add Contract
 
-Issue #203 does not generate or expose a Last.fm SDK. Its fixed provider transport is a separate
+Discovery does not generate or expose a Last.fm SDK. Its fixed provider transport is a separate
 handwritten boundary. Only an MBID-backed selected recommendation can reach the Lidarr facade, and
 only after it has been sealed into an expected-absence `artist-add` plan.
 
@@ -251,7 +250,7 @@ inconclusive. Normalization never calls `addArtist` a second time. See
 [Lidarr Similar-Artist Discovery](lidarr-discovery.md) and
 [Lidarr Mutation Plan/Apply](lidarr-plan-apply.md).
 
-The search operations were already present in the pinned snapshot, so issue #222 requires no
+The search operations were already present in the pinned snapshot, so search requires no
 network refresh, provenance change, generated file-count change, runtime dependency, or
 third-party-notice change. Offline generation and drift checks nevertheless require the exact
 operations and endpoints so future snapshot changes cannot silently remove the supported contract.
@@ -406,6 +405,6 @@ audit rather than treating the current result as permanent.
 
 The rfmedia package metadata remains MIT, while the checked-in Lidarr OpenAPI document identifies
 GPL-3.0 and the Hey API generator/bundled client identify MIT. This guide makes no legal conclusion
-about generated output. Issue #194 does not authorize `npm publish`, does not change the package
+about generated output. The generated client does not authorize `npm publish`, does not change the package
 files policy, and does not approve redistribution terms. Publication remains blocked until a
 maintainer approves the license/notice treatment and explicitly reviews the current dry-run tarball.

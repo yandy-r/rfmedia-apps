@@ -51,7 +51,7 @@ export interface ServiceTargetOptions {
    * Narrow the target set by hierarchical tag pattern.
    * One array element per `--tag` occurrence; within an element, commas OR.
    * Across elements, AND. `undefined` => resolution is structurally unchanged
-   * from pre-#63 behavior. NEVER defaulted to `[]` — see the Commander note in §7.4.
+   * from pre-tag-selector behavior. NEVER defaulted to `[]` — see the Commander note in §7.4.
    */
   tag?: string[];
   /** Disable automatic sidecar linking */

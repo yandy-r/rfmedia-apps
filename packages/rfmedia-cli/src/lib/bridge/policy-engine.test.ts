@@ -1,5 +1,5 @@
 /**
- * The five structural guarantees (issue #209, design §14.3 — CRITICAL).
+ * The five structural guarantees (design §14.3 — CRITICAL).
  *
  * Four of the five are invisible in a happy-path run, which is exactly why they
  * ship pinned: they are what a `--json` consumer relies on. Everything here is
@@ -1062,9 +1062,9 @@ describe("resolvePolicyConfig — every default is applied here, none by the val
   });
 });
 
-/* ── #221 override seam ──────────────────────────────────────────────────── */
+/* ── sync-ratings override seam ──────────────────────────────────────────────────── */
 
-describe("#221 — the additive per-invocation override seam", () => {
+describe("sync-ratings — the additive per-invocation override seam", () => {
   it("lets each threshold override win over both config and POLICY_DEFAULTS", () => {
     const resolved = resolvePolicyConfig(
       {

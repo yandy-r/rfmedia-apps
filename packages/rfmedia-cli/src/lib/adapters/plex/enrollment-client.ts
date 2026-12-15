@@ -1,5 +1,5 @@
 /**
- * The sole plex.tv account transport (#251).
+ * The sole plex.tv account transport.
  *
  * ARCHITECTURE GATE: this module is the second registered owner in `FETCH_OWNERS`
  * (`scripts/check-direct-plex-imports.mjs`), which requires EXACTLY ONE request

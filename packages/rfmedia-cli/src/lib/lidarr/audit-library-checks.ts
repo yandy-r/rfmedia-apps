@@ -1,5 +1,5 @@
 /**
- * Pure catalogue evaluators for `rfmedia lidarr audit` (issue #211).
+ * Pure catalogue evaluators for `rfmedia lidarr audit`.
  *
  * These three checks read the *library* — artists, albums, and the wanted
  * backlog — as opposed to the platform around it, which
@@ -20,7 +20,7 @@
  *    everywhere.
  * 2. Every `remediation.command` is non-mutating — a read command or a
  *    `lidarr plan …` artifact command. Deletion and `lidarr apply` appear in
- *    `remediation.action` prose only, because #211 ships as a read-only view.
+ *    `remediation.action` prose only, because the audit is a read-only view.
  * 3. Duplicate findings are emitted ONE PER GROUP with `affected` counting the
  *    group's ENTITIES, never the number of groups.
  * 4. A hard requirement that is nonetheless missing is an engine or registry

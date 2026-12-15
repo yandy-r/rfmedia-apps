@@ -81,7 +81,7 @@ interface SelectorAxis {
 /**
  * THE axis table. Order here is the order flag names and descriptions are reported in.
  *
- * Issue #62 adds its axis by appending one entry.
+ * A new axis is added by appending one entry.
  */
 const SELECTOR_AXES: readonly SelectorAxis[] = [
   {
@@ -172,7 +172,7 @@ export function describeSelector(flags: SelectorFlags): string {
  * The result of evaluating the `--tag` axis.
  *
  * `kind: "absent"` is the **structural** guarantee of backward compatibility (P1):
- * callers MUST short-circuit to the legacy path on it, so pre-#63 resolution is
+ * callers MUST short-circuit to the legacy path on it, so pre-tag-selector resolution is
  * unreachable rather than merely equivalent.
  */
 export type TagAxis =

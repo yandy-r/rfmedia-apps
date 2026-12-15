@@ -1,5 +1,5 @@
 /**
- * Cost and safety contract for the `rfmedia lidarr audit` action (issue #211).
+ * Cost and safety contract for the `rfmedia lidarr audit` action.
  *
  * Deliberately narrow: the verdicts themselves are exhaustively covered by
  * `src/lib/lidarr/audit.test.ts` against the pure engine. What lives ONLY here

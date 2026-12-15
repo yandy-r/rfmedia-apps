@@ -296,7 +296,7 @@ credential **outside the configuration system entirely**. This is the recommende
 
 Why templating does not and should not apply: `injectSecrets` runs on the **raw config text before
 parsing**, so it only ever sees config files. The credential store is read separately by the Plex
-adapter, with its own path-safety and permission checks, and #251 introduced **no new
+adapter, with its own path-safety and permission checks, and JWT enrollment introduced **no new
 secret-bearing configuration field** — `plex.auth` holds a mode, a path, a device label, and a
 number of seconds, none of which are secrets.
 

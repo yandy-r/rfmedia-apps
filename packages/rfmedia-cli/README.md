@@ -3356,7 +3356,7 @@ Add Plex settings to your configuration file:
 | `syncOnCopyDefaults.popmEmail`   | string  | `"no@email"`   | POPM email identifier for MP3 rating writes     |
 | `syncOnCopyDefaults.vorbisScale` | string  | `"normalized"` | `normalized`, `stars`, or `percent`             |
 
-Starting with the fix for #289, these existing settings are validated and take effect when loaded.
+Starting with the release that validates them, these existing settings are validated and take effect when loaded.
 If a configuration already sets `syncRatingsOnCopy: true`, upgrading activates rating metadata
 writes. In hardlink mode the destination and source share the same inode, so a rating write also
 modifies the original file.
@@ -4967,7 +4967,7 @@ the result is `partial`, retains the earlier artifact metadata, exits nonzero af
 never deletes the valid inert artifact as rollback. The command does not apply or auto-apply,
 execute `handoff.argv`, add plan operations or schemas, execute discovery, persist recency history, or
 edit/refresh override config. Overrides affect new evaluations and same-run projections only; they
-do not revoke or rewrite an artifact that was already sealed. The original #209 guarantee remains
+do not revoke or rewrite an artifact that was already sealed. The original policy-engine guarantee remains
 intact: `policy evaluate` itself is unchanged and write-free.
 
 See [Lidarr Consumption Policy](docs/features/lidarr-consumption-policy.md) for the decision- and

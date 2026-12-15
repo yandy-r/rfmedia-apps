@@ -1,6 +1,5 @@
 /**
- * Primitives shared by the two `rfmedia lidarr audit` evaluator modules
- * (issue #211).
+ * Primitives shared by the two `rfmedia lidarr audit` evaluator modules.
  *
  * `./audit-platform-checks.js` and `./audit-library-checks.js` are split by
  * subject matter, not by capability, so both need the same slot-unwrapping

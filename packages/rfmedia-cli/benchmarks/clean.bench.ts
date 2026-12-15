@@ -1,5 +1,5 @@
 /**
- * Clean operation benchmarks (issue #57).
+ * Clean operation benchmarks.
  *
  * Measures the scan phase that dominates `rfmedia clean` runtime:
  * findEmptyAlbums() directory traversal (default and unlimited depth) and

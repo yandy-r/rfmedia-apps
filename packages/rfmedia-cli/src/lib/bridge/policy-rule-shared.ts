@@ -1,6 +1,6 @@
 /**
- * Cross-rule primitives for the three consumption-policy evaluators (issue
- * #209, design §6, §16.3).
+ * Cross-rule primitives for the three consumption-policy evaluators
+ * (design §6, §16.3).
  *
  * Exists so the split rule modules — `./policy-rule-rating-upgrade.js`,
  * `./policy-rule-stale-monitoring.js`, `./policy-rule-discovery-seed.js` — can

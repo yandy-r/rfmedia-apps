@@ -1,13 +1,13 @@
 /**
- * Lidarr deferred-intent queue — domain API (issue #195).
+ * Lidarr deferred-intent queue — domain API.
  *
  * Operation-generic enqueue/list/replay/clear orchestration layered over the
  * row-level CRUD in `deferred-queue-db.ts` (queue.ts / queue-db.ts sibling
  * precedent). Mutations that fail with a retryable code — or are attempted
  * while the relevant circuit is open — are captured as replayable intents so
- * user intent is never lost; #202 registers the real mutation executors.
+ * user intent is never lost; `lidarr apply` registers the real mutation executors.
  *
- * Replay is EXPLICIT-INVOCATION ONLY (#202 `apply --resume`, #196 post-gate
+ * Replay is EXPLICIT-INVOCATION ONLY (`apply --resume`, execution-lane post-gate
  * dispatch). No auto-replay hook exists anywhere: mutations never run as a
  * side effect of health checks or unrelated commands.
  */
@@ -51,11 +51,11 @@ export type LidarrDeferredIntentStatus =
  * `lidarr_deferred_intents` row).
  */
 export interface LidarrDeferredIntent {
-  /** UUID primary key (replay-stable for #202 --resume). */
+  /** UUID primary key (replay-stable for `apply --resume`). */
   readonly id: string;
   /** Credential-free canonical Lidarr origin — never the API key. */
   readonly origin: string;
-  /** Executor-map key, e.g. "lidarr add artist" (#202 vocabulary; opaque here). */
+  /** Executor-map key, e.g. "lidarr add artist" (apply vocabulary; opaque here). */
   readonly operation: string;
   /** Reliability tier the deferred operation runs in. */
   readonly tier: LidarrTier;
@@ -93,7 +93,7 @@ export interface LidarrDeferredIntent {
 export interface EnqueueDeferredIntentInput {
   /** Credential-free canonical Lidarr origin — never the API key. */
   readonly origin: string;
-  /** Executor-map key for replay (#202 vocabulary; opaque here). */
+  /** Executor-map key for replay (apply vocabulary; opaque here). */
   readonly operation: string;
   /** Reliability tier the deferred operation runs in. */
   readonly tier: LidarrTier;
@@ -122,8 +122,8 @@ export interface DeferredIntentFilter {
 }
 
 /**
- * One replay executor per mutation operation. #202 registers these;
- * #195 ships none. Executors receive the (already-resilient) client.
+ * One replay executor per mutation operation. `lidarr apply` registers
+ * these; the queue itself ships none. Executors receive the (already-resilient) client.
  */
 export interface LidarrIntentExecutor {
   /** The executor-map key this executor handles. */
@@ -402,8 +402,8 @@ function isAbortError(error: unknown): boolean {
 /**
  * Replay due deferred intents through an explicit executor map.
  *
- * EXPLICIT INVOCATION ONLY — nothing in #195 calls this as a side effect;
- * #202's `apply --resume` and #196's post-gate dispatch are the callers.
+ * EXPLICIT INVOCATION ONLY — nothing in the resilience layer calls this as a side
+ * effect; `apply --resume` and the execution lanes' post-gate dispatch are the callers.
  *
  * Selects due rows (`status = 'pending'` and unscheduled or `next_attempt_at`
  * at/before now, ordered by `created_at`, bounded by `limit`), gates once per
@@ -411,7 +411,7 @@ function isAbortError(error: unknown): boolean {
  * the tier descriptor requires the metadata server — blocked tiers yield
  * `skipped-circuit-open` with rows untouched), then claims each row
  * (`pending → in-progress`, `changes === 1` guard). A missing executor yields
- * `no-executor` and resets the row to `pending` untouched (pre-#202 replay is
+ * `no-executor` and resets the row to `pending` untouched (executor-less replay is
  * inspect/no-op by design). Success marks the row `succeeded`; a retryable
  * failure below `maxAttempts` reschedules it with backoff
  * `min(30s × 2^(attempts-1), 1h)` — or exactly Retry-After when the error

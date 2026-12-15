@@ -1,5 +1,5 @@
 /**
- * Lidarr circuit breaker (issue #195).
+ * Lidarr circuit breaker.
  *
  * A pure, discriminated-union state machine with windowed failure counting
  * (default: 3 failures within 5 minutes), two scopes per origin (`"lidarr"`
@@ -25,7 +25,7 @@ import type { LidarrError, LidarrErrorCode } from "./errors.js";
  *
  * `"lidarr"` covers transport-level outage of the local instance;
  * `"metadata"` covers "Lidarr up but its upstream metadata provider down" so
- * the two outages stay independently routable (#196 lanes, #202
+ * the two outages stay independently routable (execution lanes,
  * `metadataCircuitOpen`).
  */
 export type CircuitScope = "lidarr" | "metadata";
@@ -374,7 +374,7 @@ export interface LidarrCircuitBreaker {
   getState(): CircuitState;
 }
 
-/** Map an error code to the circuit scope it feeds, if any (design #195 §8). */
+/** Map an error code to the circuit scope it feeds, if any (resilience design §8). */
 function scopeFedByErrorCode(code: LidarrErrorCode): CircuitScope | undefined {
   switch (code) {
     case "lidarr-unreachable":

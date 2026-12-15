@@ -1,5 +1,5 @@
 /**
- * The decision matrix (issue #209, design §14.2 — CRITICAL).
+ * The decision matrix (design §14.2 — CRITICAL).
  *
  * Pure, zero network, zero mocks: every fixture is a frozen literal and the
  * indexes are built by the real `./policy-signals.js` join layer, so the branded

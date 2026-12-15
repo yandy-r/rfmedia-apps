@@ -257,10 +257,10 @@ CREATE TABLE IF NOT EXISTS smart_playlist_tracks (
 
 CREATE INDEX IF NOT EXISTS idx_smart_playlist_tracks_history_id ON smart_playlist_tracks(history_id);
 
--- Version 10: Lidarr resilience layer (issue #195)
+-- Version 10: Lidarr resilience layer
 -- Deferred mutation intents replayed explicitly after Lidarr/metadata outages
 CREATE TABLE IF NOT EXISTS lidarr_deferred_intents (
-  id TEXT PRIMARY KEY,                       -- UUID (replay-stable ids for #202)
+  id TEXT PRIMARY KEY,                       -- UUID (replay-stable ids for apply --resume)
   origin TEXT NOT NULL,
   operation TEXT NOT NULL,
   tier TEXT NOT NULL,
@@ -304,7 +304,7 @@ CREATE TABLE IF NOT EXISTS lidarr_circuit_state (
   UNIQUE(origin, scope)
 );
 
--- Version 11: Plex-Lidarr artist identity snapshots (issue #207)
+-- Version 11: Plex-Lidarr artist identity snapshots
 -- Complete validated documents are replaced atomically per provider-instance scope
 CREATE TABLE IF NOT EXISTS bridge_identity_snapshots (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -328,11 +328,11 @@ CREATE TABLE IF NOT EXISTS bridge_identity_snapshots (
 -- Version 5: Added plex_queries and plex_query_results tables for Plex query history
 -- Version 6: Added playlist_exports and playlist_export_tracks tables for playlist sync tracking
 -- Version 7: Added smart_playlists, smart_playlist_history, and smart_playlist_tracks tables
--- Version 8: SQLite optimization audit (#112) - dropped indexes redundant with implicit
+-- Version 8: SQLite optimization audit - dropped indexes redundant with implicit
 --            UNIQUE indexes, added composite indexes for sorted lookups
 -- Version 9: Added inventory.content_hash for copied destination SHA-256 hashes
 -- Version 10: Added Lidarr resilience tables (lidarr_deferred_intents,
---             lidarr_metadata_cache, lidarr_circuit_state) for issue #195
+--             lidarr_metadata_cache, lidarr_circuit_state) for the resilience layer
 -- Version 11: Added bridge_identity_snapshots for Plex-Lidarr artist identity mapping
 -- Version 12: Dropped the unused queue tables (queue_jobs, queue_job_sources,
 --             queue_job_selections, queue_job_selected_items)
@@ -351,7 +351,7 @@ INSERT OR IGNORE INTO metadata (key, value) VALUES ('schema_version', '12');
 -- Existing databases at v4 will have these tables created automatically during migration.
 -- The migration logic updates the schema_version metadata to reflect the upgrade.
 
--- Migration from version 7 to version 8 (#112)
+-- Migration from version 7 to version 8
 -- Drop indexes that duplicate the prefix of an implicit UNIQUE index (pure
 -- write amplification) and indexes superseded by the new composite indexes
 -- above. These statements are idempotent no-ops once applied.

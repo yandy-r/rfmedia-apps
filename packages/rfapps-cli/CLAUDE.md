@@ -434,14 +434,14 @@ Invariants:
   explicit CLI input, so an MCP `rfapps.plan` / `rfapps.deploy` call can never be silently narrowed, the
   exact hazard recorded above for `ScanConfig`;
 - **no state lock, and read-only in v1.** `rfapps tag list/show` take no lock because they mutate nothing
-  and never edit a config file. `tag set/add/remove` does not exist — the config writer is deferred to #328;
+  and never edit a config file. `tag set/add/remove` does not exist — the config writer is deferred;
 - **the Commander `--tag` collector never throws.** It only accumulates
   (`(value, previous) => [...(previous ?? []), value]`); pattern validation happens later, in the action.
   Throwing inside an `argParser` calls `process.exit(1)` before `.action()` runs, which would bypass the
   error formatters and print a bare Commander message instead of the fuzzy tag suggestion;
 - **trailing `/*` is rejected at parse time.** Under ancestor closure `X/*` would mean "the X subtree,
   _excluding_ services whose only X-tag is the depth-1 `X`" — a strict subset of `X` with a non-obvious
-  exclusion rule. Issue #63's literal `--tag "infrastructure/*"` therefore errors with a corrective
+  exclusion rule. The literal `--tag "infrastructure/*"` therefore errors with a corrective
   suggestion to write `--tag infrastructure`. Interior `*` (`*/core/**`, `media/*/tv`) stays supported;
 - **`tags:` layering replaces, it does not merge.** A `tags:` block in a higher-precedence config layer
   wholly shadows the base taxonomy; `validateTagLayerOwnership` warns when more than one layer declares it.

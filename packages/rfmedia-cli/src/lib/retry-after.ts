@@ -4,7 +4,7 @@
  *
  * One parser, two consumers: the Lidarr transport/client (via the
  * `lidarr/errors.js` re-export, which keeps every historical importer working)
- * and the Plex account enrollment/refresh path (#251). Duplicating the parser
+ * and the Plex account enrollment/refresh path. Duplicating the parser
  * would let the two surfaces drift on what counts as a honorable delay.
  */
 
@@ -16,7 +16,7 @@
  * `Retry-After` from Lidarr and from `clients.plex.tv` is delta-seconds, and
  * date parsing would make the wait depend on local clock accuracy. A server
  * that switches to the HTTP-date form degrades to the caller's own backoff
- * instead of to a wrong wait. Recorded in the #251 deferrals ADR.
+ * instead of to a wrong wait. Recorded in `docs/internal/plex-jwt-deferrals.md`.
  *
  * @param headerValue - Raw header value, or `null` when the header is absent.
  * @returns Non-negative seconds to wait, or `undefined` when unparseable.

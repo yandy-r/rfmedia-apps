@@ -1,5 +1,5 @@
 /**
- * The machine failure envelope shared by all four `plex auth` verbs (issue #251).
+ * The machine failure envelope shared by all four `plex auth` verbs.
  *
  * Split out of `plex-auth.ts` because it is a different job: that module
  * orchestrates the verbs, this one projects ONE caught value onto a stable,

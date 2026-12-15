@@ -1,6 +1,5 @@
 /**
- * Never-throw signal gatherers for `rfmedia lidarr policy evaluate` (issue #209,
- * design §8.1).
+ * Never-throw signal gatherers for `rfmedia lidarr policy evaluate` (design §8.1).
  *
  * This module is the ONLY impure edge of the policy flow: it is the single place
  * that resolves a Lidarr client or a media-server adapter and issues round trips.
@@ -83,7 +82,7 @@ const POLICY_GATHER_TIER: LidarrTier = "local-only";
 /**
  * `detail` for the slot returned when no usable Plex credentials exist.
  *
- * Enrollment (issue #251) is a credential source the policy engine never sees
+ * Enrollment is a credential source the policy engine never sees
  * through config, so the text names it explicitly: an install that dropped
  * `plex.token` after `rfmedia plex auth login` is fully configured.
  */
@@ -268,7 +267,7 @@ async function drainBoundedMediaPages<T extends MediaItem>(
  * token is present.
  *
  * A credential source is a static token (`--plex-token` or `plex.token`) OR an
- * enrollment store on disk (issue #251). The store probe is deliberately coarse —
+ * enrollment store on disk. The store probe is deliberately coarse —
  * it asks only "does a store exist", never "is it valid for this origin".
  * Answering the narrower question is the resolver's job, and its refusals surface
  * through the callers' `catch` as `data-unavailable`, which is honest degradation

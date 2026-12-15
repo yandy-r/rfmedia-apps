@@ -1,5 +1,5 @@
 /**
- * Operator- and CI-facing contract for `rfmedia lidarr audit` (issue #211).
+ * Operator- and CI-facing contract for `rfmedia lidarr audit`.
  *
  * Values live here alongside types, matching `src/types/lidarr-plan.ts` and
  * `src/types/completion.ts`: the command layer imports the registry statically
@@ -370,7 +370,7 @@ export interface LidarrAuditGatheredData {
   readonly queue: LidarrAuditSlot<LidarrAuditQueueState>;
   /** Media-server probe; unavailable when credentials are absent. */
   readonly plex: LidarrAuditSlot<LidarrAuditPlexProbe>;
-  /** Reserved join layer; a compile-time constant `unavailable` until #207/#208. */
+  /** Reserved join layer; a compile-time constant `unavailable` until a join key ships. */
   readonly plexIdentity: LidarrAuditSlot<never>;
 }
 
@@ -399,7 +399,7 @@ export type LidarrAuditSubject =
  *
  * INVARIANT (test-enforced): `command` is ALWAYS non-mutating — a read command
  * or a `lidarr plan …` artifact command. Destructive follow-ups appear only in
- * `action` prose, because #211 ships as a read-only operator view.
+ * `action` prose, because the audit is a read-only operator view.
  */
 export interface LidarrAuditRemediation {
   /** Prose the operator acts on; the only place a destructive verb may appear. */

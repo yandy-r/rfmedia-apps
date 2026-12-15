@@ -12,8 +12,8 @@
  * `classifyLidarrStatus` maps an HTTP failure into this taxonomy and is the
  * single mapper the client uses. `parseRetryAfter` extracts the delta-seconds
  * form of a `Retry-After` header so `RateLimitedError` can surface it for the
- * resilience layer (#195) to honor; it now lives in `../retry-after.js` because
- * the Plex account path (#251) needs the same parser, and is re-exported here
+ * resilience layer to honor; it now lives in `../retry-after.js` because
+ * the Plex account path needs the same parser, and is re-exported here
  * unchanged for every existing importer.
  */
 
@@ -124,7 +124,7 @@ export class LidarrUnreachableError extends LidarrError {
  * fired before the response completed).
  *
  * Distinguished from {@link LidarrUnreachableError} so downstream consumers
- * (e.g. the #195 resilience layer) can apply timeout-specific backoff without
+ * (e.g. the resilience layer) can apply timeout-specific backoff without
  * conflating a slow instance with an unreachable one. Retryable.
  */
 export class LidarrTimeoutError extends LidarrError {

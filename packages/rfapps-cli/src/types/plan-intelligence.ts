@@ -1,5 +1,5 @@
 /**
- * Contracts for contextual plan annotations (issue #152).
+ * Contracts for contextual plan annotations.
  *
  * These types are serialized into saved plans and into the `rfapps.plan` MCP
  * result, so every addition must be mirrored in `src/mcp/schema.ts`.

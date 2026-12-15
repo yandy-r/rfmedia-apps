@@ -250,7 +250,7 @@ The targeting flag itself is long-only and repeatable:
 a target.
 
 ```bash
-# --- Issue #63's examples, corrected: trailing "/*" is rejected ---
+# --- Common examples, corrected: trailing "/*" is rejected ---
 rfapps status  --tag infrastructure            # was: --tag "infrastructure/*"
 rfapps rebuild --tag "media/automation" --yes  # was: --tag "media/automation/*"
 
@@ -363,7 +363,7 @@ there is nothing to gate on.
 
 ## Limitations
 
-- Issue #63's literal `--tag "infrastructure/*"` is **rejected**; write `--tag infrastructure`
+- The literal `--tag "infrastructure/*"` is **rejected**; write `--tag infrastructure`
   instead. Under ancestor closure, `X/*` would silently exclude services whose only `X` tag sits at
   depth 1, which inverts filesystem-glob intuition, so the trailing-`/*` form fails loudly with the
   replacement named in the message.

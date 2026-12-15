@@ -1,5 +1,5 @@
 /**
- * Human rendering for `rfmedia lidarr sync-ratings` (#221).
+ * Human rendering for `rfmedia lidarr sync-ratings`.
  *
  * This module owns EVERY stderr byte the leaf emits, which is what keeps
  * `src/commands/lidarr-sync-ratings.ts` inside the command-file size budget —

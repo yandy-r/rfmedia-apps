@@ -6,7 +6,7 @@
  * object spread, structured logging, `util.inspect`, and `JSON.stringify`.
  *
  * Both the static provider and the rotating JWT provider terminate in
- * {@link readPlexCredentialCell}, so #119's SEC-001 origin guard has exactly one
+ * {@link readPlexCredentialCell}, so the SEC-001 origin guard has exactly one
  * door. Rotation replaces the whole binding record; it never mutates one in
  * place, so a rejected replacement leaves the previous credential intact.
  */

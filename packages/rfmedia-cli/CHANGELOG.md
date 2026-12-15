@@ -92,8 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     MusicBrainz ID
   - Strict `discovery.lastfm` configuration supports template-backed API keys and bounded timeout,
     and Bash, Zsh, and Fish expose the same static command surface
-  - Provider federation, cache, and enrichment (#204) plus downstream cascade impact and
-    acquisition/download budgets (#219) remain outside this release
+  - Provider federation, cache, and enrichment plus downstream cascade impact and
+    acquisition/download budgets remain outside this release
 
 - Lidarr library health audit
   - New read-only `lidarr audit` command evaluates eight registered checks (metadata dependency,

@@ -557,7 +557,7 @@ describe("barrel re-export surface", () => {
     expect(snapshot.deferredIntents.pending).toBe(0);
   });
 
-  it("keeps the pre-#195 client/error/tier surface exported", () => {
+  it("keeps the pre-resilience client/error/tier surface exported", () => {
     expect(typeof lidarrBarrel.LidarrClient).toBe("function");
     expect(typeof lidarrBarrel.LidarrValidationError).toBe("function");
     expect(typeof lidarrBarrel.classifyLidarrStatus).toBe("function");

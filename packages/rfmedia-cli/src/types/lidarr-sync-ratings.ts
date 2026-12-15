@@ -1,5 +1,5 @@
 /**
- * The `rfmedia lidarr sync-ratings` contract (issue #221).
+ * The `rfmedia lidarr sync-ratings` contract.
  *
  * ZERO VALUE IMPORTS. Every `import` in this module carries the `type` keyword
  * and is erased at compile time; nothing here may import a value from

@@ -6,8 +6,8 @@
 filter copies, and sync operations. The fingerprint is quiet and automatic: it is stored with the
 inventory row and does not add a CLI option or change normal command output.
 
-The producer work associated with issue #111 and PRs #233 and #248 established this stored
-final-artifact fingerprint. Issue #116 adds a separate read-only consumer: the default and deep
+The fingerprint producer established this stored final-artifact fingerprint. A separate
+read-only consumer uses it: the default and deep
 tiers of `rfmedia verify` compare a destination later with its exact schema-version-9 inventory
 fingerprint.
 

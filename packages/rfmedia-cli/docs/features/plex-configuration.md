@@ -136,7 +136,7 @@ credential source is used per invocation; see the precedence table below.
 
 | Option                 | Type   | Default                                  | Description                                                     |
 | ---------------------- | ------ | ---------------------------------------- | --------------------------------------------------------------- |
-| `mode`                 | string | `static`                                 | `static` keeps pre-#251 behavior; `jwt` requires an enrollment  |
+| `mode`                 | string | `static`                                 | `static` keeps pre-JWT behavior; `jwt` requires an enrollment   |
 | `storePath`            | string | `~/.config/rfmedia/plex-auth/store.json` | Credential-store path. Tilde-expanded. A path, never a secret   |
 | `deviceName`           | string | system host name                         | Device label shown in your Plex account. Non-secret             |
 | `refreshMarginSeconds` | number | `300`                                    | Proactive refresh window, in seconds. Minimum 60, maximum 86400 |
@@ -206,7 +206,7 @@ plex:
 
 **Behavior Notes:**
 
-- Starting with the fix for #289, these settings are validated and take effect when loaded.
+- Starting with the release that validates them, these settings are validated and take effect when loaded.
   Existing configurations that already set `syncRatingsOnCopy: true` will therefore begin writing
   ratings after upgrade.
 - When enabled, Plex ratings are written to destination file metadata during copy

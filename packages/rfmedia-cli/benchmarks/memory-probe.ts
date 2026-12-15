@@ -1,5 +1,5 @@
 /**
- * Memory usage probe for copy, verify, and clean operations (issue #57).
+ * Memory usage probe for copy, verify, and clean operations.
  *
  * Not a timing benchmark: each operation runs once per scale while
  * process.memoryUsage() is sampled on an interval to capture peak heap and

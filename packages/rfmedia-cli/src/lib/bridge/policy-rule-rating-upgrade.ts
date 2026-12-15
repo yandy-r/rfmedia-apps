@@ -1,5 +1,5 @@
 /**
- * The `rating-quality-upgrade` evaluator (issue #209, design §6.1).
+ * The `rating-quality-upgrade` evaluator (design §6.1).
  *
  * Pure and synchronous: already-materialised indexes in, decisions out. Every
  * proposal is minted by `createPolicyProposal`, which requires the branded

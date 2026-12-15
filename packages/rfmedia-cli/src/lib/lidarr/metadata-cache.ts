@@ -1,5 +1,5 @@
 /**
- * Persistent metadata cache for Lidarr projections (schema v10, issue #195).
+ * Persistent metadata cache for Lidarr projections (schema v10).
  *
  * Sole owner of `lidarr_metadata_cache` CRUD. Rows are keyed by
  * origin x category x discriminator ('' for whole-list snapshots) and never
@@ -162,7 +162,7 @@ export function writeLidarrCache(
 /**
  * DOCUMENTED SEAM for Tier-2 MusicBrainz fallback (follow-up issue — requires
  * its own FETCH_OWNERS registration, 1 req/s limiter, and error mapping; hard
- * out of #195).
+ * out of scope here).
  *
  * CONSUMPTION CONTRACT: the decorator holds an ordered readonly
  * `MetadataFallbackSource[]` (default `[sqliteCacheSource]`); on a
@@ -172,7 +172,7 @@ export function writeLidarrCache(
  * decorator.
  */
 export interface MetadataFallbackSource {
-  /** Stable source identifier ("sqlite-cache" in #195). */
+  /** Stable source identifier ("sqlite-cache"). */
   readonly id: string;
   /**
    * Looks up a cached projection for one cache key.

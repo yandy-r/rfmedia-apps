@@ -210,7 +210,7 @@ slot reserved avoids a second matcher and preserves the audit's existing request
 
 The legacy skip code remains `identity-mapping-unavailable` for machine compatibility, or
 `plex-not-configured` when no Plex credentials exist. Its detail directs operators to
-`rfmedia lidarr reconcile`; it no longer claims that the join key or #207/#208 implementation is
+`rfmedia lidarr reconcile`; it no longer claims that the join key implementation is
 absent.
 
 Because the id, the JSON shape, the CSV columns, and the shell completions already carry the slot,

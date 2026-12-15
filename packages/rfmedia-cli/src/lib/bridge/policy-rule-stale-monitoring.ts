@@ -1,5 +1,5 @@
 /**
- * The `stale-monitoring-cleanup` evaluator (issue #209, design §6.2, §8.4,
+ * The `stale-monitoring-cleanup` evaluator (design §6.2, §8.4,
  * §16.4).
  *
  * The only rule in the design with real blast radius. Every gate here fails

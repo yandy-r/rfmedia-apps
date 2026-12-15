@@ -1,6 +1,5 @@
 /**
- * Owner-only, atomically-replaced, version-stamped Plex credential store
- * (issue #251).
+ * Owner-only, atomically-replaced, version-stamped Plex credential store.
  *
  * ONE DOCUMENT, ONE LOCK, ONE VERSION. Signing key and credential live in the
  * *same* file: two files would open a cross-file consistency window (key

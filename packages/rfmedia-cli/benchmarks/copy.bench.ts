@@ -1,5 +1,5 @@
 /**
- * Copy operation benchmarks (issue #57).
+ * Copy operation benchmarks.
  *
  * Measures executeAlbumCopy() throughput at each scale for both regular
  * copies and hardlinks. One iteration = one full album-mode copy of the

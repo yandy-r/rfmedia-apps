@@ -1,5 +1,5 @@
 /**
- * The rotating credential provider for enrolled Plex installs (issue #251).
+ * The rotating credential provider for enrolled Plex installs.
  *
  * THREE LAYERS OF SINGLE-FLIGHT, NOT ONE. A refresh spends one of an IP-scoped
  * budget of ten nonces per 300 s, so burning a redundant one can lock a user out
@@ -24,7 +24,7 @@
  *
  * ONE DOOR FOR THE ORIGIN GUARD. Every value this provider returns comes out of
  * `getPlexConnectionToken`, exactly like {@link StaticPlexTokenProvider}'s, so
- * #119's SEC-001 cross-origin guard cannot evaporate through a second entrance.
+ * The SEC-001 cross-origin guard cannot evaporate through a second entrance.
  * That requires a ROTATING connection (`createPlexRotatingConnectionSettings`);
  * a static one fails fast with a `TypeError` from the credential cell.
  *

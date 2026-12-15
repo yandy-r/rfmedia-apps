@@ -1,5 +1,5 @@
 /**
- * Test fixtures for `rfmedia lidarr audit` (issue #211).
+ * Test fixtures for `rfmedia lidarr audit`.
  *
  * Complements `lidarr-fixtures.ts` — which builds Lidarr wire shapes (artists,
  * albums, health checks) — with the audit-specific values the engine and action
@@ -25,8 +25,8 @@ import type {
 /** Fixed probe timestamp so report snapshots stay deterministic. */
 const FIXTURE_CHECKED_AT = "2026-07-25T00:00:00.000Z";
 
-/** Detail carried by the reserved identity-mapping slot until #207/#208 land. */
-const FIXTURE_IDENTITY_DETAIL = "Plex/Lidarr identity mapping is not implemented yet (#207/#208)";
+/** Detail carried by the reserved identity-mapping slot until a Plex/Lidarr join key ships. */
+const FIXTURE_IDENTITY_DETAIL = "Plex/Lidarr identity mapping is not implemented yet";
 
 /** The reachable arm of {@link LidarrAuditPlexProbe} — the only arm with library data. */
 type ReachableLidarrAuditPlexProbe = Extract<LidarrAuditPlexProbe, { reachable: true }>;
@@ -155,7 +155,7 @@ export function unavailableSlot(
  * zero wanted backlog, an empty deep-scan result, closed circuits, a reachable
  * Plex server — except `plexIdentity`, which is the compile-time constant
  * `identity-mapping-unavailable` slot that keeps `plex-alignment` reserved until
- * #207/#208 ship a join key.
+ * a join key ships.
  *
  * @param overrides - Slots to override on the default bundle.
  * @returns A frozen {@link LidarrAuditGatheredData} value.

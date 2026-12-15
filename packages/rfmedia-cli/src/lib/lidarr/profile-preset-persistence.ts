@@ -683,7 +683,7 @@ export async function acquireLidarrPresetApplyLock(
         //
         // `SECURE_STORE_PERMISSIONS` is load-bearing: the shared
         // `readBoundedPrivateFile` (`secure-store/paths.ts`) rejects any mode
-        // carrying group/other bits, where the pre-#288 `readBoundedFile` had
+        // carrying group/other bits, where the pre-migration `readBoundedFile` had
         // no mode check at all and `readLock` returned `undefined`. `release()`
         // runs inside a `finally` in the sole production caller
         // (`actions/lidarr/profile-presets.ts:894-901`), so a throw here

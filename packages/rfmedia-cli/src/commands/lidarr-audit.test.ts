@@ -1,5 +1,5 @@
 /**
- * Tests for the `rfmedia lidarr audit` command layer (issue #211).
+ * Tests for the `rfmedia lidarr audit` command layer.
  *
  * Scope is the operator/CI contract that lives nowhere else: the exit-code
  * matrix around `--fail-on`, the machine envelope and stdout purity, the CSV
