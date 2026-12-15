@@ -14,24 +14,22 @@ import {
 } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
-import { createRequire, register, registerHooks } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// @hey-api/openapi-ts needs the JS compiler API that TypeScript 7 removed;
-// serve it the TypeScript 6 API instead (see typescript6-api-hook.mjs).
-if (typeof registerHooks === "function") {
-  registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (specifier === "typescript" && context.parentURL?.includes("/@hey-api/")) {
-        return nextResolve("typescript6", context);
-      }
-      return nextResolve(specifier, context);
-    },
-  });
-} else {
-  register("./typescript6-api-hook.mjs", import.meta.url);
-}
+// TypeScript 7 ships no JS compiler API, but @hey-api/openapi-ts still
+// consumes that API from the "typescript" package. Redirect only the
+// @hey-api packages' "typescript" imports to the TypeScript 6 API (the
+// typescript6 alias) so the rest of the repo can compile with TypeScript 7.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "typescript" && context.parentURL?.includes("/@hey-api/")) {
+      return nextResolve("typescript6", context);
+    }
+    return nextResolve(specifier, context);
+  },
+});
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const defaultPackageRoot = resolve(scriptDir, "..");
