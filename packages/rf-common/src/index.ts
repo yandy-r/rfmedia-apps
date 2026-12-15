@@ -74,7 +74,11 @@ export type { TaskListOptions } from "./progress.js";
 export { confirm, confirmWithDefault, prompt } from "./prompt.js";
 
 // Interactive utilities
-export { isInteractiveEnvironment } from "./interactive.js";
+export {
+  isInteractiveEnvironment,
+  requireInteractiveMode,
+  restoreStdinAfterInk,
+} from "./interactive.js";
 
 // Secrets injection utilities
 export {

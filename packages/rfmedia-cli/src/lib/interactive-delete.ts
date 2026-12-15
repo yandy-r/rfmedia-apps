@@ -12,10 +12,9 @@ import { readdir } from "node:fs/promises";
 import { render } from "ink";
 import React from "react";
 import { pathExists } from "./filesystem.js";
-import { isInteractive } from "./prompt.js";
-import { isJsonMode, logDebug, logWarn, output } from "./logger.js";
+import { requireInteractiveMode, restoreStdinAfterInk } from "@rfmedia/common";
+import { logDebug, logWarn, output } from "./logger.js";
 import { DeleteSelector } from "./interactive/index.js";
-import { STDIN_CLEANUP_DELAY_MS } from "./interactive/constants.js";
 import type {
   PathEntry,
   DeleteSelection,
@@ -77,54 +76,9 @@ async function renderDeleteSelector(
   await waitUntilExit();
   unmount();
 
-  // Critical stdin cleanup to prevent confirmation prompt issues
-  // Ink puts stdin in raw mode and the Enter keypress that confirms selection
-  // remains buffered. We must drain it before subsequent readline prompts.
-  try {
-    if (process.stdin.isTTY) {
-      // Exit raw mode first
-      process.stdin.setRawMode(false);
-
-      // Force buffer clear by temporarily entering flowing mode
-      // This drains any pending input (like the Enter keypress)
-      const discardHandler = (): void => {
-        // Intentionally discard any data
-      };
-      process.stdin.on("data", discardHandler);
-      process.stdin.resume();
-
-      // Wait for any buffered data to flow through and be discarded
-      await new Promise((resolve) => setTimeout(resolve, STDIN_CLEANUP_DELAY_MS));
-
-      // Clean up and pause stdin for readline to take over
-      process.stdin.removeListener("data", discardHandler);
-      process.stdin.pause();
-    }
-  } catch (stdinError) {
-    // Stdin cleanup failed, but we can still return results
-    // This can happen in edge cases with terminal state
-    logDebug(
-      `Stdin cleanup warning: ${stdinError instanceof Error ? stdinError.message : String(stdinError)}`,
-    );
-  }
+  await restoreStdinAfterInk();
 
   return result;
-}
-
-/**
- * Guards for interactive mode availability.
- */
-export function requireInteractiveMode(): void {
-  if (!isInteractive()) {
-    throw new Error(
-      "Interactive mode requires a TTY terminal. Cannot use --interactive in piped input, CI, or non-interactive environments.",
-    );
-  }
-  if (isJsonMode()) {
-    throw new Error(
-      "Interactive mode cannot be used with --json output. Remove --json or --interactive.",
-    );
-  }
 }
 
 /**

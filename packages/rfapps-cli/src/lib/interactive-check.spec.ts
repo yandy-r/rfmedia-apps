@@ -1,105 +1,24 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { isInteractiveEnvironment, shouldShowInteractiveSelection } from "./interactive-check.js";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { shouldShowInteractiveSelection } from "./interactive-check.js";
 import * as common from "@rfmedia/common";
 
 // Mock @rfmedia/common
 vi.mock("@rfmedia/common", () => ({
-  isJsonMode: vi.fn(),
+  isInteractiveEnvironment: vi.fn(),
 }));
 
 describe("Interactive Check", () => {
-  // Store original process.stdin.isTTY
-  let originalIsTTY: boolean | undefined;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    originalIsTTY = process.stdin.isTTY;
-  });
-
-  afterEach(() => {
-    // Restore original value
-    Object.defineProperty(process.stdin, "isTTY", {
-      value: originalIsTTY,
-      writable: true,
-      configurable: true,
-    });
-  });
-
-  describe("isInteractiveEnvironment", () => {
-    it("should return true when TTY and not JSON mode", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: true,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(false);
-
-      expect(isInteractiveEnvironment()).toBe(true);
-    });
-
-    it("should return false when not TTY", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: false,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(false);
-
-      expect(isInteractiveEnvironment()).toBe(false);
-    });
-
-    it("should return false when TTY is undefined (non-TTY)", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: undefined,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(false);
-
-      expect(isInteractiveEnvironment()).toBe(false);
-    });
-
-    it("should return false when JSON mode is enabled", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: true,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(true);
-
-      expect(isInteractiveEnvironment()).toBe(false);
-    });
-
-    it("should return false when not TTY and JSON mode enabled", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: false,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(true);
-
-      expect(isInteractiveEnvironment()).toBe(false);
-    });
   });
 
   describe("shouldShowInteractiveSelection", () => {
-    // Helper to set up TTY environment
     function setupInteractiveEnv(): void {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: true,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(false);
+      vi.mocked(common.isInteractiveEnvironment).mockReturnValue(true);
     }
 
     function setupNonInteractiveEnv(): void {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: false,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(false);
+      vi.mocked(common.isInteractiveEnvironment).mockReturnValue(false);
     }
 
     it("should return true when no service flags and interactive environment", () => {
@@ -160,17 +79,6 @@ describe("Interactive Check", () => {
 
     it("should return false when not in interactive environment (non-TTY)", () => {
       setupNonInteractiveEnv();
-
-      expect(shouldShowInteractiveSelection({})).toBe(false);
-    });
-
-    it("should return false when JSON mode is enabled", () => {
-      Object.defineProperty(process.stdin, "isTTY", {
-        value: true,
-        writable: true,
-        configurable: true,
-      });
-      vi.mocked(common.isJsonMode).mockReturnValue(true);
 
       expect(shouldShowInteractiveSelection({})).toBe(false);
     });

@@ -15,22 +15,13 @@ import { access } from "node:fs/promises";
 import React, { useState, useMemo } from "react";
 import { render, Box, Text, useInput, useApp } from "ink";
 import { MultiSelect, type Option } from "@inkjs/ui";
-import { colors, logError, logDebug } from "@rfmedia/common";
+import { colors, logDebug, logError, restoreStdinAfterInk } from "@rfmedia/common";
 
 import type { ContainerState, HealthStatus } from "../types/results.js";
 import type { ServiceDisplayInfo } from "../types/interactive.js";
 import type { DockerExecOptions } from "./docker.js";
 import { getServiceStatusMap } from "./service-status.js";
 import { getComposeServices } from "./docker.js";
-
-/**
- * Delay in milliseconds to allow ink buffer to drain before readline takes over.
- *
- * After Ink exits raw mode, any buffered input (like the Enter keypress that
- * confirmed selection) needs time to be discarded before subsequent readline
- * prompts can safely use stdin.
- */
-const STDIN_CLEANUP_DELAY_MS = 100;
 
 /**
  * Maximum length for filter input.
@@ -319,36 +310,7 @@ export async function selectServicesInteractive(
     await waitUntilExit();
     unmount();
 
-    // Restore stdin to normal state after Ink exits
-    // Ink puts stdin in raw mode and the Enter keypress that confirms selection
-    // remains buffered. We must drain it before subsequent readline prompts.
-    try {
-      if (process.stdin.isTTY) {
-        // Exit raw mode first
-        process.stdin.setRawMode(false);
-
-        // Force buffer clear by temporarily entering flowing mode
-        // This drains any pending input (like the Enter keypress)
-        const discardHandler = (): void => {
-          // Intentionally discard any data
-        };
-        process.stdin.on("data", discardHandler);
-        process.stdin.resume();
-
-        // Wait for any buffered data to flow through and be discarded
-        await new Promise((resolve) => setTimeout(resolve, STDIN_CLEANUP_DELAY_MS));
-
-        // Clean up and pause stdin for readline to take over
-        process.stdin.removeListener("data", discardHandler);
-        process.stdin.pause();
-      }
-    } catch (stdinError) {
-      // Stdin cleanup failed, but we can still return results
-      // This can happen in edge cases with terminal state
-      logDebug(
-        `Stdin cleanup warning: ${stdinError instanceof Error ? stdinError.message : String(stdinError)}`,
-      );
-    }
+    await restoreStdinAfterInk();
 
     return selectedServices;
   } catch (error) {

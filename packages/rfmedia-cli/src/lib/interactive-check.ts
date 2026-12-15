@@ -10,19 +10,7 @@
  * @module rfmedia-cli/lib/interactive-check
  */
 
-import { isJsonMode } from "@rfmedia/common";
-
-/**
- * Checks if the current environment supports interactive mode.
- *
- * Returns true when stdin is a TTY and JSON mode is not enabled.
- * This is the base check for any interactive features.
- *
- * @returns true if interactive prompts are supported
- */
-export function isInteractiveEnvironment(): boolean {
-  return process.stdin.isTTY === true && !isJsonMode();
-}
+import { isInteractiveEnvironment } from "@rfmedia/common";
 
 /**
  * Determines if interactive selection UI should be shown based on the
@@ -49,19 +37,4 @@ export function shouldShowInteractiveSelection(interactiveFlag: boolean | undefi
     return true;
   }
   return isInteractiveEnvironment();
-}
-
-/**
- * Validates that the current environment supports interactive mode.
- *
- * Call this function at the start of any interactive flow that requires
- * user input. Throws an error if the environment does not support TTY
- * operations.
- *
- * @throws Error if not in an interactive TTY environment
- */
-export function requireInteractiveMode(): void {
-  if (!isInteractiveEnvironment()) {
-    throw new Error("Interactive mode requires a TTY environment with stdin attached.");
-  }
 }

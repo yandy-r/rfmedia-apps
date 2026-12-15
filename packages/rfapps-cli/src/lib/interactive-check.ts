@@ -11,20 +11,8 @@
  * @module rfapps-cli/lib/interactive-check
  */
 
-import { isJsonMode } from "@rfmedia/common";
+import { isInteractiveEnvironment } from "@rfmedia/common";
 import { hasExplicitSelector } from "./selector.js";
-
-/**
- * Checks if the current environment supports interactive mode.
- *
- * Returns true when stdin is a TTY and JSON mode is not enabled.
- * This is the base check for any interactive features.
- *
- * @returns true if interactive prompts are supported
- */
-export function isInteractiveEnvironment(): boolean {
-  return process.stdin.isTTY === true && !isJsonMode();
-}
 
 /**
  * Options for determining if interactive selection should be shown.
