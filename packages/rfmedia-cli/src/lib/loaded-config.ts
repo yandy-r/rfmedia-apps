@@ -77,10 +77,6 @@ export function getLoadedPolicyConfig(): PolicyConfigOptions | undefined {
   return loadedConfig.policy;
 }
 
-// ---------------------------------------------------------------------------
-// Config cache -- mtime+size invalidation following rfapps-cli validation.ts
-// ---------------------------------------------------------------------------
-
 /** Cached config entry with file metadata for invalidation. */
 export interface ConfigCacheEntry {
   /** Resolved config file path */

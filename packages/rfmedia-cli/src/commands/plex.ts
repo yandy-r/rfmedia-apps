@@ -602,7 +602,6 @@ const queryListCommand = new Command("list")
 /**
  * Format a summary of filters from JSON for display.
  *
- * @param filtersJson - JSON string of filter options
  * @returns Formatted summary string
  */
 function formatFiltersSummary(filtersJson: string): string {
@@ -665,7 +664,6 @@ function formatFiltersSummary(filtersJson: string): string {
 /**
  * Format timestamp as a short display string for tables.
  *
- * @param isoTimestamp - ISO timestamp string
  * @returns Short formatted date string
  */
 function formatDateShort(isoTimestamp: string): string {
@@ -1675,10 +1673,6 @@ playlistCommand.addCommand(playlistListCommand);
 playlistCommand.addCommand(playlistCreateCommand);
 playlistCommand.addCommand(playlistAddCommand);
 
-// ============================================================================
-// Sync Commands
-// ============================================================================
-
 /**
  * Helper function to output sync results in structured or console format.
  *
@@ -1894,10 +1888,6 @@ syncCommand
       process.exitCode = 1;
     }
   });
-
-// ============================================================================
-// Collection Command Group
-// ============================================================================
 
 /**
  * JSON output structure for plex collection create command.

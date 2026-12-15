@@ -440,10 +440,6 @@ export async function formatVerboseSuffixPreview(
   }
 }
 
-// ============================================================================
-// Filter Mode Preview Functions
-// ============================================================================
-
 /**
  * Collects preview information for filter mode.
  *

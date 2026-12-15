@@ -174,7 +174,6 @@ export function buildServiceDependencyGraph(
   // Key: service that uses network_mode; Value: the service whose namespace it mounts.
   const networkModeDeps = new Map<string, string>();
 
-  // Step 1: Extract raw dependencies for each target service
   for (const service of targetServices) {
     const serviceConfig = composeConfig.services[service];
     const deps = new Set<string>();
@@ -201,11 +200,10 @@ export function buildServiceDependencyGraph(
     dependencyMap.set(service, [...deps]);
   }
 
-  // Step 2: Propagate shared external deps to both sidecar pair members while
+  // Propagate shared external deps to both sidecar pair members while
   // preserving each member's own network_mode ordering constraint.
   mergeSidecarDependencies(dependencyMap, sidecarMapping, targetSet, networkModeDeps);
 
-  // Step 3: Filter dependencies to only include services within the target set
   for (const [service, deps] of dependencyMap) {
     dependencyMap.set(
       service,

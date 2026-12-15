@@ -12,10 +12,6 @@
 import type { ExtendedMetadata } from "../lib/metadata.js";
 import type { CopyResult } from "./results.js";
 
-// ============================================================================
-// Context Types
-// ============================================================================
-
 /**
  * Context provided to beforeCopy hooks before a file operation begins.
  *
@@ -107,10 +103,6 @@ export interface AfterBatchContext {
   signal?: AbortSignal;
 }
 
-// ============================================================================
-// Hook Types (Discriminated Union)
-// ============================================================================
-
 /**
  * Hook that runs before each file copy/convert operation.
  * Use for pre-processing, validation, or logging.
@@ -176,10 +168,6 @@ export interface AfterBatchHook {
  */
 export type PluginHook = BeforeCopyHook | AfterCopyHook | ProcessFileHook | AfterBatchHook;
 
-// ============================================================================
-// Type Guards
-// ============================================================================
-
 /**
  * Type guard to check if a PluginHook is a BeforeCopyHook.
  *
@@ -219,10 +207,6 @@ export function isProcessFileHook(hook: PluginHook): hook is ProcessFileHook {
 export function isAfterBatchHook(hook: PluginHook): hook is AfterBatchHook {
   return hook.type === "afterBatch";
 }
-
-// ============================================================================
-// Plugin Interface
-// ============================================================================
 
 /**
  * Main plugin interface for rfmedia-cli extensions.
@@ -265,10 +249,6 @@ export interface RfmediaPlugin {
   /** Array of hooks this plugin provides */
   hooks?: PluginHook[];
 }
-
-// ============================================================================
-// Error Classes
-// ============================================================================
 
 /**
  * Error thrown when a plugin fails to load.

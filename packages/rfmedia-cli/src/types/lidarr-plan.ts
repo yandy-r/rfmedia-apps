@@ -429,13 +429,11 @@ export type LidarrMutationPlanV2 =
 /** Every supported immutable Lidarr plan artifact version. */
 export type LidarrMutationPlan = LidarrMutationPlanV1 | LidarrMutationPlanV2;
 
-// ---------------------------------------------------------------------------
 // Foreign-ID artist-add lane.
 //
 // This is a parallel v2 family because existing artist operations are keyed by
 // a present numeric Lidarr artist ID. Artist creation is keyed by an expected-
 // absent MusicBrainz ID and must be routed by operation kind first.
-// ---------------------------------------------------------------------------
 
 /** Legacy fixed policy retained for exact parsing and checksum compatibility. */
 export interface LidarrArtistAddLegacyOperationV2 {
@@ -591,7 +589,6 @@ export type LidarrArtistAddExtendedPlanV2 = LidarrArtistAddPlanV2Base<
 /** Bounded, non-empty artist-add plan sharing the existing v2 discriminator. */
 export type LidarrArtistAddPlanV2 = LidarrArtistAddLegacyPlanV2 | LidarrArtistAddExtendedPlanV2;
 
-// ---------------------------------------------------------------------------
 // Album mutation lanes (album-edit / album-delete).
 //
 // Union decision (design §12.3): the album kinds are exposed through PARALLEL
@@ -604,7 +601,6 @@ export type LidarrArtistAddPlanV2 = LidarrArtistAddLegacyPlanV2 | LidarrArtistAd
 // presenter kind switches), and existing sealed artist artifacts keep
 // validating byte-for-byte. Album plans reuse the exact v2 version string;
 // dispatch is by `plan.operation.kind`, never by version.
-// ---------------------------------------------------------------------------
 
 /** Desired release-policy (`anyReleaseOk`) state sealed into an album-edit plan. */
 export interface LidarrAlbumEditOperationV2 {
@@ -858,13 +854,11 @@ export interface LidarrTrackFileFilterPlanV2 {
   readonly payloadChecksum: string;
 }
 
-// ---------------------------------------------------------------------------
 // Version 3 cascade-analysis families.
 //
 // V3 is additive: every v1/v2 declaration above remains unchanged. The
 // distributive mapping preserves each source union's operation/entry/summary
 // correlation while replacing only the envelope version and checksum seal.
-// ---------------------------------------------------------------------------
 
 /** Adds required cascade evidence to one exact legacy family without widening it. */
 export type LidarrPlanV3From<TPlan extends { readonly version: string }> = TPlan extends unknown

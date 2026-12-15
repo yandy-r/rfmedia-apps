@@ -143,7 +143,6 @@ export function renderTable(data: unknown, columns?: string[]): void {
  * 2. If the total natural width fits within the terminal, use natural widths.
  * 3. Otherwise, allocate proportionally and truncate oversized cells.
  *
- * @param rows - Array of row objects
  * @param columns - Optional column filter
  */
 function renderArrayTable(rows: Record<string, unknown>[], columns?: string[]): void {

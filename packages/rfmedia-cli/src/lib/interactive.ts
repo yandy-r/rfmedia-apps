@@ -259,13 +259,11 @@ export async function runInteractiveSelection(
 ): Promise<CopySelection | null> {
   requireInteractiveMode();
 
-  // Step 1: Select sources
   const selectedSources = await selectSources(sourceEntries, config.artistPageSize);
   if (selectedSources === null) {
     return null;
   }
 
-  // Step 2: Per-source refinement
   const sourceSelections = new Map<string, SourceSelection>();
 
   for (const sourcePath of selectedSources) {

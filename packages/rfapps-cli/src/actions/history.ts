@@ -246,13 +246,11 @@ export async function executeHistory(
   rawOptions: RawHistoryOptions,
   globalOptions: { debug?: boolean; json?: boolean; output?: OutputFormat },
 ): Promise<void> {
-  // Step 1: Extract global options
   const format = globalOptions.output ?? "text";
 
   logDebug(`History raw options: ${JSON.stringify(rawOptions)}`);
   logDebug(`History global options: ${JSON.stringify(globalOptions)}`);
 
-  // Step 2: Build typed HistoryOptions from command options
   const limit =
     rawOptions.limit !== undefined ? parseInt(rawOptions.limit, 10) : DEFAULT_HISTORY_LIMIT;
 
@@ -298,7 +296,6 @@ export async function executeHistory(
   }
 
   try {
-    // Step 5: Query deployment history
     const entries = getDeploymentHistory(db, historyOptions);
 
     // Get total count for the filters (without limit) for JSON output
@@ -310,7 +307,6 @@ export async function executeHistory(
 
     logDebug(`Found ${entries.length} entries (total matching: ${totalCount})`);
 
-    // Step 6-7: Format output for CLI or structured format
     if (format !== "text") {
       const result: HistoryResult = {
         entries,
@@ -372,7 +368,6 @@ export async function executeHistory(
     outputFormattedError(formatted);
     process.exitCode = 1;
   } finally {
-    // Step 8: Close database connection
     closeDatabase(db);
   }
 }

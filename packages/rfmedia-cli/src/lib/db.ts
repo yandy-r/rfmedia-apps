@@ -1006,10 +1006,6 @@ export function deleteCompletedAlbumCopyByPath(
   return deleted;
 }
 
-// =============================================================================
-// Plex Query CRUD Operations
-// =============================================================================
-
 /**
  * Creates a new Plex query record.
  *
@@ -1202,10 +1198,6 @@ export function getPlexQueryResults(db: DbConnection, queryId: number): DbPlexQu
 
   return stmt.all(queryId) as DbPlexQueryResult[];
 }
-
-// =============================================================================
-// Smart Playlist CRUD Operations
-// =============================================================================
 
 /**
  * Creates a new smart playlist.

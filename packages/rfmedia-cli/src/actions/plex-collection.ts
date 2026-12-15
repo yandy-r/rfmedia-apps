@@ -37,10 +37,6 @@ import {
   type MediaTrack,
 } from "../types/media-server.js";
 
-// =============================================================================
-// Type Definitions for Action Options
-// =============================================================================
-
 /**
  * Options for creating a new collection.
  * Interface matches CLI command expectations.
@@ -220,10 +216,6 @@ export interface CollectionDeleteActionOptions {
   /** Override Plex authentication token */
   plexToken?: string;
 }
-
-// =============================================================================
-// Helper Functions
-// =============================================================================
 
 type MediaServerContext = MediaServerAdapter;
 
@@ -780,10 +772,6 @@ function matchLocalFilesToServerTracks(
 
   return { matchedItemIds, unmatchedFiles, matchStats };
 }
-
-// =============================================================================
-// Action Handlers
-// =============================================================================
 
 /**
  * Creates a new Plex collection.

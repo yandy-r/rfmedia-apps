@@ -193,9 +193,7 @@ export interface PlanIntelligence {
   summary: PlanIntelligenceSummary;
 }
 
-// ---------------------------------------------------------------------------
 // Inputs. Never serialized into a plan, so `readonly` is safe here.
-// ---------------------------------------------------------------------------
 
 /**
  * Diff dimension that can force a change type.

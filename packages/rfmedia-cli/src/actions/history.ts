@@ -21,10 +21,6 @@ import type {
   DuplicateSource,
 } from "../types/results.js";
 
-// ============================================================================
-// ENTRY FUNCTION
-// ============================================================================
-
 /**
  * Executes the history command.
  *
@@ -94,10 +90,6 @@ export async function executeHistory(options: HistoryOptions): Promise<HistoryRe
   }
 }
 
-// ============================================================================
-// DATE PARSING
-// ============================================================================
-
 /**
  * Parses a date string into an ISO timestamp.
  *
@@ -139,10 +131,6 @@ function parseDate(dateStr: string): string {
 
   return now.toISOString();
 }
-
-// ============================================================================
-// QUERY FUNCTIONS
-// ============================================================================
 
 interface QueryFilters {
   from?: string;

@@ -149,7 +149,6 @@ function getPlexLibraryRoot(filePath: string): string {
 /**
  * Gets the destination filename, handling conversion extension changes.
  *
- * @param originalFilename - Original filename
  * @param convertFormat - If set, change extension to match format
  * @returns Filename with appropriate extension
  */
@@ -1038,10 +1037,6 @@ export async function executePlaylistSync(
   return result;
 }
 
-// =============================================================================
-// Playlist Create Helper Functions
-// =============================================================================
-
 /**
  * Loads a named filter from the plexFilters configuration section.
  *
@@ -1138,7 +1133,6 @@ function combineFilters(
  * Provider-specific pushdown and residual filtering remain encapsulated by the adapter.
  *
  * @param mediaServerAdapter - Resolved media server adapter
- * @param library - Library name
  * @param filter - Provider-neutral filter expression
  * @param limit - Maximum number of tracks to return (undefined = no limit)
  * @returns Array of matched tracks
@@ -1233,10 +1227,6 @@ async function queryTracksWithFilters(
 function extractTrackIds(items: readonly MediaTrack[]): string[] {
   return items.map((item) => item.id);
 }
-
-// =============================================================================
-// Playlist Create Action
-// =============================================================================
 
 /**
  * Creates a new Plex playlist from filtered tracks.
@@ -1388,10 +1378,6 @@ export async function executePlaylistCreate(
 
   return result;
 }
-
-// =============================================================================
-// Playlist Add Action
-// =============================================================================
 
 /**
  * Adds tracks to an existing Plex playlist.

@@ -205,7 +205,6 @@ function loadInventoryFromDb(db: DbConnection, operationId: number): LoadedInven
  * present in the entry, supporting smart filter evaluation.
  *
  * @param db - Database connection
- * @param operationId - Operation ID
  * @param source - Source directory path
  * @param entry - File inventory entry with optional extended metadata
  */

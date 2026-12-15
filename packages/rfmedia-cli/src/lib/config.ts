@@ -3518,10 +3518,6 @@ function validateFiltersConfig(raw: unknown, configPath: string): FiltersConfigO
   return config;
 }
 
-// ============================================================================
-// Plex Filter Validation
-// ============================================================================
-
 /**
  * Valid filter fields for Plex smart filter validation.
  *

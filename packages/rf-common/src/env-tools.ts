@@ -65,7 +65,6 @@ async function commandExists(command: string): Promise<boolean> {
 /**
  * Get version of a command.
  *
- * @param command - The command name
  * @param versionFlag - The flag to get version (default: "--version")
  * @returns Promise resolving to version string or undefined if unavailable
  * @internal
