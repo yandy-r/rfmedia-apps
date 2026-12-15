@@ -1412,8 +1412,8 @@ services:
       timeout: 5s
     environment:
       <<: *common-env
-    # DOCKER_MODS: ghcr.io/themepark-dev/theme.park:lidarr
-    # TP_THEME: ${TP_THEME}
+      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:lidarr
+      TP_THEME: ${TP_THEME}
     labels:
       traefik.enable: true
       traefik.http.routers.lidarr.rule: Host(`lidarr.${DOMAIN2}`)
@@ -1437,10 +1437,7 @@ services:
         condition: service_healthy
       slskd:
         condition: service_healthy
-    build:
-      context: .
-      dockerfile: ./lidarr.Dockerfile
-      pull: true
+    image: lscr.io/linuxserver/lidarr:develop
 
   praxrr:
     <<: *service-base
