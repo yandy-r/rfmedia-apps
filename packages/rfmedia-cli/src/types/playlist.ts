@@ -79,26 +79,6 @@ export type PlaylistSource = FilterPlaylistSource | PlexPlaylistSource;
 // ============================================================================
 
 /**
- * Options for creating an M3U playlist.
- */
-export interface M3UPlaylistOptions {
-  /** Display name for the playlist */
-  name: string;
-  /** Output file path for the M3U/M3U8 file */
-  outputPath: string;
-  /** Source for playlist tracks (filter or Plex playlist) */
-  source: PlaylistSource;
-  /** Use relative paths in the playlist (default: absolute paths) */
-  relativePaths?: boolean;
-  /** Base directory for computing relative paths */
-  baseDir?: string;
-  /** Overwrite existing playlist file if present */
-  force?: boolean;
-  /** Preview without writing files */
-  dryRun?: boolean;
-}
-
-/**
  * Information about a single track in an M3U playlist.
  */
 export interface M3UTrackInfo {

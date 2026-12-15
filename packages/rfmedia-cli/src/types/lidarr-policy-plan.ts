@@ -132,15 +132,6 @@ export type PolicyPlanOutcome =
 
 /* ── Versioned result ──────────────────────────────────────────── */
 
-export const POLICY_PLAN_STATUSES = [
-  "reviewed",
-  "no-changes",
-  "refused",
-  "sealed",
-  "partial",
-  "failed",
-] as const;
-
 /** Total proposal and artifact accounting for one run. */
 export interface PolicyPlanSummary {
   readonly proposals: number;

@@ -9,7 +9,6 @@ export const BACKUP_VERIFY_RESULT_SCHEMA_VERSION = "rfapps-backup-verify-result.
 export const BACKUP_HELPER_IMAGE_REFERENCE =
   "docker.io/library/alpine:3.22.1@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1" as const;
 
-export type BackupExitCode = 0 | 1 | 2;
 export type BackupConsistency = "detected-compose-writers-stopped";
 
 export type BackupSkipReasonCode =
@@ -233,8 +232,6 @@ export interface BackupRecoveryFailure {
   message: string;
 }
 
-export type BackupStagingDisposition = "none" | "removed" | "published" | "retained-incomplete";
-
 export interface BackupSummary {
   requestedServices: number;
   resolvedServices: number;
@@ -246,8 +243,6 @@ export interface BackupSummary {
   failedArtifacts: number;
   recoveryFailures: number;
 }
-
-export type BackupResultStatus = "planned" | "succeeded" | "failed" | "cancelled";
 
 interface BackupResultBase {
   schemaVersion: typeof BACKUP_RESULT_SCHEMA_VERSION;
@@ -353,15 +348,6 @@ export type BackupResult =
   | BackupFailedResult
   | BackupCancelledResult;
 
-export type BackupArtifactVerificationStatus =
-  | "verified"
-  | "missing"
-  | "unsafe"
-  | "not-regular"
-  | "size-mismatch"
-  | "checksum-mismatch"
-  | "unexpected";
-
 interface BackupDeclaredArtifactVerificationBase {
   id: string;
   artifactPath: string;
@@ -424,8 +410,6 @@ export interface BackupVerifySummary {
   sizeMismatches: number;
   checksumMismatches: number;
 }
-
-export type BackupVerifyResultStatus = "succeeded" | "failed";
 
 interface BackupVerifyResultBase {
   schemaVersion: typeof BACKUP_VERIFY_RESULT_SCHEMA_VERSION;

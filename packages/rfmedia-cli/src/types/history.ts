@@ -8,11 +8,6 @@
 import type { ConvertFormat } from "./options.js";
 
 /**
- * Operation types that can be undone.
- */
-export type HistoryOperationType = "copy" | "hardlink" | "convert" | "mkdir" | "remove" | "trash";
-
-/**
  * Session status for undo tracking.
  * - pending: Session has not been undone
  * - undone: Session was fully undone

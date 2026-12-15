@@ -839,16 +839,6 @@ export async function getRunningContainers(
 }
 
 /**
- * Service to container mapping entry
- */
-export interface ServiceContainerEntry {
-  /** Compose service name */
-  serviceName: string;
-  /** Actual Docker container name */
-  containerName: string;
-}
-
-/**
  * Get mapping of service names to container names for running containers
  *
  * This is more reliable than using container names directly because:

@@ -63,14 +63,6 @@ export interface ReconcileDriftOptions extends DriftOptions {
 }
 
 /**
- * Options that control drift command exit behavior.
- */
-export interface DriftCommandOptions {
-  /** Keep exit code successful when drift is found */
-  reportOnly?: boolean;
-}
-
-/**
  * Runtime state and health drift for a compose service.
  */
 export interface RuntimeStatusDrift {

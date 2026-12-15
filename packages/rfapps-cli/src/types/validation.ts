@@ -24,8 +24,6 @@ export type ConflictValidationCheckKind =
   | "normalization"
   | "revalidation";
 
-export type ConflictValidationCheckStatus = "passed" | "failed" | "unsupported";
-
 /** Stable failure codes safe for machine branching and user-facing output. */
 export type ConflictValidationFailureCode =
   | "COMPOSE_CONFIG_UNAVAILABLE"
@@ -261,11 +259,6 @@ export interface NetworkConflictResource {
   subnet: string;
   overlaps: string;
 }
-
-export type ConflictResource =
-  | PortConflictResource
-  | VolumeConflictResource
-  | NetworkConflictResource;
 
 /** Stable finding codes for objective conflicts and non-blocking observations. */
 export type ServiceConflictCode =

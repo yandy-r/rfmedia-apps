@@ -124,16 +124,6 @@ export type BridgeArtistResolutionReason =
   | "incompatible-snapshot"
   | "invalid-response";
 
-/** Minimal source artist evidence retained by the bridge. */
-export interface BridgeSourceArtist {
-  /** Opaque Plex-local artist identifier. */
-  readonly plexId: string;
-  /** Bounded terminal-safe artist title. */
-  readonly title: string;
-  /** Bounded MusicBrainz evidence; the resolver validates canonical artist UUID semantics. */
-  readonly artistMbids: readonly string[];
-}
-
 /**
  * One bounded, deterministically ranked Lidarr candidate.
  *
