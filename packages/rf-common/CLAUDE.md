@@ -86,36 +86,27 @@ outputJson({ data: "value" });
 Wraps listr2 with automatic JSON mode suppression.
 
 ```typescript
-// Task factory functions
-const scanTask = createScanTask<Context, void>("Scanning", async (ctx) => {
-  ctx.files = await findFiles();
-});
-
-const processTask = createProcessTask<Context, File>(
-  "Processing",
-  (ctx) => ctx.files,
-  async (file, index, ctx, updateTitle) => {
-    updateTitle(file.name); // Shows: "Processing (1/10): filename.txt"
-    await process(file);
-  },
+// Task lists (listr2 ListrTask objects)
+await runTasks<Context>(
+  [
+    {
+      title: "Scanning",
+      task: async (ctx) => {
+        ctx.files = await findFiles();
+      },
+    },
+  ],
+  { ctx: initialContext },
 );
 
-await runTasks([scanTask, processTask], { ctx: initialContext });
-
-// Convenience wrappers
+// Single operation with a spinner
 const result = await withSpinner("Loading", async () => loadData());
-const results = await withProgress("Processing", items, async (item, i, updateTitle) => {
-  updateTitle(item.name);
-  return await processItem(item);
-});
 ```
 
 **Key Patterns**:
 
 - `runTasks()` uses silent renderer when JSON mode is enabled
-- Task factories (`createScanTask`, `createProcessTask`, `createBatchTask`) provide consistent
-  patterns
-- `withSpinner()` for single operations, `withProgress()` for item iteration
+- `withSpinner()` wraps a single operation; build multi-step work as `ListrTask` arrays
 
 ### Prompt Module
 

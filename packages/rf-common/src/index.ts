@@ -9,8 +9,7 @@
  * - `setDebugMode`, `setJsonMode`, `initLogger`
  *
  * **Progress utilities** - Visual task lists using listr2
- * - `runTasks`, `withSpinner`, `withProgress`
- * - `createScanTask`, `createProcessTask`, `createBatchTask`
+ * - `runTasks`, `withSpinner`
  *
  * **Prompt utilities** - Interactive user prompts
  * - `confirm`, `confirmWithDefault`, `prompt`
@@ -67,16 +66,9 @@ export { formatMachineOutput } from "./formatters/index.js";
 export type { CsvOptions } from "./formatters/index.js";
 
 // Progress utilities
-export {
-  runTasks,
-  createScanTask,
-  createProcessTask,
-  createBatchTask,
-  withSpinner,
-  withProgress,
-} from "./progress.js";
+export { runTasks, withSpinner } from "./progress.js";
 
-export type { ProgressContext, TaskListOptions } from "./progress.js";
+export type { TaskListOptions } from "./progress.js";
 
 // Prompt utilities
 export { confirm, confirmWithDefault, prompt } from "./prompt.js";

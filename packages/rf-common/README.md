@@ -199,73 +199,6 @@ await runTasks(tasks, {
 });
 ```
 
-#### Task Factory Functions
-
-**Scan Task** - Simple task with spinner:
-
-```typescript
-import { createScanTask, runTasks } from "@rfmedia/common";
-
-interface ScanContext {
-  files: string[];
-}
-
-const scanTask = createScanTask<ScanContext, void>("Scanning directory", async (ctx) => {
-  ctx.files = await findFiles("/source");
-});
-
-await runTasks([scanTask], { ctx: { files: [] } });
-```
-
-**Process Task** - Task with progress counter (x of y):
-
-```typescript
-import { createProcessTask, runTasks } from "@rfmedia/common";
-
-interface ProcessContext {
-  files: string[];
-  results: ProcessResult[];
-}
-
-const processTask = createProcessTask<ProcessContext, string>(
-  "Processing files",
-  (ctx) => ctx.files,
-  async (file, index, ctx, updateTitle) => {
-    updateTitle(file); // Shows: "Processing files (1/10): filename.txt"
-    const result = await processFile(file);
-    ctx.results.push(result);
-  },
-);
-
-await runTasks([processTask], {
-  ctx: { files: ["a.txt", "b.txt"], results: [] },
-});
-```
-
-**Batch Task** - Task with subtasks for each item:
-
-```typescript
-import { createBatchTask, runTasks } from "@rfmedia/common";
-
-interface BatchContext {
-  services: string[];
-}
-
-const batchTask = createBatchTask<BatchContext, string>(
-  "Starting services",
-  (ctx) => ctx.services,
-  (service) => `Start ${service}`,
-  async (service, ctx) => {
-    await startService(service);
-  },
-  { concurrent: true }, // Run subtasks in parallel
-);
-
-await runTasks([batchTask], {
-  ctx: { services: ["redis", "postgres", "api"] },
-});
-```
-
 #### Convenience Wrappers
 
 **withSpinner** - Wrap a single operation with a spinner:
@@ -276,17 +209,6 @@ import { withSpinner } from "@rfmedia/common";
 const config = await withSpinner("Loading configuration", async () => {
   const data = await readFile("config.json", "utf8");
   return JSON.parse(data);
-});
-```
-
-**withProgress** - Wrap item processing with progress display:
-
-```typescript
-import { withProgress } from "@rfmedia/common";
-
-const results = await withProgress("Processing images", images, async (image, index, updateTitle) => {
-  updateTitle(image.name); // Shows: "Processing images (1/10): photo.jpg"
-  return await resizeImage(image);
 });
 ```
 
@@ -331,27 +253,12 @@ const port = await prompt("Enter port:", "3000");
 
 ## TypeScript Types
 
-### ProgressContext
-
-Default context type for progress tracking:
-
-```typescript
-interface ProgressContext {
-  /** Total items to process */
-  total: number;
-  /** Current item index (0-based) */
-  current: number;
-  /** Optional message to display */
-  message?: string;
-}
-```
-
 ### TaskListOptions
 
 Options for creating task lists:
 
 ```typescript
-interface TaskListOptions<T = ProgressContext> {
+interface TaskListOptions<T = Record<string, unknown>> {
   /** Whether to run tasks concurrently (default: false) */
   concurrent?: boolean;
   /** Whether to exit on error (default: true) */
@@ -391,17 +298,7 @@ program.parse();
 ### Multi-Phase Operation
 
 ```typescript
-import {
-  logInfo,
-  logSuccess,
-  logError,
-  formatDryRun,
-  confirm,
-  withSpinner,
-  runTasks,
-  createScanTask,
-  createProcessTask,
-} from "@rfmedia/common";
+import { logInfo, logSuccess, logError, formatDryRun, confirm, withSpinner, runTasks } from "@rfmedia/common";
 
 interface DeployContext {
   services: string[];
@@ -431,18 +328,22 @@ async function deploy(dryRun: boolean) {
   // Phase 2: Deploy with progress
   await runTasks<DeployContext>(
     [
-      createScanTask("Discovering services", async (ctx) => {
-        ctx.services = await discoverServices();
-      }),
-      createProcessTask(
-        "Deploying services",
-        (ctx) => ctx.services,
-        async (service, _index, ctx, updateTitle) => {
-          updateTitle(service);
-          await deployService(service);
-          ctx.deployed.push(service);
+      {
+        title: "Discovering services",
+        task: async (ctx) => {
+          ctx.services = await discoverServices();
         },
-      ),
+      },
+      {
+        title: "Deploying services",
+        task: async (ctx, task) => {
+          for (const [index, service] of ctx.services.entries()) {
+            task.title = `Deploying services (${index + 1}/${ctx.services.length}): ${service}`;
+            await deployService(service);
+            ctx.deployed.push(service);
+          }
+        },
+      },
     ],
     {
       ctx: { services: [], deployed: [] },

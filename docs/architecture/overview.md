@@ -192,7 +192,6 @@ graph TB
     MEDIA --> COMMANDER
     MEDIA --> MUSIC
     MEDIA --> SQLITE
-    MEDIA --> LISTR
 
     style COMMON fill:#e1f5fe
     style APPS fill:#fff3e0

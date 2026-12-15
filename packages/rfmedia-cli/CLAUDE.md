@@ -16,7 +16,6 @@ rfmedia-cli is a TypeScript CLI tool for music library management that replaces 
   - `music-metadata` - Audio file metadata/rating reading
   - `better-sqlite3` - SQLite database for tracking system
   - `p-limit` - Parallel task processing with concurrency limits
-  - `listr2` - Progress display and task management
   - `fast-glob` - File pattern matching
   - `picocolors` - Terminal colors
 
