@@ -456,6 +456,7 @@ export function indexTrackPlays(
  * `ambiguous-name-join` for a name claimed by two or more Plex artists, and
  * `no-track-coverage` when the artist simply has no joined tracks.
  *
+ * @param playIndex - The play index.
  * @param link - The authoritative link to observe.
  * @returns The observation, carrying `sampleSize` when observed.
  */

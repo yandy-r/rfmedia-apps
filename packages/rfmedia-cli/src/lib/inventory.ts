@@ -253,6 +253,7 @@ export interface BasicFileMetadata {
 /**
  * Gets file stats (mtime, size) for comparison.
  *
+ * @param filePath - Path to the file
  * @returns Object with mtime (epoch ms) and size (bytes)
  */
 export async function getFileMetadata(filePath: string): Promise<BasicFileMetadata> {

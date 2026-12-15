@@ -177,6 +177,7 @@ async function closeHandle(
 /**
  * Calculates the SHA-256 hash of a stable regular file.
  *
+ * @param filePath - Path to the file
  * @param signal - Optional cancellation signal checked between bounded reads
  * @param testHooks - Internal deterministic test seams
  * @returns Hex string of the SHA-256 hash

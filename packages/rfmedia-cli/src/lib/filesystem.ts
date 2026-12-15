@@ -1228,6 +1228,7 @@ export async function getStats(path: string): Promise<Stats> {
 /**
  * Gets file size in bytes.
  *
+ * @param filePath - Path to the file
  * @returns File size in bytes
  * @throws Error if file cannot be accessed
  */
@@ -1288,6 +1289,7 @@ export async function scanDirectoryStats(
 /**
  * Gets statistics for a list of files.
  *
+ * @param filePaths - Array of file paths
  * @returns Object with fileCount and totalBytes
  */
 export async function getFilesStats(filePaths: string[]): Promise<DirectoryStats> {

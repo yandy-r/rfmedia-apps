@@ -409,6 +409,7 @@ export function getFailedSources(db: DbConnection, operationId: number): DbFaile
  * create separate tracking states, allowing re-processing with different filters.
  *
  * @param db - Database connection
+ * @param operationId - Operation ID
  * @param sourcePath - Source directory path (artist or album)
  * @param albumName - Album folder name
  * @param suffix - Completed suffix (e.g., '001', '002')
@@ -448,6 +449,7 @@ export function recordCompletedAlbumCopy(
  * When ratingKey is null, returns only copies with no rating filter.
  *
  * @param db - Database connection
+ * @param operationId - Operation ID
  * @param sourcePath - Source directory path
  * @param ratingKey - Rating filter key (undefined = all, null = no filter, string = specific filter)
  * @returns Array of completed album copy records
@@ -484,6 +486,7 @@ export function getCompletedAlbumCopies(
  * This is used for library root mode where entries are stored per-artist.
  *
  * @param db - Database connection
+ * @param operationId - Operation ID
  * @param libraryRoot - Library root path (e.g., /data/media/music)
  * @param ratingKey - Rating filter key (undefined = all, null = no filter, string = specific filter)
  * @returns Array of completed album copy records for all artists under the library root
@@ -1037,6 +1040,7 @@ export function createPlexQuery(db: DbConnection, params: CreatePlexQueryParams)
  * Updates a Plex query status and result counts.
  *
  * @param db - Database connection
+ * @param queryId - Query ID
  * @param status - New status
  * @param resultCount - Number of results returned
  * @param totalCount - Total matches available in Plex
@@ -1074,6 +1078,7 @@ export function updatePlexQueryStatus(
  * Gets a Plex query by ID.
  *
  * @param db - Database connection
+ * @param queryId - Query ID
  * @returns Query record or null if not found
  */
 export function getPlexQuery(db: DbConnection, queryId: number): DbPlexQuery | null {
@@ -1130,6 +1135,7 @@ export function listPlexQueries(db: DbConnection, options?: PlexQueryListOptions
  * Saves Plex query results to the database.
  *
  * @param db - Database connection
+ * @param queryId - Query ID
  * @param results - Array of result items to save
  * @returns Number of results saved
  */
@@ -1180,6 +1186,7 @@ export function savePlexQueryResults(
  * Gets all results for a Plex query.
  *
  * @param db - Database connection
+ * @param queryId - Query ID
  * @returns Array of result records
  */
 export function getPlexQueryResults(db: DbConnection, queryId: number): DbPlexQueryResult[] {

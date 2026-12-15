@@ -75,6 +75,7 @@ function parseLine(line: string): PathEntry {
  * - Single quotes are removed (handles eza shell-escaped output)
  * - Optional per-path range suffix: "path,START-END" (e.g., "/music/Album,001-005")
  *
+ * @param filePath - Path to the input file
  * @returns Array of PathEntry objects with path and optional range
  * @throws Error if the file cannot be read
  *
