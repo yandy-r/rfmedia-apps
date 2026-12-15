@@ -1,5 +1,5 @@
 /**
- * Framework-agnostic action layer for `rfmedia plex auth …` (issue #251).
+ * Framework-agnostic action layer for `rfmedia plex auth …`.
  *
  * OUTPUT BOUNDARY. Every verb here returns a typed `{ command, result }`
  * envelope or throws. Nothing in this module writes to stdout and nothing sets

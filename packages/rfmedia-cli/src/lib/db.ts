@@ -115,7 +115,7 @@ export async function initializeDatabase(dbPath?: string): Promise<DbConnection>
   try {
     logDebug(`Opened database: ${path}`);
 
-    // Performance and concurrency pragmas (#112):
+    // Performance and concurrency pragmas:
     // - WAL allows concurrent readers during writes and replaces the
     //   full-database fsync per commit with a sequential WAL append
     // - synchronous=NORMAL is safe with WAL: commits survive application

@@ -1,5 +1,5 @@
 /**
- * `rfmedia lidarr audit` leaf command factory (issue #211).
+ * `rfmedia lidarr audit` leaf command factory.
  *
  * This sibling imports NOTHING from `./lidarr.js`: the parent injects its
  * output, failure, execution-summary, and id-parsing helpers at registration
@@ -131,7 +131,7 @@ const AUDIT_CHECK_ORDER: ReadonlyMap<string, number> = new Map(
  *
  * `not-selected` is the operator's own `--check` narrowing, and
  * `identity-mapping-unavailable` is the reserved `plex-alignment` skip every
- * run carries until #207/#208 ship a join key. Neither means the audit failed
+ * run carries until a join key ships. Neither means the audit failed
  * to look at something the operator asked for, so neither forces the check
  * table. Every other reason — `requires-deep`, `plex-not-configured`,
  * `data-unavailable`, `check-error`, `not-requested` — does.

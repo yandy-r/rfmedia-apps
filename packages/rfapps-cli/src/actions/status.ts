@@ -348,7 +348,7 @@ export async function executeStatus(
   // Tag narrowing. P1 is STRUCTURAL for the hottest command in the CLI: with no --tag,
   // NOTHING below runs — no compose parse, no tag index, and no ConfigValidationError
   // from a malformed `tags.mapping` entry can reach `rfapps status`. This is a real `if`
-  // guard rather than an argument expression precisely so the pre-#63 path is
+  // guard rather than an argument expression precisely so the pre-tag-selector path is
   // unreachable rather than merely equivalent.
   const tagPatterns = options.tag;
   let selectedServices: ReadonlySet<string> | undefined;

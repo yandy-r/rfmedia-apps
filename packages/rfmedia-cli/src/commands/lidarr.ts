@@ -14,7 +14,7 @@
  * json|yaml|csv`) are rendered to stdout via `formatOutput`; human tables are
  * rendered to stderr. Actions are framework-agnostic and never render.
  *
- * Resilience surface (issue #195): `status` and `list` accept `--allow-stale`
+ * Resilience surface: `status` and `list` accept `--allow-stale`
  * (explicit consent to serve cached data when Lidarr is unreachable). The
  * stale-serve warning is emitted by the resilience decorator — never here;
  * the command-layer stale surface is the additive `cacheStatus` field passed

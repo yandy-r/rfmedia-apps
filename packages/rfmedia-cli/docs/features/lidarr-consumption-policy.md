@@ -649,7 +649,7 @@ cannot silently disable a rule or erase a suppression. The validator injects no 
 place.
 
 ```yaml
-# .rfmedia.yaml — consumption-driven Lidarr policy engine (issue #209).
+# .rfmedia.yaml — consumption-driven Lidarr policy engine.
 #
 # Every key is optional. Unknown keys — including an unknown RULE ID — are
 # rejected with a ConfigError carrying an exact dotted propertyPath, e.g.
@@ -1082,9 +1082,9 @@ must no longer be eligible for apply.
 
 ### Review, seal, and apply remain separate
 
-Issue #209 deliberately shipped evaluation without a writer. That provenance remains true:
-`policy evaluate` is unchanged, strictly read-only, and cannot turn a report into a plan. Issue #311
-adds a separate `policy plan` leaf while preserving the review and authorization boundaries.
+The policy engine deliberately shipped evaluation without a writer. That provenance remains true:
+`policy evaluate` is unchanged, strictly read-only, and cannot turn a report into a plan. A separate
+`policy plan` leaf adds planning while preserving the review and authorization boundaries.
 
 ```bash
 # Step 1 — review. Runs evaluation and projection; writes no plan artifact.

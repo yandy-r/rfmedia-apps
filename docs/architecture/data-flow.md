@@ -315,7 +315,7 @@ deployment plan that can be applied by a later process; reconciliation cannot be
 saved artifact and a later run simply observes current state again.
 
 Version 1 injects an allow-all action policy after explicit `--auto-apply` authorization. It does
-not implement maintenance schedules or windows; issue #169 can replace that policy decision while
+not implement maintenance schedules or windows; future work can replace that policy decision while
 leaving observation available.
 
 ### rfmedia Copy Flow

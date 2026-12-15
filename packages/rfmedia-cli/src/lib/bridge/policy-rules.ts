@@ -1,5 +1,5 @@
 /**
- * The three consumption-policy rule evaluators (issue #209, design §6).
+ * The three consumption-policy rule evaluators (design §6).
  *
  * This module is the composition root the engine imports. It declares NO
  * evaluator map: `EVALUATORS` is a module-private const in

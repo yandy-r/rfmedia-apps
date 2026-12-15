@@ -1,6 +1,6 @@
 /**
  * The two `policy-rule-support.ts` invariants that library DATA can trip
- * (issue #209, design §7.1 item 5, §4 key format).
+ * (design §7.1 item 5, §4 key format).
  *
  * Both are about the boundary between argv structure and operator strings: a
  * handoff must refuse `apply` in a verb position while accepting an artist

@@ -4,7 +4,7 @@
  * Every Plex-shaped concern of the feature lives here: the readiness gate, the
  * adapter construction, and the failure classification. Evaluators consume only
  * the {@link LidarrAuditPlexProbe} union, so widening the audit's Plex reach
- * (issues #207/#208) changes this module and nothing else.
+ * changes this module and nothing else.
  *
  * The probe is deliberately incapable of throwing. An audit whose media server
  * is down or misconfigured must still produce a report, with the outage
@@ -22,7 +22,7 @@ import type { MediaServerErrorCode, MediaServerLibrary } from "../../types/media
 /**
  * `detail` for the slot returned when no usable Plex credentials exist.
  *
- * Enrollment (issue #251) is a credential source the audit never sees through
+ * Enrollment is a credential source the audit never sees through
  * config, so the text names it explicitly: an install that dropped `plex.token`
  * after `rfmedia plex auth login` is fully configured, and telling that operator
  * to "set plex.token" would send them back to the credential they just retired.
@@ -80,7 +80,7 @@ function unresolvedLibraryDetail(libraries: readonly MediaServerLibrary[], name:
  * reads the same values the adapter itself reads, in the same order.
  *
  * A credential source is a static token (`--plex-token` or `plex.token`) OR an
- * enrollment store on disk (issue #251). Enrollment is invisible to the config,
+ * enrollment store on disk. Enrollment is invisible to the config,
  * so a token-only gate reports `plex-not-configured` for a fully migrated,
  * perfectly working server. The store probe is deliberately coarse — it asks
  * only "does a store exist", never "is it valid for this origin". Answering the

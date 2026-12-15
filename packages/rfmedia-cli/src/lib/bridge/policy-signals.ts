@@ -1,5 +1,5 @@
 /**
- * The consumption-policy join layer (issue #209, design §6.0, §8.2, §8.3, §8.6).
+ * The consumption-policy join layer (design §6.0, §8.2, §8.3, §8.6).
  *
  * This is the highest-defect-risk surface in the feature: a silently wrong
  * answer here is invisible and produces a real unmonitor proposal against a

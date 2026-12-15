@@ -467,12 +467,12 @@ responsible for rechecking the [Last.fm API documentation](https://www.last.fm/a
 
 ## Intentionally Unshipped Scope
 
-Issue #205 deliberately does not ship these adjacent roadmap items:
+Discovery deliberately does not ship these adjacent roadmap items:
 
-- [#204](https://github.com/yandy-r/rfmedia-apps/issues/204): provider federation, enrichment,
+- provider federation, enrichment,
   listener/play-count popularity data, selection/fallback, merging, or Last.fm response caching;
 - durable cross-invocation quarantine, expiry, rediscovery suppression, or multi-operator approval;
-- [#219](https://github.com/yandy-r/rfmedia-apps/issues/219): downstream cascade impact and
+- downstream cascade impact and
   indexer, search, acquisition, or download budgets.
 
 There is also no Plex seed, MusicBrainz network lookup, configurable Last.fm endpoint, paging,

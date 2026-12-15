@@ -1,5 +1,5 @@
 /**
- * Tests for the Lidarr deferred-intent queue domain API (issue #195).
+ * Tests for the Lidarr deferred-intent queue domain API.
  *
  * Real better-sqlite3 temp-file databases (queue-db.test.ts precedent) —
  * no :memory:, no DB mocks. Replay is exercised with a test-provided

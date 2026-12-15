@@ -193,9 +193,8 @@ destination bytes at write time.
 - New successful database-inventoried writes must provide a valid non-null digest.
 - Full hashes are not printed during routine operation.
 
-The producer work associated with issue #111 and PRs #233 and #248 records these final-artifact
-fingerprints. It is distinct from the copy command's `--verify` option, which immediately reads back
-source and destination for byte-identical work. Issue #116 adds a later, read-only consumer through
+The fingerprint producer records these final-artifact fingerprints. It is distinct from the copy command's `--verify` option, which immediately reads back
+source and destination for byte-identical work. A later, read-only consumer reads them through
 the default and deep tiers of `rfmedia verify`.
 
 These hashes provide local integrity evidence. They are not digital signatures, do not identify a

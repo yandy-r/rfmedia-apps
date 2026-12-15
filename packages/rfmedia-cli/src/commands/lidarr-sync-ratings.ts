@@ -1,5 +1,5 @@
 /**
- * Lazy `rfmedia lidarr sync-ratings` command (#221).
+ * Lazy `rfmedia lidarr sync-ratings` command.
  *
  * A flat leaf on the `lidarr` parent that turns Plex ratings and play counts
  * into Lidarr monitoring and quality-profile changes. It owns the CLI surface,

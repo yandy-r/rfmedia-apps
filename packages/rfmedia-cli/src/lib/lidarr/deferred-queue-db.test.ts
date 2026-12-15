@@ -1,5 +1,5 @@
 /**
- * Tests for lidarr_deferred_intents row-level CRUD (schema v10, issue #195).
+ * Tests for lidarr_deferred_intents row-level CRUD (schema v10).
  *
  * Real better-sqlite3 temp-file databases (queue-db.test.ts precedent) —
  * no :memory:, no mocks.

@@ -1,5 +1,5 @@
 /**
- * Surface tests for the `rfmedia plex auth …` command group (issue #251).
+ * Surface tests for the `rfmedia plex auth …` command group.
  *
  * Deliberately minimal — three cases, each covering something no other test in
  * the tree can. The behaviour of the verbs themselves lives in the store,

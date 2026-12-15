@@ -1,5 +1,5 @@
 /**
- * Baseline scope gating and degradation (issue #152, test T5).
+ * Baseline scope gating and degradation (test T5).
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";

@@ -26,7 +26,7 @@
  * `got number`. Do not harmonise it.
  *
  * Primitives added here after this module was created ship with direct unit tests. The primitives
- * moved in during issue #312 are covered through `validateConfig` in `./config.test.ts` and are
+ * moved in here are covered through `validateConfig` in `./config.test.ts` and are
  * deliberately not retro-fitted.
  */
 

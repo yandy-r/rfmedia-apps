@@ -1,5 +1,5 @@
 /**
- * The impure orchestration edge of `rfmedia lidarr sync-ratings` (issue #221).
+ * The impure orchestration edge of `rfmedia lidarr sync-ratings`.
  *
  * Composes four shipped actions — evaluate, the two producers, apply — around
  * the pure projection in `../../lib/bridge/rating-sync.js`. It owns no decision

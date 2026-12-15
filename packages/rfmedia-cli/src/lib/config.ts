@@ -137,7 +137,7 @@ const MAX_SEPARATION_GAP = 100;
  * Matching is substring-based (see {@link isSensitiveFieldName}), so entries must
  * be specific enough not to capture unrelated keys. Deliberately excluded:
  * a bare `"pin"` (matches `mapping`, `pinned`, `spinner`, `shipping`) and a bare
- * `"key"` (matches `keyword`) — hence `"pincode"` and `"privatekey"` (issue #251).
+ * `"key"` (matches `keyword`) — hence `"pincode"` and `"privatekey"`.
  */
 const SENSITIVE_FIELD_NAMES = [
   "token",
@@ -1000,8 +1000,8 @@ function validatePlexCacheConfig(
 }
 
 /**
- * Valid `plex.auth.mode` values (issue #251).
- * `"static"` is the default and preserves the pre-#251 credential behaviour.
+ * Valid `plex.auth.mode` values.
+ * `"static"` is the default and preserves the pre-enrollment credential behaviour.
  */
 const VALID_PLEX_AUTH_MODES = ["static", "jwt"] as const;
 
@@ -1018,8 +1018,7 @@ const MIN_PLEX_AUTH_REFRESH_MARGIN_SECONDS = 60;
 const MAX_PLEX_AUTH_REFRESH_MARGIN_SECONDS = 86_400;
 
 /**
- * Default proactive refresh margin in seconds for an enrolled Plex credential
- * (issue #251).
+ * Default proactive refresh margin in seconds for an enrolled Plex credential.
  *
  * Applied at the consumption site, never written back into the validated config
  * — the same convention as `lidarr.resilience.retryBackoffCapMs`. Exported so
@@ -1028,7 +1027,7 @@ const MAX_PLEX_AUTH_REFRESH_MARGIN_SECONDS = 86_400;
 export const PLEX_AUTH_DEFAULT_REFRESH_MARGIN_SECONDS = 300;
 
 /**
- * Validates the `plex.auth` credential-source policy block (issue #251).
+ * Validates the `plex.auth` credential-source policy block.
  *
  * Unknown keys are ignored, matching every other `plex.*` sub-validator.
  * Defaults are NOT written into the returned object; `refreshMarginSeconds`
@@ -1230,7 +1229,7 @@ function validatePlexConfigOptions(
   }
 
   // Validate plex.auth if present. Mandatory branch: without it the whole block
-  // would be silently dropped from the loaded config (issue #251).
+  // would be silently dropped from the loaded config.
   if ("auth" in raw && raw["auth"] !== undefined) {
     const authRaw = raw["auth"];
     if (typeof authRaw !== "object" || authRaw === null || Array.isArray(authRaw)) {

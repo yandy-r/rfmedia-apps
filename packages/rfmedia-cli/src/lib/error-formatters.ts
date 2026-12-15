@@ -146,7 +146,7 @@ export function registerRfmediaErrorFormatters(): void {
     exitCode: 1,
   });
 
-  // PlexAuthError - Plex enrollment / JWT credential lifecycle failures (#251)
+  // PlexAuthError - Plex enrollment / JWT credential lifecycle failures
   //
   // Without this entry the frozen `remediation` literal — the one thing that
   // names the exact next command — is silently dropped in the default text

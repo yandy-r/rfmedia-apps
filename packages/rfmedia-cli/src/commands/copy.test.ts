@@ -1,5 +1,5 @@
 /**
- * Tests for the copy command's plan/apply flag wiring (issue #115).
+ * Tests for the copy command's plan/apply flag wiring.
  *
  * Covers:
  * - The --dry-run regression fix (previously an unknown option)

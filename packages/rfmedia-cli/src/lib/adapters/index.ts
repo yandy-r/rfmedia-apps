@@ -18,7 +18,7 @@ import type {
 } from "./plex-adapter.js";
 
 /*
- * IMPORT SURFACE (issue #251). Every Plex symbol above comes from
+ * IMPORT SURFACE. Every Plex symbol above comes from
  * `./plex-adapter.js`, the sole `PRIVATE_PLEX_COMPOSER`. A `./plex/*` specifier
  * here — including an `import type`, which the raw-text architecture gate does
  * not exempt — raises `private-plex-import` and fails both `typecheck` and

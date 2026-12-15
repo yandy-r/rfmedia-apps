@@ -2,7 +2,7 @@
 
 Benchmark suite for the rfmedia CLI's core operations: copy, verify, clean, and the completed-source
 tracking layer. Establishes performance baselines at multiple library scales so regressions are
-caught before they reach real libraries ([#57](https://github.com/yandy-r/rfmedia-apps/issues/57)).
+caught before they reach real libraries.
 
 ## Running
 
@@ -53,10 +53,10 @@ MiB`; this is comparable verified-content throughput, not a claim about physical
 
 The independently confirmed July 19, 2026 run at checkpoint
 `d651dfd41bbc591e8c60966367b3c7790550b639` used ten 1 MiB files. Quick measured 26.22× the default
-rate and 45.96× the deep rate, exceeding issue #116's 10× quick-versus-deep target for that workload.
+rate and 45.96× the deep rate, exceeding the 10× quick-versus-deep target for that workload.
 This is local warm-cache evidence, not a portable runtime guarantee or CI threshold. See the full
 tiered verification benchmark results (planning artifact removed; see git history)
-for the command, environment, rates, derived throughput, qualifications, and draft PR #249.
+for the command, environment, rates, derived throughput, and qualifications.
 
 ### Fixture shape
 
@@ -73,7 +73,7 @@ skipping already-complete copies.
 - **read**: `loadTrackingState()` over a pre-populated state of N entries
 
 This isolates database query time from filesystem work and gives the baseline for the SQLite
-optimization audit ([#112](https://github.com/yandy-r/rfmedia-apps/issues/112)).
+optimization audit.
 
 ### Content-hashing paired comparison
 
@@ -102,7 +102,7 @@ RFMEDIA_BENCH_SCALES=10 RFMEDIA_BENCH_TRACK_BYTES=8388608 \
   npm run bench --workspace=packages/rfmedia-cli -- copy.bench.ts
 ```
 
-The July 18, 2026 measurement completed successfully, but its result against issue #111's `<5%`
+The July 18, 2026 measurement completed successfully, but its result against the `<5%`
 direct-copy overhead target is **inconclusive**. Hash-enabled median time was lower than the baseline
 for both fixture sets, while individual representative-size paired results ranged from `-15.83%` to
 `+112.70%`. Baseline variation was also high. The evidence therefore supports neither a performance

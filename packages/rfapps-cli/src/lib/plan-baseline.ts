@@ -1,5 +1,5 @@
 /**
- * Change-origin baseline loading for contextual plan annotations (issue #152).
+ * Change-origin baseline loading for contextual plan annotations.
  *
  * This is the only filesystem I/O the plan-intelligence feature performs: one
  * directory scan, at most `MAX_BASELINE_CANDIDATES` plan reads, and one compose

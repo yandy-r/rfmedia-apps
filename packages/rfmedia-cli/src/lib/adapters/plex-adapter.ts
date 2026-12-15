@@ -21,7 +21,7 @@ import {
 import type { PlexConnectionInput, PlexConnectionSettings } from "./plex/types.js";
 
 /*
- * ── THE ARCHITECTURE-GATE FAÇADE (issue #251) ───────────────────────────────
+ * ── THE ARCHITECTURE-GATE FAÇADE ──────────────────────────────────────────────
  *
  * This module is the sole `PRIVATE_PLEX_COMPOSER`
  * (`scripts/check-direct-plex-imports.mjs`), which makes it the ONLY production

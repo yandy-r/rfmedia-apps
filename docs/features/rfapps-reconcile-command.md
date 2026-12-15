@@ -244,7 +244,7 @@ separate commands; see [rfapps Drift Command](rfapps-drift-command.md).
 Reconciliation does not create or consume a saved reconcile plan, deployment history record,
 generation, automatic rollback, registry pull, background daemon, or maintenance schedule. A later
 run observes current state instead of replaying an action log. Version 1 has an allow-all policy
-seam for explicitly authorized actions; issue #169 will add maintenance-window configuration and
+seam for explicitly authorized actions; future work will add maintenance-window configuration and
 scheduling policy without changing report mode.
 
 For persisted deployment plans, use the [Plan/Apply Workflow](plan-apply-workflow.md). For managed

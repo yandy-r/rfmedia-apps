@@ -1,5 +1,5 @@
 /**
- * The `discovery-seed` evaluator (issue #209, design §6.3).
+ * The `discovery-seed` evaluator (design §6.3).
  *
  * Emits INERT seeds only. This module makes no Last.fm call, constructs no
  * client, registers no fetch owner, and every proposal it mints goes through

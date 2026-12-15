@@ -1,6 +1,5 @@
 /**
- * Human rendering and CSV schemas for `rfmedia lidarr policy evaluate|plan`
- * (#209, #311).
+ * Human rendering and CSV schemas for `rfmedia lidarr policy evaluate|plan`.
  *
  * This module owns EVERY byte of policy rendering, which is what keeps
  * `src/commands/lidarr-policy.ts` inside the command-file size budget. The
@@ -1110,7 +1109,7 @@ function renderFooter(report: PolicyEvaluationReport): void {
  * Whether the self-teaching layout applies.
  *
  * A run that proposed nothing and ran no rule at all teaches instead of
- * reporting: the zero-config first run is success criterion 1 of #209, and an
+ * reporting: the zero-config first run is a success criterion of the policy engine, and an
  * operator who has never written a `policy:` block must learn from the output
  * what the three rules are and which key enables each.
  */

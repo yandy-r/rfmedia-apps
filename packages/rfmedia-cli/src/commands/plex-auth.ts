@@ -1,5 +1,5 @@
 /**
- * `rfmedia plex auth …` command surface (issue #251).
+ * `rfmedia plex auth …` command surface.
  *
  * A separate module from `commands/plex.ts` on purpose: that file is already
  * over the repository's size cap, and this group has its own output contract.

@@ -1,5 +1,5 @@
 /**
- * Typed, secret-free failures for the Plex credential lifecycle (issue #251).
+ * Typed, secret-free failures for the Plex credential lifecycle.
  *
  * SECURITY INVARIANT: every user-visible string produced here comes from a
  * frozen local literal table. No function in this module accepts server-supplied

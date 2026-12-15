@@ -1,5 +1,5 @@
 /**
- * The consumption-policy engine (issue #209, design §3, §8.7, §10.3, §14.3,
+ * The consumption-policy engine (design §3, §8.7, §10.3, §14.3,
  * §16.1, §16.2, §16.4).
  *
  * A registry clone of `../lidarr/audit.ts`: pure and synchronous, gathered slots
@@ -219,15 +219,15 @@ export interface PolicyEvaluationRunInput {
 export interface PolicyEvaluationOverrides {
   readonly plexLibrary?: string;
   readonly maxProposals?: number;
-  /** #221 `--min-stars`. Overrides ONLY `rating-quality-upgrade.minRating`. */
+  /** `sync-ratings --min-stars`. Overrides ONLY `rating-quality-upgrade.minRating`. */
   readonly ratingMinRating?: number;
   /**
-   * #221 `--quality-profile`. A name or numeric id, resolved against the LIVE
+   * `sync-ratings --quality-profile`. A name or numeric id, resolved against the LIVE
    * profile slot by {@link resolveTargetProfileId} exactly as the config value
    * is — numeric-first, so a profile literally NAMED `"320"` resolves by id.
    */
   readonly ratingTargetQualityProfile?: string;
-  /** #221 `--max-plays`. Overrides ONLY `stale-monitoring-cleanup.maxPlays`. */
+  /** `sync-ratings --max-plays`. Overrides ONLY `stale-monitoring-cleanup.maxPlays`. */
   readonly staleMaxPlays?: number;
   /**
    * Rule ids treated as enabled regardless of `policy.rules.<id>.enabled`.

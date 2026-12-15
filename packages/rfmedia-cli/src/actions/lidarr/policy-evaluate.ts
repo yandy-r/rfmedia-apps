@@ -1,5 +1,5 @@
 /**
- * The impure edge of `rfmedia lidarr policy evaluate` (issue #209, design §11,
+ * The impure edge of `rfmedia lidarr policy evaluate` (design §11,
  * §7.1, §3, §8.1, §14.7, §2.5).
  *
  * This module owns the only I/O the evaluation flow performs and the only place
@@ -110,25 +110,25 @@ export interface LidarrPolicyEvaluateActionOptions {
   /**
    * `rating-quality-upgrade.minRating` override.
    *
-   * #221 sync-ratings is the sole consumer; the policy leaf never sets it.
+   * `sync-ratings` is the sole consumer; the policy leaf never sets it.
    */
   readonly ratingMinRating?: number;
   /**
    * `rating-quality-upgrade.targetQualityProfile` override, by name or id.
    *
-   * #221 sync-ratings is the sole consumer; the policy leaf never sets it.
+   * `sync-ratings` is the sole consumer; the policy leaf never sets it.
    */
   readonly ratingTargetQualityProfile?: string;
   /**
    * `stale-monitoring-cleanup.maxPlays` override.
    *
-   * #221 sync-ratings is the sole consumer; the policy leaf never sets it.
+   * `sync-ratings` is the sole consumer; the policy leaf never sets it.
    */
   readonly staleMaxPlays?: number;
   /**
    * Rule ids to treat as enabled for this invocation alone.
    *
-   * #221 sync-ratings is the sole consumer; the policy leaf never sets it.
+   * `sync-ratings` is the sole consumer; the policy leaf never sets it.
    */
   readonly forceEnableRules?: ReadonlySet<PolicyRuleId>;
   /** `--plex-url` override, forwarded RAW to the gatherers. */

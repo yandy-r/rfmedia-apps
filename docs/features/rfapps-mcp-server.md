@@ -177,7 +177,7 @@ names and change kinds only. See
 [rfapps Reconcile Command](rfapps-reconcile-command.md#reconcilev1-result) for the result contract
 and [JSON Output Mode](json-output.md#reconcile-command) for automation examples.
 
-## Reuse Boundary for rfmedia (#100)
+## Reuse Boundary for rfmedia
 
 ### Shared in `@rfmedia/common`
 

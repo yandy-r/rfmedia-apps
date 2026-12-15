@@ -18,7 +18,7 @@ typed by a human:
 | `sync-ratings --mode plan`                  | yes                 | yes (0-2, mode `0600`) | **no**         |
 | `sync-ratings --mode apply --yes`           | yes                 | yes (0-2)              | yes            |
 
-**Nothing is ever written to Plex under any flag combination.** Issue #221 reads Plex and writes
+**Nothing is ever written to Plex under any flag combination.** `sync-ratings` reads Plex and writes
 Lidarr, never the reverse: `adapter.metadata` and `updateTrackRating` are never referenced, so no
 rating, play count, or collection is written back.
 

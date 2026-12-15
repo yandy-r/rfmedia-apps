@@ -1,5 +1,5 @@
 /**
- * Verify operation benchmarks (issue #57).
+ * Verify operation benchmarks.
  *
  * Measures the production quick/default/deep executeAlbumVerify() paths at
  * each scale against one inventory-backed, pre-copied destination.

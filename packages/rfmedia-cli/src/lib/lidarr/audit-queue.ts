@@ -1,6 +1,5 @@
 /**
- * Deferred-queue and circuit-state collector for `rfmedia lidarr audit`
- * (issue #211).
+ * Deferred-queue and circuit-state collector for `rfmedia lidarr audit`.
  *
  * This module is the ONLY tracking-database access in the audit feature: the
  * evaluators in `audit-platform-checks.ts` consume the assembled

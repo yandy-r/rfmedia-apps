@@ -139,7 +139,7 @@ build images, remove orphans, start implicit dependencies, or roll back data or 
 Use `rfapps plan`/`apply` for a persisted deployment plan and `rfapps update` for reviewed registry
 digest changes with exact-image recovery. Reconciliation has neither persistence nor rollback; a
 later run re-observes current state. Version 1 has an allow-all injected policy after explicit
-authorization; maintenance-window enforcement remains issue #169.
+authorization; maintenance-window enforcement remains future work.
 
 ### Parallel Operations
 

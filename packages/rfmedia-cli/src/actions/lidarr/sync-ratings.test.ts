@@ -1,6 +1,6 @@
 /**
  * The seven `sync-ratings.ts` behaviours that decide whether this command can
- * mutate Lidarr by accident (issue #221, design §8.2).
+ * mutate Lidarr by accident (design §8.2).
  *
  * The pure projection and the threshold resolver are the REAL ones: they perform
  * zero I/O, and injecting stubs for them would prove the wiring against a fake

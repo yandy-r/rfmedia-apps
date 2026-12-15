@@ -1,6 +1,6 @@
 /**
  * Shared seams, constants, and pure primitives for the four Plex credential
- * verbs (issue #251).
+ * verbs.
  *
  * Split out of `enrollment.ts` so the login/status/logout module and the refresh
  * module share ONE definition of every cross-cutting rule — most importantly the

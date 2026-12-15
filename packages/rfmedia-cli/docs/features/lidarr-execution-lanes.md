@@ -189,7 +189,7 @@ Configuration, validation, authentication, authorization, invalid-response, call
 unknown failures do not retry. A safe `Retry-After` delay is bounded by the discovery lane cap.
 
 There is no provider cache or stale fallback. `--allow-stale`, provider federation, response
-caching, listener/play-count popularity data, and other provider enrichment remain under #204.
+caching, listener/play-count popularity data, and other provider enrichment remain out of scope.
 Optional popularity dampening uses only disclosed graph-exposure counts from the current
 invocation, not provider popularity data.
 

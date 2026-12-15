@@ -1,5 +1,5 @@
 /**
- * `rfmedia lidarr audit` action — the read-only library health audit (issue #211).
+ * `rfmedia lidarr audit` action — the read-only library health audit.
  *
  * This module owns every byte of I/O the feature performs, and nothing else. It
  * turns the SELECTED checks into a gather plan through the registry's

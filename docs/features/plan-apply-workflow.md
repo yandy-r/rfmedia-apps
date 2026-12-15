@@ -58,7 +58,7 @@ automatic data or image rollback: rerunning reconciliation observes the remainin
 | `3`       | Partial, blocked, or residual-drift result                     |
 
 Version 1's injected eligibility policy allows explicitly authorized actions. Maintenance-window
-schedules and configuration remain future work in issue #169; no window is enforced by this
+schedules and configuration remain future work; no window is enforced by this
 release.
 
 Choose the workflow by intent:

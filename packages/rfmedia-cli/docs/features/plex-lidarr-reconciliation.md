@@ -212,8 +212,8 @@ Suggestion records are inert data. Their `argv` fields are argument arrays for i
 metadata review, or duplicate audit; they are not executed and never contain
 `rfmedia lidarr apply`.
 
-Issue #208 owns only observation and reporting. Consumption-driven policy and mutation remain in
-[#209](https://github.com/yandy-r/rfmedia-apps/issues/209); rating-driven monitoring and
+Reconciliation owns only observation and reporting. Consumption-driven policy and mutation remain in
+the [policy engine](lidarr-consumption-policy.md); rating-driven monitoring and
 quality-profile changes ship as `rfmedia lidarr sync-ratings` — see
 [Lidarr Ratings Sync](lidarr-ratings-sync.md), which reads this identity bridge and writes only
 through the sealed plan/apply lifecycle. Any future write must use that lifecycle and fresh live

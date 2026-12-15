@@ -1,5 +1,5 @@
 /**
- * The pure decision-projection layer for `rfmedia lidarr sync-ratings` (#221).
+ * The pure decision-projection layer for `rfmedia lidarr sync-ratings`.
  *
  * ZERO I/O: no client, no adapter, no database, no clock, no `fetch`. It imports
  * `../../types/*.js` and nothing else — never `./policy-engine.js` or

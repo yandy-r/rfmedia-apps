@@ -1,6 +1,6 @@
 /**
  * The on-disk Plex credential-store document: its schema, its parser, and the
- * mutation algebra applied to it under the store lock (issue #251).
+ * mutation algebra applied to it under the store lock.
  *
  * Kept separate from `credential-store.ts` so that a schema change is a diff to
  * a module with **no filesystem, lock, clock or secret-custody code in it**. The

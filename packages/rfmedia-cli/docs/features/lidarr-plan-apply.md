@@ -237,7 +237,7 @@ non-interactive stdin require `--yes`. See
 [Lidarr Similar-Artist Discovery](lidarr-discovery.md) for the provider, ranking, output, and
 handoff contracts.
 
-Provider listener/popularity enrichment remains owned by issue #204. Discovery quarantine is
+Provider listener/popularity enrichment remains out of scope. Discovery quarantine is
 invocation state, not durable plan/apply state.
 
 ## Create a Profile Plan
@@ -375,7 +375,7 @@ remove its artist and cascading album records while retaining managed files. `--
 seals `deleteFiles: true`, displays `delete-files`, and asks Lidarr to remove its managed files as
 part of the deletion. The file mode is plan-wide and cannot be changed during apply.
 `artist-delete` accepts no album selector or album ID; a targeted album-management and deletion
-command remains owned by [issue #223](https://github.com/yandy-r/rfmedia-apps/issues/223).
+command remains future work.
 
 Every selected artist must have complete Lidarr-reported review evidence:
 
@@ -523,10 +523,9 @@ is saved as deferred work keyed by its idempotency key; deletion is never hot-re
 Deleting an album does not stop an import list from re-adding it later. When that matters, pass
 `--add-import-list-exclusion` at plan time; the plan render surfaces this as a risk-cascade line.
 
-### Scope Boundary vs File-Aware Bulk Delete (#200)
+### Scope Boundary vs File-Aware Bulk Delete
 
-This suite's deletion is **album-scoped**. Artist-level file-aware bulk delete remains open in
-[#200](https://github.com/yandy-r/rfmedia-apps/issues/200) and will reuse the `--allow-file-delete`
+This suite's deletion is **album-scoped**. Artist-level file-aware bulk delete remains future work and will reuse the `--allow-file-delete`
 authorization flag and the album operation-definition patterns introduced here.
 
 ## Review, Check, and Apply

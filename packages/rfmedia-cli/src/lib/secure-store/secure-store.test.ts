@@ -593,7 +593,7 @@ describe("acquireExclusiveLock staleness policy", () => {
     await stolen.release();
   });
 
-  // Pre-#288 `lidarr/profile-preset-persistence.ts` wrote the binding under
+  // Before the secure-store migration, `lidarr/profile-preset-persistence.ts` wrote the binding under
   // `originDigest`. If that shape were unparseable, the corrupt classification
   // would fire before isStale() and — with maxAgeMs null leaving no second steal
   // rule — a lock stranded by the shipped build could never be reclaimed.

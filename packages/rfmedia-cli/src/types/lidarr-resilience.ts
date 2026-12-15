@@ -1,5 +1,5 @@
 /**
- * Command-facing Lidarr resilience projections (issue #195).
+ * Command-facing Lidarr resilience projections.
  *
  * These types cross the action/command boundary: `lidarr health` surfaces a
  * {@link LidarrResilienceSnapshot} additively on its result, and `lidarr
@@ -32,7 +32,7 @@ export interface LidarrResilienceSnapshot {
     /** When a non-closed circuit next admits a call (ISO-8601), when known. */
     readonly retryAtIso?: string;
   }[];
-  /** Deferred-intent queue counts (empty by construction until #202 ships producers). */
+  /** Deferred-intent queue counts (empty until a mutation producer enqueues intents). */
   readonly deferredIntents: {
     /** Rows awaiting replay (`status = 'pending'`). */
     readonly pending: number;
@@ -46,7 +46,7 @@ export interface LidarrResilienceSnapshot {
  * stale cached projection was served under explicit `--allow-stale` consent.
  */
 export interface LidarrCacheStatus {
-  /** Where the served data came from — always the persistent SQLite cache in #195. */
+  /** Where the served data came from — always the persistent SQLite cache. */
   readonly source: "stale-cache";
   /** When the served snapshot was originally fetched from Lidarr (ISO-8601). */
   readonly fetchedAt: string;

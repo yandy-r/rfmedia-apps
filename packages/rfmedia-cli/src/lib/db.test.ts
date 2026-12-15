@@ -1,5 +1,5 @@
 /**
- * Tests for core database initialization and optimization behavior (#112).
+ * Tests for core database initialization and optimization behavior.
  *
  * Covers WAL mode and pragma configuration, the version 8 index migration,
  */

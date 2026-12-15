@@ -1,10 +1,10 @@
 /**
- * Lidarr health monitor (issue #195).
+ * Lidarr health monitor.
  *
  * `runHealthProbe` turns one `/health` round-trip into a classified
  * {@link LidarrHealthReport}; `detectMetadataProviderOutage` is the single
  * data-driven matcher deciding "Lidarr up, metadata provider down";
- * `ensureTierHealthy` is the per-lane pre-dispatch gate #196 consumes, keyed
+ * `ensureTierHealthy` is the per-lane pre-dispatch gate the execution lanes consume, keyed
  * strictly off `LIDARR_TIER_DESCRIPTORS`; `readLidarrResilienceSnapshot`
  * surfaces persisted breaker state and deferred-intent counts for the
  * `lidarr health` command.
@@ -226,7 +226,7 @@ function recordProbeFailure(
 }
 
 /**
- * Per-lane pre-dispatch gate (#196 contract).
+ * Per-lane pre-dispatch gate (execution-lane contract).
  *
  * Behavior is keyed STRICTLY off `LIDARR_TIER_DESCRIPTORS[tier]`:
  * `requiresHealthGate: false` (today: every tier except
@@ -234,7 +234,7 @@ function recordProbeFailure(
  * call, no breaker read, no database open. Otherwise the `lidarr` breaker is
  * gated, then (when `metadataServerRequired`) the `metadata` breaker, then a
  * fresh {@link runHealthProbe} runs. Probe results are NEVER cached across
- * calls; #196 re-gates per batch by calling this again.
+ * calls; the execution lanes re-gate per batch by calling this again.
  *
  * Probe outcomes feed the breakers (design §7): a probe/health failure calls
  * `recordFailure` on the gated scope(s) — so closed-state failures count

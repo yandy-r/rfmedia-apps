@@ -151,7 +151,7 @@ export interface LidarrArtistStatistics {
  * Narrowed Lidarr artist projection consumed by `list` and `status`.
  *
  * `foreignArtistId` is the MusicBrainz artist id — the canonical join key for
- * the future Plex-Lidarr bridge (#208+), carried here so later phases need no
+ * the future Plex-Lidarr bridge, carried here so later phases need no
  * schema change.
  */
 export interface LidarrArtist {

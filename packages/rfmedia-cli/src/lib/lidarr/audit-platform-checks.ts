@@ -1,5 +1,5 @@
 /**
- * Pure platform-state evaluators for `rfmedia lidarr audit` (issue #211).
+ * Pure platform-state evaluators for `rfmedia lidarr audit`.
  *
  * These four checks read the *platform* around the library — Lidarr's own
  * health payload, the resilience circuits and deferred-intent queue, and the

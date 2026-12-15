@@ -1,5 +1,5 @@
 /**
- * Human-readable renderers for contextual plan annotations (issue #152).
+ * Human-readable renderers for contextual plan annotations.
  *
  * PURE: every export returns `string[]` and writes nothing. `actions/plan.ts`
  * owns emission and sends every line to stderr, so stdout stays reserved for

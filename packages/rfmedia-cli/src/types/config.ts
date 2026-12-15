@@ -229,7 +229,7 @@ export interface PlexCacheConfig {
 }
 
 /**
- * Plex credential-source policy (issue #251). All fields are optional.
+ * Plex credential-source policy. All fields are optional.
  *
  * Fields are deliberately mutable: `validatePlexConfigOptions` builds a
  * `PlexConfigOptions` literal and assigns validated keys by mutation.
@@ -282,12 +282,12 @@ export interface PlexConfigOptions {
   syncRatingsOnCopy?: boolean;
   /** Default settings for sync-on-copy operations */
   syncOnCopyDefaults?: PlexSyncOnCopyDefaults;
-  /** Credential-source policy: static token (default) or enrolled JWT (issue #251) */
+  /** Credential-source policy: static token (default) or enrolled JWT */
   auth?: PlexAuthConfigOptions;
 }
 
 /**
- * Resilience tuning knobs for the Lidarr integration (issue #195).
+ * Resilience tuning knobs for the Lidarr integration.
  * All keys are optional and config-only (no CLI flags); defaults are applied
  * at the consumption site with `??` — never written back into config.
  */

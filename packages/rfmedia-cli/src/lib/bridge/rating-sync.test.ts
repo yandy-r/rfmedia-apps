@@ -1,6 +1,6 @@
 /**
  * The seven `rating-sync.ts` behaviours that carry the feature's only new
- * decision logic (issue #221, design §8.1).
+ * decision logic (design §8.1).
  *
  * Pure module: frozen-literal `PolicyEvaluationReport` fixtures, no mocks. Every
  * case here is a gate whose regression seals the wrong artists — the three
