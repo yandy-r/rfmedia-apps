@@ -328,7 +328,6 @@ rfmedia undo [options]
 | `-s, --session <id>` | Undo a specific session by ID                |
 | `--list`             | List available undo sessions without undoing |
 | `-f, --force`        | Skip confirmation prompt                     |
-| `--dry-run`          | Preview undo actions without modifying files |
 
 ```bash
 # Undo the most recent session

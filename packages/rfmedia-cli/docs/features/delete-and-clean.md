@@ -80,7 +80,6 @@ rfmedia clean <directory> [options]
 | `--exclude <patterns>` | Glob patterns to exclude from deletion (comma-separated)                                         |
 | `--protect <file>`     | File containing glob patterns to never delete                                                    |
 | `--trash`              | Move to trash instead of permanent delete                                                        |
-| `--dry-run`            | Preview what would be deleted without modifying the filesystem                                   |
 
 ### Pattern Matching
 
@@ -115,9 +114,6 @@ rfmedia clean /music
 # Skip confirmation prompt
 rfmedia clean /music --force
 
-# Preview what would be deleted
-rfmedia clean /music --dry-run
-
 # Delete albums with fewer than 3 audio files
 rfmedia clean /music --min-files=3
 
@@ -137,7 +133,7 @@ rfmedia clean /music --trash
 rfmedia clean /music --older-than=30
 
 # Scan 3 levels deep (Genre/Artist/Album)
-rfmedia clean /music --depth 3 --dry-run
+rfmedia clean /music --depth 3
 
 # Scan unlimited depth
 rfmedia clean /music --depth 0

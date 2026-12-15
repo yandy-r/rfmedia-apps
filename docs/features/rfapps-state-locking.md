@@ -27,7 +27,7 @@ Notes on specific lock-free and dual-lock boundaries:
 - `rfapps state export` uses SQLite's online backup API, which is safe under a concurrent writer; a
   precautionary backup is never blocked by a stuck lock.
 - Report-phase `rfapps state rebuild` reads only and takes no lock.
-- `backup` creation, `update --apply`, and `reconcile --apply` also hold a
+- `backup` creation, `update --apply`, and `reconcile --auto-apply` also hold a
   project-and-Docker-context lifecycle lock as a second safety boundary.
 
 ## Stale Lock Handling and `force-unlock`

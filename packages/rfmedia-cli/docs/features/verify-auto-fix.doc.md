@@ -115,7 +115,7 @@ remains an unresolved verification outcome.
 
 ## Dry Run
 
-With `--dry-run`, verification still selects expected artifacts and reports their current
+With global `--dry-run`, verification still selects expected artifacts and reports their current
 outcomes, but the repair phase is skipped. It does not stage files, replace destinations, remove
 extras, move files to trash, or write evidence.
 

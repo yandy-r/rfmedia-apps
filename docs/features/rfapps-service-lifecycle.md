@@ -95,7 +95,7 @@ rfapps deploy [options]
 | `--batch-size <count>`       | Services per staged batch                                          |
 | `--on-failure <policy>`      | Staged batch failure policy (`halt` or `continue`)                 |
 | `--wait-for-ready`           | Wait for dependencies to become ready                              |
-| `--no-wait-for-ready`        | Return immediate dependency readiness snapshot                     |
+| `--no-wait-for-ready`        | Skip dependency readiness waiting after startup                    |
 | `--health-timeout <seconds>` | Readiness timeout (defaults to `healthCheck.timeout`)              |
 | `-f, --compose <path>`       | Path to Docker Compose file                                        |
 | `-e, --env-file <path>`      | Path to environment file                                           |
@@ -132,7 +132,6 @@ rfapps stop [options]
 | `--no-sidecars`         | Disable automatic sidecar linking                       |
 | `-f, --compose <path>`  | Path to Docker Compose file                             |
 | `-e, --env-file <path>` | Path to environment file                                |
-| `-p, --profile <name>`  | Docker Compose profile to use                           |
 
 ### `rebuild`
 
@@ -155,7 +154,7 @@ rfapps rebuild [options]
 | `--parallel`                 | Execute operations in parallel using dependency phases  |
 | `--workers <count>`          | Maximum concurrent workers for parallel execution       |
 | `--wait-for-ready`           | Wait for dependencies to become ready                   |
-| `--no-wait-for-ready`        | Return immediate dependency readiness snapshot          |
+| `--no-wait-for-ready`        | Skip dependency readiness waiting after startup         |
 | `--health-timeout <seconds>` | Readiness timeout (defaults to `healthCheck.timeout`)   |
 | `-f, --compose <path>`       | Path to Docker Compose file                             |
 | `-e, --env-file <path>`      | Path to environment file                                |
@@ -236,7 +235,6 @@ rfapps prune [options]
 | `--images`              | Also prune dangling images globally                     |
 | `-f, --compose <path>`  | Path to Docker Compose file                             |
 | `-e, --env-file <path>` | Path to environment file                                |
-| `-p, --profile <name>`  | Docker Compose profile to use                           |
 
 **Phases:**
 
@@ -313,16 +311,16 @@ phase.
 
 ```bash
 # Parallel deploy all services
-rfapps deploy --all --parallel --yes
+rfapps deploy --parallel --yes
 
 # Parallel deploy with 8 concurrent workers
-rfapps deploy --all --parallel --workers 8 --yes
+rfapps deploy --parallel --workers 8 --yes
 
 # Parallel rebuild
 rfapps rebuild -g media-stack --parallel --yes
 
 # Preview the execution plan without running
-rfapps deploy --all --parallel --dry-run
+rfapps deploy --parallel --dry-run
 ```
 
 In parallel mode, Docker output is captured rather than streamed to avoid interleaved output, and

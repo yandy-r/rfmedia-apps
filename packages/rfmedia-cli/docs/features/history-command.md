@@ -15,7 +15,7 @@ rfmedia history [options]
 | `--to <date>`                | End date (ISO format or relative)                                |
 | `--mode <type>`              | Filter by copy mode: `album` or `filter`                         |
 | `--status <status>`          | Filter by status: `pending`, `completed`, `failed`, or `partial` |
-| `--command <command>`        | Filter by command: `copy`, `sync`, or `delete`                   |
+| `--command <command>`        | Filter by command: `copy-album`, `copy-filter`, or `sync`        |
 | `-l, --limit <number>`       | Maximum results to display (default: `50`)                       |
 | `--show-duplicates`          | Highlight duplicate operations and sources                       |
 | `--tracking-database <path>` | Path to SQLite tracking database                                 |

@@ -113,6 +113,16 @@ See [rfapps Vulnerability Scanning](rfapps-vulnerability-scanning.md).
 Cancelling the `--apply` confirmation prompt exits `0`, matching `drift import`: declining a
 proposed mutation is a decision, not a failure.
 
+The usage errors are `--apply` with `--out`; `--allow-reformat` or `--no-backup` without `--apply`;
+`--apply` with a machine format and without `--yes`; `--out` on an existing file; `--apply` that
+needs `--allow-reformat`; and an unknown rule id, service target, or profile.
+
+Harden is deliberately not a findings gate and has no `--fail-on`. Refusing to make an unsafe edit
+is correct behaviour, and reporting that as a failure would train operators to ignore the exit code.
+Use `rfapps lint --fail-on` when a CI threshold on this subject matter is wanted.
+
+See [rfapps Harden Command](rfapps-harden-command.md).
+
 ### Staged Rollout Exit Semantics
 
 A halted `rfapps deploy --staged` rollout is an operational failure, not a success. Every service
@@ -134,16 +144,6 @@ See [rfapps Staged Rollout](rfapps-staged-rollout.md).
 | `2`  | Usage error       | Invalid arguments, unknown service/group, or invalid `lint.ignore` rule id |
 
 See [rfapps Lint Command](rfapps-lint-command.md).
-
-The usage errors are `--apply` with `--out`; `--allow-reformat` or `--no-backup` without `--apply`;
-`--apply` with a machine format and without `--yes`; `--out` on an existing file; `--apply` that
-needs `--allow-reformat`; and an unknown rule id, service target, or profile.
-
-Harden is deliberately not a findings gate and has no `--fail-on`. Refusing to make an unsafe edit
-is correct behaviour, and reporting that as a failure would train operators to ignore the exit code.
-Use `rfapps lint --fail-on` when a CI threshold on this subject matter is wanted.
-
-See [rfapps Harden Command](rfapps-harden-command.md).
 
 ### Tag Selector Exit Semantics
 

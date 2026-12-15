@@ -47,7 +47,7 @@ Preview plans default to `.rfapps/plans/update-{timestamp}.json`. An apply write
 
 Scope and safety rules:
 
-- With `--from-plan`, do not also pass `--service`, `--services`, `--group`, `--compose`,
+- With `--from-plan`, do not also pass `--service`, `--services`, `--group`, `--tag`, `--compose`,
   `--profile`, or `--no-sidecars`; those flags would change the reviewed scope.
 - Global `--dry-run` keeps `--apply` preview-only.
 - Machine-format mutation (`--json` / `--output`) requires both `--apply` and `--yes`.

@@ -57,7 +57,6 @@ are reported as extra.
 | `--conflict-strategy <strategy>` | Use `skip`, `overwrite`, `rename`, or `ask` during repair (default: `ask`) |
 | `--progress`                     | Show a visual progress bar                                                 |
 | `--no-progress`                  | Disable the progress bar                                                   |
-| `--dry-run`                      | Preview verification or `--fix` discrepancies without modifying files      |
 
 ## Selecting a Tier
 

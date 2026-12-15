@@ -57,7 +57,7 @@ rfmedia copy --apply ~/.config/rfmedia/plans/<plan-file>.json --yes
 # Incremental sync, verification, and cleanup
 rfmedia sync --paths sources.yml --dry-run
 rfmedia verify "/music/Artist" /dest --range=001-005
-rfmedia clean /dest --dry-run
+rfmedia clean /dest
 
 # Inspect history or undo the last session
 rfmedia history --limit=10
@@ -91,10 +91,10 @@ workflows, and examples.
 
 ### Plex and Lidarr Integration
 
-| Command  | Description                                                                          | Reference                                                                                                                                                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plex`   | Account JWT `auth`, library `query`, `playlist` export/sync, `collection`, `ratings` | [Plex Configuration](docs/features/plex-configuration.md), [Plex Filters](docs/features/plex-filters.md), [Collections](docs/features/plex-collections.md), [Metadata Sync](docs/features/plex-metadata-sync.md), [Playlist Export](../../docs/features/plex-playlist-export.md) |
-| `lidarr` | Discovery, search/lookup, albums, audit, reconcile, policy, ratings sync, plan/apply | See [Lidarr Reference](#lidarr-reference) below                                                                                                                                                                                                                                  |
+| Command  | Description                                                                                         | Reference                                                                                                                                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plex`   | Account JWT `auth`, library `query`, `copy`, `playlist` export/sync, `collection`, `sync` (ratings) | [Plex Configuration](docs/features/plex-configuration.md), [Plex Filters](docs/features/plex-filters.md), [Collections](docs/features/plex-collections.md), [Metadata Sync](docs/features/plex-metadata-sync.md), [Playlist Export](../../docs/features/plex-playlist-export.md) |
+| `lidarr` | Discovery, search/lookup, albums, audit, reconcile, policy, ratings sync, plan/apply                | See [Lidarr Reference](#lidarr-reference) below                                                                                                                                                                                                                                  |
 
 ### Setup, Plugins, and Server
 
@@ -119,8 +119,9 @@ Available on all commands:
 | `-h, --help`        | Display help information                                      |
 
 > **Note:** `--dry-run` is **not** a global option. Subcommands that support previewing (such as
-> `copy`, `sync`, `verify`, `clean`, `undo`) declare their own `--dry-run`, so place it **after**
-> the subcommand (e.g., `rfmedia copy ... --dry-run`, not `rfmedia --dry-run copy ...`).
+> `copy`, `sync`, `playlist create`, `plex copy`/`playlist`/`collection`/`sync`, and `lidarr`
+> plan/apply/presets) declare their own `--dry-run`, so place it **after** the subcommand (e.g.,
+> `rfmedia copy ... --dry-run`, not `rfmedia --dry-run copy ...`).
 
 ## Feature Reference
 
@@ -143,20 +144,20 @@ Available on all commands:
 
 ### Lidarr Reference
 
-| Topic                               | Documentation                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------- |
-| Similar-artist discovery (Last.fm)  | [Lidarr Discovery](docs/features/lidarr-discovery.md)                                 |
-| Artist & album search/lookup        | [Lidarr Search & Lookup](docs/features/lidarr-search-lookup.md)                       |
-| Album listing & filtering           | [Lidarr Albums](docs/features/lidarr-albums.md)                                       |
-| Library health audit & CI gate      | [Lidarr Audit](docs/features/lidarr-audit.md)                                         |
-| Plex–Lidarr identity reconciliation | [Plex-Lidarr Reconciliation](docs/features/plex-lidarr-reconciliation.md)             |
-| Consumption-driven policy engine    | [Lidarr Consumption Policy](docs/features/lidarr-consumption-policy.md)               |
-| Ratings sync (`lidarr ratings`)     | [Lidarr Ratings Sync](docs/features/lidarr-ratings-sync.md)                           |
-| Quality presets                     | [Lidarr Quality Presets](docs/features/lidarr-quality-presets.md)                     |
-| Import validation & track filtering | [Lidarr Import Validation](docs/features/lidarr-import-validation-track-filtering.md) |
-| Sealed mutation plan/apply          | [Lidarr Plan/Apply](docs/features/lidarr-plan-apply.md)                               |
-| Execution lanes & concurrency       | [Lidarr Execution Lanes](docs/features/lidarr-execution-lanes.md)                     |
-| OpenAPI client code generation      | [Lidarr Generated Client](docs/features/lidarr-generated-client.md)                   |
+| Topic                                | Documentation                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| Similar-artist discovery (Last.fm)   | [Lidarr Discovery](docs/features/lidarr-discovery.md)                                 |
+| Artist & album search/lookup         | [Lidarr Search & Lookup](docs/features/lidarr-search-lookup.md)                       |
+| Album listing & filtering            | [Lidarr Albums](docs/features/lidarr-albums.md)                                       |
+| Library health audit & CI gate       | [Lidarr Audit](docs/features/lidarr-audit.md)                                         |
+| Plex–Lidarr identity reconciliation  | [Plex-Lidarr Reconciliation](docs/features/plex-lidarr-reconciliation.md)             |
+| Consumption-driven policy engine     | [Lidarr Consumption Policy](docs/features/lidarr-consumption-policy.md)               |
+| Ratings sync (`lidarr sync-ratings`) | [Lidarr Ratings Sync](docs/features/lidarr-ratings-sync.md)                           |
+| Quality presets                      | [Lidarr Quality Presets](docs/features/lidarr-quality-presets.md)                     |
+| Import validation & track filtering  | [Lidarr Import Validation](docs/features/lidarr-import-validation-track-filtering.md) |
+| Sealed mutation plan/apply           | [Lidarr Plan/Apply](docs/features/lidarr-plan-apply.md)                               |
+| Execution lanes & concurrency        | [Lidarr Execution Lanes](docs/features/lidarr-execution-lanes.md)                     |
+| OpenAPI client code generation       | [Lidarr Generated Client](docs/features/lidarr-generated-client.md)                   |
 
 ## Development
 
