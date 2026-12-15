@@ -162,8 +162,8 @@ Errors use the `@rfmedia/common` pipeline (`registerErrorFormatter` → `formatE
   `"Run with --debug for more details"`.
 - **Library validation and lookup errors throw** and propagate to `handleCliError()` in `cli.ts`.
 - **Docker failures inside multi-service actions do not throw**: format locally with `formatError()`
-  - `outputFormattedError()`, set `process.exitCode = 1`, push to `result.failed[]` and continue the
-    loop. Machine-format output (JSON/YAML/CSV) must include failures in `failed[]`.
+  and `outputFormattedError()`, set `process.exitCode = 1`, push to `result.failed[]` and continue
+  the loop. Machine-format output (JSON/YAML/CSV) must include failures in `failed[]`.
 - Exit codes for gates and partial applies are centralized in `src/lib/exit-codes.ts`.
 
 To add an error type: class in `errors.ts`, formatter in `error-formatters.ts`, throw or format it
