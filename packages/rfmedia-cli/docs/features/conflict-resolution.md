@@ -462,4 +462,4 @@ Copy/Verify Operation
 
 - [verify-auto-fix.doc.md](verify-auto-fix.doc.md) - Base verify auto-fix documentation
 - [graceful-interruption.md](graceful-interruption.md) - Signal handling during conflict prompts
-- [CLAUDE.md](../../CLAUDE.md) - Verify Auto-Fix Mode section for implementation details
+- [verify-auto-fix.doc.md](verify-auto-fix.doc.md) - Verify auto-fix implementation details
