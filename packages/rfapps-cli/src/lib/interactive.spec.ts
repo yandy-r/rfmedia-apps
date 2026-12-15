@@ -12,6 +12,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as fsPromises from "node:fs/promises";
 import * as docker from "./docker.js";
 import * as serviceStatus from "./service-status.js";
+import * as common from "@rfmedia/common";
 
 // Mock dependencies
 vi.mock("node:fs/promises", () => ({
@@ -34,6 +35,7 @@ vi.mock("@rfmedia/common", () => ({
   },
   logError: vi.fn(),
   logDebug: vi.fn(),
+  restoreStdinAfterInk: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Mock ink and React - we can't easily test the actual rendering
@@ -88,6 +90,7 @@ describe("Interactive Module", () => {
 
         expect(fsPromises.access).toHaveBeenCalledWith("./compose.yml");
         expect(docker.getComposeServices).toHaveBeenCalled();
+        expect(common.restoreStdinAfterInk).toHaveBeenCalledTimes(1);
       });
     });
 

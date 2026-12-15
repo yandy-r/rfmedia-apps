@@ -11,20 +11,19 @@
 import path from "node:path";
 import React from "react";
 import { render } from "ink";
-import { confirm, confirmWithDefault } from "@rfmedia/common";
+import {
+  confirm,
+  confirmWithDefault,
+  requireInteractiveMode,
+  restoreStdinAfterInk,
+} from "@rfmedia/common";
 
 import { findAudioFiles } from "./audio.js";
 import { readRating } from "./ratings.js";
 import { extractPathInfo, detectLibraryRoot } from "./path-info.js";
-import { isInteractive } from "./prompt.js";
-import { isJsonMode, logDebug, logWarn, output } from "./logger.js";
+import { logDebug, logWarn, output } from "./logger.js";
 import { mapInParallel } from "./parallel.js";
-import {
-  SourceSelector,
-  AlbumSelector,
-  TrackSelector,
-  STDIN_CLEANUP_DELAY_MS,
-} from "./interactive/index.js";
+import { SourceSelector, AlbumSelector, TrackSelector } from "./interactive/index.js";
 import type { PathEntry, CopySelection, SourceSelection, SelectionLevel } from "../types/index.js";
 import type { InteractiveConfig } from "../types/config.js";
 import type {
@@ -74,60 +73,6 @@ function displaySelectionSummary<T>(
 }
 
 /**
- * Guards for interactive mode availability.
- */
-export function requireInteractiveMode(): void {
-  if (!isInteractive()) {
-    throw new Error(
-      "Interactive mode requires a TTY terminal. Cannot use --interactive in piped input, CI, or non-interactive environments.",
-    );
-  }
-  if (isJsonMode()) {
-    throw new Error(
-      "Interactive mode cannot be used with --json output. Remove --json or --interactive.",
-    );
-  }
-}
-
-/**
- * Perform stdin cleanup after ink component exits.
- *
- * After Ink exits raw mode, any buffered input (like the Enter keypress that
- * confirmed selection) needs time to be discarded before subsequent readline
- * prompts can safely use stdin. This is critical to prevent the "confirmation
- * prompt closing early" bug.
- */
-async function cleanupStdin(): Promise<void> {
-  try {
-    if (process.stdin.isTTY) {
-      // Exit raw mode first
-      process.stdin.setRawMode(false);
-
-      // Force buffer clear by temporarily entering flowing mode
-      // This drains any pending input (like the Enter keypress)
-      const discardHandler = (): void => {
-        // Intentionally discard any data
-      };
-      process.stdin.on("data", discardHandler);
-      process.stdin.resume();
-
-      // Wait for any buffered data to flow through and be discarded
-      await new Promise((resolve) => setTimeout(resolve, STDIN_CLEANUP_DELAY_MS));
-
-      // Clean up and pause stdin for readline to take over
-      process.stdin.removeListener("data", discardHandler);
-      process.stdin.pause();
-    }
-  } catch (stdinError) {
-    // Stdin cleanup failed, but we can still return results
-    // This can happen in edge cases with terminal state
-    logDebug(
-      `Stdin cleanup warning: ${stdinError instanceof Error ? stdinError.message : String(stdinError)}`,
-    );
-  }
-}
-
-/**
  * Render an ink selector component and wait for result.
  *
  * This function handles the render lifecycle including stdin cleanup
@@ -146,7 +91,7 @@ async function renderSelector<T>(
   unmount();
 
   // Critical stdin cleanup to prevent buffered Enter from closing next prompt
-  await cleanupStdin();
+  await restoreStdinAfterInk();
 
   return resultRef.current;
 }

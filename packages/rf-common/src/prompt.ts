@@ -7,6 +7,7 @@
 import { createInterface } from "node:readline";
 
 import { PromptInterruptedError } from "./errors.js";
+import { discardBufferedStdin } from "./interactive.js";
 
 /**
  * Check if a keypress is an Enter key (CR, LF, or CR+LF).
@@ -15,6 +16,9 @@ function isEnterKey(key: string): boolean {
   return key === "\r" || key === "\n" || key === "\r\n" || key.includes("\r") || key.includes("\n");
 }
 
+/** Delay for draining stale stdin before a prompt reads a keypress. */
+const PROMPT_DRAIN_DELAY_MS = 200;
+
 /**
  * Drain any buffered stdin data.
  * This is used to clear stale input (like Enter from Ink UI) before prompting.
@@ -22,25 +26,13 @@ function isEnterKey(key: string): boolean {
 async function drainStdin(): Promise<void> {
   if (!process.stdin.isTTY) return;
 
-  return new Promise((resolve) => {
-    const wasRaw = process.stdin.isRaw;
-    process.stdin.setRawMode(true);
-    process.stdin.resume();
-
-    // Discard any data that arrives
-    const discardHandler = (): void => {
-      // Intentionally discard
-    };
-    process.stdin.on("data", discardHandler);
-
-    // Wait for buffered data to flow through, then clean up
-    setTimeout(() => {
-      process.stdin.removeListener("data", discardHandler);
-      process.stdin.setRawMode(wasRaw ?? false);
-      process.stdin.pause();
-      resolve();
-    }, 200);
-  });
+  const wasRaw = process.stdin.isRaw;
+  process.stdin.setRawMode(true);
+  try {
+    await discardBufferedStdin(PROMPT_DRAIN_DELAY_MS);
+  } finally {
+    process.stdin.setRawMode(wasRaw ?? false);
+  }
 }
 
 /**

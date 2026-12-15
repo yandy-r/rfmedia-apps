@@ -25,6 +25,7 @@ vi.mock("@rfmedia/common", () => ({
   },
   logError: vi.fn(),
   logDebug: vi.fn(),
+  restoreStdinAfterInk: vi.fn().mockResolvedValue(undefined),
 }));
 
 /**

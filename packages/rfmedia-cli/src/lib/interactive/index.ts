@@ -6,7 +6,7 @@
  */
 
 // Constants
-export { STDIN_CLEANUP_DELAY_MS, MAX_FILTER_LENGTH } from "./constants.js";
+export { MAX_FILTER_LENGTH } from "./constants.js";
 
 // Base component
 export { BaseSelector, type BaseDisplayInfo, type BaseSelectorProps } from "./BaseSelector.js";
