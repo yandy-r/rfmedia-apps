@@ -9,6 +9,8 @@
  * following the `CopyMode` pattern from options.ts.
  */
 
+import type { CONFLICT_STRATEGIES } from "../lib/config-schema/copy.js";
+
 /**
  * Discriminated union representing different types of file conflicts.
  *
@@ -75,7 +77,7 @@ export type ConflictType =
  * // rfmedia copy /source /dest --conflict-strategy=skip
  * // rfmedia verify /source /dest --fix --conflict-strategy=overwrite
  */
-export type ConflictStrategy = "skip" | "overwrite" | "rename" | "ask";
+export type ConflictStrategy = (typeof CONFLICT_STRATEGIES)[number];
 
 /**
  * Context information for a single file conflict.

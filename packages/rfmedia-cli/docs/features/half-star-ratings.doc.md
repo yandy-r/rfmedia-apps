@@ -106,7 +106,7 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 | `src/commands/verify.ts`      | CLI option parsing with `parseFloatArg()`  |
 | `src/commands/watch.ts`       | CLI option parsing with `parseFloatArg()`  |
 | `src/commands/sync.ts`        | CLI option parsing with `parseFloatArg()`  |
-| `src/lib/config.ts`           | Config validation for float `minStars`     |
+| `src/lib/config-schema/`      | Config validation for float `minStars`     |
 | `src/types/options.ts`        | Type documentation for `RatingFilter`      |
 | `src/lib/completion-hints.ts` | Half-star suggestions for shell completion |
 
@@ -140,20 +140,11 @@ export function meetsThreshold(rating: number, filter: RatingFilter): boolean {
 }
 ```
 
-### validateStarRating (config.ts)
+### starRating (config-schema/primitives.ts)
 
 ```typescript
-function validateStarRating(value: unknown, propertyPath: string, configPath: string): number {
-  // Changed: removed Number.isInteger() check
-  if (typeof value !== "number" || value < 1 || value > 5) {
-    throw new ConfigError(
-      `Expected number between 1.0 and 5.0 for ${propertyPath}, got ${value}`,
-      configPath,
-      propertyPath,
-    );
-  }
-  return value;
-}
+/** A star rating; half stars and other fractions are allowed. */
+export const starRating = () => numberBetween(1, 5, "1.0 and 5.0");
 ```
 
 ## Backward Compatibility

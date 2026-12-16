@@ -2619,7 +2619,7 @@ describe("validateConfig", () => {
           expect.unreachable("expected ConfigError");
         } catch (error) {
           expect(error).toBeInstanceOf(ConfigError);
-          expect((error as ConfigError).message).toContain("Valid modes: static, jwt");
+          expect((error as ConfigError).message).toContain("Valid values: static, jwt");
           expect((error as ConfigError).propertyPath).toBe("plex.auth.mode");
         }
       });

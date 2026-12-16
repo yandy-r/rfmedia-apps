@@ -207,6 +207,17 @@ References: `completion` (simple command) and `plex auth` (subcommand group with
 and typed error taxonomy: `src/commands/plex-auth.ts`, `src/actions/plex-auth.ts`,
 `src/actions/plex-auth-envelope.ts`).
 
+### Changing a Config Setting
+
+Config settings are defined once, as zod schemas in `src/lib/config-schema/`. Validation, the types in
+`src/types/config.ts`, and the `rfmedia init` template all come from there.
+
+1. Add the field to its section's schema with a JSDoc comment, using the helpers in `primitives.ts` so
+   errors name the field path and what was expected.
+2. Use `templated(schema, value)` if `rfmedia init` should write the field; `null` lists it without a
+   value.
+3. Add it to `FULL_CONFIG` in `config-schema.test.ts`, and to `docs/features/configuration.md`.
+
 ### Changing the Database Schema
 
 Edit `src/lib/schema.sql` and add a migration in `src/lib/migrations.ts`. The build copies
