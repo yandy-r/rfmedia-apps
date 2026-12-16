@@ -60,7 +60,7 @@ interface RawLintOptions {
   failOn?: string;
 }
 
-const VALID_FAIL_ON: readonly LintFailOn[] = ["none", "info", "warn", "error"];
+export const LINT_FAIL_ON_VALUES: readonly LintFailOn[] = ["none", "info", "warn", "error"];
 
 /**
  * Validates and normalizes the --fail-on CLI option.
@@ -73,12 +73,12 @@ function parseFailOn(value: string | undefined): LintFailOn {
   }
 
   const normalized = value.toLowerCase().trim();
-  if (VALID_FAIL_ON.includes(normalized as LintFailOn)) {
+  if (LINT_FAIL_ON_VALUES.includes(normalized as LintFailOn)) {
     return normalized as LintFailOn;
   }
 
   throw new InvalidArgumentError("--fail-on", value, "Invalid fail-on severity", [
-    ...VALID_FAIL_ON,
+    ...LINT_FAIL_ON_VALUES,
   ]);
 }
 

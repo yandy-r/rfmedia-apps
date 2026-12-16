@@ -17,6 +17,9 @@ Shell completion enables:
 - Completion for service groups and Docker Compose profiles
 - File path completion for `--compose`, `--env-file`, and secrets options
 
+The scripts are generated from the live Commander command tree, so commands, options, descriptions
+and fixed choices always match `rfapps --help` for the version that generated them.
+
 ## Installation
 
 ### Quick Install (Recommended)
@@ -261,94 +264,30 @@ Completion does not enforce runtime authorization. Creation still requires an ex
 `--destination`; non-interactive, `--yes`, JSON, and YAML creation require an explicit target or
 `--all`; machine-format creation additionally requires `--yes`.
 
-### Deploy Completion Parity
+### How Completion Is Generated
 
-Bash, Zsh, and Fish are audited against Commander's registered deploy options. The exact
-command-specific completion surface is:
+`rfapps completion` walks the Commander command tree once and prints it as lookup tables for the
+selected shell. The walker and the three emitters live in `packages/rf-common/src/completion/` and are
+shared with rfmedia. Bash, Zsh, and Fish therefore offer the same commands, options, and values, and
+a new command or option needs no completion change.
 
-```text
---service --services --group --no-sidecars --skip-pull --force-recreate
---validate-first --allow-partial --parallel --workers --staged --batch-size
---on-failure --wait-for-ready --no-wait-for-ready --health-timeout --compose
---env-file --profile --scan --scanner --scan-fail-on
-```
+| Value                                                             | Source                                                                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--service`, `--services`                                         | Configured services, plus services found in the local Compose file when Tab is pressed                  |
+| `--group`, `--profile`, `--tag`                                   | The merged rfapps configuration at generation time                                                      |
+| `--output`, `--mode`, `--on-failure`                              | Commander `.choices()` on the option                                                                    |
+| `--rule`, `--scanner`, `--scan-fail-on`, `--fail-on`, `--action`  | The constant the command validates against                                                              |
+| `--compose`, `--env-file`, `--out`, `--destination`, `<manifest>` | Filesystem paths, inferred from placeholders such as `<path>`, `<file>`, `<directory>` and `<manifest>` |
 
-The parity test extracts this set independently from every generated shell template and compares
-it with the live Commander help surface. The audit also verifies that deploy-only
-`--force-recreate`, `--validate-first`, `--allow-partial`, `--staged`, `--batch-size`, and
-`--on-failure` are absent from Bash, Zsh, and Fish rebuild completions; rebuild retains its own
-registered options. Global options remain available to both commands in addition to these
-command-specific options.
+Values in the first, second and fourth rows come from `completionHints()` in
+`packages/rfapps-cli/src/actions/completion.ts`. A hint that names an option that no longer exists
+makes generation fail, which the test suite catches.
 
-### Reconciliation Completion Behavior
+Numeric and free-text options such as `--health-timeout`, `--workers`, `--limit`, and `--batch-size`
+complete the flag name only.
 
-Bash, Zsh, and Fish expose the same `rfapps reconcile` option surface as Commander. They also keep
-the legacy `rfapps drift reconcile` compatibility spelling. Completion only inserts command text;
-it never observes Docker, authorizes auto-apply, answers confirmation, or runs an action.
-
-| Options                            | Bash, Zsh, and Fish completion behavior                                          |
-| ---------------------------------- | -------------------------------------------------------------------------------- |
-| `-s, --service`                    | Suggest configured services plus services discovered from the local Compose file |
-| `--services`                       | Suggest the same services while preserving an existing comma-separated prefix    |
-| `-g, --group`                      | Suggest groups from the loaded rfapps configuration                              |
-| `-p, --profile`                    | Suggest configured Docker Compose profiles                                       |
-| `-f, --compose`, `-e, --env-file`  | Complete filesystem paths                                                        |
-| `--health-timeout`                 | Suggest `30`, `60`, `120`, and `300` seconds                                     |
-| `--auto-apply`, `--show-unchanged` | Complete flag names; neither takes a value                                       |
-| `--no-sidecars`                    | Complete the flag name                                                           |
-| Global `--output`                  | Complete `json`, `yaml`, `csv`, `table`, or `text`                               |
-
-The generated templates are tested against the registered command options, so all three shells
-must gain new reconciliation options together. `--auto-apply` remains the only reconciliation
-mutation gate; completing it does not imply global `--yes`, and a generated command without
-explicit authorization remains report-only. See
-[rfapps Reconcile Command](rfapps-reconcile-command.md) for the operator contract.
-
-### Managed Update Completion Behavior
-
-Bash, Zsh, and Fish generate the same `rfapps update` option surface. The shells provide values
-according to the option type:
-
-| Options                                                       | Completion behavior                                                                                                               |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `-s, --service`, `--services`                                 | Suggest configured services plus services discovered from the local Compose file; `--services` preserves comma-separated prefixes |
-| `-g, --group`                                                 | Suggest groups from the loaded rfapps configuration                                                                               |
-| `-p, --profile`                                               | Suggest configured Docker Compose profiles                                                                                        |
-| `--from-plan`, `-o, --out`, `-f, --compose`, `-e, --env-file` | Complete filesystem paths                                                                                                         |
-| `--health-timeout`                                            | Suggest common values: `30`, `60`, `120`, and `300` seconds                                                                       |
-| Global `--output`                                             | Complete the supported enum: `json`, `yaml`, `csv`, `table`, or `text`                                                            |
-| `--apply`, `--no-sidecars`, `--no-restore-on-failure`         | Complete the flag name; these options take no value                                                                               |
-
-Completion only inserts command text. It does not run image detection, authorize mutation, answer a
-confirmation prompt, or execute an update. A bare `rfapps update` remains preview-only; mutation
-still requires running the command with `--apply` and approving it, or explicitly supplying global
-`--yes`. See the [rfapps update command reference](rfapps-update-command.md) for
-the preview, approval, verification, and image-only recovery contract.
-
-### Harden Completion Behavior
-
-Bash, Zsh, and Fish generate the same `rfapps harden` option surface as Commander:
-
-```text
---service --services --group --no-sidecars --apply --out --include-review
---rule --list-rules --no-backup --allow-reformat --compose --env-file --profile
---json
-```
-
-| Options                                                                                                     | Completion behavior                                                              |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `-s, --service`, `--services`                                                                               | Suggest configured services plus services discovered from the local Compose file |
-| `-g, --group`                                                                                               | Suggest groups from the loaded rfapps configuration                              |
-| `-p, --profile`                                                                                             | Suggest configured Docker Compose profiles                                       |
-| `-o, --out`, `-f, --compose`, `-e, --env-file`                                                              | Complete filesystem paths                                                        |
-| `--rule`                                                                                                    | Suggest the `harden-*` rule ids                                                  |
-| `--apply`, `--include-review`, `--list-rules`, `--no-backup`, `--no-sidecars`, `--allow-reformat`, `--json` | Complete the flag name; these take no value                                      |
-
-The negated spellings are what Commander registers, so the templates carry `--no-backup` and
-`--no-sidecars`, not `--backup` or `--sidecars`. Completion only inserts command text: it never
-resolves Compose, evaluates a rule, answers the `--apply` confirmation, or writes `compose.yml`. A
-bare `rfapps harden` remains propose-only. See
-[rfapps Harden Command](rfapps-harden-command.md) for the write contract.
+Completion only inserts command text. It never observes Docker state, authorizes `--apply` or
+`--auto-apply`, answers a confirmation, or runs an action.
 
 ### Service Groups
 
@@ -415,31 +354,12 @@ rfapps backup verify <TAB>
 # Completes manifest paths
 ```
 
-### Health Timeout Values
-
-The `--health-timeout` option suggests common timeout values:
-
-```bash
-rfapps deploy --health-timeout <TAB>
-rfapps update --health-timeout <TAB>
-rfapps reconcile --health-timeout <TAB>
-# Shows: 30 60 120 300
-```
-
 ### Staged Rollout Values
 
-The staged deploy options complete their own value sets:
-
 ```bash
-rfapps deploy --staged --batch-size <TAB>
-# Shows: 1 2 3 5 10
-
 rfapps deploy --staged --on-failure <TAB>
 # Shows: halt continue
 ```
-
-`--batch-size` accepts any positive integer; the suggestions are common choices, not the full set.
-`--on-failure` is a closed choice list — Commander rejects anything else before the command runs.
 
 ### Diagnostic Severity Values
 
@@ -478,8 +398,7 @@ rfapps harden --rule <TAB>
 #        harden-healthcheck harden-memory-limit harden-cpu-limit
 ```
 
-`--rule` accepts a comma-separated list. Zsh completes each entry of the list; Bash and Fish complete
-the first id only.
+`--rule` accepts a comma-separated list, and all three shells complete each entry of it.
 
 ### Tag Completion Behavior
 
@@ -493,13 +412,8 @@ subcommands, plus the `--tag` narrowing flag on every command path that declares
 | `rfapps <cmd> --tag media/**,<TAB>` | Complete the segment after the last comma, preserving the prefix |
 | `rfapps tag show --service <TAB>`   | Suggest resolved Compose services                                |
 
-Unlike `harden --rule`, **all three shells complete each comma segment of `--tag`**: Bash and Fish
-split on the last comma and re-attach the prefix, and Zsh uses `_values -s ,`. That matters because
+All three shells complete each comma segment of `--tag` and keep the prefix. That matters because
 `--tag "media/**,photos/**"` is the normal way to express OR within one flag.
-
-`show` is a token `drift` already owns, so Fish guards both directions: `rfapps tag show` completions
-are suppressed once `drift` is on the line, and `rfapps drift show` completions are suppressed once
-`tag` is. Without the reciprocal guard, `__fish_seen_subcommand_from show` would fire for both.
 
 Completion inserts text only. Generating the script reads the merged rfapps configuration and
 nothing else — no Docker calls, no state database, no compose resolution — so `--tag` completion
@@ -602,21 +516,6 @@ rm -f ~/.zcompdump*
 compinit
 ```
 
-### Bash Completion Package
-
-On some systems, bash-completion package must be installed:
-
-```bash
-# Debian/Ubuntu
-sudo apt install bash-completion
-
-# RHEL/CentOS
-sudo dnf install bash-completion
-
-# macOS (with Homebrew)
-brew install bash-completion@2
-```
-
 ### Fish Not Loading Completions
 
 If Fish completions are not loading:
@@ -646,8 +545,8 @@ rfapps completion fish --install
 The install command creates the destination directory when needed and replaces the generated
 completion file. Regenerate after upgrading rfapps whenever commands or options change. In
 particular, older scripts must be regenerated to gain `backup`, nested `backup verify`, `update`,
-`reconcile`, and `tag`, their complete option surfaces, and service, group, profile, tag, path, and
-timeout suggestions.
+`reconcile`, and `tag`, their complete option surfaces, and service, group, profile, tag, and path
+suggestions.
 
 Tag values are a second reason to regenerate: they are read from the merged configuration when the
 script is written, so editing `tags.mapping` changes what `--tag <TAB>` offers only after the next

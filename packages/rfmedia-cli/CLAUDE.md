@@ -32,7 +32,7 @@ src/
 │   ├── adapters/          # Media server adapter boundary (Plex façade + private plex/*)
 │   ├── db/, db.ts, schema.sql, migrations.ts  # SQLite tracking/history/inventory
 │   ├── lidarr/            # Lidarr client (generated) and helpers
-│   ├── shell-completions/ # bash/zsh/fish completion generators
+│   ├── completion-hints.ts # Completion values the Commander tree cannot describe
 │   ├── secure-store/      # Out-of-band credential storage
 │   └── ...                # ratings, convert, range, parallel, plugin-*, signal-handler, etc.
 ├── mcp/                   # MCP server, tool schemas and adapters
@@ -199,9 +199,8 @@ Reference implementation: `src/actions/copy-filter.test.ts`. Debugging guide:
 1. Command in `src/commands/<name>.ts`, action in `src/actions/<name>.ts`.
 2. Types in `src/types/` (options and results).
 3. Register it in `src/cli.ts`.
-4. Add completion candidates to **all three** generators in `src/lib/shell-completions/` and to the
-   tree literal in `templates.spec.ts`; the spec asserts order-sensitive equality across bash, zsh
-   and fish.
+4. Shell completion is generated from the command tree. Add an entry to `src/lib/completion-hints.ts`
+   only for values that come from config or from an enum not declared with `.choices()`.
 5. Document it in the `README.md` command overview and add/update its `docs/features/` page.
 
 References: `completion` (simple command) and `plex auth` (subcommand group with a JSON envelope

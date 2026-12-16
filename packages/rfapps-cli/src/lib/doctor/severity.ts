@@ -9,7 +9,13 @@ import type {
   DoctorSummary,
 } from "../../types/doctor.js";
 
-const VALID_FAIL_ON: readonly DoctorFailOn[] = ["none", "info", "warn", "error", "critical"];
+export const DOCTOR_FAIL_ON_VALUES: readonly DoctorFailOn[] = [
+  "none",
+  "info",
+  "warn",
+  "error",
+  "critical",
+];
 const SEVERITY_RANK: Record<DoctorSeverity, number> = {
   critical: 4,
   error: 3,
@@ -23,12 +29,12 @@ export function parseDoctorFailOn(value: string | undefined): DoctorFailOn {
   }
 
   const normalized = value.toLowerCase().trim();
-  if (VALID_FAIL_ON.includes(normalized as DoctorFailOn)) {
+  if (DOCTOR_FAIL_ON_VALUES.includes(normalized as DoctorFailOn)) {
     return normalized as DoctorFailOn;
   }
 
   throw new InvalidArgumentError("--fail-on", value, "Invalid fail-on severity", [
-    ...VALID_FAIL_ON,
+    ...DOCTOR_FAIL_ON_VALUES,
   ]);
 }
 

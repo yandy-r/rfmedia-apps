@@ -33,7 +33,7 @@ export const SEVERITY_ORDER: readonly ScanSeverity[] = [
   "unknown",
 ];
 
-const VALID_FAIL_ON: readonly ScanFailOn[] = [
+export const SCAN_FAIL_ON_VALUES: readonly ScanFailOn[] = [
   "none",
   "unknown",
   "negligible",
@@ -59,9 +59,9 @@ const DEFAULT_CONCURRENCY = 2;
 export function parseScanFailOn(value: string | undefined): ScanFailOn | undefined {
   if (value === undefined) return undefined;
   const normalized = value.toLowerCase().trim();
-  if (VALID_FAIL_ON.includes(normalized as ScanFailOn)) return normalized as ScanFailOn;
+  if (SCAN_FAIL_ON_VALUES.includes(normalized as ScanFailOn)) return normalized as ScanFailOn;
   throw new InvalidArgumentError("--scan-fail-on", value, "Invalid scan severity threshold", [
-    ...VALID_FAIL_ON,
+    ...SCAN_FAIL_ON_VALUES,
   ]);
 }
 
@@ -151,12 +151,12 @@ export function resolveScanSettings(
     // Same reason as scan.scanner above. An unrecognized threshold makes
     // SCAN_SEVERITY_RANK[failOn] undefined in evaluateScanGate, so every
     // comparison is false and the gate passes on any finding.
-    if (!VALID_FAIL_ON.includes(configured.failOn)) {
+    if (!SCAN_FAIL_ON_VALUES.includes(configured.failOn)) {
       throw new InvalidArgumentError(
         "scan.failOn",
         String(configured.failOn),
         "Invalid scan severity threshold",
-        [...VALID_FAIL_ON],
+        [...SCAN_FAIL_ON_VALUES],
       );
     }
     failOn = configured.failOn;

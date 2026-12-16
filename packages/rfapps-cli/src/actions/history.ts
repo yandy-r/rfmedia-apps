@@ -100,7 +100,7 @@ interface RawHistoryOptions {
   limit?: string;
   /** ISO 8601 date string or parseable date format */
   since?: string;
-  /** Action type filter (validated against VALID_ACTIONS) */
+  /** Action type filter (validated against HISTORY_ACTIONS) */
   action?: string;
 }
 
@@ -108,7 +108,7 @@ interface RawHistoryOptions {
  * Valid deployment actions for CLI validation.
  * Must match the DeploymentAction type definition.
  */
-const VALID_ACTIONS: DeploymentAction[] = [
+export const HISTORY_ACTIONS: DeploymentAction[] = [
   "deploy",
   "rebuild",
   "delete",
@@ -134,11 +134,11 @@ function parseActionFilter(action: string | undefined): DeploymentAction | undef
   }
 
   const normalized = action.toLowerCase().trim();
-  if (VALID_ACTIONS.includes(normalized as DeploymentAction)) {
+  if (HISTORY_ACTIONS.includes(normalized as DeploymentAction)) {
     return normalized as DeploymentAction;
   }
 
-  throw new InvalidArgumentError("action", action, "Unknown action type", [...VALID_ACTIONS]);
+  throw new InvalidArgumentError("action", action, "Unknown action type", [...HISTORY_ACTIONS]);
 }
 
 /**

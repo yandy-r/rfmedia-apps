@@ -5,10 +5,8 @@
  * (`-s/--service`, `--services`, `-g/--group`, `--tag`, `--no-sidecars`). This
  * module is the single place those flags are declared so their names, ordering,
  * and description strings stay byte-identical across `cli.ts` and every
- * registrar in `src/commands/` — the shell-completion parity extractors in
- * `src/actions/completion.ts` compare live Commander option sets against the
- * hand-maintained completion scripts, and a drifting description or a reordered
- * flag breaks that comparison.
+ * registrar in `src/commands/`. Shell completion is generated from these
+ * declarations, so help and completion show the same text.
  */
 
 import type { Command } from "commander";

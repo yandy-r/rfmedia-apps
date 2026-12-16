@@ -12,6 +12,6 @@
 - For CLI boolean config overrides, preserve tri-state semantics (`undefined` = use config; `true/false` = explicit override) and avoid one-way checks like `value === false ? false : config`.
 - For shell completion bugs, verify the data source command both standalone and from completion context before assuming config/secrets loading is the root cause.
 - For completion parser refactors, preserve behavior by validating nested subcommand contexts (`command subcommand action`) separately from top-level dispatch before merging.
-- When introducing new CLI flags or aliases, update bash/zsh/fish completion templates and their template tests in the same change to keep help/UX parity.
+- Shell completion is generated from the Commander command tree (`packages/rf-common/src/completion/`); new flags need no completion change unless their values come from config or an enum without `.choices()`.
 - When asked to follow an existing issue pattern, keep structural format but choose labels/type from actual work category (bug vs enhancement), not by copying prior label sets.
 - When adding a service, never claim the requested service already exists merely because grep found a related service or docs mention it; prove an exact `compose.yml` service block before saying it exists.

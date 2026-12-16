@@ -25,6 +25,10 @@
     "./env-tools": {
       "types": "./dist/env-tools.d.ts",
       "import": "./dist/env-tools.js"
+    },
+    "./completion": {
+      "types": "./dist/completion/index.d.ts",
+      "import": "./dist/completion/index.js"
     }
   },
   "scripts": {
@@ -46,6 +50,7 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "commander": "^14.0.0",
     "listr2": "^11.4.1",
     "picocolors": "^1.0.0",
     "yaml": "^2.9.1"
