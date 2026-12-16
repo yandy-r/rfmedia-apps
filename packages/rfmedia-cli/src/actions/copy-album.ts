@@ -753,11 +753,6 @@ async function processAlbum(
 ): Promise<AlbumProcessResult> {
   const albumName = path.basename(albumSource);
   const { force, dryRun, hardlink, workers, convertFormat } = options;
-  // Internal benchmark-only escape hatch used to compare SQLite inventory
-  // overhead with and without hashing. CLI/user copy paths never set it.
-  const hashInventoryContent =
-    (options as { benchmarkDisableContentHashing?: boolean }).benchmarkDisableContentHashing !==
-    true;
 
   let created = 0;
   let skipped = 0;
@@ -919,7 +914,7 @@ async function processAlbum(
             recorder,
             verify: options.verify,
             inventory: trackingContext
-              ? { sourceRoot: trackingContext.sourcePath, hashContent: hashInventoryContent }
+              ? { sourceRoot: trackingContext.sourcePath, hashContent: true }
               : undefined,
           },
           inventoryRecords,
@@ -992,7 +987,7 @@ async function processAlbum(
                   sourceRoot: trackingContext.sourcePath,
                   relativeRoot: sourceForCopies,
                   relativePrefix: inventoryRelativePrefix,
-                  hashContent: hashInventoryContent,
+                  hashContent: true,
                 }
               : undefined,
           },
