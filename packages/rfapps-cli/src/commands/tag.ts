@@ -15,9 +15,8 @@
  * re-check that list — and anyone adding one that genuinely writes must revisit the
  * lock decision rather than inherit this one.
  *
- * Registration is dependency-injected in the `commands/state.ts` style so the shell
- * completion parity tests can derive the Commander option surface without spawning a
- * subprocess, and so the lazy-import invariant is mechanically testable.
+ * Registration is dependency-injected in the `commands/state.ts` style so the lazy-import
+ * invariant is mechanically testable.
  *
  * @module rfapps-cli/commands/tag
  */

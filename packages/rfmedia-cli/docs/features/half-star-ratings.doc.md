@@ -99,16 +99,16 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 
 ## Implementation Files
 
-| File                          | Purpose                                      |
-| ----------------------------- | -------------------------------------------- |
-| `src/lib/ratings.ts`          | Core rating functions with float precision   |
-| `src/commands/copy.ts`        | CLI option parsing with `parseFloatArg()`    |
-| `src/commands/verify.ts`      | CLI option parsing with `parseFloatArg()`    |
-| `src/commands/watch.ts`       | CLI option parsing with `parseFloatArg()`    |
-| `src/commands/sync.ts`        | CLI option parsing with `parseFloatArg()`    |
-| `src/lib/config.ts`           | Config validation for float `minStars`       |
-| `src/types/options.ts`        | Type documentation for `RatingFilter`        |
-| `src/lib/shell-completions/*` | Shell completions with half-star suggestions |
+| File                          | Purpose                                    |
+| ----------------------------- | ------------------------------------------ |
+| `src/lib/ratings.ts`          | Core rating functions with float precision |
+| `src/commands/copy.ts`        | CLI option parsing with `parseFloatArg()`  |
+| `src/commands/verify.ts`      | CLI option parsing with `parseFloatArg()`  |
+| `src/commands/watch.ts`       | CLI option parsing with `parseFloatArg()`  |
+| `src/commands/sync.ts`        | CLI option parsing with `parseFloatArg()`  |
+| `src/lib/config.ts`           | Config validation for float `minStars`     |
+| `src/types/options.ts`        | Type documentation for `RatingFilter`      |
+| `src/lib/completion-hints.ts` | Half-star suggestions for shell completion |
 
 ## Key Functions
 

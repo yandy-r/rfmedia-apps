@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Shell completion scripts are now generated from the command tree for bash, zsh, and fish. The bash
+  script no longer needs the `bash-completion` package. Sample values for numeric options such as
+  `--workers` and `--min-rating` are no longer suggested. Reinstall with
+  `rfmedia completion <shell> --install --force`.
 - Replaced the temporary handwritten Lidarr endpoint bindings with a private generated client and
   deterministic offline regeneration and drift-checking workflow
 - Extracted the shared Lidarr album scan and selection primitives (per-artist scan, deterministic

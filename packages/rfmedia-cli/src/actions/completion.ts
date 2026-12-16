@@ -9,12 +9,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 
+import { generateCompletionScript } from "@rfmedia/common/completion";
+import type { Command } from "commander";
+
 import { logInfo, logSuccess, logWarn, logDebug } from "../lib/logger.js";
-import {
-  generateBashCompletion,
-  generateZshCompletion,
-  generateFishCompletion,
-} from "../lib/shell-completions/index.js";
+import { COMPLETION_HINTS } from "../lib/completion-hints.js";
 import type { CompletionOptions, CompletionResult, SupportedShell } from "../types/index.js";
 
 /**
@@ -65,23 +64,6 @@ function getShellPaths(shell: SupportedShell): ShellPaths {
         configFile: path.join(home, ".config", "fish", "config.fish"),
         completionFile: path.join(home, ".config", "fish", "completions", "rfmedia.fish"),
       };
-  }
-}
-
-/**
- * Generates the completion script for a given shell.
- *
- * @param shell - Target shell type
- * @returns Completion script content
- */
-function generateScript(shell: SupportedShell): string {
-  switch (shell) {
-    case "bash":
-      return generateBashCompletion();
-    case "zsh":
-      return generateZshCompletion();
-    case "fish":
-      return generateFishCompletion();
   }
 }
 
@@ -237,14 +219,18 @@ async function installFishCompletion(script: string, dryRun: boolean): Promise<s
  * Generates a shell completion script and optionally installs it.
  *
  * @param options - Completion options
+ * @param program - The root command whose tree the script is generated from
  * @returns Result containing success status and script content
  */
-export async function executeCompletion(options: CompletionOptions): Promise<CompletionResult> {
+export async function executeCompletion(
+  options: CompletionOptions,
+  program: Command,
+): Promise<CompletionResult> {
   const { shell, install, dryRun, force } = options;
 
   logDebug(`Generating ${shell} completion script`);
 
-  const script = generateScript(shell);
+  const script = generateCompletionScript(shell, program, COMPLETION_HINTS);
 
   if (!install) {
     return {

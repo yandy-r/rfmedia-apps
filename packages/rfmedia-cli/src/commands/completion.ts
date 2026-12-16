@@ -58,7 +58,11 @@ export const completionCommand = new Command("completion")
   .addOption(new Option("--install", "Install completion script to shell configuration"))
   .addOption(new Option("--force", "Overwrite existing installation without prompting"))
   .action(async (shellArg: string | undefined, options: RawCompletionOptions, command: Command) => {
-    const globalOpts = command.parent?.opts() ?? {};
+    const program = command.parent;
+    if (!program) {
+      throw new Error("The completion command must be registered on the rfmedia program");
+    }
+    const globalOpts = program.opts();
     const globalDryRun = Boolean(globalOpts["dryRun"]);
     const shellValue = shellArg ?? options.shell;
     if (!shellValue) {
@@ -87,7 +91,7 @@ export const completionCommand = new Command("completion")
 
     // Lazy load the action handler to improve startup time
     const { executeCompletion } = await import("../actions/completion.js");
-    const result = await executeCompletion(completionOptions);
+    const result = await executeCompletion(completionOptions, program);
 
     const format = globalOpts?.["output"] ?? "text";
     if (isMachineFormat(format)) {

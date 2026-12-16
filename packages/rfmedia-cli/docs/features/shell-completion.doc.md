@@ -154,7 +154,7 @@ rfmedia completion fish > ~/.config/fish/completions/rfmedia.fish
 ```bash
 # Test immediately (Fish loads completions automatically)
 rfmedia <TAB>              # Shows commands with descriptions
-rfmedia sync --min-stars <TAB>  # Shows: 1 2 3 4 5
+rfmedia sync --min-stars <TAB>  # Shows: 1 1.5 2 2.5 3 3.5 4 4.5 5
 ```
 
 ## Command Line Interface
@@ -264,127 +264,28 @@ Each command has its own set of options. For example, the `copy` command complet
 - `--workers`, `-w` - Number of parallel workers
 - And more...
 
-#### Metadata reconciliation completion
-
-Bash, Zsh, and Fish expose the same static top-level hierarchy:
-
-```text
-rfmedia reconcile
-├── scan <source-path>
-└── apply <source-path>
-```
-
-| Leaf    | Completed leaf-specific options                                                                                                       |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `scan`  | `--library`, `--tracking-database`, `--operation-id`, `--workers`, `--no-progress`                                                    |
-| `apply` | All scan options, plus `--file-wins`, `--db-wins`, `--server-wins`, `--popm-email`, `--execute`, `--allow-partial`, `-y`, and `--yes` |
-
-For `apply`, `--workers` offers the static suggestions `1`, `2`, `4`, and `8`. Source paths use
-directory completion. The three winner flags are mutually exclusive in the CLI. Mutation options
-and winner flags are not suggested for `scan`.
-
-The reconciliation subtree is declarative and static. Pressing Tab performs no media file scan,
-database open, configuration or provider lookup, prompt, or write. Completing `--execute`,
-`--allow-partial`, or `--yes` does not authorize or perform an apply. An apply still previews until
-the executed command includes `--execute` and receives interactive approval or explicit `--yes`.
-
-The generated Bash, Zsh, and Fish templates are maintained as one parity contract: all three must
-expose the same `reconcile` hierarchy, leaf options, and static choices.
-
-#### Lidarr quality preset completion
-
-Bash, Zsh, and Fish expose the same static quality-preset subtree:
-
-```text
-rfmedia lidarr presets list
-rfmedia lidarr presets show <pack-ref>
-rfmedia lidarr presets diff <pack-ref>
-rfmedia lidarr presets apply <pack-ref>
-```
-
-For `<pack-ref>`, each shell suggests `builtin:balanced`, `builtin:lossless`, and
-`builtin:space-saver`. Config-defined pack references remain valid when entered explicitly, but the
-completion scripts do not load `.rfmedia.yaml` to discover them.
-
-| Operation | Completed operation-specific options                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `list`    | Global options only                                                       |
-| `show`    | Static built-in pack references and global options                        |
-| `diff`    | `--lidarr-url`, `--lidarr-api-key`, `-v`, `--verbose`, and global options |
-| `apply`   | `--dry-run`, `--yes`, connection options, verbose options, and globals    |
-
-The subtree is declarative completion only. Selecting `apply` or completing `--yes` never reads
-Lidarr, loads credentials, approves a prompt, or performs a mutation.
-
-#### Lidarr ratings sync completion
-
-Bash, Zsh, and Fish expose the same flat leaf, completed between `policy` and `validate-import` in
-the `lidarr` subtree:
-
-```text
-rfmedia lidarr sync-ratings
-```
-
-It is a leaf, not a group: there is no further subcommand to complete, only its options. Two of
-those options carry static value lists:
-
-| Option       | Completions                     |
-| ------------ | ------------------------------- |
-| `--decision` | `quality-profile`, `monitoring` |
-| `--mode`     | `recommend`, `plan`, `apply`    |
-
-`--min-stars` reuses the CLI-wide `1 1.5 2 2.5 3 3.5 4 4.5 5` list and `--max-proposals` the
-CLI-wide `1 5 10 25 50 100` list; `--max-plays` completes `0 1 3 5 10 25`. There is no `--plan` or
-`--apply` flag here — the safety ladder is the single value-taking `--mode`, which leaves `--apply`
-its shipped file-valued meaning elsewhere in the CLI (`copy --apply <plan-file>`). Every suggestion
-is static: completing `--mode apply` never reads Lidarr or Plex, loads credentials, or mutates
-anything.
-
-#### Lidarr consumption policy completion
-
-Bash, Zsh, and Fish expose the same nested policy subtree:
-
-```text
-rfmedia lidarr policy
-├── evaluate
-└── plan
-```
-
-The leaves keep separate option surfaces so completion does not suggest evaluation-only gates or
-planning shortcuts in the wrong context:
-
-| Leaf       | Completed leaf-specific options                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `evaluate` | `--plex-library`, `--rule`, `--max-proposals`, `--explain`, `--fail-on`, `-v`, `--verbose`, `--plex-url`, `--plex-token`, `--lidarr-url`, `--lidarr-api-key` |
-| `plan`     | `--plex-library`, `--rule`, `--max-proposals`, `--mode`, `--explain`, `-v`, `--verbose`, `--plex-url`, `--plex-token`, `--lidarr-url`, `--lidarr-api-key`    |
-
-Both leaves complete the static rule ids `rating-quality-upgrade`, `stale-monitoring-cleanup`, and
-`discovery-seed`. Only `plan --mode` completes `recommend` and `plan`; omission means the
-write-free `recommend` rung. The plan leaf does not suggest `apply`, `--apply`, `--yes`,
-`--dry-run`, `--plan-file`, threshold overrides, or dynamic proposal keys.
-
-This subtree is declarative and side-effect free. Pressing Tab never reads `.rfmedia.yaml`, loads
-credentials, contacts Plex or Lidarr, evaluates policy, writes a plan artifact, or authorizes an
-apply. The three generated templates are maintained as one parity contract for the nested children,
-the exact leaf option sets above, all three rule ids, and the two plan-mode values.
+Completion is declarative: pressing Tab never opens a database, contacts Plex or Lidarr, or authorizes
+an apply. The only command it runs is `rfmedia filter list` for filter names (see below).
 
 ### Option Values
 
 Intelligent value completion is provided for options that accept specific values:
 
-| Option                  | Completions                                |
-| ----------------------- | ------------------------------------------ |
-| `--convert`             | `alac`, `mp3`, `aac`, `opus`               |
-| `--min-stars`           | `1`, `2`, `3`, `4`, `5`                    |
-| `--min-rating`          | `20`, `40`, `60`, `80`, `100`              |
-| `--range`               | `001-005`, `001-010`, `001-020`, `001-050` |
-| `--workers`             | `1`, `2`, `4`, `8`                         |
-| `--mode` (history)      | `album`, `filter`                          |
-| `--mode` (policy plan)  | `recommend`, `plan`                        |
-| `--mode` (sync-ratings) | `recommend`, `plan`, `apply`               |
-| `--shell` (completion)  | `bash`, `zsh`, `fish`                      |
-| `--min-bitrate`         | `128`, `192`, `256`, `320`                 |
-| `--min-plays`           | `1`, `5`, `10`, `20`, `50`                 |
+| Option                  | Completions                     |
+| ----------------------- | ------------------------------- |
+| `--convert`             | `alac`, `mp3`, `aac`, `opus`    |
+| `--min-stars`           | Half-star steps from `1` to `5` |
+| `--mode` (history)      | `album`, `filter`               |
+| `--mode` (policy plan)  | `recommend`, `plan`             |
+| `--mode` (sync-ratings) | `recommend`, `plan`, `apply`    |
+| `--shell` (completion)  | `bash`, `zsh`, `fish`           |
+| `--rule` (policy)       | The policy rule ids             |
+| `--check` (audit)       | The audit check ids             |
+| `<pack-ref>` (presets)  | The built-in preset references  |
+
+Comma-separated options such as `--rule`, `--check`, `--decision`, and `--types` complete each entry.
+Numeric and free-text options such as `--workers`, `--range`, and `--min-rating` complete the flag name
+only. Config-defined preset references remain valid but are not suggested.
 
 #### Filter name completion (two namespaces)
 
@@ -425,7 +326,7 @@ flowchart TD
 
     G --> J{Option type?}
     J -->|--convert| K[Return: alac mp3 aac opus]
-    J -->|--min-stars| L[Return: 1 2 3 4 5]
+    J -->|--min-stars| L[Return: half-star steps]
     J -->|--shell| M[Return: bash zsh fish]
     J -->|File path| N[Return file completions]
     J -->|Directory| O[Return directory completions]
@@ -443,19 +344,23 @@ flowchart TD
     Q --> B
 ```
 
-## Implementation Files
+## Implementation
 
-| File                                 | Purpose                                             |
-| ------------------------------------ | --------------------------------------------------- |
-| `src/commands/completion.ts`         | CLI command definition and argument parsing         |
-| `src/actions/completion.ts`          | Installation logic for each shell type              |
-| `src/lib/shell-completions/index.ts` | Exports shell-specific completion generators        |
-| `src/lib/shell-completions/bash.ts`  | Bash completion script generator                    |
-| `src/lib/shell-completions/zsh.ts`   | Zsh completion script generator                     |
-| `src/lib/shell-completions/fish.ts`  | Fish completion script generator                    |
-| `src/types/completion.ts`            | Type definitions for completion options and results |
+`rfmedia completion` walks the live Commander command tree and prints it as lookup tables for the
+selected shell. A new command, option, or `.choices()` list is completable with no further change.
 
-The completion generators are split by shell to keep each implementation maintainable and avoid a single extremely large generator file.
+| File                                                   | Purpose                                                         |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| `packages/rf-common/src/completion/tree.ts`            | Walks the command tree; shared with rfapps                      |
+| `packages/rf-common/src/completion/{bash,zsh,fish}.ts` | One emitter per shell                                           |
+| `src/lib/completion-hints.ts`                          | Values the tree cannot describe (filter names, rule ids, stars) |
+| `src/commands/completion.ts`                           | CLI command definition and argument parsing                     |
+| `src/actions/completion.ts`                            | Generation and installation for each shell                      |
+| `src/types/completion.ts`                              | Type definitions for completion options and results             |
+
+File and directory completion is inferred from placeholders such as `<path>`, `<file>`, and
+`<directory>`. Add a hint only for values that come from configuration or from an enum the command
+validates itself; a hint that matches no option makes generation fail.
 
 ## Key Types
 
@@ -515,7 +420,7 @@ interface CompletionResult {
 
    ```bash
    # Bash - check if function exists
-   type _rf_media_completions
+   type _rfmedia_completions
 
    # Zsh - check fpath includes ~/.zfunc
    echo $fpath | grep -o '.zfunc'
@@ -544,27 +449,6 @@ autoload -Uz compinit && compinit
 # Must be BEFORE compinit
 fpath=(~/.zfunc $fpath)
 autoload -Uz compinit && compinit
-```
-
-### Bash: \_init_completion Not Found
-
-**Symptom**: Error about `_init_completion` function not found.
-
-**Solution**: Install bash-completion package:
-
-```bash
-# Ubuntu/Debian
-sudo apt install bash-completion
-
-# macOS
-brew install bash-completion@2
-```
-
-Then ensure it's sourced in `~/.bashrc`:
-
-```bash
-# For bash-completion@2 on macOS
-[[ -r "/usr/local/etc/profile.d/bash_completion.sh" ]] && . "/usr/local/etc/profile.d/bash_completion.sh"
 ```
 
 ### Permission Denied During Installation

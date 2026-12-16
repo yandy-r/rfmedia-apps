@@ -202,7 +202,9 @@ Vitest, with `*.spec.ts` files co-located with the source and spawned-CLI tests 
 2. Implement `src/actions/<name>.ts`: load config, apply CLI overrides, resolve services with
    `resolveServicesWithInteractive()`, confirm unless `--yes`, run, render output.
 3. Add option and result types in `src/types/options.ts` and `src/types/results.ts`.
-4. Add shell completion and MCP exposure only if the command needs them (MCP rules above).
+4. Shell completion is generated from the command tree; extend `completionHints()` in
+   `src/actions/completion.ts` only for config-derived values or enums not declared with `.choices()`.
+   Add MCP exposure only if the command needs it (MCP rules above).
 5. Document it in `README.md` and a `/docs/features/` page.
 
 ### Adding a Service Group

@@ -41,5 +41,8 @@ jobs:
       - name: Typecheck rf-common
         run: npm run typecheck --workspace packages/rf-common
 
+      - name: Install shells for the completion tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fish zsh
+
       - name: Test rf-common
         run: npm run test:coverage --workspace packages/rf-common

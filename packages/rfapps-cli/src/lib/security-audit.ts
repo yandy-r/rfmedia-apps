@@ -19,7 +19,13 @@ import type {
   AuditSummary,
 } from "../types/audit.js";
 
-const VALID_FAIL_ON: readonly AuditFailOn[] = ["none", "info", "warn", "error", "critical"];
+export const AUDIT_FAIL_ON_VALUES: readonly AuditFailOn[] = [
+  "none",
+  "info",
+  "warn",
+  "error",
+  "critical",
+];
 const SEVERITY_RANK: Record<AuditSeverity, number> = {
   critical: 4,
   error: 3,
@@ -322,12 +328,12 @@ export function parseAuditFailOn(value: string | undefined): AuditFailOn {
   }
 
   const normalized = value.toLowerCase().trim();
-  if (VALID_FAIL_ON.includes(normalized as AuditFailOn)) {
+  if (AUDIT_FAIL_ON_VALUES.includes(normalized as AuditFailOn)) {
     return normalized as AuditFailOn;
   }
 
   throw new InvalidArgumentError("--fail-on", value, "Invalid fail-on severity", [
-    ...VALID_FAIL_ON,
+    ...AUDIT_FAIL_ON_VALUES,
   ]);
 }
 

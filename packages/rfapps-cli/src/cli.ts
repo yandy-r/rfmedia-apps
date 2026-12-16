@@ -715,7 +715,7 @@ program
   .option("--force", "Skip confirmation prompts during installation", false)
   .action(async (shell, options) => {
     const { executeCompletion } = await import("./actions/completion.js");
-    await executeCompletion(shell ?? options.shell, options);
+    await executeCompletion(shell ?? options.shell, options, program);
   });
 
 // MCP server command
