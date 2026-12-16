@@ -107,7 +107,7 @@ All packages use:
 
 - TypeScript with ES2023 target
 - ESM modules with NodeNext resolution
-- Node.js 22+ runtime
+- Node.js 24+ runtime
 
 ### Orchestration Layer
 

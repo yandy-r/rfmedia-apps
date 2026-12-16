@@ -173,7 +173,7 @@ See [CLAUDE.md](CLAUDE.md) for package architecture conventions and testing guid
 
 ## Requirements
 
-- Node.js >= 22.23.4
+- Node.js >= 24.22.1
 - Docker and Docker Compose
 - Access to `compose.yml` and environment files
 
