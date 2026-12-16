@@ -16,7 +16,7 @@ smart playlists, plugins and an MCP server.
 ## Tech Stack
 
 - TypeScript (ES2023), ESM with NodeNext resolution (`.js` extensions required in imports)
-- Node.js >= 22.23.4, Commander.js v14
+- Node.js >= 24.22.1, Commander.js v14
 - `music-metadata` (tags/ratings), `better-sqlite3` (tracking, history, inventory), `p-limit`
   (concurrency), `fast-glob`, `picocolors`
 - `ffmpeg` on the host for audio conversion

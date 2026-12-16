@@ -484,7 +484,7 @@ import { checkOp, envFileExists } from "@rfmedia/common/env-tools";
 
 ### Prerequisites
 
-- Node.js >= 22.23.4
+- Node.js >= 24.22.1
 - npm 10+
 
 ### Scripts

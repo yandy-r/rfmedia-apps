@@ -15,7 +15,7 @@ secrets injection, error formatting, environment-tool checks and shared MCP runt
 ## Tech Stack
 
 - TypeScript (ES2023), ESM with NodeNext resolution (`.js` extensions required in imports)
-- Node.js >= 22.23.4
+- Node.js >= 24.22.1
 - `listr2` (task lists and spinners), `picocolors` (colors)
 
 ## Project Structure

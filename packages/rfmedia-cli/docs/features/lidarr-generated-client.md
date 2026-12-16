@@ -31,11 +31,11 @@ the bounded reconstructed response.
 ## TsArr Evaluation
 
 `tsarr@2.12.0` was evaluated in a temporary directory and was not added to the package or lockfile.
-It declares Node `>=24.16.0`, while rfmedia supports Node `>=22.23.4`. A Node `v22.23.1` probe did
-successfully import and construct the client and complete a mocked request, but an accidental smoke
-success is not a supported runtime contract.
+It declares Node `>=24.16.0`, which rfmedia's Node `>=24.22.1` floor now satisfies. The evaluation ran
+on Node `v22.23.1`, when rfmedia still supported Node 22; the client imported, constructed, and
+completed a mocked request there. Node support is no longer a reason to reject it.
 
-The probe also found three incompatible behaviors:
+The probe found three incompatible behaviors, which still rule it out:
 
 - Results exposed `{ data, request, response }` envelopes.
 - Requests defaulted to redirect mode `follow`.
@@ -327,7 +327,7 @@ After a refresh, leave every change uncommitted until a human reviews these trus
 
 A generator upgrade follows the same procedure and additionally updates every exact generator,
 tarball, integrity, raw-runtime hash, normalized-runtime hash, and normalization assertion in the
-manifest. Repeat the Node 22 import/request probe, two-client concurrency test, transport adversarial
+manifest. Repeat the Node 24 import/request probe, two-client concurrency test, transport adversarial
 tests, strict projections, deterministic reruns, full package validation, and pack inspection.
 
 ## Failure Recovery and Rollback

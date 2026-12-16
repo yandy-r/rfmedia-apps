@@ -8,7 +8,7 @@ integration, M3U smart playlists, plugins, and an MCP stdio server.
 
 ### Prerequisites
 
-- Node.js >= 22.23.4
+- Node.js >= 24.22.1
 - `ffmpeg` on `PATH` (only required for audio conversion with `--convert`)
 
 ### From Monorepo Root

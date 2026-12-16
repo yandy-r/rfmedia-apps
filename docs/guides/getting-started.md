@@ -16,9 +16,8 @@ Before you begin, ensure you have the following installed and configured on your
 | Git            | 2.30+           | Repository management           |
 | Node.js        | 24.22.1         | Monorepo install and rfapps CLI |
 
-`mise` installs Node.js 24.22.1 from `.mise.toml`. The root `package.json` `engines` field requires
-`>=24.22.1`. The CLI packages declare `>=22.23.4`; installing them from this repository still uses
-the monorepo floor.
+`mise` installs Node.js 24.22.1 from `.mise.toml`. The root `package.json` and every package declare
+`>=24.22.1` in `engines`, and GitHub Actions runs the same version.
 
 ### Secret Management
 
