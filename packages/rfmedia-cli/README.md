@@ -151,7 +151,6 @@ Available on all commands:
 | File integrity verification        | [File Integrity Verification](../../docs/features/file-integrity-verification.md)                                               |
 | Output formats                     | [Output Formats](../../docs/features/output-formats.md)                                                                         |
 | Plex adapter & API caching         | [Media Server Adapter](docs/features/media-server-adapter.md), [Plex API Caching](docs/features/plex-api-caching.md)            |
-| Performance benchmarks             | [Performance Benchmarks](docs/features/performance-benchmarks.md)                                                               |
 
 ### Lidarr Reference
 

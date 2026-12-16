@@ -48,7 +48,6 @@
     "test:coverage:rfapps": "npm run test:coverage -w packages/rfapps-cli",
     "test:coverage:common": "npm run test:coverage -w packages/rf-common",
     "test:coverage": "npm run test:coverage:common && npm run test:coverage:rfmedia && npm run test:coverage:rfapps",
-    "bench:rfmedia": "npm run bench -w packages/rfmedia-cli",
     "tf:plan": "bash scripts/tf.sh plan",
     "tf:apply": "bash scripts/tf.sh apply",
     "tf:plan:apply": "bash scripts/tf.sh plan-apply"

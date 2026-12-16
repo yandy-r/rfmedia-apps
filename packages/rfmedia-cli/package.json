@@ -17,8 +17,6 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "bench": "vitest bench --run",
-    "bench:memory": "tsx benchmarks/memory-probe.ts",
     "codegen:lidarr": "node scripts/generate-lidarr-client.mjs write",
     "codegen:lidarr:check": "node scripts/generate-lidarr-client.mjs check",
     "test:codegen:lidarr": "node --test scripts/generate-lidarr-client.test.mjs scripts/refresh-lidarr-openapi.test.mjs",
@@ -26,7 +24,7 @@
     "check:architecture": "node scripts/check-direct-plex-imports.mjs",
     "test:architecture": "node --test scripts/check-direct-plex-imports.test.mjs",
     "pretypecheck": "npm run codegen:lidarr:check && npm run check:architecture && npm run test:architecture",
-    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json && tsc --noEmit -p benchmarks/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "clean": "rm -rf dist"
   },
   "engines": {
