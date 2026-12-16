@@ -6,63 +6,37 @@
  * server-side pushdown; residual evaluation uses these same domain types.
  */
 
-import type { MediaKind } from "./media-server.js";
+import type * as z from "zod";
+import type {
+  filterMatchSchema,
+  mediaFilterRuleSchema,
+  mediaFilterSchema,
+  RuleGroup,
+} from "../lib/config-schema/filters.js";
 
 /** Maximum supported nesting depth for filter groups. */
 export const MEDIA_FILTER_MAX_DEPTH = 20;
 
 /** Media-domain fields available to named server filters. */
-export type MediaFilterField =
-  | "album"
-  | "albumRating"
-  | "artist"
-  | "artistRating"
-  | "genre"
-  | "maxYear"
-  | "minPlays"
-  | "minYear"
-  | "mood"
-  | "style"
-  | "title"
-  | "trackRating"
-  | "year";
+export type MediaFilterField = MediaFilterRule["field"];
 
 /** Comparisons supported by media filter rules. */
-export type MediaFilterOperator = ">=" | "<=" | "==" | "!=" | "contains" | "not_contains";
+export type MediaFilterOperator = MediaFilterRule["operator"];
 
 /** Boolean match strategy for a filter or group. */
-export type MediaFilterMatch = "all" | "any";
+export type MediaFilterMatch = z.output<typeof filterMatchSchema>;
 
 /** A leaf condition in a media filter expression. */
-export interface MediaFilterRule {
-  type: "rule";
-  field: MediaFilterField;
-  operator: MediaFilterOperator;
-  /**
-   * Comparison value. Rating values use the public 1-5 star input scale;
-   * evaluators normalize them before comparing generic entity ratings.
-   */
-  value: string | number;
-}
+export type MediaFilterRule = z.output<typeof mediaFilterRuleSchema>;
 
 /** A nested boolean group in a media filter expression. */
-export interface MediaFilterGroup {
-  type: "group";
-  match: MediaFilterMatch;
-  rules: MediaFilterNode[];
-}
+export type MediaFilterGroup = RuleGroup<MediaFilterRule>;
 
 /** Recursive media filter expression node. */
 export type MediaFilterNode = MediaFilterRule | MediaFilterGroup;
 
 /** A complete named media filter with optional query defaults. */
-export interface MediaFilter {
-  match: MediaFilterMatch;
-  rules: MediaFilterNode[];
-  library?: string;
-  type?: MediaKind;
-  limit?: number;
-}
+export type MediaFilter = z.output<typeof mediaFilterSchema>;
 
 /** Named media filter definitions. */
 export type MediaFiltersConfigOptions = Record<string, MediaFilter>;

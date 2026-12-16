@@ -3,6 +3,7 @@
  */
 
 import type { OutputFormat } from "@rfmedia/common";
+import type { CONVERT_FORMATS } from "../lib/config-schema/copy.js";
 import type { ConflictStrategy } from "./conflict.js";
 import type { SmartFilter } from "./filters.js";
 import type { PlanPreviewCapture } from "./plan.js";
@@ -72,7 +73,7 @@ export type CopyMode =
 /**
  * Supported audio conversion formats.
  */
-export type ConvertFormat = "alac" | "mp3" | "aac" | "opus";
+export type ConvertFormat = (typeof CONVERT_FORMATS)[number];
 
 /**
  * Verification confidence level used by the verify command.

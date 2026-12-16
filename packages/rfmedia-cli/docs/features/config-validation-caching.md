@@ -221,7 +221,7 @@ The Plex API cache uses a `Map<string, CachedResponse>` because multiple endpoin
 
 The cache state lives in `src/lib/loaded-config.ts` rather than `src/lib/config.ts` for two reasons:
 
-1. **Avoids circular imports.** The `loaded-config.ts` module is a lightweight state holder with minimal dependencies (`node:fs/promises`, `node:path`, types, and `logger.ts`). Placing cache state in `config.ts` would not cause immediate circular imports, but `config.ts` is already a large module (~2600 lines) with many dependencies. Keeping state in the dedicated state module follows the existing pattern where `setLoadedConfig` and `getLoadedConfig` already reside.
+1. **Avoids circular imports.** The `loaded-config.ts` module is a lightweight state holder with minimal dependencies (`node:fs/promises`, `node:path`, types, and `logger.ts`). Placing cache state in `config.ts` would not cause immediate circular imports, but `config.ts` pulls in the config schema and many other dependencies. Keeping state in the dedicated state module follows the existing pattern where `setLoadedConfig` and `getLoadedConfig` already reside.
 
 2. **Separation of concerns.** The `loaded-config.ts` module owns all configuration _state_ (the loaded config object and now the cache entry). The `config.ts` module owns configuration _logic_ (search paths, parsing, validation, secrets injection). The cache is state, so it belongs with the other state.
 

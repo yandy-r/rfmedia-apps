@@ -9,6 +9,15 @@
  * TypeScript exhaustiveness checking.
  */
 
+import type * as z from "zod";
+import type {
+  filterMatchSchema,
+  filterRuleSchema,
+  RuleGroup,
+  separationSchema,
+  smartFilterSchema,
+} from "../lib/config-schema/filters.js";
+
 /**
  * Supported filter fields for leaf conditions.
  * - rating: Normalized rating value (0.0-1.0 internally, displayed as stars)
@@ -18,7 +27,7 @@
  * - bpm: Beats per minute from metadata
  * - date_added: ISO date string (accepts human-readable input like "30d")
  */
-export type FilterField = "rating" | "genre" | "artist" | "year" | "bpm" | "date_added";
+export type FilterField = FilterRule["field"];
 
 /**
  * Supported comparison operators for filter rules.
@@ -28,14 +37,14 @@ export type FilterField = "rating" | "genre" | "artist" | "year" | "bpm" | "date
  * - contains: Substring match for strings, array.includes() for array fields
  * - within: Time-based range (e.g., "30d" for date_added field)
  */
-export type FilterOperator = ">=" | "<=" | "==" | "contains" | "within";
+export type FilterOperator = FilterRule["operator"];
 
 /**
  * Match strategy for filter groups.
  * - all: AND logic - all rules must match (short-circuits on first false)
  * - any: OR logic - at least one rule must match (short-circuits on first true)
  */
-export type FilterMatch = "all" | "any";
+export type FilterMatch = z.output<typeof filterMatchSchema>;
 
 /**
  * Supported radio-style energy arcs.
@@ -43,7 +52,7 @@ export type FilterMatch = "all" | "any";
  * Energy is a sequencing preference derived from library-relative BPM bands.
  * It does not represent stored or acoustically analyzed track metadata.
  */
-export type SeparationEnergyMode = "alternate" | "rise" | "fall" | "wave";
+export type SeparationEnergyMode = NonNullable<SeparationConfig["energy"]>;
 
 /**
  * Optional post-filter sequencing policy for local smart playlists.
@@ -51,18 +60,7 @@ export type SeparationEnergyMode = "alternate" | "rise" | "fall" | "wave";
  * Artist and genre values are minimum counts of intervening tracks. Tempo,
  * era, and energy are best-effort ordering preferences.
  */
-export interface SeparationConfig {
-  /** Minimum number of intervening tracks before an artist may repeat */
-  artist?: number;
-  /** Minimum number of intervening tracks before a genre may repeat */
-  genre?: number;
-  /** Prefer alternating library-relative BPM bands */
-  tempo?: "alternate";
-  /** Prefer balanced release-decade representation */
-  era?: "distribute";
-  /** Prefer a BPM-derived low/medium/high energy arc */
-  energy?: SeparationEnergyMode;
-}
+export type SeparationConfig = z.output<typeof separationSchema>;
 
 /**
  * Leaf condition for filtering based on a specific field.
@@ -87,16 +85,7 @@ export interface SeparationConfig {
  *   value: 'Rock'
  * };
  */
-export interface FilterRule {
-  /** Discriminator for leaf conditions */
-  type: "rule";
-  /** Field to compare against */
-  field: FilterField;
-  /** Comparison operator */
-  operator: FilterOperator;
-  /** Value to compare - string for text/date fields, number for numeric fields */
-  value: string | number;
-}
+export type FilterRule = z.output<typeof filterRuleSchema>;
 
 /**
  * Nested boolean logic container for grouping rules.
@@ -116,14 +105,7 @@ export interface FilterRule {
  *   ]
  * };
  */
-export interface FilterGroup {
-  /** Discriminator for group containers */
-  type: "group";
-  /** Boolean logic: 'all' for AND, 'any' for OR */
-  match: FilterMatch;
-  /** Array of rules or nested groups */
-  rules: SmartFilterRule[];
-}
+export type FilterGroup = RuleGroup<FilterRule>;
 
 /**
  * Discriminated union of filter rules and groups.
@@ -166,14 +148,7 @@ export type SmartFilterRule = FilterRule | FilterGroup;
  *   ]
  * };
  */
-export interface SmartFilter {
-  /** Root-level boolean logic: 'all' for AND, 'any' for OR */
-  match: FilterMatch;
-  /** Array of rules or groups at the top level */
-  rules: SmartFilterRule[];
-  /** Optional post-filter ordering policy for local playlists */
-  separation?: SeparationConfig;
-}
+export type SmartFilter = z.output<typeof smartFilterSchema>;
 
 /**
  * Named filter definitions from filters.yml configuration.

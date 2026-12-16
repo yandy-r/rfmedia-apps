@@ -1,5 +1,18 @@
 /** Generated-independent contracts for Lidarr quality preset discovery, diff, and apply. */
 
+import type * as z from "zod";
+import type {
+  PRESET_CAPABILITIES,
+  PRESET_IMPLEMENTATIONS,
+  presetCustomFormatSchema,
+  presetFormatScoreSchema,
+  presetNamingSchema,
+  presetQualityProfileSchema,
+  PresetQualityItem,
+  presetSpecificationSchema,
+} from "../lib/config-schema/lidarr-presets.js";
+import type { DeepReadonly } from "./deep-readonly.js";
+
 export const LIDARR_PRESET_LIST_VERSION = "rfmedia.lidarr-presets-list.v1";
 export const LIDARR_PRESET_SHOW_VERSION = "rfmedia.lidarr-presets-show.v1";
 export const LIDARR_PRESET_DIFF_VERSION = "rfmedia.lidarr-presets-diff.v1";
@@ -17,76 +30,26 @@ export type LidarrPresetResourceKey =
   | `quality-profile:${string}`
   | `naming:${number}`;
 
-export type LidarrPresetCapability =
-  | "custom-format-schema"
-  | "custom-format-create"
-  | "custom-format-update"
-  | "quality-profile-schema"
-  | "quality-profile-create"
-  | "quality-profile-update"
-  | "naming-read"
-  | "naming-examples"
-  | "naming-update";
+export type LidarrPresetCapability = (typeof PRESET_CAPABILITIES)[number];
 
-export type LidarrPresetCustomFormatImplementation =
-  | "ReleaseTitleSpecification"
-  | "ReleaseGroupSpecification"
-  | "IndexerFlagSpecification"
-  | "SizeSpecification";
+export type LidarrPresetCustomFormatImplementation = (typeof PRESET_IMPLEMENTATIONS)[number];
 
 export type LidarrPresetFieldValue = string | number | boolean;
 
-export interface LidarrPresetCustomFormatSpecification {
-  readonly name: string;
-  readonly implementation: LidarrPresetCustomFormatImplementation;
-  readonly negate: boolean;
-  readonly required: boolean;
-  readonly fields: Readonly<Record<string, LidarrPresetFieldValue>>;
-}
+export type LidarrPresetCustomFormatSpecification = DeepReadonly<
+  z.output<typeof presetSpecificationSchema>
+>;
 
-export interface LidarrPresetCustomFormat {
-  readonly name: string;
-  readonly includeCustomFormatWhenRenaming: boolean;
-  readonly specifications: readonly LidarrPresetCustomFormatSpecification[];
-}
+export type LidarrPresetCustomFormat = DeepReadonly<z.output<typeof presetCustomFormatSchema>>;
 
-export type LidarrPresetQualityItem =
-  | {
-      readonly kind: "quality";
-      readonly name: string;
-      readonly allowed: boolean;
-    }
-  | {
-      readonly kind: "group";
-      readonly name: string;
-      readonly allowed: boolean;
-      readonly items: readonly LidarrPresetQualityItem[];
-    };
+export type LidarrPresetQualityItem = DeepReadonly<PresetQualityItem>;
 
-export interface LidarrPresetFormatScore {
-  readonly customFormatName: string;
-  readonly score: number;
-}
+export type LidarrPresetFormatScore = DeepReadonly<z.output<typeof presetFormatScoreSchema>>;
 
-export interface LidarrPresetQualityProfile {
-  readonly name: string;
-  readonly upgradeAllowed: boolean;
-  readonly cutoff: string;
-  readonly items: readonly LidarrPresetQualityItem[];
-  readonly minFormatScore: number;
-  readonly cutoffFormatScore: number;
-  readonly formatScores: readonly LidarrPresetFormatScore[];
-}
+export type LidarrPresetQualityProfile = DeepReadonly<z.output<typeof presetQualityProfileSchema>>;
 
 /** Complete persisted Lidarr naming policy. Derived legacy display fields are excluded. */
-export interface LidarrPresetNaming {
-  readonly renameTracks: boolean;
-  readonly replaceIllegalCharacters: boolean;
-  readonly colonReplacementFormat: number;
-  readonly standardTrackFormat: string;
-  readonly multiDiscTrackFormat: string;
-  readonly artistFolderFormat: string;
-}
+export type LidarrPresetNaming = DeepReadonly<z.output<typeof presetNamingSchema>>;
 
 export interface LidarrPresetPackIdentity {
   readonly source: LidarrPresetSource;
