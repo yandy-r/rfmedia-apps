@@ -283,6 +283,7 @@ exactly.
 - Always use `.github/pull_request_template.md` as the PR body baseline.
 - Preserve required sections:
   - `## Summary`
+  - `## Evidence` (see the PR template)
   - `## Changes`
   - `## Testing`
   - `## Related Issues` (use `Closes #<issue-number>` when applicable)
