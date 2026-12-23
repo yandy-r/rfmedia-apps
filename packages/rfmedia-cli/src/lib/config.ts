@@ -13,7 +13,7 @@
 import { lstat, readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { homedir } from "node:os";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import {
   hasUnresolvedTemplates,
   injectSecrets,
@@ -421,7 +421,7 @@ function buildCommentedFilterExamples(template: ConfigFile): string {
   const exampleYaml = yaml.dump(examples, {
     indent: 2,
     lineWidth: -1, // Don't wrap lines
-    quotingType: '"',
+    quoteStyle: "double",
     forceQuotes: false,
     skipInvalid: true,
     noRefs: true,
@@ -665,7 +665,7 @@ export async function writeConfigTemplate(
     ? yaml.dump(outputConfig, {
         indent: 2,
         lineWidth: -1, // Don't wrap lines
-        quotingType: '"',
+        quoteStyle: "double",
         forceQuotes: false,
         skipInvalid: true,
         noRefs: true,
