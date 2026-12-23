@@ -18,7 +18,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { logDebug } from "./logger.js";
 import { isValidRange, tryParseRange } from "./range.js";
 import { requireFfmpeg } from "./convert.js";

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { buildConfigTemplate, mergeConfigs, writeConfigTemplate } from "./config.js";
 import type { ConfigFile } from "../types/index.js";
 

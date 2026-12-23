@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { buildConfigTemplate, validateConfig } from "../config.js";
 import { ConfigError } from "../config-validation.js";
 

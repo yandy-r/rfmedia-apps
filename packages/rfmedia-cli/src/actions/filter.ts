@@ -8,7 +8,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { homedir } from "node:os";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 
 import { getLoadedConfig, clearConfigCache } from "../lib/loaded-config.js";
 import { logDebug, logInfo, logWarn, logSuccess, logError } from "../lib/logger.js";
@@ -603,7 +603,7 @@ async function saveFilterToConfig(
       indent: 2,
       lineWidth: 120,
       noRefs: true,
-      quotingType: '"',
+      quoteStyle: "double",
     });
   } else {
     output = JSON.stringify(existingConfig, null, 2) + "\n";

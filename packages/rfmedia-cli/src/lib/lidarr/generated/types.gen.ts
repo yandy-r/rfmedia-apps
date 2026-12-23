@@ -273,13 +273,7 @@ export type CommandResource = {
 export type CommandResult = "unknown" | "successful" | "unsuccessful";
 
 export type CommandStatus =
-  | "queued"
-  | "started"
-  | "completed"
-  | "failed"
-  | "aborted"
-  | "cancelled"
-  | "orphaned";
+  "queued" | "started" | "completed" | "failed" | "aborted" | "cancelled" | "orphaned";
 
 export type CommandTrigger = "unspecified" | "manual" | "scheduled";
 
@@ -777,14 +771,7 @@ export type MetadataResource = {
 };
 
 export type MonitorTypes =
-  | "all"
-  | "future"
-  | "missing"
-  | "existing"
-  | "latest"
-  | "first"
-  | "none"
-  | "unknown";
+  "all" | "future" | "missing" | "existing" | "latest" | "first" | "none" | "unknown";
 
 export type MonitoringOptions = {
   monitor?: MonitorTypes;
