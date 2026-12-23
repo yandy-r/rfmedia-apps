@@ -78,7 +78,7 @@
     "@types/which": "^3.0.5",
     "@vitest/coverage-v8": "^4.1.12",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "typescript6": "npm:typescript@^6.0.3",
     "vitest": "^5.1.2"
   }
