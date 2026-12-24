@@ -4,12 +4,6 @@
  * vocabulary from `media-filters.ts`.
  */
 
-/** @deprecated Use {@link MediaFilterField}. */
-export type { MediaFilterField as PlexFilterField } from "./media-filters.js";
-/** @deprecated Use {@link MediaFilterOperator}. */
-export type { MediaFilterOperator as PlexFilterOperator } from "./media-filters.js";
-/** @deprecated Use {@link MediaFilterMatch}. */
-export type { MediaFilterMatch as PlexFilterMatch } from "./media-filters.js";
 /** @deprecated Use {@link MediaFilterRule}. */
 export type { MediaFilterRule as PlexFilterRule } from "./media-filters.js";
 /** @deprecated Use {@link MediaFilterGroup}. */
@@ -25,8 +19,3 @@ export type { MediaFilter as PlexSmartFilter } from "./media-filters.js";
  * @deprecated Use {@link MediaFiltersConfigOptions} internally.
  */
 export type { MediaFiltersConfigOptions as PlexFiltersConfigOptions } from "./media-filters.js";
-
-/** @deprecated Use {@link isMediaFilterRule}. */
-export { isMediaFilterRule as isPlexFilterRule } from "./media-filters.js";
-/** @deprecated Use {@link isMediaFilterGroup}. */
-export { isMediaFilterGroup as isPlexFilterGroup } from "./media-filters.js";

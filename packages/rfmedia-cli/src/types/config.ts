@@ -25,10 +25,7 @@ import type {
   lidarrSchedulerSchema,
   lidarrSchema,
 } from "../lib/config-schema/lidarr.js";
-import type {
-  presetPackSchema,
-  profilePresetsSchema,
-} from "../lib/config-schema/lidarr-presets.js";
+import type { presetPackSchema } from "../lib/config-schema/lidarr-presets.js";
 import type {
   plexAuthSchema,
   plexCacheSchema,
@@ -37,7 +34,6 @@ import type {
   plexPlaylistDefaultsSchema,
   plexSchema,
   plexSyncDefaultsSchema,
-  plexSyncOnCopyDefaultsSchema,
 } from "../lib/config-schema/plex.js";
 import type {
   discoverySchema,
@@ -107,12 +103,6 @@ export type PlexPlaylistDefaults = z.output<typeof plexPlaylistDefaultsSchema>;
 export type PlexSyncDefaults = z.output<typeof plexSyncDefaultsSchema>;
 
 /**
- * Default settings for sync-on-copy operations.
- * Used during `plex copy` and `plex playlist export` to write ratings to destination files.
- */
-export type PlexSyncOnCopyDefaults = z.output<typeof plexSyncOnCopyDefaultsSchema>;
-
-/**
  * Cache configuration for Plex API responses.
  * Note: This defines configuration only; actual caching is implemented separately.
  */
@@ -142,9 +132,6 @@ export type LidarrResilienceConfigOptions = z.output<typeof lidarrResilienceSche
 /** Optional overrides for one Lidarr scheduler execution lane. */
 export type LidarrSchedulerLaneConfigOptions = z.output<typeof lidarrSchedulerLaneSchema>;
 
-/** Optional per-lane scheduler policy overrides, keyed by canonical lane name. */
-export type LidarrSchedulerLanesConfigOptions = NonNullable<LidarrSchedulerConfigOptions["lanes"]>;
-
 /** Scheduler isolation, budget, and retry overrides for Lidarr execution lanes. */
 export type LidarrSchedulerConfigOptions = z.output<typeof lidarrSchedulerSchema>;
 
@@ -155,9 +142,6 @@ export type LidarrCascadeAnalysisConfigOptions = DeepReadonly<
 
 /** One strict, self-contained configured Lidarr preset pack. */
 export type LidarrConfiguredPresetPack = DeepReadonly<z.output<typeof presetPackSchema>>;
-
-/** Exact configured-pack collection under `lidarr.profilePresets`. */
-export type LidarrProfilePresetsConfigOptions = DeepReadonly<z.output<typeof profilePresetsSchema>>;
 
 /**
  * Configuration options for Lidarr music-management integration.

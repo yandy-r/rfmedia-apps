@@ -9,7 +9,6 @@
 /** Schema discriminator for service conflict validation results. */
 export const CONFLICT_VALIDATION_SCHEMA_VERSION = "conflict-validation.v1" as const;
 
-export type ConflictValidationStatus = "passed" | "blocked" | "inconclusive";
 export type ConflictKind = "port" | "volume" | "network";
 export type ConflictOrigin = "desired" | "runtime";
 export type ConflictSeverity = "error" | "warning";

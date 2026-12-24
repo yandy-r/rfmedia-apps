@@ -11,7 +11,7 @@ import * as lib from "../lib/index.js";
 import type { FailedOperation, StagedRolloutReport } from "../types/index.js";
 import { SCAN_SCHEMA_VERSION } from "../types/security-scan.js";
 import type { ResolvedScanSettings, ScanReport } from "../types/security-scan.js";
-import type { ConflictValidationResult, ConflictValidationStatus } from "../types/validation.js";
+import type { ConflictValidationResult } from "../types/validation.js";
 import * as validation from "../lib/validation.js";
 
 vi.mock("../lib/index.js");
@@ -35,7 +35,7 @@ vi.mock("../lib/formatters/index.js", () => ({
 }));
 vi.mock("@rfmedia/common");
 
-function validationResult(status: ConflictValidationStatus): ConflictValidationResult {
+function validationResult(status: ConflictValidationResult["status"]): ConflictValidationResult {
   const base = {
     schemaVersion: "conflict-validation.v1" as const,
     scope: {
@@ -83,7 +83,7 @@ function validationResult(status: ConflictValidationStatus): ConflictValidationR
 }
 
 function validationOutcome(
-  status: ConflictValidationStatus = "passed",
+  status: ConflictValidationResult["status"] = "passed",
 ): deployValidation.DeployValidationOutcome {
   return {
     binding: {

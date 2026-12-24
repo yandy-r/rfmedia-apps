@@ -21,11 +21,9 @@ import type {
   RuntimeVolumeProjection,
 } from "../types/validation.js";
 import {
-  type CanonicalComposeConfig,
   type CanonicalComposeConfigEvidence,
   type ConflictEvidenceAdapterDependencies,
   type ConflictEvidenceOptions,
-  readCanonicalComposeConfig,
   readCanonicalComposeConfigEvidence,
   readConflictRuntimeContainers,
   readConflictRuntimeNetworks,
@@ -747,26 +745,6 @@ export async function pruneImages(
   }
 
   return execDocker(args, options);
-}
-
-/**
- * Validate compose file
- */
-export async function validateComposeFile(
-  composePath: string,
-  options: DockerExecOptions & { profiles?: string[] } = {},
-): Promise<DockerExecResult> {
-  const args = ["-f", composePath];
-
-  if (options.profiles !== undefined) {
-    for (const profile of options.profiles) {
-      args.push("--profile", profile);
-    }
-  }
-
-  args.push("config", "--quiet");
-
-  return execDockerCompose(args, options);
 }
 
 /**
@@ -2099,14 +2077,6 @@ export function getCanonicalComposeConfigEvidence(
     composePath,
     options,
   );
-}
-
-/** Resolve and strictly project the effective Compose model without retaining secrets. */
-export function getCanonicalComposeConfig(
-  composePath: string,
-  options: ConflictEvidenceOptions = {},
-): Promise<CanonicalComposeConfig> {
-  return readCanonicalComposeConfig(CONFLICT_EVIDENCE_ADAPTER_DEPENDENCIES, composePath, options);
 }
 
 /** List and inspect all running containers with strict, bounded projection. */

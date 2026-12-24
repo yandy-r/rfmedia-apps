@@ -1,14 +1,7 @@
-/**
- * Unit tests for Plex filter type guards in plex-filters.ts.
- *
- * Tests cover:
- * - isPlexFilterRule() type guard
- * - isPlexFilterGroup() type guard
- */
+/** Tests for deprecated Plex types and the shared media filter guards. */
 
 import { describe, it, expect, expectTypeOf } from "vitest";
 import { isMediaFilterGroup, isMediaFilterRule } from "./media-filters.js";
-import { isPlexFilterRule, isPlexFilterGroup } from "./plex-filters.js";
 import type {
   MediaFilter,
   MediaFilterGroup,
@@ -129,11 +122,6 @@ describe("deprecated Plex filter aliases", () => {
     expectTypeOf<PlexSmartFilterRule>().toEqualTypeOf<MediaFilterNode>();
     expectTypeOf<PlexSmartFilter>().toEqualTypeOf<MediaFilter>();
   });
-
-  it("delegate to the same generic type guards", () => {
-    expect(isPlexFilterRule).toBe(isMediaFilterRule);
-    expect(isPlexFilterGroup).toBe(isMediaFilterGroup);
-  });
 });
 
 // ============================================================================
@@ -159,53 +147,53 @@ function createGroup(match: "all" | "any", rules: PlexSmartFilterRule[]): PlexFi
 }
 
 // ============================================================================
-// isPlexFilterRule TESTS
+// isMediaFilterRule TESTS
 // ============================================================================
 
-describe("isPlexFilterRule", () => {
+describe("isMediaFilterRule", () => {
   describe("returns true for rule objects", () => {
     it("should return true for rating rule", () => {
       const rule = createRule("artistRating", ">=", 4);
-      expect(isPlexFilterRule(rule)).toBe(true);
+      expect(isMediaFilterRule(rule)).toBe(true);
     });
 
     it("should return true for genre rule", () => {
       const rule = createRule("genre", "contains", "Rock");
-      expect(isPlexFilterRule(rule)).toBe(true);
+      expect(isMediaFilterRule(rule)).toBe(true);
     });
 
     it("should return true for year rule", () => {
       const rule = createRule("year", "==", 2020);
-      expect(isPlexFilterRule(rule)).toBe(true);
+      expect(isMediaFilterRule(rule)).toBe(true);
     });
 
     it("should return true for text field rule", () => {
       const rule = createRule("artist", "contains", "Beatles");
-      expect(isPlexFilterRule(rule)).toBe(true);
+      expect(isMediaFilterRule(rule)).toBe(true);
     });
 
     it("should return true for minPlays rule", () => {
       const rule = createRule("minPlays", ">=", 10);
-      expect(isPlexFilterRule(rule)).toBe(true);
+      expect(isMediaFilterRule(rule)).toBe(true);
     });
   });
 
   describe("returns false for group objects", () => {
     it("should return false for empty group", () => {
       const group = createGroup("all", []);
-      expect(isPlexFilterRule(group)).toBe(false);
+      expect(isMediaFilterRule(group)).toBe(false);
     });
 
     it("should return false for group with single rule", () => {
       const rule = createRule("artistRating", ">=", 4);
       const group = createGroup("all", [rule]);
-      expect(isPlexFilterRule(group)).toBe(false);
+      expect(isMediaFilterRule(group)).toBe(false);
     });
 
     it("should return false for group with multiple rules", () => {
       const rules = [createRule("artistRating", ">=", 4), createRule("genre", "contains", "Rock")];
       const group = createGroup("any", rules);
-      expect(isPlexFilterRule(group)).toBe(false);
+      expect(isMediaFilterRule(group)).toBe(false);
     });
 
     it("should return false for nested group", () => {
@@ -214,32 +202,32 @@ describe("isPlexFilterRule", () => {
         createRule("genre", "contains", "Alternative"),
       ]);
       const outerGroup = createGroup("all", [createRule("artistRating", ">=", 4), innerGroup]);
-      expect(isPlexFilterRule(outerGroup)).toBe(false);
+      expect(isMediaFilterRule(outerGroup)).toBe(false);
     });
   });
 });
 
 // ============================================================================
-// isPlexFilterGroup TESTS
+// isMediaFilterGroup TESTS
 // ============================================================================
 
-describe("isPlexFilterGroup", () => {
+describe("isMediaFilterGroup", () => {
   describe("returns true for group objects", () => {
     it("should return true for empty group", () => {
       const group = createGroup("all", []);
-      expect(isPlexFilterGroup(group)).toBe(true);
+      expect(isMediaFilterGroup(group)).toBe(true);
     });
 
     it("should return true for group with single rule", () => {
       const rule = createRule("artistRating", ">=", 4);
       const group = createGroup("all", [rule]);
-      expect(isPlexFilterGroup(group)).toBe(true);
+      expect(isMediaFilterGroup(group)).toBe(true);
     });
 
     it("should return true for group with match: all", () => {
       const rules = [createRule("artistRating", ">=", 4), createRule("genre", "contains", "Rock")];
       const group = createGroup("all", rules);
-      expect(isPlexFilterGroup(group)).toBe(true);
+      expect(isMediaFilterGroup(group)).toBe(true);
     });
 
     it("should return true for group with match: any", () => {
@@ -248,7 +236,7 @@ describe("isPlexFilterGroup", () => {
         createRule("genre", "contains", "Alternative"),
       ];
       const group = createGroup("any", rules);
-      expect(isPlexFilterGroup(group)).toBe(true);
+      expect(isMediaFilterGroup(group)).toBe(true);
     });
 
     it("should return true for nested group", () => {
@@ -257,34 +245,34 @@ describe("isPlexFilterGroup", () => {
         createRule("genre", "contains", "Alternative"),
       ]);
       const outerGroup = createGroup("all", [createRule("artistRating", ">=", 4), innerGroup]);
-      expect(isPlexFilterGroup(outerGroup)).toBe(true);
+      expect(isMediaFilterGroup(outerGroup)).toBe(true);
     });
   });
 
   describe("returns false for rule objects", () => {
     it("should return false for rating rule", () => {
       const rule = createRule("artistRating", ">=", 4);
-      expect(isPlexFilterGroup(rule)).toBe(false);
+      expect(isMediaFilterGroup(rule)).toBe(false);
     });
 
     it("should return false for genre rule", () => {
       const rule = createRule("genre", "contains", "Rock");
-      expect(isPlexFilterGroup(rule)).toBe(false);
+      expect(isMediaFilterGroup(rule)).toBe(false);
     });
 
     it("should return false for year rule", () => {
       const rule = createRule("year", "==", 2020);
-      expect(isPlexFilterGroup(rule)).toBe(false);
+      expect(isMediaFilterGroup(rule)).toBe(false);
     });
 
     it("should return false for text field rule", () => {
       const rule = createRule("artist", "contains", "Beatles");
-      expect(isPlexFilterGroup(rule)).toBe(false);
+      expect(isMediaFilterGroup(rule)).toBe(false);
     });
 
     it("should return false for minPlays rule", () => {
       const rule = createRule("minPlays", ">=", 10);
-      expect(isPlexFilterGroup(rule)).toBe(false);
+      expect(isMediaFilterGroup(rule)).toBe(false);
     });
   });
 });

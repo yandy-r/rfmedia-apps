@@ -28,7 +28,6 @@ import {
   execDockerCompose,
   filterToolOutput,
   getCanonicalComposeConfigEvidence,
-  getCanonicalComposeConfig,
   getConflictRuntimeContainers,
   getConflictRuntimeNetworks,
   getConflictRuntimeVolumes,
@@ -56,7 +55,6 @@ import {
   recreateServiceWithImage,
   startServices,
   stopServices,
-  validateComposeFile,
 } from "./docker.js";
 
 const OLD_DIGEST = `sha256:${"a".repeat(64)}`;
@@ -256,7 +254,7 @@ describe("docker command utilities", () => {
   });
 
   it("builds common docker and compose command arguments", async () => {
-    for (let i = 0; i < 14; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
+    for (let i = 0; i < 13; i++) mockSpawnResult({ code: 0, stdout: "ok\n" });
 
     await listContainers(true, "json", { timeout: 500 });
     await getContainerStats(["plex"], false);
@@ -271,7 +269,6 @@ describe("docker command utilities", () => {
     await downServices("compose.yml", { volumes: true });
     await removeServices("compose.yml", ["plex"], { profiles: ["media"], force: true });
     await pruneImages({ all: true });
-    await validateComposeFile("compose.yml", { profiles: ["media"] });
     await getRunningContainers("compose.yml", { profiles: ["media"] });
     await removeImage("plex:latest", { force: true });
     await pruneVolumes({ all: true });
@@ -340,15 +337,6 @@ describe("docker command utilities", () => {
       "plex",
     ]);
     expect(calls).toContainEqual(["image", "prune", "-f", "--all"]);
-    expect(calls).toContainEqual([
-      "compose",
-      "-f",
-      "compose.yml",
-      "--profile",
-      "media",
-      "config",
-      "--quiet",
-    ]);
     expect(calls).toContainEqual([
       "compose",
       "-f",
@@ -853,18 +841,17 @@ describe("docker command utilities", () => {
       }),
     });
 
-    await expect(
-      getCanonicalComposeConfig(composePath, {
-        cwd: directory,
-        env: { RFAPPS_PINNED: "yes" },
-        replaceEnv: true,
-        projectName: "reviewed-project",
-        envFile: `${directory}/./reviewed.env`,
-        profiles: ["media", "core", "media"],
-        envTool: { tool: "op", envFile: ".env.tool" },
-        timeout: 12_345,
-      }),
-    ).resolves.toEqual({
+    const { config } = await getCanonicalComposeConfigEvidence(composePath, {
+      cwd: directory,
+      env: { RFAPPS_PINNED: "yes" },
+      replaceEnv: true,
+      projectName: "reviewed-project",
+      envFile: `${directory}/./reviewed.env`,
+      profiles: ["media", "core", "media"],
+      envTool: { tool: "op", envFile: ".env.tool" },
+      timeout: 12_345,
+    });
+    expect(config).toEqual({
       name: "reviewed-project",
       services: {
         app: {
@@ -980,7 +967,7 @@ describe("docker command utilities", () => {
     ) as unknown;
     mockSpawnResult({ stdout: JSON.stringify(payload) });
 
-    const config = await getCanonicalComposeConfig(composePath);
+    const { config } = await getCanonicalComposeConfigEvidence(composePath);
 
     expect(Object.getPrototypeOf(config.services)).toBeNull();
     expect(Object.getPrototypeOf(config.volumes)).toBeNull();
@@ -1033,7 +1020,7 @@ describe("docker command utilities", () => {
       }),
     });
 
-    await expect(getCanonicalComposeConfig(composePath)).rejects.toMatchObject({
+    await expect(getCanonicalComposeConfigEvidence(composePath)).rejects.toMatchObject({
       code: "COMPOSE_CONFIG_INVALID",
       check: "compose",
     } satisfies Partial<DockerEvidenceError>);
@@ -1339,7 +1326,7 @@ describe("docker command utilities", () => {
     ) as unknown;
     mockSpawnResult({ stdout: JSON.stringify(composePayload) });
 
-    const config = await getCanonicalComposeConfig(composePath);
+    const { config } = await getCanonicalComposeConfigEvidence(composePath);
     const composeOptions = config.volumes["data"]?.driver_opts;
     if (composeOptions === undefined) throw new Error("missing Compose driver options");
     expect(Object.getPrototypeOf(composeOptions)).toBeNull();
@@ -1455,7 +1442,7 @@ describe("docker command utilities", () => {
         },
       }),
     });
-    await expect(getCanonicalComposeConfig(composePath)).rejects.toMatchObject({
+    await expect(getCanonicalComposeConfigEvidence(composePath)).rejects.toMatchObject({
       code: "COMPOSE_CONFIG_INVALID",
       check: "compose",
       message: "Compose configuration was malformed",
@@ -1468,7 +1455,7 @@ describe("docker command utilities", () => {
       }),
     });
     await expect(
-      getCanonicalComposeConfig(composePath, { maxStdoutBytes: 32 }),
+      getCanonicalComposeConfigEvidence(composePath, { maxStdoutBytes: 32 }),
     ).rejects.toMatchObject({
       code: "EVIDENCE_LIMIT_EXCEEDED",
       message: "Compose configuration exceeded safety limits",
@@ -1477,7 +1464,7 @@ describe("docker command utilities", () => {
 
     const stderrOverflow = mockSpawnResult({ stderr: "sensitive-compose-error" });
     await expect(
-      getCanonicalComposeConfig(composePath, { maxStderrBytes: 8 }),
+      getCanonicalComposeConfigEvidence(composePath, { maxStderrBytes: 8 }),
     ).rejects.toMatchObject({
       code: "EVIDENCE_LIMIT_EXCEEDED",
       check: "compose",
@@ -1498,7 +1485,7 @@ describe("docker command utilities", () => {
     mockSpawnResult({ stdout: `{"name":"project","services":${secret}}` });
     let composeError: unknown;
     try {
-      await getCanonicalComposeConfig(composePath);
+      await getCanonicalComposeConfigEvidence(composePath);
     } catch (error) {
       composeError = error;
     }

@@ -658,54 +658,6 @@ export function validateConfig(config: RfappsConfig): { valid: boolean; errors: 
 }
 
 /**
- * Generate a minimal sample configuration file content (for user overrides)
- * Does not include full mappings - those come from project config
- */
-export function generateSampleConfig(format: "yaml" | "json" = "yaml"): string {
-  const sampleConfig: PartialRfappsConfig = {
-    composePath: "compose.yml",
-    envFile: ".env.local",
-    sidecars: {
-      enabled: true,
-    },
-    profiles: {
-      defaultProfile: "all",
-    },
-    healthCheck: {
-      timeout: 60,
-      interval: 5,
-      retries: 12,
-      waitForReady: true,
-    },
-    envTool: {
-      tool: "op",
-    },
-    docker: {
-      sshRetry: {
-        maxRetries: 3,
-        delayMs: 2000,
-      },
-    },
-    interactive: {
-      pageSize: 10,
-    },
-    state: {
-      enabled: true,
-    },
-    parallel: {
-      enabled: false,
-      workers: 4,
-    },
-  };
-
-  if (format === "json") {
-    return JSON.stringify(sampleConfig, null, 2);
-  }
-
-  return YAML.stringify(sampleConfig);
-}
-
-/**
  * Get the default config path for creating new configs
  */
 export function getDefaultConfigPath(global: boolean): string {
