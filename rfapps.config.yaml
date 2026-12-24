@@ -52,12 +52,16 @@ groups:
     - jellyseerr
     - watchstate
     - sonarr
+    - sonarr-4k
     - radarr
+    - radarr-4k
     - lidarr
     - bazarr
   arr-stack:
     - sonarr
+    - sonarr-4k
     - radarr
+    - radarr-4k
     - lidarr
     - bazarr
     - prowlarr
@@ -137,7 +141,9 @@ profiles:
     notifiarr: arr-stack
     bazarr: arr-stack
     sonarr: arr-stack
+    sonarr-4k: arr-stack
     radarr: arr-stack
+    radarr-4k: arr-stack
     lidarr: arr-stack
     praxrr: arr-stack
     arr-scripts: arr-stack

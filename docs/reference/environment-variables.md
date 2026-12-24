@@ -265,14 +265,18 @@ from the tokenhop container.
 
 ### ARR Stack (Sonarr, Radarr, etc.)
 
-| Variable           | Description      | Required | Default | Example |
-| ------------------ | ---------------- | -------- | ------- | ------- |
-| `SONARR_API_KEY`   | Sonarr API key   | No       | -       | -       |
-| `RADARR_API_KEY`   | Radarr API key   | No       | -       | -       |
-| `PROWLARR_API_KEY` | Prowlarr API key | No       | -       | -       |
-| `TAUTULLI_API_KEY` | Tautulli API key | No       | -       | -       |
-| `AUTOBRR_API_KEY`  | Autobrr API key  | No       | -       | -       |
-| `SABNZBD_API_KEY`  | SABnzbd API key  | No       | -       | -       |
+| Variable                 | Description                          | Required | Default | Example                         |
+| ------------------------ | ------------------------------------ | -------- | ------- | ------------------------------- |
+| `SONARR_API_KEY`         | Sonarr API key                       | No       | -       | -                               |
+| `RADARR_API_KEY`         | Radarr API key                       | No       | -       | -                               |
+| `SONARR_4K_API_KEY`      | Sonarr 4K API key                    | No       | -       | -                               |
+| `RADARR_4K_API_KEY`      | Radarr 4K API key                    | No       | -       | -                               |
+| `SONARR_4K_EXTERNAL_URL` | Sonarr 4K browser URL (Praxrr links) | No       | -       | `https://sonarr-4k.example.com` |
+| `RADARR_4K_EXTERNAL_URL` | Radarr 4K browser URL (Praxrr links) | No       | -       | `https://radarr-4k.example.com` |
+| `PROWLARR_API_KEY`       | Prowlarr API key                     | No       | -       | -                               |
+| `TAUTULLI_API_KEY`       | Tautulli API key                     | No       | -       | -                               |
+| `AUTOBRR_API_KEY`        | Autobrr API key                      | No       | -       | -                               |
+| `SABNZBD_API_KEY`        | SABnzbd API key                      | No       | -       | -                               |
 
 ### Theme Park (Theming)
 

@@ -103,7 +103,7 @@ unless the service is optional and must stay off by default.
 | `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db, authentik-redis | No              |
 | `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia                              | No              |
 | `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                              | No              |
-| `arr-stack`      | notifiarr, bazarr, sonarr, radarr, lidarr, praxrr, arr-scripts                                                                 | No              |
+| `arr-stack`      | notifiarr, bazarr, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, praxrr, arr-scripts                                           | No              |
 | `media`          | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate                             | No              |
 | `photos`         | immich-server, immich-ml, immich-redis, immich-postgres                                                                        | No              |
 | `forgejo`        | forgejo, forgejo-postgres, three `forgejo-runner*` and three `forgejo-itcn-runner*` runners                                    | Yes             |
@@ -339,10 +339,10 @@ rfapps prune -s plex --yes
 Use predefined service groups for common operations:
 
 ```bash
-# Deploy the arr-stack (sonarr, radarr, lidarr, bazarr, prowlarr, praxrr)
+# Deploy the arr-stack (sonarr, sonarr-4k, radarr, radarr-4k, lidarr, bazarr, prowlarr, praxrr)
 rfapps deploy -g arr-stack --yes
 
-# Deploy the media-stack (plex, sonarr, radarr, lidarr, bazarr)
+# Deploy the media-stack (plex, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, bazarr)
 rfapps deploy -g media-stack --yes
 
 # Deploy the download-stack (unpackerr, autobrr, sabnzbd, slskd, nzbget)
