@@ -28,6 +28,7 @@ const APPS = {
 };
 const MASK = "********";
 const CATEGORY_FIELD = /^(movie|tv)(Imported)?Category$/;
+const PRIMARY_CATEGORY_FIELD = /^(movie|tv)Category$/;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -93,6 +94,10 @@ function unmask(item, settings) {
 }
 
 function use4kCategories(item) {
+  // Without its own category, the 4K instance would import the main instance's downloads.
+  if (item.fields.some((field) => PRIMARY_CATEGORY_FIELD.test(field.name) && !field.value)) {
+    throw new Error(`Download client ${item.name} has no category on the source; set one first`);
+  }
   const fields = item.fields.map((field) =>
     CATEGORY_FIELD.test(field.name) && field.value
       ? { ...field, value: `${field.value}-4k` }
@@ -115,7 +120,11 @@ async function syncApp(app) {
     throw new Error(`${app} is ${sourceStatus.version} but ${app}-4k is ${targetStatus.version}`);
   }
 
-  async function upsert(endpoint, items, { keyOf = (item) => item.name, query = "" } = {}) {
+  async function upsert(
+    endpoint,
+    items,
+    { keyOf = (item) => item.name.toLowerCase(), query = "" } = {},
+  ) {
     const existing = new Map((await target("GET", endpoint)).map((item) => [keyOf(item), item]));
     const ids = new Map();
     for (const item of items) {
@@ -124,7 +133,8 @@ async function syncApp(app) {
       const saved = match
         ? await target("PUT", `${endpoint}/${match.id}${query}`, { ...body, id: match.id })
         : await target("POST", `${endpoint}${query}`, body);
-      ids.set(sourceId, match?.id ?? saved.id);
+      // A dry run creates nothing, so stand in a placeholder id for items it would create.
+      ids.set(sourceId, match?.id ?? (dryRun ? `new-${sourceId}` : saved.id));
     }
     log(`${endpoint}: ${items.length} synced`);
     return ids;
@@ -171,7 +181,7 @@ async function syncApp(app) {
     ),
   ]);
   const tags = (await source("GET", "tag")).filter((tag) => usedTags.has(tag.id));
-  const tagIds = await upsert("tag", tags, { keyOf: (tag) => tag.label });
+  const tagIds = await upsert("tag", tags, { keyOf: (tag) => tag.label.toLowerCase() });
   const mapTags = (item) => ({ ...item, tags: item.tags.map((id) => tagIds.get(id)) });
 
   await target("PUT", "delayprofile/1", await source("GET", "delayprofile/1"));
