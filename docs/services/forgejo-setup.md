@@ -471,13 +471,9 @@ Push to trigger the workflow on the registered runner.
 
 ### Workflow Location
 
-Forgejo 15 reads workflows from `.forgejo/workflows/` (not `.github/workflows/`). This repository
-ships a compatibility workflow at `.forgejo/workflows/ci.yml` that exercises runner labels
-`ubuntu-latest`, `ubuntu-24`, and `node-22`, then runs a lightweight `npm` test job on
-`ubuntu-latest`.
-
-GitHub Actions workflows under `.github/workflows/` are not executed by Forgejo unless you mirror or
-duplicate them under `.forgejo/workflows/`.
+Forgejo 15 reads workflows from `.forgejo/workflows/` (not `.github/workflows/`). GitHub Actions
+workflows under `.github/workflows/` are not executed by Forgejo unless you mirror or duplicate them
+under `.forgejo/workflows/`.
 
 ### Git Remote and Pull Requests
 
