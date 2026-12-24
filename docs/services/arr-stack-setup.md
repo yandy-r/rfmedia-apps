@@ -12,7 +12,9 @@ The \*arr stack provides automated media acquisition and management:
 | ------------- | -------------------------------- | ---- |
 | **Prowlarr**  | Indexer manager for all arr apps | 9696 |
 | **Sonarr**    | TV show automation               | 8989 |
+| **Sonarr 4K** | 4K TV show automation            | 8989 |
 | **Radarr**    | Movie automation                 | 7878 |
+| **Radarr 4K** | 4K movie automation              | 7878 |
 | **Lidarr**    | Music automation                 | 8686 |
 | **Bazarr**    | Subtitle automation              | 6767 |
 | **Autobrr**   | IRC announce automation          | 7474 |
@@ -352,6 +354,38 @@ rfapps deploy -s bazarr --yes
 5. Set language preferences:
    - Primary: English
    - Secondary: (your preference)
+
+## 4K Instances
+
+`sonarr-4k` and `radarr-4k` are separate instances with their own library roots for 4K media:
+
+| Service     | URL                            | Library root            | Config directory          | Download category |
+| ----------- | ------------------------------ | ----------------------- | ------------------------- | ----------------- |
+| `sonarr-4k` | `https://sonarr-4k.${DOMAIN2}` | `/data/media/tv-4k`     | `${DOCKER_DIR}/tv-4k`     | `tv-4k`           |
+| `radarr-4k` | `https://radarr-4k.${DOMAIN2}` | `/data/media/movies-4k` | `${DOCKER_DIR}/movies-4k` | `movies-4k`       |
+
+The separate download categories stop the instances from importing each other's downloads. Create
+them in SABnzbd and NZBGet alongside `tv` and `movies`.
+
+Copy settings from the main instances with the sync script, and re-run it after changing them:
+
+```bash
+scripts/with-secrets.sh -- node scripts/sync-arr-4k.mjs --dry-run  # Preview
+scripts/with-secrets.sh -- node scripts/sync-arr-4k.mjs            # Apply to both
+scripts/with-secrets.sh -- node scripts/sync-arr-4k.mjs radarr     # Apply to radarr-4k only
+```
+
+Both instances of an app must be running the same version. The sync is one-way: it overwrites
+matching items on the 4K instance and never deletes any.
+
+- **Copied:** naming, media management, download client, indexer option and UI settings; quality
+  definitions; tags in use; the default delay profile; download clients (with `-4k` added to their
+  categories); notifications; metadata; custom filters
+- **Not copied:** quality profiles and custom formats (Notifiarr syncs those), indexers (Prowlarr
+  syncs those), import lists, root folders, and host and authentication settings
+
+For indexers, add each instance in Prowlarr as in [Step 4](#step-4-sync-to-apps), using
+`http://sonarr-4k:8989` and `http://radarr-4k:7878`.
 
 ## Automation with Autobrr and Unpackerr
 

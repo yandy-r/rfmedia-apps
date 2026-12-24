@@ -30,8 +30,8 @@ membership, and data flow patterns.
 
 ## 1. Service Overview Diagram
 
-This diagram shows all 35 services organized by their functional category. Each category represents
-a logical grouping of related services.
+This diagram shows the main services (55 in total) organized by their functional category.
+Each category represents a logical grouping of related services.
 
 ### All Services by Category
 
@@ -75,7 +75,9 @@ flowchart TB
         notifiarr[notifiarr]
         bazarr[bazarr]
         sonarr[sonarr]
+        sonarr-4k[sonarr-4k]
         radarr[radarr]
+        radarr-4k[radarr-4k]
     end
 
     subgraph MediaServers["Media Servers & Entertainment"]
@@ -160,7 +162,9 @@ flowchart TD
         notifiarr[notifiarr]
         bazarr[bazarr]
         sonarr[sonarr]
+        sonarr-4k[sonarr-4k]
         radarr[radarr]
+        radarr-4k[radarr-4k]
 
     end
 
@@ -304,13 +308,15 @@ flowchart TB
         dl_unpackerr[unpackerr]
     end
 
-    subgraph ArrProfile["arr-stack (7 services)"]
+    subgraph ArrProfile["arr-stack (9 services)"]
         direction LR
         arr_autobrr[autobrr]
         arr_notifiarr[notifiarr]
         arr_bazarr[bazarr]
         arr_sonarr[sonarr]
+        arr_sonarr_4k[sonarr-4k]
         arr_radarr[radarr]
+        arr_radarr_4k[radarr-4k]
         arr_unpackerr[unpackerr]
     end
 
@@ -333,7 +339,7 @@ flowchart TB
         photos_immich_redis[immich-redis]
     end
 
-    subgraph AllProfile["all (35 services)"]
+    subgraph AllProfile["all (55 services)"]
         direction TB
         all_note[Contains ALL services from<br/>all profiles combined]
     end
@@ -350,12 +356,12 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    all[all<br/>35 services]
+    all[all<br/>55 services]
 
     core[core<br/>9 services]
     infrastructure[infrastructure<br/>4 services]
     downloads[downloads<br/>6 services]
-    arr[arr-stack<br/>7 services]
+    arr[arr-stack<br/>9 services]
     media[media<br/>4 services]
     photos[photos<br/>4 services]
 
@@ -526,10 +532,10 @@ flowchart LR
 | core           | 9             | Essential infrastructure (proxy, authentication) |
 | infrastructure | 15            | Core + management tools and file sharing         |
 | downloads      | 6             | Download clients and indexers                    |
-| arr-stack      | 12            | Media automation (Sonarr, Radarr, etc.)          |
+| arr-stack      | 9             | Media automation (Sonarr, Radarr, etc.)          |
 | media          | 10            | Media servers and management                     |
 | photos         | 4             | Photo management (Immich)                        |
-| **all**        | **35**        | Complete deployment                              |
+| **all**        | **55**        | Complete deployment                              |
 
 ## Quick Reference
 
@@ -559,7 +565,7 @@ npm run apps:deploy        # Deploy all services
 npm run apps:start         # Alias for deploy
 
 # Using rfapps directly with service groups
-rfapps deploy -g media-stack --yes     # plex, sonarr, radarr, lidarr, bazarr
-rfapps deploy -g arr-stack --yes       # sonarr, radarr, lidarr, bazarr, prowlarr
+rfapps deploy -g media-stack --yes     # plex, sonarr(-4k), radarr(-4k), lidarr, bazarr
+rfapps deploy -g arr-stack --yes       # sonarr(-4k), radarr(-4k), lidarr, bazarr, prowlarr
 rfapps deploy -g auth-stack --yes      # all authentik services
 ```

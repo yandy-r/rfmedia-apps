@@ -5,7 +5,7 @@ repository.
 
 ## Project Overview
 
-This is a monorepo containing a Docker-based self-hosting platform (53 containerized services)
+This is a monorepo containing a Docker-based self-hosting platform (55 containerized services)
 and TypeScript CLI tools for orchestration and media management. The platform uses Docker Compose
 with extensions to manage multi-container deployments with a focus on security and ease of
 management.
@@ -132,14 +132,14 @@ result = await executeAction(options);
 
 ### Service Categories
 
-Counts follow `profiles.mapping` in `rfapps.config.yaml` (53 services in total).
+Counts follow `profiles.mapping` in `rfapps.config.yaml` (55 services in total).
 
 | Profile        | Count | Key Services                                          |
 | -------------- | ----- | ----------------------------------------------------- |
 | core           | 9     | Traefik, traefik-ts, Docktail, Cloudflared, Authentik |
 | infrastructure | 8     | tsdproxy-rfapps, Uptime Kuma, Homarr, StirlingPDF     |
 | downloads      | 7     | SABnzbd, Prowlarr, Autobrr, qBittorrent               |
-| arr-stack      | 7     | Sonarr, Radarr, Lidarr, Bazarr, Praxrr                |
+| arr-stack      | 9     | Sonarr, Radarr (plus 4K), Lidarr, Bazarr, Praxrr      |
 | media          | 9     | Plex, Plex Music, Jellyfin, Tautulli, Seerr, Kometa   |
 | photos         | 4     | Immich                                                |
 | forgejo        | 8     | Forgejo and its runners (Compose profile `forgejo`)   |

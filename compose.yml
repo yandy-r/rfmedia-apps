@@ -1327,7 +1327,7 @@ services:
       <<: *common-env
       DOCKER_MODS: ghcr.io/themepark-dev/theme.park:sonarr
       TP_THEME: ${TP_THEME}
-      TP_ADDON: sonarr-4k-text-logo
+      TP_ADDON: sonarr-text-logo
     labels:
       traefik.enable: true
       traefik.http.routers.sonarr.rule: Host(`sonarr.${DOMAIN2}`)
@@ -1341,6 +1341,47 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${DOCKER_DIR}/sonarr:/config
+      - ${DATA_DIR}:/data
+    depends_on:
+      sabnzbd:
+        condition: service_healthy
+      nzbget:
+        condition: service_healthy
+      qbittorrent:
+        condition: service_healthy
+    image: lscr.io/linuxserver/sonarr:develop
+
+  sonarr-4k:
+    <<: *service-base
+    container_name: sonarr-4k
+    hostname: sonarr-4k
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: curl --fail --silent --show-error http://localhost:8989/ping || exit 1
+      interval: 15s
+      retries: 8
+      start_period: 45s
+      timeout: 5s
+    environment:
+      <<: *common-env
+      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:sonarr
+      TP_THEME: ${TP_THEME}
+      TP_ADDON: sonarr-4k-text-logo
+    labels:
+      traefik.enable: true
+      traefik.http.routers.sonarr-4k.rule: Host(`sonarr-4k.${DOMAIN2}`)
+      traefik.http.routers.sonarr-4k.entrypoints: websecure
+      traefik.http.routers.sonarr-4k.tls: true
+      traefik.http.routers.sonarr-4k.tls.certresolver: letsencrypt
+      traefik.http.routers.sonarr-4k.tls.domains[0].main: sonarr-4k.${DOMAIN2}
+      traefik.http.services.sonarr-4k.loadbalancer.server.port: 8989
+      traefik.http.services.sonarr-4k.loadbalancer.server.scheme: http
+      traefik.http.routers.sonarr-4k.middlewares: authentik-media@docker
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DOCKER_DIR}/tv-4k:/config
       - ${DATA_DIR}:/data
     depends_on:
       sabnzbd:
@@ -1368,7 +1409,7 @@ services:
       <<: *common-env
       DOCKER_MODS: ghcr.io/themepark-dev/theme.park:radarr
       TP_THEME: ${TP_THEME}
-      TP_ADDON: radarr-4k-logo
+      TP_ADDON: radarr-logo
     labels:
       traefik.enable: true
       traefik.http.routers.radarr.rule: Host(`radarr.${DOMAIN2}`)
@@ -1382,6 +1423,47 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${DOCKER_DIR}/radarr:/config
+      - ${DATA_DIR}:/data
+    depends_on:
+      sabnzbd:
+        condition: service_healthy
+      nzbget:
+        condition: service_healthy
+      qbittorrent:
+        condition: service_healthy
+    image: lscr.io/linuxserver/radarr:develop
+
+  radarr-4k:
+    <<: *service-base
+    container_name: radarr-4k
+    hostname: radarr-4k
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: curl --fail --silent --show-error http://localhost:7878/ping || exit 1
+      interval: 15s
+      retries: 8
+      start_period: 45s
+      timeout: 5s
+    environment:
+      <<: *common-env
+      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:radarr
+      TP_THEME: ${TP_THEME}
+      TP_ADDON: radarr-4k-logo
+    labels:
+      traefik.enable: true
+      traefik.http.routers.radarr-4k.rule: Host(`radarr-4k.${DOMAIN2}`)
+      traefik.http.routers.radarr-4k.entrypoints: websecure
+      traefik.http.routers.radarr-4k.tls: true
+      traefik.http.routers.radarr-4k.tls.certresolver: letsencrypt
+      traefik.http.routers.radarr-4k.tls.domains[0].main: radarr-4k.${DOMAIN2}
+      traefik.http.services.radarr-4k.loadbalancer.server.port: 7878
+      traefik.http.services.radarr-4k.loadbalancer.server.scheme: http
+      traefik.http.routers.radarr-4k.middlewares: authentik-media@docker
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DOCKER_DIR}/movies-4k:/config
       - ${DATA_DIR}:/data
     depends_on:
       sabnzbd:
@@ -1482,11 +1564,21 @@ services:
       RADARR_INSTANCE_EXTERNAL_URL_1: ${RADARR_EXTERNAL_URL} # Optional
       RADARR_INSTANCE_API_KEY_1: ${RADARR_API_KEY}
       RADARR_INSTANCE_TAGS_1: movies,4k
+      RADARR_INSTANCE_NAME_2: Radarr 4K
+      RADARR_INSTANCE_URL_2: http://radarr-4k:7878
+      RADARR_INSTANCE_EXTERNAL_URL_2: ${RADARR_4K_EXTERNAL_URL} # Optional
+      RADARR_INSTANCE_API_KEY_2: ${RADARR_4K_API_KEY}
+      RADARR_INSTANCE_TAGS_2: movies,4k
       SONARR_INSTANCE_NAME_1: Sonarr # Optional (Generated if not provided)
       SONARR_INSTANCE_URL_1: http://sonarr:8989
       SONARR_INSTANCE_EXTERNAL_URL_1: ${SONARR_EXTERNAL_URL} # Optional
       SONARR_INSTANCE_API_KEY_1: ${SONARR_API_KEY}
       SONARR_INSTANCE_TAGS_1: tv,4k
+      SONARR_INSTANCE_NAME_2: Sonarr 4K
+      SONARR_INSTANCE_URL_2: http://sonarr-4k:8989
+      SONARR_INSTANCE_EXTERNAL_URL_2: ${SONARR_4K_EXTERNAL_URL} # Optional
+      SONARR_INSTANCE_API_KEY_2: ${SONARR_4K_API_KEY}
+      SONARR_INSTANCE_TAGS_2: tv,4k
       PRAXRR_VALIDATE_INSTANCES: false
       PULL_ON_START: true
       PULL_ON_START_MAX_CONCURRENCY: 3
@@ -1723,7 +1815,9 @@ services:
       KOMETA_PLEXTOKEN: ${KOMETA_PLEX_TOKEN}
       KOMETA_TMDBKEY: ${KOMETA_TMDB_API_KEY}
       KOMETA_RADARRKEY: ${RADARR_API_KEY}
+      KOMETA_RADARR4KKEY: ${RADARR_4K_API_KEY}
       KOMETA_SONARRKEY: ${SONARR_API_KEY}
+      KOMETA_SONARR4KKEY: ${SONARR_4K_API_KEY}
       KOMETA_TAUTULLIKEY: ${TAUTULLI_API_KEY}
       KOMETA_NOTIFIARRKEY: ${KOMETA_NOTIFIARR_API_KEY}
       KOMETA_GITHUBTOKEN: ${KOMETA_GITHUB_TOKEN}
