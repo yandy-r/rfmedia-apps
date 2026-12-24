@@ -43,10 +43,7 @@ import type {
   PolicyOverrideResult,
   PolicySkip,
 } from "../types/lidarr-policy.js";
-import {
-  LIDARR_POLICY_PLAN_OPTION_LONGS,
-  POLICY_PLAN_SCHEMA,
-} from "../types/lidarr-policy-plan.js";
+import { POLICY_PLAN_SCHEMA } from "../types/lidarr-policy-plan.js";
 import { LIDARR_POLICY_EVALUATE_CSV_COLUMNS } from "./lidarr-policy-presenter.js";
 import type {
   LidarrPolicyPlanReport,
@@ -687,7 +684,18 @@ describe("lidarr policy command", () => {
     // Root flags are reconciled by cli.ts's preAction hook; redeclaring shadows them.
     expect(help).not.toContain("--output");
     expect(help).not.toContain("--json");
-    expect(plan.options.map((option) => option.long)).toEqual([...LIDARR_POLICY_PLAN_OPTION_LONGS]);
+    expect(plan.options.map((option) => option.long)).toEqual([
+      "--plex-library",
+      "--rule",
+      "--max-proposals",
+      "--mode",
+      "--explain",
+      "--verbose",
+      "--plex-url",
+      "--plex-token",
+      "--lidarr-url",
+      "--lidarr-api-key",
+    ]);
     const planHelp = plan.helpInformation();
     expect(planHelp).toContain("Usage: rfmedia lidarr policy plan [options]");
     expect(planHelp).not.toContain("--output");

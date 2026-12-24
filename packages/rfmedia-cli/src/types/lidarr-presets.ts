@@ -5,7 +5,6 @@ import type {
   PRESET_CAPABILITIES,
   PRESET_IMPLEMENTATIONS,
   presetCustomFormatSchema,
-  presetFormatScoreSchema,
   presetNamingSchema,
   presetQualityProfileSchema,
   PresetQualityItem,
@@ -43,8 +42,6 @@ export type LidarrPresetCustomFormatSpecification = DeepReadonly<
 export type LidarrPresetCustomFormat = DeepReadonly<z.output<typeof presetCustomFormatSchema>>;
 
 export type LidarrPresetQualityItem = DeepReadonly<PresetQualityItem>;
-
-export type LidarrPresetFormatScore = DeepReadonly<z.output<typeof presetFormatScoreSchema>>;
 
 export type LidarrPresetQualityProfile = DeepReadonly<z.output<typeof presetQualityProfileSchema>>;
 

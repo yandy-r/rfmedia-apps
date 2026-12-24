@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   applyCliOverrides,
-  generateSampleConfig,
   getDefaultConfigPath,
   getStateDbPath,
   validateConfig,
@@ -81,11 +80,6 @@ describe("config helper exports", () => {
         "healthCheck.waitForReady must be a boolean",
       ],
     });
-  });
-
-  it("generates sample config in yaml and json formats", () => {
-    expect(generateSampleConfig("json")).toContain('"composePath": "compose.yml"');
-    expect(generateSampleConfig("yaml")).toContain("composePath: compose.yml");
   });
 
   it("resolves default config and state database paths", () => {

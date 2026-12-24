@@ -7,7 +7,6 @@ import {
   BRIDGE_ARTIST_NORMALIZATION_VERSION,
   BRIDGE_ARTIST_RESOLVER_VERSION,
   BRIDGE_ARTIST_SCORING_VERSION,
-  BRIDGE_IDENTITY_CACHE_ERROR_MAX_MESSAGE_BYTES,
   BRIDGE_IDENTITY_SNAPSHOT_MAX_BYTES,
   BRIDGE_IDENTITY_SNAPSHOT_VERSION,
   BridgeIdentityCacheError,
@@ -141,9 +140,7 @@ function expectCacheError(
     const cacheFailure = error as BridgeIdentityCacheError;
     expect(cacheFailure.code).toBe(code);
     expect(cacheFailure.operation).toBe(operation);
-    expect(Buffer.byteLength(cacheFailure.message, "utf8")).toBeLessThanOrEqual(
-      BRIDGE_IDENTITY_CACHE_ERROR_MAX_MESSAGE_BYTES,
-    );
+    expect(Buffer.byteLength(cacheFailure.message, "utf8")).toBeLessThanOrEqual(1_024);
     expect(cacheFailure.message).not.toContain(SECRET);
   }
 }

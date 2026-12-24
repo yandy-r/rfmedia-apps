@@ -47,14 +47,6 @@ export type FilterOperator = FilterRule["operator"];
 export type FilterMatch = z.output<typeof filterMatchSchema>;
 
 /**
- * Supported radio-style energy arcs.
- *
- * Energy is a sequencing preference derived from library-relative BPM bands.
- * It does not represent stored or acoustically analyzed track metadata.
- */
-export type SeparationEnergyMode = NonNullable<SeparationConfig["energy"]>;
-
-/**
  * Optional post-filter sequencing policy for local smart playlists.
  *
  * Artist and genre values are minimum counts of intervening tracks. Tempo,

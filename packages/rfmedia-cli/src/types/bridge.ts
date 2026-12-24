@@ -45,9 +45,6 @@ export const BRIDGE_ARTIST_MAX_COMPARISONS = 1_000_000;
 /** Maximum serialized UTF-8 bytes accepted for one snapshot payload. */
 export const BRIDGE_IDENTITY_SNAPSHOT_MAX_BYTES = 10 * 1024 * 1024;
 
-/** Maximum UTF-8 bytes allowed in a bounded bridge cache error message. */
-export const BRIDGE_IDENTITY_CACHE_ERROR_MAX_MESSAGE_BYTES = 1_024;
-
 /** The sole entity kind supported by the artist identity bridge. */
 export type BridgeIdentityKind = "artist";
 

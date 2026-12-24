@@ -237,22 +237,3 @@ export type LidarrPolicyPlanReport = LidarrPolicyPlanReportBase &
         readonly failure: Extract<PolicyPlanFailure, { readonly stage: "producer" }>;
       }
   );
-
-/* ── CLI option surface ───────────────────────────────────────────── */
-
-/**
- * Every long option `rfmedia lidarr policy plan` declares, in Commander order.
- * Root machine-output options are inherited and deliberately absent here.
- */
-export const LIDARR_POLICY_PLAN_OPTION_LONGS = [
-  "--plex-library",
-  "--rule",
-  "--max-proposals",
-  "--mode",
-  "--explain",
-  "--verbose",
-  "--plex-url",
-  "--plex-token",
-  "--lidarr-url",
-  "--lidarr-api-key",
-] as const;

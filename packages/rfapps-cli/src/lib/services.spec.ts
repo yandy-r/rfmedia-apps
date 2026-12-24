@@ -9,7 +9,6 @@ import {
   getMainServicesForSidecar,
   getProfileForService,
   getSidecarForService,
-  isSidecar,
   isValidProfile,
 } from "./services.js";
 
@@ -45,13 +44,6 @@ describe("service mapping utilities", () => {
     expect(getSidecarForService("traefik", config)).toBeUndefined();
     expect(getMainServicesForSidecar("vpn-ts", config)).toEqual(["sabnzbd", "slskd"]);
     expect(getMainServicesForSidecar("plex", config)).toEqual([]);
-  });
-
-  it("identifies configured sidecars only when the service name has the sidecar suffix", () => {
-    expect(isSidecar("plex-ts", config)).toBe(true);
-    expect(isSidecar("vpn-ts", config)).toBe(true);
-    expect(isSidecar("sabnzbd", config)).toBe(false);
-    expect(isSidecar("orphan-ts", config)).toBe(false);
   });
 
   it("expands services bidirectionally while preserving first-seen order", () => {

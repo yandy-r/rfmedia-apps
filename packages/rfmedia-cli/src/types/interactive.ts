@@ -81,15 +81,3 @@ export interface DeleteDisplayInfo {
   /** Parent artist name (used for grouping) */
   readonly artistName: string;
 }
-
-/**
- * Options for interactive selection components.
- *
- * Configures pagination and cancellation for the multi-select interface.
- */
-export interface InteractiveSelectionOptions {
-  /** Number of visible options in the selection menu */
-  readonly pageSize: number;
-  /** Optional abort signal for cancellation support */
-  readonly signal?: AbortSignal;
-}

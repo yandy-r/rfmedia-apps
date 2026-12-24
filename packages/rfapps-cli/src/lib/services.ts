@@ -40,14 +40,6 @@ export function getMainServicesForSidecar(sidecar: string, config: RfappsConfig)
 }
 
 /**
- * Check if a service name is a sidecar
- */
-export function isSidecar(service: string, config: RfappsConfig): boolean {
-  const reverseMap = buildSidecarMainMap(config.sidecars.mapping);
-  return service.endsWith("-ts") && reverseMap[service] !== undefined;
-}
-
-/**
  * Get the profile for a service
  */
 export function getProfileForService(service: string, config: RfappsConfig): Profile {

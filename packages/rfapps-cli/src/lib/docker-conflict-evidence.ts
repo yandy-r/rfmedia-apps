@@ -674,15 +674,6 @@ export async function readCanonicalComposeConfigEvidence(
   return Object.freeze({ config, resolvedConfigFingerprint });
 }
 
-/** Resolve and strictly project the effective Compose model without retaining secrets. */
-export async function readCanonicalComposeConfig(
-  dependencies: ConflictEvidenceAdapterDependencies,
-  composePath: string,
-  options: ConflictEvidenceOptions = {},
-): Promise<CanonicalComposeConfig> {
-  return (await readCanonicalComposeConfigEvidence(dependencies, composePath, options)).config;
-}
-
 function normalizeInventory(
   dependencies: ConflictEvidenceAdapterDependencies,
   output: string,
