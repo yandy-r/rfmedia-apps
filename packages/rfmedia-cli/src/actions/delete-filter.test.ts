@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -88,6 +88,33 @@ describe("executeFilterDeleteWithFileInput adapter scan integration", () => {
       ...overrides,
     };
   }
+
+  it.each([
+    { albumMode: false, remaining: ["Other-999", "liked-songs", "liked-songs-009"] },
+    { albumMode: true, remaining: ["liked-songs", "liked-songs-009"] },
+  ])(
+    "applies count per matching folder in albumMode=$albumMode",
+    async ({ albumMode, remaining }) => {
+      const artist = path.join(destinationDir, "Artist");
+      for (const name of ["liked-songs-009", "liked-songs-0010", "Other-999"]) {
+        await mkdir(path.join(artist, name));
+      }
+
+      await executeFilterDeleteWithFileInput(
+        sourceDir,
+        destinationDir,
+        createOptions({
+          count: 1,
+          mode: {
+            type: "filter",
+            rating: { outputFolder: "liked-songs", preserveStructure: false, albumMode },
+          },
+        }),
+      );
+
+      expect((await readdir(artist)).sort()).toEqual(remaining);
+    },
+  );
 
   it("triggers adapter scan when deletions were made", async () => {
     const result = await executeFilterDeleteWithFileInput(

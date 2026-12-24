@@ -13,7 +13,6 @@
  */
 
 import path from "node:path";
-import { readdir } from "node:fs/promises";
 
 import { moveToTrash, pathExists, remove } from "../lib/filesystem.js";
 import { createHistorySession, isHistoryEnabled, type HistoryRecorder } from "../lib/history.js";
@@ -28,7 +27,12 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { formatDeleteSummaryTable } from "../lib/table-format.js";
-import { formatSuffix, detectHighestSuffix, formatRange } from "../lib/range.js";
+import {
+  listNumberedSuffixDirs,
+  formatSuffix,
+  detectHighestSuffix,
+  formatRange,
+} from "../lib/range.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import {
@@ -120,37 +124,14 @@ interface AlbumSuffix {
  */
 async function discoverAlbumSuffixes(artistDir: string): Promise<AlbumSuffix[]> {
   const scanOperation = async (): Promise<AlbumSuffix[]> => {
-    const entries = await readdir(artistDir, { withFileTypes: true });
-
-    // Pattern matches: anything ending with -XXX where XXX is 3+ digits
-    const suffixPattern = /^(.+)-(\d{3,})$/;
-
-    const suffixes: AlbumSuffix[] = [];
-
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-
-      const match = entry.name.match(suffixPattern);
-      if (!match || !match[1] || !match[2]) {
-        continue;
-      }
-
-      const albumName = match[1];
-      const suffixStr = match[2];
-      const suffixNum = parseInt(suffixStr, 10);
-
-      suffixes.push({
+    return (await listNumberedSuffixDirs(artistDir))
+      .map(({ suffixNum, suffix, path, baseName }) => ({
         suffixNum,
-        suffix: suffixStr,
-        path: path.join(artistDir, entry.name),
-        albumName,
-      });
-    }
-
-    // Sort by suffix number in descending order (highest first for deletion)
-    return suffixes.sort((a, b) => b.suffixNum - a.suffixNum);
+        suffix,
+        path,
+        albumName: baseName,
+      }))
+      .sort((a, b) => b.suffixNum - a.suffixNum);
   };
 
   if (isJsonMode()) {

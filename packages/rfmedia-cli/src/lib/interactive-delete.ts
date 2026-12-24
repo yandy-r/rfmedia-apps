@@ -8,7 +8,7 @@
  */
 
 import path from "node:path";
-import { readdir } from "node:fs/promises";
+import { listNumberedSuffixDirs } from "./range.js";
 import { render } from "ink";
 import React from "react";
 import { pathExists } from "./filesystem.js";
@@ -137,51 +137,11 @@ async function discoverDestinationSuffixes(
     return [];
   }
 
-  const entries = await readdir(artistDest, { withFileTypes: true });
-
-  // Pattern matches: anything ending with -XXX where XXX is 3+ digits
-  const suffixPattern = /^(.+)-(\d{3,})$/;
-
-  const suffixes: SuffixInfo[] = [];
-
-  for (const entry of entries) {
-    if (!entry.isDirectory()) {
-      continue;
-    }
-
-    const match = entry.name.match(suffixPattern);
-    if (!match || !match[1] || !match[2]) {
-      continue;
-    }
-
-    const baseName = match[1];
-    const suffixStr = match[2];
-    const suffixNum = parseInt(suffixStr, 10);
-
-    // For filter mode with outputFolder (flat mode), only match that specific folder
-    // For filter mode with albumMode, accept all album suffixes without filtering
-    if (
-      mode.type === "filter" &&
-      !mode.rating.albumMode &&
-      outputFolder &&
-      baseName !== outputFolder
-    ) {
-      // Flat mode filter: skip folders that don't match the specific outputFolder
-      continue;
-    }
-
-    suffixes.push({
-      path: path.join(artistDest, entry.name),
-      name: entry.name,
-      suffixNum,
-      suffix: suffixStr,
-      artistName,
-      baseName,
-    });
-  }
-
-  // Sort by suffix number in descending order (highest first, matching delete behavior)
-  return suffixes.sort((a, b) => b.suffixNum - a.suffixNum);
+  const flatFolder = mode.type === "filter" && !mode.rating.albumMode && outputFolder;
+  return (await listNumberedSuffixDirs(artistDest))
+    .filter(({ baseName }) => !flatFolder || baseName === flatFolder)
+    .map((folder) => ({ ...folder, artistName }))
+    .sort((a, b) => b.suffixNum - a.suffixNum);
 }
 
 /**

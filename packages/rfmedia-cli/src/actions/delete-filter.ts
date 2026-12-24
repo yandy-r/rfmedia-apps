@@ -14,7 +14,6 @@
  */
 
 import path from "node:path";
-import { readdir } from "node:fs/promises";
 
 import { moveToTrash, pathExists, remove } from "../lib/filesystem.js";
 import { createHistorySession, isHistoryEnabled, type HistoryRecorder } from "../lib/history.js";
@@ -29,7 +28,7 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { formatDeleteSummaryTable } from "../lib/table-format.js";
-import { formatSuffix, formatRange } from "../lib/range.js";
+import { listNumberedSuffixDirs, formatSuffix, formatRange } from "../lib/range.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import {
@@ -172,41 +171,10 @@ async function discoverSuffixFolders(
       return [];
     }
 
-    const entries = await readdir(destDir, { withFileTypes: true });
-
-    // Pattern matches: anything ending with -XXX where XXX is 3+ digits
-    const suffixPattern = /^(.+)-(\d{3,})$/;
-
-    const suffixes: SuffixFolder[] = [];
-
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-
-      const match = entry.name.match(suffixPattern);
-      if (!match || !match[1] || !match[2]) {
-        continue;
-      }
-
-      const baseName = match[1];
-      const suffixStr = match[2];
-      const suffixNum = parseInt(suffixStr, 10);
-
-      if (outputFolder && baseName !== outputFolder) {
-        continue;
-      }
-
-      suffixes.push({
-        suffixNum,
-        suffix: suffixStr,
-        path: path.join(destDir, entry.name),
-        baseName,
-      });
-    }
-
-    // Sort by suffix number in descending order (highest first for deletion)
-    return suffixes.sort((a, b) => b.suffixNum - a.suffixNum);
+    return (await listNumberedSuffixDirs(destDir))
+      .filter(({ baseName }) => !outputFolder || baseName === outputFolder)
+      .map(({ suffixNum, suffix, path, baseName }) => ({ suffixNum, suffix, path, baseName }))
+      .sort((a, b) => b.suffixNum - a.suffixNum);
   };
 
   if (isJsonMode()) {
@@ -231,36 +199,10 @@ async function discoverAlbumSuffixFolders(artistDir: string): Promise<Map<string
     return albumMap;
   }
 
-  const entries = await readdir(artistDir, { withFileTypes: true });
-
-  // Pattern matches: anything ending with -XXX where XXX is 3+ digits
-  const suffixPattern = /^(.+)-(\d{3,})$/;
-
-  for (const entry of entries) {
-    if (!entry.isDirectory()) {
-      continue;
-    }
-
-    const match = entry.name.match(suffixPattern);
-    if (!match || !match[1] || !match[2]) {
-      continue;
-    }
-
-    const albumName = match[1];
-    const suffixStr = match[2];
-    const suffixNum = parseInt(suffixStr, 10);
-
-    const folder: SuffixFolder = {
-      suffixNum,
-      suffix: suffixStr,
-      path: path.join(artistDir, entry.name),
-      baseName: albumName,
-    };
-
-    if (!albumMap.has(albumName)) {
-      albumMap.set(albumName, []);
-    }
-    albumMap.get(albumName)!.push(folder);
+  for (const { baseName, suffixNum, suffix, path } of await listNumberedSuffixDirs(artistDir)) {
+    const folders = albumMap.get(baseName) ?? [];
+    folders.push({ suffixNum, suffix, path, baseName });
+    albumMap.set(baseName, folders);
   }
 
   for (const folders of albumMap.values()) {

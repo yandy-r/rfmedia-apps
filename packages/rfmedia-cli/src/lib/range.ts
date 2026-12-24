@@ -6,6 +6,7 @@
  */
 
 import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { InvalidArgumentError } from "commander";
 import type { CopyRange } from "../types/index.js";
 
@@ -163,6 +164,36 @@ export function tryParseRange(value: string): CopyRange | null {
   };
 }
 
+interface NumberedSuffixDir {
+  name: string;
+  baseName: string;
+  suffix: string;
+  suffixNum: number;
+  path: string;
+}
+
+/** Preserve directory order so ties retain the first matching suffix width. */
+export async function listNumberedSuffixDirs(dir: string): Promise<NumberedSuffixDir[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const folders: NumberedSuffixDir[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const { name } = entry;
+    const match = name.match(/^(.+)-(\d{3,})$/);
+    if (!match?.[1] || !match[2]) continue;
+
+    const [, baseName, suffix] = match;
+    folders.push({
+      name,
+      baseName,
+      suffix,
+      suffixNum: parseInt(suffix, 10),
+      path: path.join(dir, name),
+    });
+  }
+  return folders;
+}
+
 /**
  * Detects the highest suffix in a directory by scanning for numbered patterns.
  * Returns the highest suffix number and its padding width, or null if none found.
@@ -184,30 +215,13 @@ export async function detectHighestSuffix(
   destDir: string,
 ): Promise<{ highestSuffix: number; padWidth: number } | null> {
   try {
-    const entries = await readdir(destDir, { withFileTypes: true });
-
-    // Pattern matches: anything ending with -XXX where XXX is 3+ digits
-    const suffixPattern = /^(.+)-(\d{3,})$/;
-
     let highestSuffix = -1;
-    let padWidth = 3; // Default padding width
+    let padWidth = 3;
 
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-
-      const match = entry.name.match(suffixPattern);
-      if (!match || !match[2]) {
-        continue;
-      }
-
-      const suffixStr = match[2];
-      const suffixNum = parseInt(suffixStr, 10);
-
+    for (const { suffixNum, suffix } of await listNumberedSuffixDirs(destDir)) {
       if (suffixNum > highestSuffix) {
         highestSuffix = suffixNum;
-        padWidth = suffixStr.length;
+        padWidth = suffix.length;
       }
     }
 
