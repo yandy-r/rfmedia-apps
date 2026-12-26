@@ -205,17 +205,25 @@ tokenhop (formerly 9Router) uses the published GHCR image and stores persistent 
 under `${DOCKER_DIR}/tokenhop`. This deployment intentionally tracks the `latest` tag without a
 digest pin.
 
-| Variable                       | Description                                   | Required | Default                     |
-| ------------------------------ | --------------------------------------------- | -------- | --------------------------- |
-| `TOKENHOP_IMAGE`               | tokenhop image repository                     | No       | `ghcr.io/tokenhop/tokenhop` |
-| `TOKENHOP_TAG`                 | Image tag                                     | No       | `latest`                    |
-| `TOKENHOP_INITIAL_PASSWORD`    | Initial native dashboard password             | Yes      | -                           |
-| `TOKENHOP_JWT_SECRET`          | Secret used to sign native dashboard sessions | Yes      | -                           |
-| `TOKENHOP_API_KEY_SECRET`      | Secret protecting native API-key material     | Yes      | -                           |
-| `TOKENHOP_MACHINE_ID_SALT`     | Salt used for the installation identity       | Yes      | -                           |
-| `TOKENHOP_AUTH_COOKIE_SECURE`  | Restrict native login cookies to HTTPS        | No       | `true`                      |
-| `TOKENHOP_ENABLE_REQUEST_LOGS` | Enable request metadata logging               | No       | `false`                     |
-| `TOKENHOP_HEADROOM_URL`        | Internal Headroom compression endpoint        | No       | `http://headroom:8787`      |
+| Variable                          | Description                                            | Required | Default                     |
+| --------------------------------- | ------------------------------------------------------ | -------- | --------------------------- |
+| `TOKENHOP_IMAGE`                  | tokenhop image repository                              | No       | `ghcr.io/tokenhop/tokenhop` |
+| `TOKENHOP_TAG`                    | Image tag                                              | No       | `latest`                    |
+| `TOKENHOP_INITIAL_PASSWORD`       | Initial native dashboard password                      | Yes      | -                           |
+| `TOKENHOP_JWT_SECRET`             | Secret used to sign native dashboard sessions          | Yes      | -                           |
+| `TOKENHOP_API_KEY_SECRET`         | Secret protecting native API-key material              | Yes      | -                           |
+| `TOKENHOP_MACHINE_ID_SALT`        | Salt used for the installation identity                | Yes      | -                           |
+| `TOKENHOP_AUTH_COOKIE_SECURE`     | Restrict native login cookies to HTTPS                 | No       | `true`                      |
+| `TOKENHOP_ENABLE_REQUEST_LOGS`    | Enable request metadata logging                        | No       | `false`                     |
+| `TOKENHOP_HEADROOM_URL`           | Internal Headroom compression endpoint                 | No       | `http://headroom:8787`      |
+| `GEMINI_OAUTH_CLIENT_ID`          | Overrides the built-in Gemini OAuth client ID          | No       | -                           |
+| `GEMINI_OAUTH_CLIENT_SECRET`      | Overrides the built-in Gemini OAuth client secret      | No       | -                           |
+| `ANTIGRAVITY_OAUTH_CLIENT_ID`     | Overrides the built-in Antigravity OAuth client ID     | No       | -                           |
+| `ANTIGRAVITY_OAUTH_CLIENT_SECRET` | Overrides the built-in Antigravity OAuth client secret | No       | -                           |
+| `TOKENHOP_OWNER_EMAIL`            | Owner account email; multi-user mode only              | No       | -                           |
+
+Set both halves of an OAuth pair or neither. Compose sets `TOKENHOP_MULTI_USER` to `off`, so
+`TOKENHOP_OWNER_EMAIL` has no effect unless that changes.
 
 These host-side variables map onto the container's unchanged upstream names (`JWT_SECRET`,
 `INITIAL_PASSWORD`, `API_KEY_SECRET`, and so on).
@@ -265,18 +273,26 @@ from the tokenhop container.
 
 ### ARR Stack (Sonarr, Radarr, etc.)
 
-| Variable                 | Description                          | Required | Default | Example                         |
-| ------------------------ | ------------------------------------ | -------- | ------- | ------------------------------- |
-| `SONARR_API_KEY`         | Sonarr API key                       | No       | -       | -                               |
-| `RADARR_API_KEY`         | Radarr API key                       | No       | -       | -                               |
-| `SONARR_4K_API_KEY`      | Sonarr 4K API key                    | No       | -       | -                               |
-| `RADARR_4K_API_KEY`      | Radarr 4K API key                    | No       | -       | -                               |
-| `SONARR_4K_EXTERNAL_URL` | Sonarr 4K browser URL (Praxrr links) | No       | -       | `https://sonarr-4k.example.com` |
-| `RADARR_4K_EXTERNAL_URL` | Radarr 4K browser URL (Praxrr links) | No       | -       | `https://radarr-4k.example.com` |
-| `PROWLARR_API_KEY`       | Prowlarr API key                     | No       | -       | -                               |
-| `TAUTULLI_API_KEY`       | Tautulli API key                     | No       | -       | -                               |
-| `AUTOBRR_API_KEY`        | Autobrr API key                      | No       | -       | -                               |
-| `SABNZBD_API_KEY`        | SABnzbd API key                      | No       | -       | -                               |
+| Variable                    | Description                                             | Required | Default | Example                               |
+| --------------------------- | ------------------------------------------------------- | -------- | ------- | ------------------------------------- |
+| `SONARR_API_KEY`            | Sonarr API key                                          | No       | -       | -                                     |
+| `RADARR_API_KEY`            | Radarr API key                                          | No       | -       | -                                     |
+| `SONARR_4K_API_KEY`         | Sonarr 4K API key                                       | No       | -       | -                                     |
+| `RADARR_4K_API_KEY`         | Radarr 4K API key                                       | No       | -       | -                                     |
+| `LIDARR_API_KEY`            | Lidarr API key                                          | No       | -       | -                                     |
+| `LIDARR_EXTERNAL_URL`       | Lidarr browser URL (Praxrr links)                       | No       | -       | `https://lidarr.media.example.com`    |
+| `RADARR_EXTERNAL_URL`       | Radarr browser URL (Praxrr links)                       | No       | -       | `https://radarr.media.example.com`    |
+| `RADARR_4K_EXTERNAL_URL`    | Radarr 4K browser URL (Praxrr links)                    | No       | -       | `https://radarr-4k.media.example.com` |
+| `SONARR_EXTERNAL_URL`       | Sonarr browser URL (Praxrr links)                       | No       | -       | `https://sonarr.media.example.com`    |
+| `SONARR_4K_EXTERNAL_URL`    | Sonarr 4K browser URL (Praxrr links)                    | No       | -       | `https://sonarr-4k.media.example.com` |
+| `ARR_CREDENTIAL_MASTER_KEY` | Praxrr encryption key for stored *arr API keys (secret) | Yes      | -       | -                                     |
+| `PROWLARR_API_KEY`          | Prowlarr API key                                        | No       | -       | -                                     |
+| `TAUTULLI_API_KEY`          | Tautulli API key                                        | No       | -       | -                                     |
+| `AUTOBRR_API_KEY`           | Autobrr API key                                         | No       | -       | -                                     |
+| `SABNZBD_API_KEY`           | SABnzbd API key                                         | No       | -       | -                                     |
+
+`ARR_CREDENTIAL_MASTER_KEY` is a base64-encoded 32-byte key (`openssl rand -base64 32`). Praxrr will
+not start without a valid one. Keep it stable: it decrypts the stored API keys.
 
 ### Theme Park (Theming)
 
