@@ -295,7 +295,7 @@ Service groups are completed when using the `--group` or `-g` option:
 
 ```bash
 rfapps deploy --group <TAB>
-# Shows: infra-stack vpn-stack media-stack arr-stack download-stack auth-stack photo-stack
+# Shows: infra-stack vpn-stack media-stack arr-stack download-stack auth-stack photo-stack cloud-stack
 ```
 
 | Group            | Description                                                                                    |
@@ -307,6 +307,7 @@ rfapps deploy --group <TAB>
 | `download-stack` | Download clients (sabnzbd, nzbget, slskd, autobrr, unpackerr)                                  |
 | `auth-stack`     | All Authentik services                                                                         |
 | `photo-stack`    | All Immich services                                                                            |
+| `cloud-stack`    | Nextcloud with its cron, Redis, and PostgreSQL services                                        |
 
 ### Docker Compose Profiles
 

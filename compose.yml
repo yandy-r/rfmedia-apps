@@ -859,6 +859,127 @@ services:
       - /data/runner-config.yml
     image: data.forgejo.org/forgejo/runner:12
 
+  # No Authentik forward-auth: Nextcloud logs in through Authentik with OIDC (user_oidc app), and
+  # its desktop, mobile, and DAV clients cannot follow a forward-auth redirect.
+  # See docs/services/nextcloud-setup.md.
+  nextcloud:
+    <<: *service-base
+    container_name: nextcloud
+    hostname: nextcloud
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://localhost/status.php | grep -q '\"installed\":true'"]
+      interval: 20s
+      retries: 5
+      start_period: 300s
+      timeout: 10s
+    environment:
+      <<: *common-env
+      POSTGRES_HOST: nextcloud-postgres
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME:-nextcloud}
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER:-nextcloud}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+      REDIS_HOST: nextcloud-redis
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: cloud.${DOMAIN}
+      TRUSTED_PROXIES: 172.16.0.0/12
+      OVERWRITEHOST: cloud.${DOMAIN}
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: https://cloud.${DOMAIN}
+      NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-}
+      NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
+      NEXTCLOUD_OIDC_DISCOVERY_URI: ${NEXTCLOUD_OIDC_DISCOVERY_URI:-https://authentik.${DOMAIN}/application/o/nextcloud-sso/.well-known/openid-configuration}
+      NEXTCLOUD_OIDC_SCOPE: ${NEXTCLOUD_OIDC_SCOPE:-openid email profile nextcloud}
+    labels:
+      traefik.enable: true
+      traefik.http.routers.nextcloud.rule: Host(`cloud.${DOMAIN}`)
+      traefik.http.routers.nextcloud.entrypoints: websecure
+      traefik.http.routers.nextcloud.tls: true
+      traefik.http.routers.nextcloud.tls.certresolver: letsencrypt
+      traefik.http.routers.nextcloud.tls.domains[0].main: cloud.${DOMAIN}
+      traefik.http.routers.nextcloud.middlewares: nextcloud-headers
+      traefik.http.middlewares.nextcloud-headers.headers.stsSeconds: 15552000
+      traefik.http.services.nextcloud.loadbalancer.server.port: 80
+      traefik.http.services.nextcloud.loadbalancer.server.scheme: http
+    volumes:
+      - ${DOCKER_DIR}/nextcloud:/var/www/html
+      - ${DATA_DIR}/nextcloud:/var/www/html/data
+      - ./config/nextcloud/hooks/before-starting:/docker-entrypoint-hooks.d/before-starting:ro
+    depends_on:
+      nextcloud-postgres:
+        condition: service_healthy
+      nextcloud-redis:
+        condition: service_healthy
+    # Pinned to a major version: Nextcloud only supports upgrading one major at a time.
+    image: docker.io/library/nextcloud:${NEXTCLOUD_TAG:-35-apache}
+
+  nextcloud-cron:
+    <<: *service-base
+    container_name: nextcloud-cron
+    hostname: nextcloud-cron
+    networks:
+      apps: {}
+    logging: *logging-default
+    entrypoint: /cron.sh
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\000' ' ' </proc/1/cmdline | grep -q 'crond'"]
+      interval: 20s
+      retries: 5
+      start_period: 40s
+      timeout: 5s
+    environment:
+      <<: *common-env
+      REDIS_HOST: nextcloud-redis
+      OVERWRITEHOST: cloud.${DOMAIN}
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: https://cloud.${DOMAIN}
+    volumes:
+      - ${DOCKER_DIR}/nextcloud:/var/www/html
+      - ${DATA_DIR}/nextcloud:/var/www/html/data
+    depends_on:
+      nextcloud:
+        condition: service_healthy
+    image: docker.io/library/nextcloud:${NEXTCLOUD_TAG:-35-apache}
+
+  nextcloud-redis:
+    <<: *service-base
+    container_name: nextcloud-redis
+    hostname: nextcloud-redis
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      start_period: 20s
+      interval: 30s
+      retries: 5
+      timeout: 3s
+    image: docker.io/library/redis:alpine
+
+  nextcloud-postgres:
+    <<: *service-base
+    container_name: nextcloud-postgres
+    hostname: nextcloud-postgres
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      start_period: 20s
+      interval: 30s
+      retries: 5
+      timeout: 5s
+    environment:
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER:-nextcloud}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME:-nextcloud}
+    volumes:
+      - ${DOCKER_DATA_DIR}/nextcloud-postgres:/var/lib/postgresql/data
+    image: docker.io/library/postgres:17-alpine
+
   speedtest-tracker:
     container_name: speedtest-tracker
     hostname: speedtest

@@ -150,6 +150,8 @@ Detailed setup instructions for individual services:
   automation
 - [Immich Setup](services/immich-setup.md) - Photo management with ML, mobile apps, and backup
   procedures
+- [Nextcloud Setup](services/nextcloud-setup.md) - File sync and share with PostgreSQL and Authentik
+  OIDC
 - [Forgejo Setup](services/forgejo-setup.md) - Self-hosted Git forge with SSH, DNS, and first-run
   configuration
 - [tokenhop Setup](services/tokenhop-setup.md) - AI gateway with native login, API keys, and Traefik
@@ -212,6 +214,7 @@ The platform manages 50 services across 6 categories:
 **Productivity & Storage:**
 
 - **Immich** - Self-hosted photo and video management
+- **Nextcloud** - File sync and share, with Authentik OIDC instead of forward auth
 
 See [Architecture Diagrams](reference/architecture-diagram.md) for visual representations of service
 relationships.
@@ -568,11 +571,12 @@ See [Tailscale Integration](features/tailscale-integration.md) for complete arch
 
 Services with database backends use `depends_on` declarations:
 
-| Service       | Database                                   | Tailnet exposure   |
-| ------------- | ------------------------------------------ | ------------------ |
-| immich-server | immich-postgres (PostgreSQL), immich-redis | Docktail `images`  |
-| traefik       | -                                          | Docktail `traefik` |
-| plex          | -                                          | Docktail `plex`    |
+| Service       | Database                                         | Tailnet exposure   |
+| ------------- | ------------------------------------------------ | ------------------ |
+| immich-server | immich-postgres (PostgreSQL), immich-redis       | Docktail `images`  |
+| nextcloud     | nextcloud-postgres (PostgreSQL), nextcloud-redis | Via Traefik        |
+| traefik       | -                                                | Docktail `traefik` |
+| plex          | -                                                | Docktail `plex`    |
 
 ## Security Notes
 

@@ -167,7 +167,7 @@ Used by Uptime Kuma and other services.
 
 ### PostgreSQL
 
-Used by Authentik, Immich, and Forgejo.
+Used by Authentik, Immich, Forgejo, and Nextcloud.
 
 | Variable                      | Description                      | Required | Default     | Example     |
 | ----------------------------- | -------------------------------- | -------- | ----------- | ----------- |
@@ -305,6 +305,23 @@ from the tokenhop container.
 | `IMMICH_DB_USERNAME`   | PostgreSQL username         | Yes      | -         | `immich`            |
 | `IMMICH_DB_NAME`       | PostgreSQL database name    | Yes      | -         | `immich`            |
 | `IMMICH_DATABASE_NAME` | Database name (alternate)   | Yes      | -         | `immich`            |
+
+### Nextcloud
+
+| Variable                       | Description                                               | Required  | Default                                              | Example                          |
+| ------------------------------ | --------------------------------------------------------- | --------- | ---------------------------------------------------- | -------------------------------- |
+| `NEXTCLOUD_TAG`                | Image tag; move up one major version at a time            | No        | `35-apache`                                          | `35-apache`                      |
+| `NEXTCLOUD_DB_NAME`            | PostgreSQL database name                                  | No        | `nextcloud`                                          | `nextcloud`                      |
+| `NEXTCLOUD_DB_USER`            | PostgreSQL username                                       | No        | `nextcloud`                                          | `nextcloud`                      |
+| `NEXTCLOUD_DB_PASSWORD`        | PostgreSQL password (secret)                              | Yes       | -                                                    | -                                |
+| `NEXTCLOUD_ADMIN_USER`         | Local admin, created on first install only                | Yes       | -                                                    | `admin`                          |
+| `NEXTCLOUD_ADMIN_PASSWORD`     | Local admin password (secret), used on first install only | Yes       | -                                                    | -                                |
+| `NEXTCLOUD_OIDC_CLIENT_ID`     | Authentik client ID; leave empty to skip OIDC             | No        | -                                                    | -                                |
+| `NEXTCLOUD_OIDC_CLIENT_SECRET` | Authentik client secret (secret)                          | With OIDC | -                                                    | -                                |
+| `NEXTCLOUD_OIDC_DISCOVERY_URI` | Provider discovery URL                                    | No        | `nextcloud-sso` application on `authentik.${DOMAIN}` | -                                |
+| `NEXTCLOUD_OIDC_SCOPE`         | Scopes to request                                         | No        | `openid email profile nextcloud`                     | `openid email profile nextcloud` |
+
+See [Nextcloud setup](../services/nextcloud-setup.md).
 
 ### Forgejo
 
