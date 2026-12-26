@@ -218,10 +218,6 @@ const mockPlexTracks = [
   }),
 ];
 
-// =============================================================================
-// Helper to reset all mocks to default state
-// =============================================================================
-
 function resetMocksToDefaults() {
   vi.clearAllMocks(); // NOT resetAllMocks!
   mockResolveRequiredMediaServerAdapter.mockReturnValue(createMockMediaServerAdapter());
@@ -302,10 +298,6 @@ function resetMocksToDefaults() {
   mockCommon.getOutputFormat.mockReturnValue("text" as const);
   mockFormatters.formatOutput.mockResolvedValue(undefined);
 }
-
-// =============================================================================
-// executePlaylistCreate Tests - Filter Source
-// =============================================================================
 
 describe("executePlaylistCreate - Filter Source", () => {
   let tempDir: string;
@@ -791,10 +783,6 @@ describe("executePlaylistCreate - Filter Source", () => {
   });
 });
 
-// =============================================================================
-// executePlaylistCreate Tests - Plex Playlist Source
-// =============================================================================
-
 describe("executePlaylistCreate - Plex Playlist Source", () => {
   let tempDir: string;
 
@@ -966,10 +954,6 @@ describe("executePlaylistCreate - Plex Playlist Source", () => {
   });
 });
 
-// =============================================================================
-// executePlaylistUpdate Tests
-// =============================================================================
-
 describe("executePlaylistUpdate", () => {
   beforeEach(() => {
     resetMocksToDefaults();
@@ -1005,10 +989,6 @@ describe("executePlaylistUpdate", () => {
     expect(mockLogger.logWarn).toHaveBeenCalledWith("No playlists found in database.");
   });
 });
-
-// =============================================================================
-// listSmartPlaylists Tests
-// =============================================================================
 
 describe("listSmartPlaylists", () => {
   beforeEach(() => {
@@ -1089,10 +1069,6 @@ describe("listSmartPlaylists", () => {
   });
 });
 
-// =============================================================================
-// showSmartPlaylist Tests
-// =============================================================================
-
 describe("showSmartPlaylist", () => {
   beforeEach(() => {
     resetMocksToDefaults();
@@ -1172,10 +1148,6 @@ describe("showSmartPlaylist", () => {
     );
   });
 });
-
-// =============================================================================
-// deleteSmartPlaylist Tests
-// =============================================================================
 
 describe("deleteSmartPlaylist", () => {
   beforeEach(() => {

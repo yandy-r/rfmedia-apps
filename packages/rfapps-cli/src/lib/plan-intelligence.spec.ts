@@ -32,10 +32,6 @@ import type {
 } from "../types/plan-intelligence.js";
 import type { EnvChange, ImageDiff, ServiceChange } from "../types/plan.js";
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 const FINGERPRINT_A = "a".repeat(64);
 const FINGERPRINT_B = "b".repeat(64);
 const BASELINE_PLAN_ID = "8f3a2c11-1d4e-4a55-9f0b-2c7d3e5a1b90";
@@ -111,10 +107,8 @@ function loadedBaseline(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Union-narrowing helpers. These THROW on the wrong variant so a wrong shape
 // fails loudly instead of silently skipping the assertions that follow.
-// ---------------------------------------------------------------------------
 
 function requireService(intelligence: PlanIntelligence, service: string): ServiceIntelligence {
   const entry = intelligence.services[service];
@@ -149,10 +143,6 @@ function codesOf(entry: ServiceIntelligence): ChangeReasonCode[] {
 beforeEach(() => {
   vi.clearAllMocks();
 });
-
-// ---------------------------------------------------------------------------
-// T1 -- trigger cascade
-// ---------------------------------------------------------------------------
 
 const DRIFTING_IMAGE: ImageDiff = {
   changed: false,
@@ -295,10 +285,6 @@ describe("buildPlanIntelligence trigger cascade", () => {
     expect(intelligence.summary.annotatedServices).toBe(1);
   });
 });
-
-// ---------------------------------------------------------------------------
-// T2 -- provenance and degradation
-// ---------------------------------------------------------------------------
 
 interface ProvenanceRow {
   label: string;
@@ -482,10 +468,6 @@ describe("buildPlanIntelligence provenance and degradation", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// T3 -- bounds, secret-freedom, and non-negative counters
-// ---------------------------------------------------------------------------
-
 const CANARY_CURRENT = "canary-plaintext-current-6f21ab";
 const CANARY_DESIRED = "canary-plaintext-desired-90c4de";
 
@@ -556,10 +538,6 @@ describe("buildPlanIntelligence bounds, secret-freedom, and counters", () => {
     expect(intelligence.summary.downstreamImpacted).toBe(0);
   });
 });
-
-// ---------------------------------------------------------------------------
-// T4 -- impact graph
-// ---------------------------------------------------------------------------
 
 describe("buildPlanIntelligence impact graph", () => {
   it("counts transitive and out-of-scope dependents, terminates on cycles, and maps effects", () => {

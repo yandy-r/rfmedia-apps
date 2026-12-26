@@ -31,10 +31,6 @@ import type { CopyOptions, CopyResult, RatingFilter } from "../types/index.js";
 import type { SmartFilter } from "../types/filters.js";
 import type { FilterPreview, PreviewAction, PreviewResult } from "../types/preview.js";
 
-// ============================================================================
-// MOCK SETUP
-// ============================================================================
-
 const mocks = vi.hoisted(() => ({
   executeAlbumCopyWithFileInput: vi.fn(),
   executeFilterCopyWithFileInput: vi.fn(),
@@ -74,10 +70,6 @@ vi.mock("../lib/logger.js", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/logger.js")>();
   return { ...original, logInfo: mocks.logInfo, logWarn: mocks.logWarn };
 });
-
-// ============================================================================
-// HELPERS
-// ============================================================================
 
 const originalIsTTY = process.stdin.isTTY;
 
@@ -236,10 +228,6 @@ describe("copy-plan actions", () => {
     setStdinTTY(originalIsTTY);
     await cleanupTempDir(tmpBase);
   });
-
-  // ==========================================================================
-  // executePlanGeneration
-  // ==========================================================================
 
   describe("executePlanGeneration", () => {
     it("dispatches with dryRun: true and a capturePreview hook and never mutates", async () => {
@@ -634,10 +622,6 @@ describe("copy-plan actions", () => {
     });
   });
 
-  // ==========================================================================
-  // executePlanApply
-  // ==========================================================================
-
   describe("executePlanApply", () => {
     it("dispatch parity: entry point receives options deep-equal to { ...plan.execution, dryRun: false } plus runtime hooks", async () => {
       const { planPath } = await generateFilterPlan();
@@ -891,10 +875,6 @@ describe("copy-plan actions", () => {
       expect(mocks.executeFilterCopyWithFileInput).not.toHaveBeenCalled();
     });
   });
-
-  // ==========================================================================
-  // Fidelity + round-trip contracts
-  // ==========================================================================
 
   describe("fidelity contracts", () => {
     it("plan review entries deep-equal a plain dry-run preview (and are non-empty)", async () => {

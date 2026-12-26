@@ -142,10 +142,6 @@ import {
 
 const collectionAdapterMock = createPlexCollectionAdapterMock();
 
-// =============================================================================
-// Test Data
-// =============================================================================
-
 const mockTrack = (id: string, title: string, filePath: string): MediaTrack => ({
   id,
   kind: "track",
@@ -187,10 +183,6 @@ function queriedRules(
     | undefined;
   return options?.filter?.rules ?? [];
 }
-
-// =============================================================================
-// Helper to reset all mocks to default state
-// =============================================================================
 
 function resetMocksToDefaults() {
   vi.clearAllMocks(); // NOT resetAllMocks!
@@ -282,10 +274,6 @@ function resetMocksToDefaults() {
     },
   );
 }
-
-// =============================================================================
-// executeCollectionCreate Tests
-// =============================================================================
 
 describe("executeCollectionCreate", () => {
   beforeEach(() => {
@@ -628,10 +616,6 @@ describe("executeCollectionCreate", () => {
     );
   });
 });
-
-// =============================================================================
-// executeCollectionAdd Tests
-// =============================================================================
 
 describe("executeCollectionAdd", () => {
   beforeEach(() => {
@@ -1085,10 +1069,6 @@ describe("executeCollectionAdd", () => {
   });
 });
 
-// =============================================================================
-// executeCollectionList Tests
-// =============================================================================
-
 describe("executeCollectionList", () => {
   beforeEach(() => {
     resetMocksToDefaults();
@@ -1154,10 +1134,6 @@ describe("executeCollectionList", () => {
   });
 });
 
-// =============================================================================
-// executeCollectionShow Tests
-// =============================================================================
-
 describe("executeCollectionShow", () => {
   beforeEach(() => {
     resetMocksToDefaults();
@@ -1198,10 +1174,6 @@ describe("executeCollectionShow", () => {
     ).rejects.toThrow("Library name is required");
   });
 });
-
-// =============================================================================
-// executeCollectionDelete Tests
-// =============================================================================
 
 describe("executeCollectionDelete", () => {
   beforeEach(() => {
@@ -1292,10 +1264,6 @@ describe("executeCollectionDelete", () => {
     ).rejects.toThrow("Library name is required");
   });
 });
-
-// =============================================================================
-// Path Matching Edge Cases
-// =============================================================================
 
 describe("Path Matching Edge Cases", () => {
   beforeEach(() => {
@@ -1476,10 +1444,6 @@ describe("Path Matching Edge Cases", () => {
     );
   });
 });
-
-// =============================================================================
-// Named Filter Loading Integration Tests (Task 5.2)
-// =============================================================================
 
 describe("Named Filter Loading Integration Tests", () => {
   beforeEach(() => {
@@ -2105,10 +2069,6 @@ describe("Named Filter Loading Integration Tests", () => {
     });
   });
 });
-
-// =============================================================================
-// Configuration Error Handling
-// =============================================================================
 
 describe("Configuration Error Handling", () => {
   beforeEach(() => {

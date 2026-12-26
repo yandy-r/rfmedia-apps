@@ -432,10 +432,6 @@ function setAdapterResolverMocks(): void {
   );
 }
 
-// =============================================================================
-// Helper to reset all mocks to default state
-// =============================================================================
-
 function resetMocksToDefaults() {
   vi.clearAllMocks(); // NOT resetAllMocks!
   setAdapterResolverMocks();
@@ -1523,10 +1519,6 @@ describe("executePlaylistExport - Sync-on-Copy Integration", () => {
   });
 });
 
-// =============================================================================
-// executePlaylistCreate Tests
-// =============================================================================
-
 describe("executePlaylistCreate", () => {
   beforeEach(() => {
     resetMocksToDefaults();
@@ -2019,10 +2011,6 @@ describe("executePlaylistCreate", () => {
     );
   });
 });
-
-// =============================================================================
-// executePlaylistAdd Tests
-// =============================================================================
 
 describe("executePlaylistAdd", () => {
   beforeEach(() => {

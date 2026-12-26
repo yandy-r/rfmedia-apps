@@ -20,10 +20,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignalManager, type SignalManagerRuntime } from "../lib/signal-handler.js";
 import { clearMocksPreservingImplementations } from "../test-utils/mock-lifecycle.js";
 
-// ============================================================================
-// MOCK SETUP
-// ============================================================================
-
 const mocks = vi.hoisted(() => ({
   getLoadedConfig: vi.fn().mockReturnValue({}),
   executePlanGeneration: vi.fn().mockResolvedValue({
@@ -76,10 +72,6 @@ vi.mock("../lib/interactive-loader.js", () => ({
 vi.mock("../lib/formatters/index.js", () => ({
   formatOutput: mocks.formatOutput,
 }));
-
-// ============================================================================
-// HELPERS
-// ============================================================================
 
 /**
  * Re-imports the copy command singleton with a fresh module registry so
@@ -154,10 +146,6 @@ function createSignalRuntime() {
 
   return { emitBeforeExit, runtime, send };
 }
-
-// ============================================================================
-// TESTS
-// ============================================================================
 
 describe("copy command plan/apply flags", () => {
   beforeEach(() => {

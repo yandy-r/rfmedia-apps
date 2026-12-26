@@ -12,10 +12,6 @@ import {
   type ColumnDef,
 } from "./terminal-table.js";
 
-// ---------------------------------------------------------------------------
-// getTerminalWidth
-// ---------------------------------------------------------------------------
-
 describe("getTerminalWidth", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -101,10 +97,6 @@ describe("getTerminalWidth", () => {
     expect(getTerminalWidth(fakeStream)).toBe(200);
   });
 });
-
-// ---------------------------------------------------------------------------
-// calculateColumnWidths
-// ---------------------------------------------------------------------------
 
 describe("calculateColumnWidths", () => {
   const playlistColumns: ColumnDef[] = [
@@ -249,10 +241,6 @@ describe("calculateColumnWidths", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// truncateToWidth
-// ---------------------------------------------------------------------------
-
 describe("truncateToWidth", () => {
   it("should not truncate short ASCII strings", () => {
     expect(truncateToWidth("Hello", 10)).toBe("Hello");
@@ -319,10 +307,6 @@ describe("truncateToWidth", () => {
     expect(displayWidth(truncated)).toBeLessThanOrEqual(5);
   });
 });
-
-// ---------------------------------------------------------------------------
-// displayWidth
-// ---------------------------------------------------------------------------
 
 describe("displayWidth", () => {
   it("should return correct width for ASCII strings", () => {

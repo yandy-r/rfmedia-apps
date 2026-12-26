@@ -20,10 +20,6 @@ import {
 import { displayWidth } from "./terminal-table.js";
 import type { PreviewResult } from "../types/preview.js";
 
-// ---------------------------------------------------------------------------
-// truncateAlbumName (tested indirectly through exported formatters)
-// ---------------------------------------------------------------------------
-
 describe("truncateAlbumName via formatAlbumPreviewTable", () => {
   function makePreviewResult(albumName: string): PreviewResult {
     return {
@@ -148,10 +144,6 @@ describe("truncateAlbumName via formatAlbumPreviewTable", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatAlbumModePreviewTable
-// ---------------------------------------------------------------------------
-
 describe("formatAlbumModePreviewTable", () => {
   it("should render a basic album mode preview table", () => {
     const albums = [
@@ -198,10 +190,6 @@ describe("formatAlbumModePreviewTable", () => {
     expect(output).toContain("30");
   });
 });
-
-// ---------------------------------------------------------------------------
-// formatCopySummaryTable
-// ---------------------------------------------------------------------------
 
 describe("formatCopySummaryTable", () => {
   it("should render sources and files tables", () => {
@@ -285,10 +273,6 @@ describe("formatCopySummaryTable", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatSyncSummaryTable
-// ---------------------------------------------------------------------------
-
 describe("formatSyncSummaryTable", () => {
   it("should render a sync summary table", () => {
     const stats: SyncSummaryStats = {
@@ -322,10 +306,6 @@ describe("formatSyncSummaryTable", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// formatDeleteSummaryTable
-// ---------------------------------------------------------------------------
-
 describe("formatDeleteSummaryTable", () => {
   it("should render a delete summary table", () => {
     const stats: DeleteSummaryStats = {
@@ -353,10 +333,6 @@ describe("formatDeleteSummaryTable", () => {
     expect(output).toBeTruthy();
   });
 });
-
-// ---------------------------------------------------------------------------
-// Unicode alignment correctness
-// ---------------------------------------------------------------------------
 
 describe("Unicode alignment in table helpers", () => {
   it("should not misalign columns when CJK album names are present", () => {
@@ -461,10 +437,6 @@ describe("Unicode alignment in table helpers", () => {
     expect(output).toBeTruthy();
   });
 });
-
-// ---------------------------------------------------------------------------
-// Non-TTY deterministic behavior
-// ---------------------------------------------------------------------------
 
 describe("non-TTY deterministic behavior", () => {
   it("should produce consistent output across multiple renders with the same data", () => {

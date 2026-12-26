@@ -61,8 +61,6 @@ describe("renderTable", () => {
     });
   }
 
-  // ---------- Edge Cases ----------
-
   describe("edge cases", () => {
     it("should render '(no data)' for null input", () => {
       renderTable(null);
@@ -107,8 +105,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Single Row ----------
-
   describe("single row", () => {
     it("should render a single-row table with header and separator", () => {
       setNonTTY();
@@ -133,8 +129,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Object Data ----------
-
   describe("object data", () => {
     it("should render a single object as key-value pairs", () => {
       setNonTTY();
@@ -158,8 +152,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Column Filtering ----------
-
   describe("column filtering", () => {
     it("should only show specified columns", () => {
       setNonTTY();
@@ -178,8 +170,6 @@ describe("renderTable", () => {
       expect(headerLine).not.toContain("image");
     });
   });
-
-  // ---------- Cell Value Formatting ----------
 
   describe("cell value formatting", () => {
     it("should render null values as '-'", () => {
@@ -219,8 +209,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Non-TTY Deterministic Behavior ----------
-
   describe("non-TTY deterministic behavior", () => {
     it("should use fallback width of 120 columns when not a TTY", () => {
       setNonTTY();
@@ -259,8 +247,6 @@ describe("renderTable", () => {
       expect(output1).toBe(output2);
     });
   });
-
-  // ---------- Narrow Terminal Behavior ----------
 
   describe("narrow terminal behavior", () => {
     it("should truncate long values in a narrow terminal (40 columns)", () => {
@@ -309,8 +295,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Wide Terminal Behavior ----------
-
   describe("wide terminal behavior", () => {
     it("should not truncate values when terminal is wide enough", () => {
       setTTY(200);
@@ -346,8 +330,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Shrink Path and Leftover Redistribution ----------
-
   describe("shrink path and leftover redistribution", () => {
     it("should redistribute leftover width to truncated columns so total allocated equals available", () => {
       // Terminal width 118 → available content width 110 (minus prefix and 3 gaps for 4 columns).
@@ -377,8 +359,6 @@ describe("renderTable", () => {
       }
     });
   });
-
-  // ---------- Unicode Characters ----------
 
   describe("Unicode characters", () => {
     it("should correctly align columns with emoji in values", () => {
@@ -447,8 +427,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Mixed-Width Columns ----------
-
   describe("mixed-width columns", () => {
     it("should handle a mix of short and long values across rows", () => {
       setNonTTY();
@@ -491,8 +469,6 @@ describe("renderTable", () => {
     });
   });
 
-  // ---------- Truncation Marker ----------
-
   describe("truncation marker", () => {
     it("should use ellipsis character when truncating values", () => {
       setTTY(30);
@@ -512,8 +488,6 @@ describe("renderTable", () => {
       expect(output).not.toContain("\u2026");
     });
   });
-
-  // ---------- Multiple Rows ----------
 
   describe("multiple rows", () => {
     it("should render all rows with consistent column widths", () => {
@@ -555,8 +529,6 @@ describe("renderTable", () => {
       expect(dataLines[1]).toMatch(/^\s{2}/);
     });
   });
-
-  // ---------- Header Visibility ----------
 
   describe("header visibility", () => {
     it("should always render column headers for array data", () => {
