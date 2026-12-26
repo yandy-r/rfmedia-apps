@@ -98,16 +98,16 @@ This page is the single source for how services are grouped. Two mechanisms exis
 When you add a service to `compose.yml`, add it to `profiles.mapping`. Do not add a `profiles:` key
 unless the service is optional and must stay off by default.
 
-| Profile          | Services                                                                                                                                                          | Compose profile |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db, authentik-redis                                    | No              |
-| `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia, nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres | No              |
-| `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                                                                 | No              |
-| `arr-stack`      | notifiarr, bazarr, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, praxrr, arr-scripts                                                                              | No              |
-| `media`          | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate                                                                | No              |
-| `photos`         | immich-server, immich-ml, immich-redis, immich-postgres                                                                                                           | No              |
-| `forgejo`        | forgejo, forgejo-postgres, three `forgejo-runner*` and three `forgejo-itcn-runner*` runners                                                                       | Yes             |
-| `t3`             | t3                                                                                                                                                                | Yes             |
+| Profile          | Services                                                                                                                                                                    | Compose profile |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db, authentik-redis                                              | No              |
+| `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia, nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres, t3-oauth | No              |
+| `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                                                                           | No              |
+| `arr-stack`      | notifiarr, bazarr, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, praxrr, arr-scripts                                                                                        | No              |
+| `media`          | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate                                                                          | No              |
+| `photos`         | immich-server, immich-ml, immich-redis, immich-postgres                                                                                                                     | No              |
+| `forgejo`        | forgejo, forgejo-postgres, three `forgejo-runner*` and three `forgejo-itcn-runner*` runners                                                                                 | Yes             |
+| `t3`             | t3                                                                                                                                                                          | Yes             |
 
 `all` is the rfapps default profile (`profiles.defaultProfile`). A whole-project `rfapps deploy`
 passes `--profile all` to Compose, which starts every unprofiled service but not the optional

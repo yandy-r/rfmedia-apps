@@ -10,6 +10,7 @@ Nextcloud provides file sync and share at `https://cloud.${DOMAIN}`, backed by P
 | `nextcloud-cron`     | Background jobs           | Same mounts as `nextcloud`                                  |
 | `nextcloud-postgres` | PostgreSQL 17             | `${DOCKER_DATA_DIR}/nextcloud-postgres`                     |
 | `nextcloud-redis`    | Sessions and file locking | None                                                        |
+| `t3-oauth`           | T3 Code OAuth client file | None                                                        |
 
 - **Routing:** Traefik only. There is no Cloudflare Tunnel entry, so the host is private.
 - **Authentication:** no Authentik forward-auth middleware. Desktop, mobile, and DAV clients cannot
@@ -64,6 +65,22 @@ give accounts to people you trust.
 `user_oidc` releases after 8.13.0 should support `user_oidc httpclient.allowlocal`, which exempts
 only calls to the identity provider. When one is installed, set that key in the hook instead and
 set `allow_local_remote_servers` to `false`.
+
+### T3 Code Sign-In for the MCP App
+
+The MCP for Cloud app (`mcp`) revokes every login of a self-hosted client when one of its redirect
+URIs is removed, and it matches the port exactly. T3 Code uses a random port for each sign-in, so do
+not register it as a self-hosted client.
+
+The `t3-oauth` service publishes a client document at `https://t3-oauth.${DOMAIN}/client.json`
+instead. The app ignores the loopback port for clients identified this way.
+
+1. In **Administration settings > MCP for Cloud > OAuth clients**, add `t3-oauth.${DOMAIN}` to
+   **Allowed client hosts** and keep the existing hosts. Removing it later revokes these logins.
+2. In T3 Code, set the client ID of the Nextcloud MCP server to the document URL, with no secret.
+
+Nextcloud fetches the document from a private address, so new sign-ins need
+`allow_local_remote_servers`.
 
 ### Turning OIDC Off
 

@@ -30,7 +30,7 @@ membership, and data flow patterns.
 
 ## 1. Service Overview Diagram
 
-This diagram shows the main services (59 in total) organized by their functional category.
+This diagram shows the main services (60 in total) organized by their functional category.
 Each category represents a logical grouping of related services.
 
 ### All Services by Category
@@ -354,7 +354,7 @@ flowchart TB
         photos_immich_redis[immich-redis]
     end
 
-    subgraph AllProfile["all (59 services)"]
+    subgraph AllProfile["all (60 services)"]
         direction TB
         all_note[Contains ALL services from<br/>all profiles combined]
     end
@@ -371,7 +371,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    all[all<br/>59 services]
+    all[all<br/>60 services]
 
     core[core<br/>9 services]
     infrastructure[infrastructure<br/>4 services]
@@ -545,12 +545,12 @@ flowchart LR
 | Profile        | Service Count | Description                                      |
 | -------------- | ------------- | ------------------------------------------------ |
 | core           | 9             | Essential infrastructure (proxy, authentication) |
-| infrastructure | 15            | Core + management tools and file sharing         |
+| infrastructure | 16            | Core + management tools and file sharing         |
 | downloads      | 6             | Download clients and indexers                    |
 | arr-stack      | 9             | Media automation (Sonarr, Radarr, etc.)          |
 | media          | 10            | Media servers and management                     |
 | photos         | 4             | Photo management (Immich)                        |
-| **all**        | **59**        | Complete deployment                              |
+| **all**        | **60**        | Complete deployment                              |
 
 ## Quick Reference
 

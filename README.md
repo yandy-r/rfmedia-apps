@@ -1,6 +1,6 @@
 # RFmedia Apps
 
-A Docker-based self-hosting platform orchestrating 59 containerized services across multiple
+A Docker-based self-hosting platform orchestrating 60 containerized services across multiple
 categories including infrastructure, media management, downloads, and productivity tools.
 
 ## Quick Start
