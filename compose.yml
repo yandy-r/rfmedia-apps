@@ -164,15 +164,10 @@ services:
       <<: *common-env
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
       DOMAIN: ${DOMAIN}
-      DOMAIN2: ${DOMAIN2}
-      TS_DOMAIN: ${TS_DOMAIN}
       HOMEAUTO_SERVER: ${HOMEAUTO_SERVER}
       NAS01_IP: ${NAS01_IP}
       NAS02_IP: ${NAS02_IP}
       UNIFI_GW_IP: ${UNIFI_GW_IP}
-      OC_UBDEVSRV_URL: ${OC_UBDEVSRV_URL}
-      OC_UBSRV_URL: ${OC_UBSRV_URL}
-      OC_G7_URL: ${OC_G7_URL}
     command:
       - --log
       - --log.level=${LOG_LEVEL:-INFO}
@@ -192,7 +187,6 @@ services:
       - --entrypoints.websecure.http.tls=true
       - --entrypoints.websecure.http.tls.certresolver=letsencrypt
       - --entrypoints.postgres-tcp.address=:15432
-      - --entrypoints.mysql-tcp.address=:13306
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
       - --certificatesresolvers.letsencrypt.acme.email=${CF_API_EMAIL}
       - --certificatesresolvers.letsencrypt.acme.storage=/etc/traefik/acme/acme.json
