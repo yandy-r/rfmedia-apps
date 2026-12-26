@@ -33,19 +33,23 @@ if [ -z "${NEXTCLOUD_OIDC_CLIENT_ID:-}" ]; then
   echo "NEXTCLOUD_OIDC_CLIENT_ID is not set; skipping OIDC configuration."
   exit 0
 fi
-: "${NEXTCLOUD_OIDC_CLIENT_SECRET:?must be set when NEXTCLOUD_OIDC_CLIENT_ID is set}"
-: "${NEXTCLOUD_OIDC_DISCOVERY_URI:?must be set when NEXTCLOUD_OIDC_CLIENT_ID is set}"
-: "${NEXTCLOUD_OIDC_SCOPE:?must be set when NEXTCLOUD_OIDC_CLIENT_ID is set}"
 
-# An app store outage or an incompatible app must not take the whole site down.
-if ! occ app:getpath user_oidc >/dev/null 2>&1 && ! occ app:install user_oidc; then
-  echo "WARNING: could not install user_oidc; OIDC login is unavailable. Restart to retry." >&2
+# From here on, a problem must only cost OIDC login. A failing hook stops the container, which would
+# also take down local login and file sync.
+skip_oidc() {
+  echo "WARNING: $1; OIDC login may be unavailable. Fix the cause and restart Nextcloud." >&2
   exit 0
+}
+
+if [ -z "${NEXTCLOUD_OIDC_CLIENT_SECRET:-}" ] || [ -z "${NEXTCLOUD_OIDC_DISCOVERY_URI:-}" ] ||
+  [ -z "${NEXTCLOUD_OIDC_SCOPE:-}" ]; then
+  skip_oidc "NEXTCLOUD_OIDC_CLIENT_SECRET, _DISCOVERY_URI and _SCOPE must all be set"
 fi
-if ! occ app:enable user_oidc; then
-  echo "WARNING: could not enable user_oidc; OIDC login is unavailable. Restart to retry." >&2
-  exit 0
+
+if ! occ app:getpath user_oidc >/dev/null 2>&1; then
+  occ app:install user_oidc || skip_oidc "could not install user_oidc"
 fi
+occ app:enable user_oidc || skip_oidc "could not enable user_oidc"
 
 # Authentik resolves to a tailnet address, which Nextcloud's SSRF protection blocks by default.
 # This disables that protection server-wide (accepted risk). user_oidc 8.13.0 has no narrower option;
@@ -67,4 +71,5 @@ occ user_oidc:provider authentik \
   --mapping-quota=quota \
   --mapping-groups=groups \
   --group-provisioning=1 \
-  --group-whitelist-regex='/^admin$/'
+  --group-whitelist-regex='/^admin$/' ||
+  skip_oidc "could not configure the Authentik provider"

@@ -262,16 +262,30 @@ docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > forgejo-backup-$(d
 
 **Nextcloud Database**:
 
-Use `pg_dumpall`. The Nextcloud installer creates its own database role, which `pg_dump` leaves out.
-The dump contains password hashes, so protect it. Maintenance mode keeps the database and files in
-step.
+Back up the database, app directory, and user files together. `pg_dumpall` is needed because the
+Nextcloud installer creates its own database role, which `pg_dump` leaves out. Maintenance mode keeps
+the three parts in step. If the encryption module is on, its keys are in the app and file archives.
+
+Create `/usr/local/bin/backup-nextcloud.sh`, and run it as root with `DOCKER_DIR` and `DATA_DIR` set:
 
 ```bash
-docker exec -u www-data nextcloud php occ maintenance:mode --on
-docker exec nextcloud-postgres pg_dumpall -U nextcloud > nextcloud-backup-$(date +%Y%m%d).sql
-sudo tar czf nextcloud-app-$(date +%Y%m%d).tar.gz -C "${DOCKER_DIR}/nextcloud" .
-sudo tar czf nextcloud-files-$(date +%Y%m%d).tar.gz -C "${DATA_DIR}/nextcloud" .
-docker exec -u www-data nextcloud php occ maintenance:mode --off
+#!/bin/bash
+# Usage: backup-nextcloud.sh <destination-directory>
+set -euo pipefail
+umask 077 # the backup holds password hashes and secrets
+
+DEST="${1:?destination directory required}"
+: "${DOCKER_DIR:?must be set}" "${DATA_DIR:?must be set}"
+mkdir -p "${DEST}"
+
+occ() { docker exec -u www-data nextcloud php occ "$@"; }
+
+trap 'occ maintenance:mode --off' EXIT
+occ maintenance:mode --on
+
+docker exec nextcloud-postgres sh -c 'pg_dumpall -U "$POSTGRES_USER"' > "${DEST}/nextcloud-db.sql"
+tar czf "${DEST}/nextcloud-app.tar.gz" -C "${DOCKER_DIR}/nextcloud" .
+tar czf "${DEST}/nextcloud-files.tar.gz" -C "${DATA_DIR}/nextcloud" .
 ```
 
 **Backup All PostgreSQL Databases Script**:
@@ -281,6 +295,7 @@ docker exec -u www-data nextcloud php occ maintenance:mode --off
 BACKUP_DIR="/mnt/backups/databases"
 DATE=$(date +%Y%m%d-%H%M%S)
 
+umask 077 # dumps can hold password hashes
 mkdir -p "${BACKUP_DIR}"
 
 # Authentik
@@ -297,7 +312,7 @@ docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/for
 
 # Nextcloud
 echo "Backing up Nextcloud database..."
-docker exec nextcloud-postgres pg_dumpall -U nextcloud > "${BACKUP_DIR}/nextcloud-${DATE}.sql"
+docker exec nextcloud-postgres sh -c 'pg_dumpall -U "$POSTGRES_USER"' > "${BACKUP_DIR}/nextcloud-${DATE}.sql"
 
 echo "Database backups complete: ${BACKUP_DIR}"
 ls -la "${BACKUP_DIR}"/*-${DATE}.*
@@ -504,27 +519,45 @@ rfapps deploy -s forgejo --yes
 
 **Nextcloud**:
 
-Restore the database, `${DOCKER_DIR}/nextcloud` (it holds `config.php`), and the user files from the
-same backup.
+Restore all three parts of a backup made with `backup-nextcloud.sh`. The script moves the current
+directories aside instead of deleting them, restores into empty ones, and stops at the first error.
+Run it as root from the repository, with `DOCKER_DIR`, `DOCKER_DATA_DIR`, and `DATA_DIR` set:
 
 ```bash
-# Stop Nextcloud
-rfapps stop --services nextcloud,nextcloud-cron --yes
+#!/bin/bash
+# Usage: restore-nextcloud.sh <backup-directory>
+set -euo pipefail
 
-# Restore the database into an empty cluster. "already exists" errors for the nextcloud role and
-# database are expected on a new one.
-docker exec -i nextcloud-postgres psql -U nextcloud -d postgres -c "DROP DATABASE IF EXISTS nextcloud;"
-docker exec -i nextcloud-postgres psql -U nextcloud -d postgres < nextcloud-backup.sql
+SRC="${1:?backup directory required}"
+: "${DOCKER_DIR:?must be set}" "${DOCKER_DATA_DIR:?must be set}" "${DATA_DIR:?must be set}"
+STAMP=$(date +%Y%m%d-%H%M%S)
 
-# Restore the app and user files, keeping www-data (UID 33) ownership
-sudo tar xzf nextcloud-app-backup.tar.gz -C "${DOCKER_DIR}/nextcloud"
-sudo tar xzf nextcloud-files-backup.tar.gz -C "${DATA_DIR}/nextcloud"
-sudo chown -R 33:33 "${DOCKER_DIR}/nextcloud" "${DATA_DIR}/nextcloud"
+rfapps stop -g cloud-stack --yes
 
-# Start Nextcloud and leave maintenance mode
-rfapps deploy -g cloud-stack --yes
+for dir in "${DOCKER_DATA_DIR}/nextcloud-postgres" "${DOCKER_DIR}/nextcloud" "${DATA_DIR}/nextcloud"; do
+  if [ -e "${dir}" ]; then mv "${dir}" "${dir}.before-${STAMP}"; fi
+  mkdir "${dir}"
+done
+
+# A new cluster already has the POSTGRES_USER role and an empty POSTGRES_DB database
+rfapps rebuild -s nextcloud-postgres --yes
+until [ "$(docker inspect -f '{{.State.Health.Status}}' nextcloud-postgres)" = healthy ]; do sleep 2; done
+docker exec nextcloud-postgres sh -c \
+  'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE \"$POSTGRES_DB\""'
+docker exec -i nextcloud-postgres sh -c \
+  'grep -vx "CREATE ROLE $POSTGRES_USER;" | psql -q -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1' \
+  < "${SRC}/nextcloud-db.sql"
+
+# Keep the archived www-data (UID 33) ownership
+tar xpzf "${SRC}/nextcloud-app.tar.gz" --numeric-owner -C "${DOCKER_DIR}/nextcloud"
+tar xpzf "${SRC}/nextcloud-files.tar.gz" --numeric-owner -C "${DATA_DIR}/nextcloud"
+
+rfapps rebuild -g cloud-stack --yes
 docker exec -u www-data nextcloud php occ maintenance:mode --off
 ```
+
+Check the site, then delete the `*.before-*` directories. The restored database role passwords come
+from the backup, so keep the matching `NEXTCLOUD_DB_PASSWORD`.
 
 ### Restore Redis Data
 
@@ -608,11 +641,13 @@ set -euo pipefail
 # Configuration
 BACKUP_BASE="/mnt/backups/docker"
 RETENTION_DAYS=30
-DOCKER_DIR="${DOCKER_DIR:-/home/user/docker}"
+export DOCKER_DIR="${DOCKER_DIR:-/home/user/docker}"
+export DATA_DIR="${DATA_DIR:-/mnt/data}"
 DATE=$(date +%Y%m%d-%H%M%S)
 BACKUP_DIR="${BACKUP_BASE}/${DATE}"
 
-# Create backup directory
+# Create backup directory, readable by root only: dumps can hold password hashes
+umask 077
 mkdir -p "${BACKUP_DIR}"
 
 # Log function
@@ -627,7 +662,10 @@ log "Backing up PostgreSQL databases..."
 docker exec authentik-db pg_dump -U authentik -Fc authentik > "${BACKUP_DIR}/authentik-db.dump" 2>/dev/null || log "WARN: authentik-db backup failed"
 docker exec immich-postgres pg_dump -U immich -Fc immich > "${BACKUP_DIR}/immich-db.dump" 2>/dev/null || log "WARN: immich-db backup failed"
 docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/forgejo-db.dump" 2>/dev/null || log "WARN: forgejo-db backup failed"
-docker exec nextcloud-postgres pg_dumpall -U nextcloud > "${BACKUP_DIR}/nextcloud-db.sql" 2>/dev/null || log "WARN: nextcloud-db backup failed"
+
+# Back up the Nextcloud database, app directory, and user files together
+log "Backing up Nextcloud..."
+/usr/local/bin/backup-nextcloud.sh "${BACKUP_DIR}/nextcloud" || log "WARN: nextcloud backup failed"
 
 # Backup Redis
 log "Backing up Redis data..."

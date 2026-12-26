@@ -43,7 +43,8 @@ Nextcloud provides file sync and share at `https://cloud.${DOMAIN}`, backed by P
 
 On every start, `config/nextcloud/hooks/before-starting/10-configure.sh` installs the `user_oidc`
 app and applies the OIDC provider from the environment. To rotate the client secret, update it in
-1Password and redeploy.
+1Password and redeploy with maintenance mode off. The hook skips the update in maintenance mode, and
+turning that mode off does not rerun it, so restart Nextcloud afterwards.
 
 ### Account Mapping
 
