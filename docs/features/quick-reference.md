@@ -285,6 +285,7 @@ exit-code contract.
 | `download-stack` | unpackerr, autobrr, sabnzbd, slskd, nzbget                                                                                         |
 | `auth-stack`     | authentik-server, worker, db, redis, media                                                                                         |
 | `photo-stack`    | immich-server, ml, redis, postgres                                                                                                 |
+| `cloud-stack`    | nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres                                                                     |
 | `vpn-stack`      | slskd                                                                                                                              |
 
 ```bash

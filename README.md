@@ -138,7 +138,7 @@ rfapps deploy -e .env.prod --yes     # Uses .env.prod
 
 Services are grouped by rfapps, not by Compose profiles. `groups:` in `rfapps.config.yaml` defines
 the deployable groups (`infra-stack`, `auth-stack`, `media-stack`, `arr-stack`, `download-stack`,
-`photo-stack`, `forgejo-stack`, `vpn-stack`), and `profiles.mapping` assigns each service a profile.
+`photo-stack`, `cloud-stack`, `forgejo-stack`, `vpn-stack`), and `profiles.mapping` assigns each service a profile.
 Only the optional Forgejo and T3 services use real Compose profiles, so `docker compose up -d`
 starts everything else.
 

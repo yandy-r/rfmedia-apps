@@ -319,7 +319,7 @@ from the tokenhop container.
 | `NEXTCLOUD_OIDC_CLIENT_ID`     | Authentik client ID; leave empty to skip OIDC             | No        | -                                                    | -                                |
 | `NEXTCLOUD_OIDC_CLIENT_SECRET` | Authentik client secret (secret)                          | With OIDC | -                                                    | -                                |
 | `NEXTCLOUD_OIDC_DISCOVERY_URI` | Provider discovery URL                                    | No        | `nextcloud-sso` application on `authentik.${DOMAIN}` | -                                |
-| `NEXTCLOUD_OIDC_SCOPE`         | Scopes to request                                         | No        | `openid email profile`                               | `openid email profile nextcloud` |
+| `NEXTCLOUD_OIDC_SCOPE`         | Scopes to request                                         | No        | `openid email profile nextcloud`                     | `openid email profile nextcloud` |
 
 See [Nextcloud setup](../services/nextcloud-setup.md).
 

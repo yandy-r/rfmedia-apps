@@ -7,10 +7,21 @@ occ() {
   php /var/www/html/occ --no-interaction "$@"
 }
 
-if ! occ status --output=json | grep -q '"installed":true'; then
-  echo "Nextcloud is not installed yet; skipping configuration."
-  exit 0
-fi
+status="$(occ status --output=json)"
+case "$status" in
+  *'"installed":true'*) ;;
+  *)
+    echo "Nextcloud is not installed yet; skipping configuration."
+    exit 0
+    ;;
+esac
+# App commands are unavailable in maintenance mode, and a failing hook stops the container.
+case "$status" in
+  *'"maintenance":true'*)
+    echo "Nextcloud is in maintenance mode; skipping configuration."
+    exit 0
+    ;;
+esac
 
 # Background jobs are run by the nextcloud-cron container.
 occ background:cron
@@ -26,10 +37,15 @@ fi
 : "${NEXTCLOUD_OIDC_DISCOVERY_URI:?must be set when NEXTCLOUD_OIDC_CLIENT_ID is set}"
 : "${NEXTCLOUD_OIDC_SCOPE:?must be set when NEXTCLOUD_OIDC_CLIENT_ID is set}"
 
-if ! occ app:getpath user_oidc >/dev/null 2>&1; then
-  occ app:install user_oidc
+# An app store outage or an incompatible app must not take the whole site down.
+if ! occ app:getpath user_oidc >/dev/null 2>&1 && ! occ app:install user_oidc; then
+  echo "WARNING: could not install user_oidc; OIDC login is unavailable. Restart to retry." >&2
+  exit 0
 fi
-occ app:enable user_oidc
+if ! occ app:enable user_oidc; then
+  echo "WARNING: could not enable user_oidc; OIDC login is unavailable. Restart to retry." >&2
+  exit 0
+fi
 
 # Authentik resolves to a tailnet address, which Nextcloud's SSRF protection blocks by default.
 # This disables that protection server-wide (accepted risk). user_oidc 8.13.0 has no narrower option;

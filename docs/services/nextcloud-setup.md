@@ -22,8 +22,19 @@ Nextcloud provides file sync and share at `https://cloud.${DOMAIN}`, backed by P
    [Environment Variables](../reference/environment-variables.md#nextcloud)).
 2. In Authentik, create an OAuth2/OpenID provider and an application with the slug `nextcloud-sso`.
    Use the redirect URI `https://cloud.${DOMAIN}/apps/user_oidc/code`.
-3. Attach a scope mapping that returns `user_id`, `groups`, and `quota`, and add its scope name to
-   `NEXTCLOUD_OIDC_SCOPE`.
+3. In Authentik, create a scope mapping with the scope name `nextcloud` and attach it to the
+   provider. If you use another scope name, change `NEXTCLOUD_OIDC_SCOPE` to match. Login needs the
+   `user_id` claim.
+
+   ```python
+   return {
+       "name": request.user.name,
+       "groups": ["admin"] if request.user.is_superuser else [],
+       "quota": request.user.group_attributes().get("nextcloud_quota", None),
+       "user_id": str(request.user.uuid),
+   }
+   ```
+
 4. Deploy:
 
    ```bash
@@ -36,7 +47,7 @@ app and applies the OIDC provider from the environment. To rotate the client sec
 
 ### Account Mapping
 
-- Accounts are keyed on `user_id`, which defaults to the immutable Authentik user UUID. Do not
+- Accounts are keyed on `user_id`, the immutable Authentik user UUID in the mapping above. Do not
   switch it to a username or email if Authentik users can change their own.
 - Only the `admin` group is synced. The scope mapping decides who receives it.
 
@@ -52,6 +63,16 @@ give accounts to people you trust.
 `user_oidc` releases after 8.13.0 should support `user_oidc httpclient.allowlocal`, which exempts
 only calls to the identity provider. When one is installed, set that key in the hook instead and
 set `allow_local_remote_servers` to `false`.
+
+### Turning OIDC Off
+
+Clearing `NEXTCLOUD_OIDC_CLIENT_ID` only stops the hook from updating the provider. To turn OIDC
+off, clear it, redeploy, and then run:
+
+```bash
+docker exec -u www-data nextcloud php occ app:disable user_oidc
+docker exec -u www-data nextcloud php occ config:system:set allow_local_remote_servers --type=boolean --value=false
+```
 
 ## Operations
 

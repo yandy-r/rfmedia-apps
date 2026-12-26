@@ -892,7 +892,7 @@ services:
       NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-}
       NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
       NEXTCLOUD_OIDC_DISCOVERY_URI: ${NEXTCLOUD_OIDC_DISCOVERY_URI:-https://authentik.${DOMAIN}/application/o/nextcloud-sso/.well-known/openid-configuration}
-      NEXTCLOUD_OIDC_SCOPE: ${NEXTCLOUD_OIDC_SCOPE:-openid email profile}
+      NEXTCLOUD_OIDC_SCOPE: ${NEXTCLOUD_OIDC_SCOPE:-openid email profile nextcloud}
     labels:
       traefik.enable: true
       traefik.http.routers.nextcloud.rule: Host(`cloud.${DOMAIN}`)

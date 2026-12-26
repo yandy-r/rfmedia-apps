@@ -222,7 +222,7 @@ rfapps deploy --yes
 
 ### Database Backup Procedures
 
-#### PostgreSQL Databases (Authentik, Immich, Forgejo)
+#### PostgreSQL Databases (Authentik, Immich, Forgejo, Nextcloud)
 
 **Authentik Database**:
 
@@ -260,6 +260,20 @@ docker exec forgejo-postgres pg_dump -U forgejo forgejo | gzip > forgejo-backup-
 docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > forgejo-backup-$(date +%Y%m%d).dump
 ```
 
+**Nextcloud Database**:
+
+Use `pg_dumpall`. The Nextcloud installer creates its own database role, which `pg_dump` leaves out.
+The dump contains password hashes, so protect it. Maintenance mode keeps the database and files in
+step.
+
+```bash
+docker exec -u www-data nextcloud php occ maintenance:mode --on
+docker exec nextcloud-postgres pg_dumpall -U nextcloud > nextcloud-backup-$(date +%Y%m%d).sql
+sudo tar czf nextcloud-app-$(date +%Y%m%d).tar.gz -C "${DOCKER_DIR}/nextcloud" .
+sudo tar czf nextcloud-files-$(date +%Y%m%d).tar.gz -C "${DATA_DIR}/nextcloud" .
+docker exec -u www-data nextcloud php occ maintenance:mode --off
+```
+
 **Backup All PostgreSQL Databases Script**:
 
 ```bash
@@ -283,10 +297,10 @@ docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/for
 
 # Nextcloud
 echo "Backing up Nextcloud database..."
-docker exec nextcloud-postgres pg_dump -U nextcloud -Fc nextcloud > "${BACKUP_DIR}/nextcloud-${DATE}.dump"
+docker exec nextcloud-postgres pg_dumpall -U nextcloud > "${BACKUP_DIR}/nextcloud-${DATE}.sql"
 
 echo "Database backups complete: ${BACKUP_DIR}"
-ls -la "${BACKUP_DIR}"/*-${DATE}.dump
+ls -la "${BACKUP_DIR}"/*-${DATE}.*
 ```
 
 #### Redis Data
@@ -488,6 +502,30 @@ tar xzf forgejo-data-backup.tar.gz -C "${DOCKER_DIR}/forgejo"
 rfapps deploy -s forgejo --yes
 ```
 
+**Nextcloud**:
+
+Restore the database, `${DOCKER_DIR}/nextcloud` (it holds `config.php`), and the user files from the
+same backup.
+
+```bash
+# Stop Nextcloud
+rfapps stop --services nextcloud,nextcloud-cron --yes
+
+# Restore the database into an empty cluster. "already exists" errors for the nextcloud role and
+# database are expected on a new one.
+docker exec -i nextcloud-postgres psql -U nextcloud -d postgres -c "DROP DATABASE IF EXISTS nextcloud;"
+docker exec -i nextcloud-postgres psql -U nextcloud -d postgres < nextcloud-backup.sql
+
+# Restore the app and user files, keeping www-data (UID 33) ownership
+sudo tar xzf nextcloud-app-backup.tar.gz -C "${DOCKER_DIR}/nextcloud"
+sudo tar xzf nextcloud-files-backup.tar.gz -C "${DATA_DIR}/nextcloud"
+sudo chown -R 33:33 "${DOCKER_DIR}/nextcloud" "${DATA_DIR}/nextcloud"
+
+# Start Nextcloud and leave maintenance mode
+rfapps deploy -g cloud-stack --yes
+docker exec -u www-data nextcloud php occ maintenance:mode --off
+```
+
 ### Restore Redis Data
 
 ```bash
@@ -512,6 +550,7 @@ sudo tar xzf docker-config-backup.tar.gz -C "${DOCKER_DIR}"
 
 # Fix permissions
 sudo chown -R ${PUID}:${PGID} "${DOCKER_DIR}"
+sudo chown -R 33:33 "${DOCKER_DIR}/nextcloud" # Nextcloud runs as www-data
 
 # Restart services
 rfapps deploy --yes
@@ -544,6 +583,7 @@ sudo tar xzf /mnt/backups/docker-data-backup.tar.gz -C ${DOCKER_DATA_DIR}
 
 # 7. Fix permissions
 sudo chown -R ${PUID}:${PGID} ${DOCKER_DIR} ${DOCKER_DATA_DIR}
+sudo chown -R 33:33 "${DOCKER_DIR}/nextcloud" # Nextcloud runs as www-data
 
 # 8. Start core infrastructure first
 rfapps deploy --profile core --yes
@@ -587,7 +627,7 @@ log "Backing up PostgreSQL databases..."
 docker exec authentik-db pg_dump -U authentik -Fc authentik > "${BACKUP_DIR}/authentik-db.dump" 2>/dev/null || log "WARN: authentik-db backup failed"
 docker exec immich-postgres pg_dump -U immich -Fc immich > "${BACKUP_DIR}/immich-db.dump" 2>/dev/null || log "WARN: immich-db backup failed"
 docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/forgejo-db.dump" 2>/dev/null || log "WARN: forgejo-db backup failed"
-docker exec nextcloud-postgres pg_dump -U nextcloud -Fc nextcloud > "${BACKUP_DIR}/nextcloud-db.dump" 2>/dev/null || log "WARN: nextcloud-db backup failed"
+docker exec nextcloud-postgres pg_dumpall -U nextcloud > "${BACKUP_DIR}/nextcloud-db.sql" 2>/dev/null || log "WARN: nextcloud-db backup failed"
 
 # Backup Redis
 log "Backing up Redis data..."
