@@ -18,7 +18,7 @@ vulnerability scanning, compose hardening, tag selectors, sidecar linking and an
 ## Tech Stack
 
 - TypeScript (ES2023), ESM with NodeNext resolution (`.js` extensions required in imports)
-- Node.js >= 24.22.1, Commander.js v14
+- Node.js >= 24.22.1, Commander.js
 - `better-sqlite3` (state), `listr2` (task display), `ink` + `@inkjs/ui` (interactive selection),
   `yaml`, `picocolors`, `fastest-levenshtein` (suggestions)
 - `@rfmedia/common` for logging, prompts, secrets and the error-formatter pipeline
