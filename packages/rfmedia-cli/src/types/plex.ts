@@ -482,41 +482,6 @@ export interface PlexCopyResult {
 }
 
 /**
- * Plex-shaped playlist compatibility projection.
- *
- * Represents a Plex playlist with its associated metadata.
- * Used for listing and discovering playlists before export operations.
- *
- * @example
- * const playlist: PlexPlaylist = {
- *   ratingKey: '12345',
- *   title: 'My Favorites',
- *   smart: false,
- *   leafCount: 50,
- *   duration: 12000000,
- *   addedAt: 1704067200,
- *   updatedAt: 1704153600,
- * };
- */
-/** @deprecated Use {@link MediaPlaylist} in provider-neutral implementation code. */
-export interface PlexPlaylist {
-  /** Unique identifier for the playlist in Plex */
-  ratingKey: string;
-  /** Playlist name/title */
-  title: string;
-  /** Whether this is a smart (auto-updating) playlist */
-  smart: boolean;
-  /** Number of tracks in the playlist */
-  leafCount: number;
-  /** Total duration of all tracks in milliseconds */
-  duration: number;
-  /** Unix timestamp when the playlist was created */
-  addedAt: number;
-  /** Unix timestamp when the playlist was last modified */
-  updatedAt: number;
-}
-
-/**
  * Options for exporting a Plex playlist to a destination folder.
  *
  * Provides configuration for one-time playlist export operations,
@@ -846,34 +811,6 @@ export interface MetadataSyncResult {
 }
 
 /**
- * Represents a track with ratings from both sources for comparison.
- *
- * Used to build a comparison list before sync to identify which tracks
- * need updates and detect conflicts.
- *
- * @example
- * const comparison: SyncComparison = {
- *   filePath: '/music/Artist/Album/track.flac',
- *   ratingKey: '12345',
- *   fileRating: 0.8,
- *   plexRating: 0.6,
- *   isDifferent: true,
- * };
- */
-export interface SyncComparison {
-  /** Local file path */
-  filePath: string;
-  /** Plex track rating key */
-  ratingKey: string;
-  /** File rating (normalized 0-1), null if unrated */
-  fileRating: number | null;
-  /** Plex rating (normalized 0-1), null if unrated */
-  plexRating: number | null;
-  /** Whether ratings differ */
-  isDifferent: boolean;
-}
-
-/**
  * Plex-shaped collection compatibility projection.
  *
  * Represents a music collection in Plex, which can be either a static
@@ -944,61 +881,6 @@ export interface PlexCollectionCreateInput {
    * Defaults to track when omitted.
    */
   mediaType?: PlexMediaType;
-}
-
-/**
- * Options for creating a new Plex collection.
- *
- * Provides configuration for collection creation, supporting both
- * static collections (empty or with initial items via filters) and
- * smart collections (filter-based, auto-updating).
- *
- * @example
- * // Create a static collection
- * const staticOptions: CollectionCreateOptions = {
- *   title: 'My Favorites',
- *   libraryKey: '1',
- *   mediaType: 'track',
- * };
- *
- * // Create a smart collection with filters
- * const smartOptions: CollectionCreateOptions = {
- *   title: '2020s Rock',
- *   libraryKey: '1',
- *   smart: true,
- *   filters: { genre: 'Rock', minYear: 2020 },
- * };
- */
-export interface CollectionCreateOptions {
-  /** Name + media type for the collection */
-  title: PlexCollectionCreateInput["title"];
-  /** Collection media type (defaults to track when omitted) */
-  mediaType?: PlexCollectionCreateInput["mediaType"];
-  /** Library section ID (not name) where collection will be created */
-  libraryKey: string;
-  /** Create as a smart (filter-based) collection */
-  smart?: boolean;
-  /** Filters for smart collections or initial item selection */
-  filters?: PlexQueryFilters;
-}
-
-/**
- * Options for adding items to an existing Plex collection.
- *
- * Supports adding tracks, albums, or artists to a collection
- * via their rating keys.
- *
- * @example
- * const addOptions: CollectionAddOptions = {
- *   collectionKey: '12345',
- *   ratingKeys: ['100', '101', '102'],
- * };
- */
-export interface CollectionAddOptions {
-  /** Rating key of the collection to add items to */
-  collectionKey: string;
-  /** Rating keys of items (tracks/albums/artists) to add */
-  readonly ratingKeys: readonly string[];
 }
 
 /**

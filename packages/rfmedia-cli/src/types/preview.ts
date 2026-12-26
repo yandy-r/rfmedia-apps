@@ -134,25 +134,6 @@ export interface FilterPreview {
 }
 
 /**
- * Aggregate preview result for filter mode copy operation.
- */
-export interface FilterPreviewResult {
-  /** Preview results per source */
-  sources: FilterPreview[];
-  /** Aggregate totals */
-  totals: {
-    /** Total tracks that will be copied */
-    copies: number;
-    /** Total tracks skipped (existing) */
-    skips: number;
-    /** Total tracks filtered out */
-    filtered: number;
-    /** Total bytes to copy */
-    bytes: number;
-  };
-}
-
-/**
  * Options for collecting preview information.
  */
 export interface PreviewOptions {
