@@ -1,7 +1,7 @@
 /**
  * M3U playlist file utilities for rfmedia CLI.
  *
- * Provides functions to read and write M3U/M3U8 playlist files:
+ * Provides functions to write M3U/M3U8 playlist files:
  * - Uses .m3u8 extension to indicate UTF-8 encoding
  * - Supports extended M3U format with #EXTINF metadata
  * - Handles relative and absolute path modes
@@ -9,7 +9,7 @@
  */
 
 import { dirname, basename, relative } from "node:path";
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 
 import { ensureDir } from "./filesystem.js";
 import { logDebug } from "./logger.js";
@@ -136,116 +136,5 @@ export async function writeM3UPlaylist(options: WriteM3UOptions): Promise<WriteM
     success: true,
     trackCount: tracks.length,
     outputPath,
-  };
-}
-
-/**
- * Parses an M3U/M3U8 playlist file and returns track information.
- *
- * Supports both simple M3U (just file paths) and extended M3U format:
- * - #EXTM3U header (optional, validated if present)
- * - #EXTINF:duration,title or #EXTINF:duration,artist - title
- * - File paths (absolute or relative)
- *
- * @param filePath - Path to the M3U/M3U8 file to parse
- * @returns Array of track information extracted from the playlist
- * @throws Error if the file cannot be read
- *
- * @example
- * const tracks = await parseM3UPlaylist('/playlists/favorites.m3u8');
- * // Returns: [{ filePath: '/music/song.flac', title: 'Song', artist: 'Artist', durationMs: 180000 }]
- */
-export async function parseM3UPlaylist(filePath: string): Promise<M3UTrackInfo[]> {
-  const content = await readFile(filePath, "utf-8");
-  const lines = content.split("\n");
-  const tracks: M3UTrackInfo[] = [];
-
-  // State for parsing EXTINF -> path pairs
-  let pendingExtInf: { title?: string; artist?: string; durationMs?: number } | null = null;
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-
-    if (line === "") {
-      continue;
-    }
-
-    if (line === "#EXTM3U") {
-      continue;
-    }
-
-    if (line.startsWith("#EXTINF:")) {
-      pendingExtInf = parseExtInfLine(line);
-      continue;
-    }
-
-    if (line.startsWith("#")) {
-      continue;
-    }
-
-    // This line is a file path
-    const track: M3UTrackInfo = {
-      filePath: line,
-      ...pendingExtInf,
-    };
-
-    if (!track.title) {
-      track.title = titleFromFilename(line);
-    }
-
-    tracks.push(track);
-
-    pendingExtInf = null;
-  }
-
-  logDebug(`Parsed M3U playlist ${filePath}: ${tracks.length} tracks`);
-
-  return tracks;
-}
-
-/**
- * Parses an #EXTINF line into duration, artist, and title.
- *
- * Supported formats:
- * - #EXTINF:180,Title
- * - #EXTINF:180,Artist - Title
- * - #EXTINF:-1,Title (unknown duration)
- *
- * @param line - The full #EXTINF line
- * @returns Parsed metadata object
- */
-function parseExtInfLine(line: string): { title?: string; artist?: string; durationMs?: number } {
-  const content = line.substring(8);
-
-  // Split on first comma: duration,display
-  const commaIdx = content.indexOf(",");
-  if (commaIdx === -1) {
-    // Malformed, just duration
-    const duration = parseInt(content, 10);
-    return {
-      durationMs: isNaN(duration) || duration < 0 ? undefined : duration * 1000,
-    };
-  }
-
-  const durationStr = content.substring(0, commaIdx);
-  const display = content.substring(commaIdx + 1);
-
-  const duration = parseInt(durationStr, 10);
-  const durationMs = isNaN(duration) || duration < 0 ? undefined : duration * 1000;
-
-  // Try to split display on " - " for artist - title pattern
-  const separatorIdx = display.indexOf(" - ");
-  if (separatorIdx !== -1) {
-    return {
-      durationMs,
-      artist: display.substring(0, separatorIdx),
-      title: display.substring(separatorIdx + 3),
-    };
-  }
-
-  // Just title, no artist
-  return {
-    durationMs,
-    title: display,
   };
 }

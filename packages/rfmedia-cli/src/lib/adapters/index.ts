@@ -1,6 +1,6 @@
 import type { PlexAuthConfigOptions, PlexConfigOptions } from "../../types/config.js";
 import type { MediaServerAdapter, MediaServerType } from "../../types/media-server.js";
-import { getLoadedConfig, getLoadedPlexConfig } from "../loaded-config.js";
+import { getLoadedPlexConfig } from "../loaded-config.js";
 import { logWarn } from "../logger.js";
 import { normalizePlexOrigin } from "../plex-origin.js";
 import {
@@ -378,13 +378,6 @@ export function requireMediaServerAdapter(
   }
 
   return adapter;
-}
-
-/** Returns the currently configured media server type. */
-export function getConfiguredMediaServerType(): MediaServerType {
-  const config = getLoadedConfig();
-  const hasPlexConfig = Boolean(config.plex?.url || config.plex?.token);
-  return hasPlexConfig ? "plex" : DEFAULT_MEDIA_SERVER_TYPE;
 }
 
 export { PlexAdapter } from "./plex-adapter.js";

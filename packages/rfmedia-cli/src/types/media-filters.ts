@@ -8,7 +8,6 @@
 
 import type * as z from "zod";
 import type {
-  filterMatchSchema,
   mediaFilterRuleSchema,
   mediaFilterSchema,
   RuleGroup,
@@ -22,9 +21,6 @@ export type MediaFilterField = MediaFilterRule["field"];
 
 /** Comparisons supported by media filter rules. */
 export type MediaFilterOperator = MediaFilterRule["operator"];
-
-/** Boolean match strategy for a filter or group. */
-export type MediaFilterMatch = z.output<typeof filterMatchSchema>;
 
 /** A leaf condition in a media filter expression. */
 export type MediaFilterRule = z.output<typeof mediaFilterRuleSchema>;

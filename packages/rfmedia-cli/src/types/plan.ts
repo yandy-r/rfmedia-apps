@@ -201,7 +201,7 @@ export interface PlanApplicationRecord {
 
 /**
  * Runtime capture handed to CopyOptions.capturePreview. Filter captures arrive
- * PER-SOURCE as FilterPreview (not FilterPreviewResult). Both arms carry the
+ * PER-SOURCE as FilterPreview. Both arms carry the
  * source path so fingerprinting covers the TOP-LEVEL source dirs (an album
  * added under an artist dir after planning must drift the fingerprint).
  */

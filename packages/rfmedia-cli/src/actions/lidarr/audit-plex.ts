@@ -73,11 +73,10 @@ function unresolvedLibraryDetail(libraries: readonly MediaServerLibrary[], name:
  * Returns `{ status: "unavailable", reason: "plex-not-configured" }` WITHOUT
  * constructing an adapter when the URL is absent, or when no credential source
  * exists at all. None of the existing factories is a readiness check:
- * `requireMediaServerAdapter` throws on missing credentials,
+ * `requireMediaServerAdapter` throws on missing credentials, and
  * `createOptionalMediaServerAdapter` is gated on the unrelated scan flag
- * (`plexScan ?? plex.scanAfterCopy ?? false`, default `false`), and
- * `getConfiguredMediaServerType` ORs URL and token. The gate below therefore
- * reads the same values the adapter itself reads, in the same order.
+ * (`plexScan ?? plex.scanAfterCopy ?? false`, default `false`). The gate below
+ * therefore reads the same values the adapter itself reads, in the same order.
  *
  * A credential source is a static token (`--plex-token` or `plex.token`) OR an
  * enrollment store on disk. Enrollment is invisible to the config,
