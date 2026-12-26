@@ -261,9 +261,9 @@ async function drainBoundedMediaPages<T extends MediaItem>(
  *
  * None of the existing factories is a readiness check: `requireMediaServerAdapter`
  * throws on missing credentials, and `createOptionalMediaServerAdapter` is gated
- * on the unrelated scan flag. The gate below therefore reads the same values the adapter reads, in the same
- * order, and short-circuits so the enrollment store is stat'd only when no static
- * token is present.
+ * on the unrelated scan flag. The gate below therefore reads the same values the
+ * adapter reads, in the same order, and short-circuits so the enrollment store is
+ * stat'd only when no static token is present.
  *
  * A credential source is a static token (`--plex-token` or `plex.token`) OR an
  * enrollment store on disk. The store probe is deliberately coarse —
