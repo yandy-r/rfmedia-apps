@@ -31,6 +31,23 @@ volumes:
     driver: local
 
 # ==================================================================================================
+# Configs
+# ==================================================================================================
+configs:
+  # The redirect URI has no port on purpose: T3 Code picks a random one for each sign-in, and the
+  # Nextcloud MCP app ignores the port of loopback URIs in a client document.
+  t3-oauth-client:
+    content: |
+      {
+        "client_id": "https://t3-oauth.${DOMAIN}/client.json",
+        "client_name": "T3 Code",
+        "redirect_uris": ["http://127.0.0.1/callback"],
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none"
+      }
+
+# ==================================================================================================
 # Logging
 # ==================================================================================================
 x-logging-default: &logging-default
@@ -979,6 +996,40 @@ services:
     volumes:
       - ${DOCKER_DATA_DIR}/nextcloud-postgres:/var/lib/postgresql/data
     image: docker.io/library/postgres:17-alpine
+
+  # Serves the OAuth client document that identifies T3 Code to the Nextcloud MCP app.
+  # See docs/services/nextcloud-setup.md.
+  t3-oauth:
+    <<: *service-base
+    container_name: t3-oauth
+    hostname: t3-oauth
+    networks:
+      apps: {}
+    logging: *logging-default
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/client.json"]
+      interval: 30s
+      retries: 3
+      start_period: 5s
+      timeout: 5s
+    command: ["httpd", "-f", "-p", "8080", "-h", "/www"]
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    configs:
+      - source: t3-oauth-client
+        target: /www/client.json
+        mode: 0444
+    labels:
+      traefik.enable: true
+      traefik.http.routers.t3-oauth.rule: Host(`t3-oauth.${DOMAIN}`)
+      traefik.http.routers.t3-oauth.entrypoints: websecure
+      traefik.http.routers.t3-oauth.tls: true
+      traefik.http.routers.t3-oauth.tls.certresolver: letsencrypt
+      traefik.http.routers.t3-oauth.tls.domains[0].main: t3-oauth.${DOMAIN}
+      traefik.http.services.t3-oauth.loadbalancer.server.port: 8080
+      traefik.http.services.t3-oauth.loadbalancer.server.scheme: http
+    image: docker.io/library/busybox:1.37
 
   speedtest-tracker:
     container_name: speedtest-tracker
