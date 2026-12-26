@@ -74,6 +74,29 @@ docker exec -u www-data nextcloud php occ app:disable user_oidc
 docker exec -u www-data nextcloud php occ config:system:set allow_local_remote_servers --type=boolean --value=false
 ```
 
+## Server-Side Encryption
+
+Encryption is optional and is not set by the startup hook. Use master-key mode with OIDC. Per-user
+keys are derived from the login password, which Nextcloud never receives from Authentik.
+
+```bash
+docker exec -u www-data nextcloud php occ app:enable encryption
+docker exec -u www-data nextcloud php occ config:app:set encryption useMasterKey --type=boolean --value=true
+docker exec -u www-data nextcloud php occ encryption:enable
+docker exec -u www-data nextcloud php occ encryption:status
+```
+
+- **Scope:** only file contents written after enabling are encrypted, not file names or the database.
+  `occ encryption:encrypt-all` converts existing files. Back up first and keep users out while it
+  runs.
+- **Keys:** decryption needs both `${DATA_DIR}/nextcloud/files_encryption` and the `secret` value in
+  `${DOCKER_DIR}/nextcloud/config/config.php`. Losing either one makes encrypted files
+  unrecoverable, so back up both.
+- **Protection:** the keys live on this server, so this protects files read from the data disk
+  without `config.php`. It does not protect against someone with access to the server.
+- **Turning it off:** run `occ encryption:decrypt-all`. Do not just disable the `encryption` app,
+  because encrypted files then become unreadable.
+
 ## Operations
 
 ```bash
