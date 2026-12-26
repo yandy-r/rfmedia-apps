@@ -1,5 +1,4 @@
 {
-  "MD002": false,
   "MD003": false,
   "MD013": false,
   "MD024": false,
@@ -12,6 +11,5 @@
   "MD051": false,
   "MD056": false,
   "MD059": false,
-  "MD060": false,
-  "line-length": false
+  "MD060": false
 }
