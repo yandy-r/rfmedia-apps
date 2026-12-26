@@ -1,6 +1,6 @@
 # RFmedia Apps
 
-A Docker-based self-hosting platform orchestrating 55 containerized services across multiple
+A Docker-based self-hosting platform orchestrating 59 containerized services across multiple
 categories including infrastructure, media management, downloads, and productivity tools.
 
 ## Quick Start
@@ -43,14 +43,14 @@ See [Traefik Reverse Proxy](docs/features/traefik-reverse-proxy.md) and
 
 ### Service Categories
 
-| Category           | Services                                                                          | Description                             |
-| ------------------ | --------------------------------------------------------------------------------- | --------------------------------------- |
-| **Core**           | traefik, authentik                                                                | Essential infrastructure (8 containers) |
-| **Infrastructure** | uptime-kuma, homarr, tokenhop, headroom, stirling-pdf, speedtest-tracker          | Management and productivity tools       |
-| **Media**          | plex, plex-music, tautulli, plexseerr, jellyseerr, kometa, watchstate             | Media servers and management            |
-| **Arr-Stack**      | sonarr, sonarr-4k, radarr, radarr-4k, lidarr, bazarr, prowlarr, notifiarr, praxrr | Media automation                        |
-| **Downloads**      | sabnzbd, nzbget, slskd, autobrr, unpackerr, prowlarr                              | Download clients and helpers            |
-| **Photos**         | immich                                                                            | Photo management with AI (4 containers) |
+| Category           | Services                                                                            | Description                             |
+| ------------------ | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| **Core**           | traefik, authentik                                                                  | Essential infrastructure (8 containers) |
+| **Infrastructure** | uptime-kuma, homarr, tokenhop, headroom, stirling-pdf, speedtest-tracker, nextcloud | Management and productivity tools       |
+| **Media**          | plex, plex-music, tautulli, plexseerr, jellyseerr, kometa, watchstate               | Media servers and management            |
+| **Arr-Stack**      | sonarr, sonarr-4k, radarr, radarr-4k, lidarr, bazarr, prowlarr, notifiarr, praxrr   | Media automation                        |
+| **Downloads**      | sabnzbd, nzbget, slskd, autobrr, unpackerr, prowlarr                                | Download clients and helpers            |
+| **Photos**         | immich                                                                              | Photo management with AI (4 containers) |
 
 ### Network Architecture
 
@@ -198,6 +198,7 @@ Services with database backends and tailnet labels:
 
 - `authentik-server` depends on `authentik-db` (PostgreSQL), `authentik-redis`
 - `immich-server` depends on `immich-postgres`, `immich-redis`
+- `nextcloud` depends on `nextcloud-postgres`, `nextcloud-redis`
 - `traefik` runs in the `traefik-ts` Tailscale sidecar's network namespace
   (`network_mode: service:traefik-ts`); the sidecar puts Traefik on the tailnet and on the `apps`
   network (alias `traefik`)

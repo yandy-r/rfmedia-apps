@@ -1,0 +1,66 @@
+# Nextcloud Setup Guide
+
+Nextcloud provides file sync and share at `https://cloud.${DOMAIN}`, backed by PostgreSQL.
+
+## Overview
+
+| Service              | Purpose                   | Storage                                                     |
+| -------------------- | ------------------------- | ----------------------------------------------------------- |
+| `nextcloud`          | Web app (Apache)          | `${DOCKER_DIR}/nextcloud`, files in `${DATA_DIR}/nextcloud` |
+| `nextcloud-cron`     | Background jobs           | Same mounts as `nextcloud`                                  |
+| `nextcloud-postgres` | PostgreSQL 17             | `${DOCKER_DATA_DIR}/nextcloud-postgres`                     |
+| `nextcloud-redis`    | Sessions and file locking | None                                                        |
+
+- **Routing:** Traefik only. There is no Cloudflare Tunnel entry, so the host is private.
+- **Authentication:** no Authentik forward-auth middleware. Desktop, mobile, and DAV clients cannot
+  follow a forward-auth redirect. Nextcloud logs in through Authentik with OIDC instead.
+- **File ownership:** the official image runs its workers as `www-data` (UID 33), not `PUID`.
+
+## Setup
+
+1. Set the `NEXTCLOUD_*` variables (see
+   [Environment Variables](../reference/environment-variables.md#nextcloud)).
+2. In Authentik, create an OAuth2/OpenID provider and an application with the slug `nextcloud-sso`.
+   Use the redirect URI `https://cloud.${DOMAIN}/apps/user_oidc/code`.
+3. Attach a scope mapping that returns `user_id`, `groups`, and `quota`, and add its scope name to
+   `NEXTCLOUD_OIDC_SCOPE`.
+4. Deploy:
+
+   ```bash
+   scripts/with-secrets.sh -- rfapps deploy -g cloud-stack --yes
+   ```
+
+On every start, `config/nextcloud/hooks/before-starting/10-configure.sh` installs the `user_oidc`
+app and applies the OIDC provider from the environment. To rotate the client secret, update it in
+1Password and redeploy.
+
+### Account Mapping
+
+- Accounts are keyed on `user_id`, which defaults to the immutable Authentik user UUID. Do not
+  switch it to a username or email if Authentik users can change their own.
+- Only the `admin` group is synced. The scope mapping decides who receives it.
+
+### Private Authentik Addresses
+
+Nextcloud refuses to call hosts that resolve to private or tailnet addresses, and Authentik does.
+Without an exemption, OIDC login fails with a 404 and `violates local access rules` in the log.
+
+The startup hook therefore sets `allow_local_remote_servers`, which is server-wide. Any Nextcloud
+feature that fetches a user-supplied URL can reach the `apps` network, LAN, and tailnet, so only
+give accounts to people you trust.
+
+`user_oidc` releases after 8.13.0 should support `user_oidc httpclient.allowlocal`, which exempts
+only calls to the identity provider. When one is installed, set that key in the hook instead and
+set `allow_local_remote_servers` to `false`.
+
+## Operations
+
+```bash
+docker exec -u www-data nextcloud php occ status
+docker exec -u www-data nextcloud php occ setupchecks
+docker exec -u www-data nextcloud php occ user_oidc:provider authentik
+```
+
+- **Local admin:** sign in at `https://cloud.${DOMAIN}/login?direct=1` if OIDC is unavailable.
+- **Upgrades:** change `NEXTCLOUD_TAG` by one major version at a time. Back up the database first.
+- **Backups:** see [Backup and Restore](../guides/backup-restore.md).

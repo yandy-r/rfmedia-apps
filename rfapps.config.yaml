@@ -84,6 +84,11 @@ groups:
     - immich-ml
     - immich-redis
     - immich-postgres
+  cloud-stack:
+    - nextcloud
+    - nextcloud-cron
+    - nextcloud-redis
+    - nextcloud-postgres
 
 # Service-to-profile mappings (Docker Compose profiles)
 profiles:
@@ -118,6 +123,10 @@ profiles:
     stirling-pdf: infrastructure
     speedtest-tracker: infrastructure
     ofelia: infrastructure
+    nextcloud: infrastructure
+    nextcloud-cron: infrastructure
+    nextcloud-redis: infrastructure
+    nextcloud-postgres: infrastructure
     # Forgejo (optional: compose profile `forgejo`)
     forgejo: forgejo
     forgejo-postgres: forgejo

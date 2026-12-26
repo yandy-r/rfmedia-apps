@@ -23,13 +23,14 @@ The platform manages multiple types of data that require different backup strate
 
 **Critical (Database Services)**:
 
-| Service   | Database Type               | Data Location                         |
-| --------- | --------------------------- | ------------------------------------- |
-| Authentik | PostgreSQL 16               | `${DOCKER_DATA_DIR}/authentik-db`     |
-| Authentik | Redis                       | `${DOCKER_DATA_DIR}/authentik-redis`  |
-| Immich    | PostgreSQL 14 (vectorchord) | `${DOCKER_DATA_DIR}/immich-postgres`  |
-| Immich    | Valkey (Redis)              | Named volume (immich-redis)           |
-| Forgejo   | PostgreSQL 16               | `${DOCKER_DATA_DIR}/forgejo-postgres` |
+| Service   | Database Type               | Data Location                           |
+| --------- | --------------------------- | --------------------------------------- |
+| Authentik | PostgreSQL 16               | `${DOCKER_DATA_DIR}/authentik-db`       |
+| Authentik | Redis                       | `${DOCKER_DATA_DIR}/authentik-redis`    |
+| Immich    | PostgreSQL 14 (vectorchord) | `${DOCKER_DATA_DIR}/immich-postgres`    |
+| Immich    | Valkey (Redis)              | Named volume (immich-redis)             |
+| Forgejo   | PostgreSQL 16               | `${DOCKER_DATA_DIR}/forgejo-postgres`   |
+| Nextcloud | PostgreSQL 17               | `${DOCKER_DATA_DIR}/nextcloud-postgres` |
 
 **Important (Application Configuration)**:
 
@@ -42,6 +43,7 @@ The platform manages multiple types of data that require different backup strate
 
 - Immich photos/videos: `${DOCKER_DIR}/immich` (uploads)
 - Forgejo repositories and attachments: `${DOCKER_DIR}/forgejo`
+- Nextcloud user files: `${DATA_DIR}/nextcloud`; app and `config.php`: `${DOCKER_DIR}/nextcloud`
 - Plex media: `${DATA_DIR}/media`
 - Authentik media (`/data`): `${DOCKER_DIR}/authentik-server/data`
 
@@ -278,6 +280,10 @@ docker exec immich-postgres pg_dump -U immich -Fc immich > "${BACKUP_DIR}/immich
 # Forgejo
 echo "Backing up Forgejo database..."
 docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/forgejo-${DATE}.dump"
+
+# Nextcloud
+echo "Backing up Nextcloud database..."
+docker exec nextcloud-postgres pg_dump -U nextcloud -Fc nextcloud > "${BACKUP_DIR}/nextcloud-${DATE}.dump"
 
 echo "Database backups complete: ${BACKUP_DIR}"
 ls -la "${BACKUP_DIR}"/*-${DATE}.dump
@@ -581,6 +587,7 @@ log "Backing up PostgreSQL databases..."
 docker exec authentik-db pg_dump -U authentik -Fc authentik > "${BACKUP_DIR}/authentik-db.dump" 2>/dev/null || log "WARN: authentik-db backup failed"
 docker exec immich-postgres pg_dump -U immich -Fc immich > "${BACKUP_DIR}/immich-db.dump" 2>/dev/null || log "WARN: immich-db backup failed"
 docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/forgejo-db.dump" 2>/dev/null || log "WARN: forgejo-db backup failed"
+docker exec nextcloud-postgres pg_dump -U nextcloud -Fc nextcloud > "${BACKUP_DIR}/nextcloud-db.dump" 2>/dev/null || log "WARN: nextcloud-db backup failed"
 
 # Backup Redis
 log "Backing up Redis data..."

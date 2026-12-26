@@ -30,7 +30,7 @@ membership, and data flow patterns.
 
 ## 1. Service Overview Diagram
 
-This diagram shows the main services (55 in total) organized by their functional category.
+This diagram shows the main services (59 in total) organized by their functional category.
 Each category represents a logical grouping of related services.
 
 ### All Services by Category
@@ -60,6 +60,10 @@ flowchart TB
         uptime-kuma[uptime-kuma]
         uptime-kuma[uptime-kuma]
         stirlingpdf[stirlingpdf]
+        nextcloud[nextcloud]
+        nextcloud-cron[nextcloud-cron]
+        nextcloud-postgres[nextcloud-postgres]
+        nextcloud-redis[nextcloud-redis]
     end
 
     subgraph Downloads["Download Clients"]
@@ -155,6 +159,17 @@ flowchart TD
 
     subgraph StirlingPDFStack["StirlingPDF Stack"]
         stirlingpdf[stirlingpdf]
+    end
+
+    subgraph NextcloudStack["Nextcloud Stack"]
+        nextcloud-postgres[(nextcloud-postgres<br/>PostgreSQL)]
+        nextcloud-redis[(nextcloud-redis<br/>Redis)]
+        nextcloud[nextcloud]
+        nextcloud-cron[nextcloud-cron]
+
+        nextcloud --> nextcloud-postgres
+        nextcloud --> nextcloud-redis
+        nextcloud-cron --> nextcloud
     end
 
     subgraph ArrStackDeps["ARR Stack Dependencies"]
@@ -339,7 +354,7 @@ flowchart TB
         photos_immich_redis[immich-redis]
     end
 
-    subgraph AllProfile["all (55 services)"]
+    subgraph AllProfile["all (59 services)"]
         direction TB
         all_note[Contains ALL services from<br/>all profiles combined]
     end
@@ -356,7 +371,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    all[all<br/>55 services]
+    all[all<br/>59 services]
 
     core[core<br/>9 services]
     infrastructure[infrastructure<br/>4 services]
@@ -535,19 +550,21 @@ flowchart LR
 | arr-stack      | 9             | Media automation (Sonarr, Radarr, etc.)          |
 | media          | 10            | Media servers and management                     |
 | photos         | 4             | Photo management (Immich)                        |
-| **all**        | **55**        | Complete deployment                              |
+| **all**        | **59**        | Complete deployment                              |
 
 ## Quick Reference
 
 ### Services with Database Dependencies
 
-| Service          | Database        | Type                     |
-| ---------------- | --------------- | ------------------------ |
-| authentik-server | authentik-db    | PostgreSQL 16            |
-| authentik-server | authentik-redis | Redis                    |
-| uptime-kuma      | uptime-kuma-db  | MariaDB                  |
-| immich-server    | immich-postgres | PostgreSQL 14 + pgvector |
-| immich-server    | immich-redis    | Valkey                   |
+| Service          | Database           | Type                     |
+| ---------------- | ------------------ | ------------------------ |
+| authentik-server | authentik-db       | PostgreSQL 16            |
+| authentik-server | authentik-redis    | Redis                    |
+| uptime-kuma      | uptime-kuma-db     | MariaDB                  |
+| immich-server    | immich-postgres    | PostgreSQL 14 + pgvector |
+| immich-server    | immich-redis       | Valkey                   |
+| nextcloud        | nextcloud-postgres | PostgreSQL 17            |
+| nextcloud        | nextcloud-redis    | Redis                    |
 
 ### Profile Activation Commands
 
