@@ -5,8 +5,6 @@
     "**/.git/subtree-cache/**": true,
     "**/dist/**": true,
     "**/build/**": true,
-    "**/coverage/**": true,
-    "**/.turbo/**": true,
-    "**/.vitest/**": true
+    "**/coverage/**": true
   }
 }

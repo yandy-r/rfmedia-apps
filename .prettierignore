@@ -5,7 +5,6 @@ coverage/
 out/
 
 # Config files
-.markdownlintignore
 .markdownlintrc
 config/
 
