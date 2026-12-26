@@ -6,7 +6,8 @@
 #   2. package-lock.json depends on the retired tool's npm packages;
 #   3. an env file (other than *.example) or a key file is tracked;
 #   4. a secret-named variable in .env.example is not an op:// reference to a field
-#      of the same name;
+#      of the same name, or an op:// reference in .env.example uses a different
+#      vault/item than the other template references;
 #   5. a workflow or action reads a GitHub secret other than GITHUB_TOKEN and
 #      OP_SERVICE_ACCOUNT_TOKEN (any other credential must come from 1Password).
 # Prints variable names and file locations only, never values.
@@ -70,11 +71,25 @@ each_line "$files" tracked_env
 secret_name='(^|_)(TOKEN|SECRET|PASSWORD|PASS|AUTHKEY|KEY|SALT|CLAIM)(_|$)'
 if [[ -f .env.example ]]; then
   lineno=0
+  expected_vault_item=
   while IFS= read -r line || [[ -n $line ]]; do
     lineno=$((lineno + 1))
     [[ $line =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] || continue
     name=${BASH_REMATCH[2]}
     value=${BASH_REMATCH[3]}
+    # Every op:// ref must point at the same vault/item.
+    ref_all=${value//[\"\']/}
+    if [[ $ref_all == op://* ]]; then
+      rest=${ref_all#op://}
+      vault_item=${rest%%/*}
+      rest=${rest#*/}
+      vault_item+=/${rest%%/*}
+      if [[ -z $expected_vault_item ]]; then
+        expected_vault_item=$vault_item
+      elif [[ $vault_item != "$expected_vault_item" ]]; then
+        fail ".env.example:$lineno $name must use the same 1Password vault/item as the other template references"
+      fi
+    fi
     [[ $name =~ $secret_name ]] || continue
     if [[ ! $value =~ ^[\"\']?op://[^[:space:]]+$ ]]; then
       fail ".env.example:$lineno $name must be an op:// reference (value not shown)"

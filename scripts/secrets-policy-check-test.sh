@@ -92,6 +92,11 @@ echo "NoneAPI_TOKEN=op://EnvSecrets/RFMEDIA_APPS_SECRETS/API_TOKEN" >>"$dir/.env
 commit "$dir"
 expect_fail "$dir" "variable/field name mismatch" "NoneAPI_TOKEN must reference a field named NoneAPI_TOKEN"
 
+dir=$(fixture otheritem)
+echo "OTHER_TOKEN=op://EnvSecrets/OTHER_ITEM/OTHER_TOKEN" >>"$dir/.env.example"
+commit "$dir"
+expect_fail "$dir" "op:// ref uses a different vault/item" "must use the same 1Password vault/item"
+
 dir=$(fixture ghsecret)
 printf '          X: ${{ secrets.CF_TOKEN }}\n' >>"$dir/.github/workflows/ci.yml"
 commit "$dir"
