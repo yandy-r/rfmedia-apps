@@ -5,7 +5,7 @@ Requires an API token with Zone.Firewall Services Edit (or Zone.WAF Edit) on the
 zone that contains DOMAIN2 (for example rfmedia.media when DOMAIN2=home.rfmedia.media).
 
 Usage:
-  export CF_WAF_API_TOKEN="<token-with-waf-permissions>"  # optional; falls back to CF_MEDIA_API_TOKEN
+  export CF_WAF_API_TOKEN="<token-with-waf-permissions>"  # required; DNS-only tokens cannot manage WAF rules
   scripts/with-secrets.sh --env-file .env.local -- python3 scripts/cloudflare/apply-plex-streaming-block.py
 
 Idempotent: uses rule ref ``plex_tunnel_streaming_block`` to update in place.
@@ -126,7 +126,7 @@ def merge_rules(existing_rules: list[dict], desired_rule: dict) -> list[dict]:
 
 def main() -> int:
     domain2 = require_env("DOMAIN2")
-    token = os.environ.get("CF_WAF_API_TOKEN", "").strip() or require_env("CF_MEDIA_API_TOKEN")
+    token = require_env("CF_WAF_API_TOKEN")
 
     zone_id, zone_name = resolve_zone_id(token, domain2)
     desired_rule = build_rule(domain2)
