@@ -20,10 +20,6 @@ import type {
   StagedRolloutEvent,
 } from "../types/staged.js";
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 /** Build a DependencyGraph from phases and an optional per-service dependency map. */
 function graph(
   phases: ExecutionPhase[],

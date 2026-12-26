@@ -22,10 +22,6 @@ import type {
   PlexSmartFilterRule,
 } from "./plex-filters.js";
 
-// ============================================================================
-// PUBLIC COMPATIBILITY CONTRACT
-// ============================================================================
-
 describe("Plex compatibility contract", () => {
   it("uses the generic media-kind vocabulary", () => {
     expectTypeOf<PlexMediaType>().toEqualTypeOf<MediaKind>();
@@ -124,10 +120,6 @@ describe("deprecated Plex filter aliases", () => {
   });
 });
 
-// ============================================================================
-// TEST HELPERS
-// ============================================================================
-
 /**
  * Creates a PlexFilterRule for testing.
  */
@@ -145,10 +137,6 @@ function createRule(
 function createGroup(match: "all" | "any", rules: PlexSmartFilterRule[]): PlexFilterGroup {
   return { type: "group", match, rules };
 }
-
-// ============================================================================
-// isMediaFilterRule TESTS
-// ============================================================================
 
 describe("isMediaFilterRule", () => {
   describe("returns true for rule objects", () => {
@@ -206,10 +194,6 @@ describe("isMediaFilterRule", () => {
     });
   });
 });
-
-// ============================================================================
-// isMediaFilterGroup TESTS
-// ============================================================================
 
 describe("isMediaFilterGroup", () => {
   describe("returns true for group objects", () => {

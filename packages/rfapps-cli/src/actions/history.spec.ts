@@ -12,10 +12,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import stringWidth from "string-width";
 
-// ---------------------------------------------------------------
-// Mock external dependencies
-// ---------------------------------------------------------------
-
 vi.mock("@rfmedia/common", () => ({
   logInfo: vi.fn(),
   logDebug: vi.fn(),
@@ -60,18 +56,12 @@ vi.mock("../lib/formatters/index.js", async (importOriginal) => {
   return { ...actual, formatOutput: vi.fn() };
 });
 
-// ---------------------------------------------------------------
 // Imports (after mocks are registered)
-// ---------------------------------------------------------------
 
 import { executeHistory } from "./history.js";
 import { initializeDatabase, getDeploymentHistory, getDeploymentCount } from "../lib/index.js";
 import { formatOutput } from "../lib/formatters/index.js";
 import type { StateEntry } from "../types/index.js";
-
-// ---------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------
 
 /** Build a StateEntry with sensible defaults. */
 function makeEntry(overrides: Partial<StateEntry> = {}): StateEntry {
@@ -94,10 +84,6 @@ function makeEntry(overrides: Partial<StateEntry> = {}): StateEntry {
 function captureStderrLines(spy: ReturnType<typeof vi.spyOn>): string[] {
   return spy.mock.calls.map((args: unknown[]) => String(args[0] ?? ""));
 }
-
-// ---------------------------------------------------------------
-// Test suite
-// ---------------------------------------------------------------
 
 describe("history table rendering", () => {
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;

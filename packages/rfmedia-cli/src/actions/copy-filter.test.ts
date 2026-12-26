@@ -32,10 +32,6 @@ import type { ConflictResolution } from "../types/conflict.js";
 import type { TrackingConfig } from "../types/tracking.js";
 import { allocateUniqueDestinationPaths, getExpectedDestFilename } from "../lib/verify.js";
 
-// ============================================================================
-// MOCK SETUP
-// ============================================================================
-
 // Use vi.hoisted to define mock functions that can be used in vi.mock factories
 const mocks = vi.hoisted(() => ({
   findAudioFiles: vi.fn().mockResolvedValue([]),
@@ -234,10 +230,6 @@ vi.mock("../lib/loaded-config.js", () => ({
   setLoadedConfig: vi.fn(),
 }));
 
-// ============================================================================
-// TEST HELPERS
-// ============================================================================
-
 /**
  * Creates a mock RatingFilter for testing.
  */
@@ -302,10 +294,6 @@ async function createTrackingTestContext(
 
   return { db, operationId, trackingConfig };
 }
-
-// ============================================================================
-// TEST SUITES
-// ============================================================================
 
 describe("executeFilterCopy - Smart Filter Integration", () => {
   let tempDir: string;
@@ -1619,10 +1607,6 @@ describe("executeFilterCopy - Filter Selection", () => {
     expect(mockReadExtendedMetadata).toHaveBeenCalled();
   });
 });
-
-// ============================================================================
-// CONFLICT RESOLUTION TESTS
-// ============================================================================
 
 describe("executeFilterCopy - Conflict Resolution", () => {
   let tempDir: string;

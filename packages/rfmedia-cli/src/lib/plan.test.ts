@@ -49,10 +49,6 @@ import {
   writePlanArtifact,
 } from "./plan.js";
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 /** Deterministic filter-mode fixture (canonical order; conflictStrategy omitted). */
 function makePlanFixture(overrides: Partial<Omit<CopyPlanV1, "payloadChecksum">> = {}): CopyPlanV1 {
   const body: Omit<CopyPlanV1, "payloadChecksum"> = {
@@ -274,10 +270,6 @@ async function makeLivePlan(
   });
   return { plan, srcDir, destDir, trackPaths };
 }
-
-// ---------------------------------------------------------------------------
-// Suite
-// ---------------------------------------------------------------------------
 
 describe("lib/plan", () => {
   let tmpRoot: string;

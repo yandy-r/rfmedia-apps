@@ -19,10 +19,6 @@ import { dirname, join } from "node:path";
 import type { CopyOptions, CopyRange } from "../types/options.js";
 import type { ConflictResolution } from "../types/conflict.js";
 
-// ============================================================================
-// MOCK SETUP
-// ============================================================================
-
 // Use vi.hoisted to define mock functions that can be used in vi.mock factories
 const mocks = vi.hoisted(() => ({
   // Filesystem mocks
@@ -329,10 +325,6 @@ vi.mock("../lib/table-format.js", () => ({
 import { executeAlbumCopy, executeAlbumCopyWithFileInput } from "./copy-album.js";
 import type { TrackingConfig } from "../types/tracking.js";
 
-// ============================================================================
-// TEST HELPERS
-// ============================================================================
-
 /**
  * Creates default CopyOptions for album mode testing.
  */
@@ -352,10 +344,6 @@ function createAlbumCopyOptions(
     ...options,
   };
 }
-
-// ============================================================================
-// TEST SUITES
-// ============================================================================
 
 describe("executeAlbumCopy - Conflict Resolution", () => {
   let tempDir: string;

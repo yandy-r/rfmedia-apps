@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DockerExecResult } from "./docker.js";
 import type { ExecutionPhase } from "../types/parallel.js";
 
-// ---------------------------------------------------------------------------
-// Mocks
-// ---------------------------------------------------------------------------
-
 vi.mock("@rfmedia/common", () => ({
   logDebug: vi.fn(),
   logWarn: vi.fn(),
@@ -27,10 +23,6 @@ import {
   formatExecutionPlan,
   mapDockerOperation,
 } from "./parallel-executor.js";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 /** Create a successful DockerExecResult */
 function successResult(stdout = ""): DockerExecResult {
@@ -102,10 +94,6 @@ function setupDockerMockForOperation(
       break;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
 
 describe("executeParallelPhases", () => {
   beforeEach(() => {
