@@ -86,7 +86,8 @@ import { allocateUniqueDestinationPaths } from "../lib/verify.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
 import { resolveUndoDatabasePath } from "../lib/config.js";
-import { collectFilterPreview, formatFilterPreviewOutput, formatBytes } from "../lib/preview.js";
+import { formatBytes } from "../lib/format.js";
+import { collectFilterPreview, formatFilterPreviewOutput } from "../lib/preview.js";
 import { formatAlbumModePreviewTable, formatCopySummaryTable } from "../lib/table-format.js";
 import {
   generateUniquePath,

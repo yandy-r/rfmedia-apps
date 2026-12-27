@@ -24,32 +24,7 @@ import type {
   TrackPreview,
 } from "../types/preview.js";
 import type { CopyRange, ConvertFormat } from "../types/options.js";
-
-/**
- * Formats a byte count into a human-readable string.
- *
- * @param bytes - Number of bytes
- * @returns Human-readable string (e.g., "350MB", "1.4GB")
- */
-export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0B";
-
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const k = 1024;
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-  // Use 1 decimal place for GB and above, no decimal for smaller units
-  if (i >= 3) {
-    return `${(bytes / Math.pow(k, i)).toFixed(1)}${units[i]}`;
-  }
-
-  // For MB, show decimal only if less than 100MB
-  if (i === 2 && bytes / Math.pow(k, i) < 100) {
-    return `${(bytes / Math.pow(k, i)).toFixed(1)}${units[i]}`;
-  }
-
-  return `${Math.round(bytes / Math.pow(k, i))}${units[i]}`;
-}
+import { formatBytes } from "./format.js";
 
 /**
  * Counts files in a destination directory (for incomplete status reporting).

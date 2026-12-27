@@ -6,16 +6,10 @@
  */
 
 import { logDebug } from "@rfmedia/common";
+import { sleep } from "@rfmedia/common/utils";
 
 import type { ContainerInspect, DockerExecOptions } from "./docker.js";
 import { inspectContainers } from "./docker.js";
-
-/**
- * Sleep for the specified duration
- */
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * Inspect containers with retry logic and exponential backoff.

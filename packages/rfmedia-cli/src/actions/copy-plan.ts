@@ -13,10 +13,12 @@
 import { hostname } from "node:os";
 import { stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 import { pathExists } from "../lib/filesystem.js";
 import { colors, logInfo, logWarn } from "../lib/logger.js";
 import { confirm } from "../lib/prompt.js";
-import { formatBytes, getActionSymbol } from "../lib/preview.js";
+import { formatBytes } from "../lib/format.js";
+import { getActionSymbol } from "../lib/preview.js";
 import { readSourcePaths } from "../lib/input-file.js";
 import { requireFfmpeg } from "../lib/convert.js";
 import { buildOptionsHash, formatOptionsHash } from "../lib/completed-tracker.js";
@@ -100,12 +102,6 @@ function zeroResult(source: string): CopyResult {
 
 function entryKindFor(options: CopyOptions): PlanEntryKind {
   return options.convertFormat ? "convert" : options.hardlink ? "hardlink" : "copy";
-}
-
-function hasErrnoCode(error: unknown, ...codes: string[]): boolean {
-  if (!(error instanceof Error)) return false;
-  const code = (error as NodeJS.ErrnoException).code;
-  return code !== undefined && codes.includes(code);
 }
 
 /** Names offending sources in error messages, capped at 10 with a "+N more" tail. */

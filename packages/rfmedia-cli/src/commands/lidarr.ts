@@ -33,7 +33,7 @@ import { isMachineFormat, type OutputFormat } from "@rfmedia/common";
 
 import { logError } from "../lib/logger.js";
 import { truncate } from "../lib/format.js";
-import { formatBytes } from "../lib/disk.js";
+import { formatBytes } from "../lib/format.js";
 import { LidarrPlanValidationError, MissingRequiredArgumentError } from "../lib/errors.js";
 import {
   createLidarrAlbumsCommand,
@@ -395,11 +395,7 @@ function isSuccessfulExecution(
 
 /** Command identifiers emitted by successful Lidarr machine output. */
 type LidarrSuccessCommand =
-  | "lidarr-status"
-  | "lidarr-list"
-  | "lidarr-wanted"
-  | "lidarr-health"
-  | "lidarr-albums";
+  "lidarr-status" | "lidarr-list" | "lidarr-wanted" | "lidarr-health" | "lidarr-albums";
 
 /** Successful action result shapes accepted by the shared CSV projection. */
 type LidarrSuccessActionResult =

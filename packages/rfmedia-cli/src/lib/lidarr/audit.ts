@@ -27,6 +27,7 @@
  * pulling this evaluator graph (and its tracking-database reach) into a cold
  * start.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import {
   LIDARR_AUDIT_CHECK_DESCRIPTORS,
@@ -171,11 +172,6 @@ function readSlot(
   requirement: LidarrAuditRequirement,
 ): LidarrAuditSlot<unknown> {
   return gathered[requirement];
-}
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /**

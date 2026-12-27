@@ -10,6 +10,7 @@
  * is down or misconfigured must still produce a report, with the outage
  * expressed as a finding rather than as a command failure.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import { resolveRequiredMediaServerAdapter } from "../../lib/adapters/action-helpers.js";
 import { plexAuthStoreExistsSync } from "../../lib/adapters/plex-adapter.js";
@@ -37,11 +38,6 @@ export interface LidarrAuditPlexOverrides {
   readonly plexUrl?: string;
   /** `--plex-token` override for the configured API token. */
   readonly plexToken?: string;
-}
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /** Narrows a configuration or override value to one that carries content. */

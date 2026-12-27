@@ -26,6 +26,7 @@
  * stderr warning (the command layer surfaces only the `cacheStatus` field).
  * Thrown errors gain no cache metadata — the taxonomy shape is frozen.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import type { LidarrResilienceConfigOptions } from "../../types/config.js";
 import type { DbConnection } from "../../types/db.js";
@@ -160,8 +161,7 @@ export interface LidarrTryServeStaleOptions<T> {
 
 /** Explicit hit/miss result returned by terminal stale lookup. */
 export type LidarrStaleServeResult<T> =
-  | { readonly served: true; readonly value: T }
-  | { readonly served: false };
+  { readonly served: true; readonly value: T } | { readonly served: false };
 
 /** Shared resilience state used by scheduled Lidarr execution. */
 export interface LidarrResilienceContext {
@@ -260,11 +260,6 @@ function formatAge(ageSeconds: number): string {
     return `${Math.floor(ageSeconds / 3_600)}h`;
   }
   return `${Math.floor(ageSeconds / 86_400)}d`;
-}
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /** The caller's abort reason, with an AbortError fallback. */

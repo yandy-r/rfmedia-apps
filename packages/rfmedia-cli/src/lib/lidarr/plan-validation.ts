@@ -1,4 +1,5 @@
 /** Shared strict validation primitives for Lidarr plan artifacts and operations. */
+import { isRecord } from "@rfmedia/common/utils";
 
 import { LidarrPlanValidationError } from "../errors.js";
 
@@ -10,10 +11,6 @@ export type UnknownRecord = Record<string, unknown>;
 
 export function validationError(detail: string, planPath?: string): LidarrPlanValidationError {
   return new LidarrPlanValidationError(detail, planPath);
-}
-
-export function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function requireRecord(value: unknown, path: string): UnknownRecord {

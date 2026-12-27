@@ -6,6 +6,7 @@ import { isAbsolute, posix } from "node:path";
 import { Readable, Transform, Writable, type TransformCallback } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
+import { sleep } from "@rfmedia/common/utils";
 
 import {
   execDocker,
@@ -678,12 +679,6 @@ class CompressedOutputMeter extends Transform {
 
 function normalizePositiveInteger(value: number | undefined, fallback: number): number {
   return value !== undefined && Number.isSafeInteger(value) && value > 0 ? value : fallback;
-}
-
-function sleep(milliseconds: number): Promise<void> {
-  return milliseconds <= 0
-    ? Promise.resolve()
-    : new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 interface ArchiveAttemptSettlement {

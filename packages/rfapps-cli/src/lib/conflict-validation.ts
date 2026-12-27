@@ -20,7 +20,6 @@ import {
   type ServiceConflict,
 } from "../types/validation.js";
 import {
-  compareCodePoints,
   type EvaluationBudget,
   normalizeDriver,
   sanitizeDisplay,
@@ -29,6 +28,7 @@ import {
 import { evaluateNetworks } from "./conflict-network-evaluator.js";
 import { evaluatePorts } from "./conflict-port-evaluator.js";
 import { evaluateVolumes } from "./conflict-volume-evaluator.js";
+import { compareCodePoint } from "./compare.js";
 
 const MAX_PROJECTED_CLAIMS = 4_096;
 
@@ -122,7 +122,7 @@ function conflictKey(conflict: ServiceConflict): string {
 function sortFindings(findings: readonly ServiceConflict[]): ServiceConflict[] {
   return findings
     .slice()
-    .sort((left, right) => compareCodePoints(conflictKey(left), conflictKey(right)));
+    .sort((left, right) => compareCodePoint(conflictKey(left), conflictKey(right)));
 }
 
 function sortChecks(checks: readonly ConflictValidationCheck[]): ConflictValidationCheck[] {
@@ -187,7 +187,7 @@ function buildLimitations(
       ),
     );
   }
-  return limitations.slice().sort((left, right) => compareCodePoints(left.code, right.code));
+  return limitations.slice().sort((left, right) => compareCodePoint(left.code, right.code));
 }
 
 function buildSummary(
@@ -272,7 +272,7 @@ function projectedClaimLimitResult(
     conflicts: [],
     warnings: [],
     limitations: BASE_LIMITATIONS.map((entry) => ({ ...entry })).sort((left, right) =>
-      compareCodePoints(left.code, right.code),
+      compareCodePoint(left.code, right.code),
     ),
     error: failure,
   };
@@ -299,7 +299,7 @@ export function evaluateConflictValidation(
   const services = input.desired.services
     .filter((service) => requestedServices.has(service.service))
     .slice()
-    .sort((left, right) => compareCodePoints(left.service, right.service));
+    .sort((left, right) => compareCodePoint(left.service, right.service));
 
   const ports = evaluatePorts(services, input.runtime.containers, input.scope, budget);
   const volumeFindings =
@@ -332,7 +332,7 @@ export function evaluateConflictValidation(
     ...(budget.issue === undefined ? [] : [budget.issue]),
     ...ports.issues,
     ...networks.issues,
-  ].sort((left, right) => compareCodePoints(left.key, right.key));
+  ].sort((left, right) => compareCodePoint(left.key, right.key));
   const conflicts = sortFindings([...ports.findings, ...volumeFindings, ...networks.findings]);
   const warnings: ServiceConflict[] = [];
   const checks = sortChecks([

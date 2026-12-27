@@ -36,6 +36,7 @@ import {
   inspectContainers,
 } from "./docker.js";
 import { getServiceStatusMap } from "./service-status.js";
+import { compareCodePoint } from "./compare.js";
 
 interface ComposeService {
   image?: string;
@@ -562,10 +563,6 @@ function buildServiceDrift(
     networks: networksDiff,
     runtimeStatus: runtimeStatusDiff,
   };
-}
-
-function compareCodePoint(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function normalizeObservedState(state: string): ContainerState | undefined {

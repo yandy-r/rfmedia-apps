@@ -3,6 +3,7 @@
 import { createHash, randomUUID as nodeRandomUUID } from "node:crypto";
 import { hostname as nodeHostname } from "node:os";
 import { join, resolve } from "node:path";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 
 import {
   LIDARR_PRESET_JOURNAL_VERSION,
@@ -87,10 +88,6 @@ export interface LidarrPresetApplyJournalHandle {
 interface OwnedLockState {
   readonly canonicalOrigin: string;
   readonly storageDirectory: string;
-}
-
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && (error as NodeJS.ErrnoException).code === code;
 }
 
 function fail(
@@ -215,7 +212,7 @@ function defaultIsProcessAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return !hasCode(error, "ESRCH");
+    return !hasErrnoCode(error, "ESRCH");
   }
 }
 

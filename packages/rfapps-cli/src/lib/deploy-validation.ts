@@ -54,6 +54,7 @@ import {
   resolveComposeEnvironmentFilePath,
 } from "./identity.js";
 import { hashFile } from "./plan-storage.js";
+import { compareCodePoint } from "./compare.js";
 
 export interface DeployValidationBinding {
   readonly composePath: string;
@@ -130,12 +131,6 @@ async function resolveCanonicalComposePath(composePath: string): Promise<string>
     throw new Error("Compose path must resolve to a regular file");
   }
   return canonicalPath;
-}
-
-function compareCodePoint(left: string, right: string): number {
-  if (left < right) return -1;
-  if (left > right) return 1;
-  return 0;
 }
 
 function compareChecks(left: ConflictValidationCheck, right: ConflictValidationCheck): number {

@@ -11,13 +11,14 @@
 
 import Database from "better-sqlite3";
 import { randomUUID } from "node:crypto";
-import { constants, rmSync } from "node:fs";
-import { access, chmod, copyFile, mkdir, rename, rm, stat } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { chmod, copyFile, mkdir, rename, rm, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
 import { logDebug } from "@rfmedia/common";
 
 import type { StateBackupResult } from "../types/state-rebuild.js";
+import { pathExists } from "./path-exists.js";
 
 /**
  * Sidecar journal files that belong to a specific database file.
@@ -29,15 +30,6 @@ import type { StateBackupResult } from "../types/state-rebuild.js";
  * kind is equally dangerous.
  */
 const SIDECAR_SUFFIXES = ["-journal", "-wal", "-shm"] as const;
-
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await access(path, constants.F_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Reserves the temp path for the replacement database.

@@ -25,6 +25,7 @@ import type {
   ConflictResolutionResult,
   ConflictStrategy,
 } from "../types/conflict.js";
+import { formatBytes } from "./format.js";
 
 /**
  * Default padding width for numeric suffixes in conflict resolution.
@@ -364,17 +365,6 @@ function buildConflictMessage(context: ConflictContext): string {
     case "extra":
       return `Extra file in destination: ${filename}\n  Path: ${destPath}\n  Size: ${formatBytes(conflictType.size)}`;
   }
-}
-
-/**
- * Formats bytes as a human-readable string.
- */
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  const value = bytes / Math.pow(1024, i);
-  return `${value.toFixed(1)} ${units[i]}`;
 }
 
 /**

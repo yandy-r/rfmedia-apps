@@ -13,6 +13,7 @@
  * decorator, this module hosts the only documented construction sites of
  * {@link MetadataProviderUnavailableError}.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import type { DbConnection } from "../../types/db.js";
 import type { LidarrHealthCheck } from "../../types/lidarr.js";
@@ -322,11 +323,6 @@ export interface LidarrResilienceSnapshotDependencies {
   readonly openDb?: () => Promise<DbConnection>;
 }
 
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /**
  * Derives the credential-free canonical origin from loaded config plus CLI
  * overrides, via `createLidarrConnectionSettings` (the single origin
@@ -363,9 +359,10 @@ function circuitRetryAtIso(state: CircuitState): string | undefined {
 /** Builds the all-unknown snapshot used when state cannot be read at all. */
 function buildUnknownSnapshot(reason: string): LidarrResilienceSnapshot {
   return {
-    circuits: SNAPSHOT_SCOPES.map(
-      (scope): SnapshotCircuitEntry => ({ scope, state: { state: "unknown", reason } }),
-    ),
+    circuits: SNAPSHOT_SCOPES.map((scope): SnapshotCircuitEntry => ({
+      scope,
+      state: { state: "unknown", reason },
+    })),
     deferredIntents: { pending: 0, failed: 0 },
   };
 }

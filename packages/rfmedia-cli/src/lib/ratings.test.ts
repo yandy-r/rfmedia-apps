@@ -1,5 +1,5 @@
 import { parseFile } from "music-metadata";
-import type { IAudioMetadata } from "music-metadata";
+import type { IAudioMetadata, IFormat } from "music-metadata";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FilterGroup, FilterRule, SmartFilter, SmartFilterRule } from "../types/filters.js";
@@ -11,6 +11,7 @@ import {
   evaluateSmartFilterVerbose,
   extractNormalizedRating,
   formatFilterRule,
+  meetsMetadataFilters,
   normalizedToPlex,
   plexToNormalized,
   readRating,
@@ -490,5 +491,24 @@ describe("Plex rating conversion", () => {
     for (const normalized of [0, 0.1, 0.5, 1]) {
       expect(plexToNormalized(normalizedToPlex(normalized)), String(normalized)).toBe(normalized);
     }
+  });
+});
+
+describe("meetsMetadataFilters", () => {
+  const output = { outputFolder: "out", preserveStructure: true };
+
+  it("reports durations, which are in seconds, as clock times", () => {
+    expect(
+      meetsMetadataFilters({ duration: 45.6 } as IFormat, { ...output, minDuration: 90 }),
+    ).toEqual({
+      passes: false,
+      reason: "duration 0:45 < min 1:30",
+    });
+    expect(
+      meetsMetadataFilters({ duration: 3725 } as IFormat, { ...output, maxDuration: 600 }),
+    ).toEqual({
+      passes: false,
+      reason: "duration 1:02:05 > max 10:00",
+    });
   });
 });

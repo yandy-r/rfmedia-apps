@@ -13,6 +13,7 @@ import { chmod, lstat, mkdtemp, open, realpath, rm, stat } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { logDebug, logError, logWarn } from "@rfmedia/common";
+import { sleep } from "@rfmedia/common/utils";
 
 import type { EnvToolExecConfig } from "../types/options.js";
 import type {
@@ -30,6 +31,7 @@ import {
   readConflictRuntimeVolumes,
 } from "./docker-conflict-evidence.js";
 import { buildEnvCommand } from "./env-tools.js";
+import { compareCodePoint } from "./compare.js";
 
 export { DockerEvidenceError } from "./docker-conflict-evidence.js";
 export type {
@@ -199,13 +201,6 @@ function isSSHError(stderr: string): boolean {
 
   const lowerStderr = stderr.toLowerCase();
   return sshErrorPatterns.some((pattern) => lowerStderr.includes(pattern));
-}
-
-/**
- * Sleep for the specified duration
- */
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -1264,10 +1259,6 @@ interface ComposePsObservationPayload {
   readonly Service?: unknown;
   readonly State?: unknown;
   readonly Health?: unknown;
-}
-
-function compareCodePoint(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 function isBoundedObservationString(value: unknown, allowEmpty = false): value is string {

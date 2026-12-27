@@ -18,9 +18,9 @@ import {
   outputFormattedError,
 } from "@rfmedia/common";
 import type { OutputFormat } from "@rfmedia/common";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 
 import { validateHardenOptions } from "../commands/harden.js";
-import { hasCode } from "../lib/backup-storage-shared.js";
 import { DockerCommandError, InvalidArgumentError } from "../lib/errors.js";
 import { ExitCode, setExitCode, setHardenExitCode } from "../lib/exit-codes.js";
 import { formatOutput } from "../lib/formatters/index.js";
@@ -272,7 +272,7 @@ export async function executeHarden(
       try {
         await writeFile(overridePath, overrideDoc.content, { encoding: "utf8", flag: "wx" });
       } catch (error) {
-        if (hasCode(error, "EEXIST")) {
+        if (hasErrnoCode(error, "EEXIST")) {
           throw new InvalidArgumentError("--out", overridePath, "file already exists");
         }
         const message = error instanceof Error ? error.message : String(error);

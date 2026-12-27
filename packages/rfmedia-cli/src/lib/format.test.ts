@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { ratingToStars, formatDuration, truncate } from "./format.js";
+import { ratingToStars, formatBytes, formatDuration, truncate } from "./format.js";
 
 describe("ratingToStars", () => {
   it("should return dashes for unrated (0)", () => {
@@ -41,6 +41,20 @@ describe("ratingToStars", () => {
   });
 });
 
+describe("formatBytes", () => {
+  it.each([
+    [0, "0 B"],
+    [512, "512 B"],
+    [1536, "2 KB"],
+    [350 * 1024 ** 2, "350.0 MB"],
+    [1.5 * 1024 ** 3, "1.5 GB"],
+    [2 * 1024 ** 4, "2.0 TB"],
+    [2048 * 1024 ** 4, "2048.0 TB"],
+  ])("formats %d as %s", (bytes, expected) => {
+    expect(formatBytes(bytes)).toBe(expected);
+  });
+});
+
 describe("formatDuration", () => {
   it("should format duration in minutes:seconds", () => {
     expect(formatDuration(225000)).toBe("3:45");
@@ -60,6 +74,18 @@ describe("formatDuration", () => {
 
   it("should handle zero duration", () => {
     expect(formatDuration(0)).toBe("0:00");
+  });
+
+  it("rolls over to hours", () => {
+    expect(formatDuration(3_599_999)).toBe("59:59");
+    expect(formatDuration(3_600_000)).toBe("1:00:00");
+    expect(formatDuration(7_505_000)).toBe("2:05:05");
+  });
+
+  it("shows a placeholder for unknown durations", () => {
+    expect(formatDuration(Infinity)).toBe("--");
+    expect(formatDuration(NaN)).toBe("--");
+    expect(formatDuration(-1)).toBe("--");
   });
 });
 

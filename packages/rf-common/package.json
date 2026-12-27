@@ -26,6 +26,10 @@
       "types": "./dist/env-tools.d.ts",
       "import": "./dist/env-tools.js"
     },
+    "./utils": {
+      "types": "./dist/utils.d.ts",
+      "import": "./dist/utils.js"
+    },
     "./completion": {
       "types": "./dist/completion/index.d.ts",
       "import": "./dist/completion/index.js"

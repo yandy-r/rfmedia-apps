@@ -4,6 +4,7 @@
  * These types are implementation details of {@link ../plex-adapter.ts} and
  * must not be re-exported from the package's public type barrel.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import {
   MEDIA_IDENTITY_MAX_EXTERNAL_IDS,
@@ -411,10 +412,6 @@ type UnknownRecord = Record<string, unknown>;
 
 const UNSAFE_IDENTITY_TEXT_PATTERN =
   /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function utf8Bytes(value: string): number {
   return new TextEncoder().encode(value).byteLength;

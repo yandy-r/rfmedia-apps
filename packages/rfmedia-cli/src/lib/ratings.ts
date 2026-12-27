@@ -24,6 +24,7 @@ import type {
 } from "../types/index.js";
 import type { ExtendedMetadata } from "./metadata.js";
 import { logDebug, logWarn } from "./logger.js";
+import { formatDuration } from "./format.js";
 
 /**
  * Common POPM email identifiers used by different applications.
@@ -411,18 +412,6 @@ export function parseDuration(duration: string): number {
 }
 
 /**
- * Format duration in seconds to MM:SS string.
- *
- * @param seconds - Duration in seconds
- * @returns Formatted string in MM:SS format
- */
-export function formatDuration(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, "0")}`;
-}
-
-/**
  * Result of checking if audio metadata meets filter criteria.
  */
 export interface MetadataFilterResult {
@@ -448,7 +437,7 @@ export function meetsMetadataFilters(format: IFormat, filter: RatingFilter): Met
     if (format.duration < filter.minDuration) {
       return {
         passes: false,
-        reason: `duration ${formatDuration(format.duration)} < min ${formatDuration(filter.minDuration)}`,
+        reason: `duration ${formatDuration(format.duration * 1000)} < min ${formatDuration(filter.minDuration * 1000)}`,
       };
     }
   }
@@ -457,7 +446,7 @@ export function meetsMetadataFilters(format: IFormat, filter: RatingFilter): Met
     if (format.duration > filter.maxDuration) {
       return {
         passes: false,
-        reason: `duration ${formatDuration(format.duration)} > max ${formatDuration(filter.maxDuration)}`,
+        reason: `duration ${formatDuration(format.duration * 1000)} > max ${formatDuration(filter.maxDuration * 1000)}`,
       };
     }
   }

@@ -6,6 +6,7 @@
  * (`trivy --exit-code` / `grype --fail-on`) — rfapps owns the threshold, so a
  * non-zero exit unambiguously means *error*, never *findings*.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import { filterToolOutput } from "./docker.js";
 import { InvalidArgumentError } from "./errors.js";
@@ -19,10 +20,6 @@ import type {
 
 /** Every scanner backend id the CLI accepts. */
 export const SCANNER_IDS: readonly ScannerId[] = ["trivy", "grype"];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function readString(source: Record<string, unknown>, key: string): string | undefined {
   const value = source[key];

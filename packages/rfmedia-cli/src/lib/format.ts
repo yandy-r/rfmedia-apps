@@ -2,7 +2,7 @@
  * Formatting utilities for console output.
  *
  * Provides helper functions for converting and displaying various data types
- * in a user-friendly format, including star ratings and durations.
+ * in a user-friendly format, including star ratings, sizes and durations.
  *
  * For display-width-aware truncation (Unicode, emoji, fullwidth characters),
  * use {@link truncateDisplay} or import directly from `./terminal-table.js`.
@@ -63,18 +63,42 @@ export function ratingToStars(rating: number): string {
   return result;
 }
 
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+
 /**
- * Format a duration in milliseconds to a human-readable string.
+ * Format a byte count to a human-readable string, with one decimal from MB up.
+ *
+ * @param bytes - Number of bytes
+ * @returns Formatted size (e.g., "512 B", "12 KB", "350.0 MB")
+ */
+export function formatBytes(bytes: number): string {
+  if (bytes === 0) return "0 B";
+
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), BYTE_UNITS.length - 1);
+  const unit = BYTE_UNITS[exponent];
+  if (unit === undefined) return `${bytes} B`;
+
+  return `${(bytes / 1024 ** exponent).toFixed(exponent < 2 ? 0 : 1)} ${unit}`;
+}
+
+/**
+ * Format a duration in milliseconds to a clock-style string.
  *
  * @param durationMs - Duration in milliseconds
- * @returns Formatted duration string (e.g., "3:45" for 225000ms)
+ * @returns "m:ss", or "h:mm:ss" from one hour up (e.g., "3:45" for 225000ms); "--" if the
+ *   duration is negative or not finite
  */
 export function formatDuration(durationMs: number): string {
-  const totalSeconds = Math.floor(durationMs / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
+  if (durationMs < 0 || !Number.isFinite(durationMs)) return "--";
 
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  const totalSeconds = Math.floor(durationMs / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+
+  return hours > 0
+    ? `${hours}:${minutes.toString().padStart(2, "0")}:${seconds}`
+    : `${minutes}:${seconds}`;
 }
 
 /**

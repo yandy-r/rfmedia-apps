@@ -12,6 +12,7 @@ import {
 } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { dirname, join, parse, resolve } from "node:path";
+import { hasErrnoCode, isRecord } from "@rfmedia/common/utils";
 
 import { getDefaultDatabasePath } from "./db.js";
 
@@ -111,15 +112,6 @@ interface OpenedEntry {
   readonly content?: string;
 }
 
-function hasCode(error: unknown, code: string): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === code
-  );
-}
-
 function ioError(message: string, lockPath: string, cause: unknown): StateLockError {
   return new StateLockError(message, "LOCK_IO_ERROR", lockPath, undefined, { cause });
 }
@@ -200,7 +192,7 @@ async function assertNoSymlinkComponents(path: string, lockPath: string): Promis
       if (error instanceof StateLockError) {
         throw error;
       }
-      if (!hasCode(error, "ENOENT")) {
+      if (!hasErrnoCode(error, "ENOENT")) {
         throw unsafePath(`State lock path cannot be inspected: ${component}`, lockPath, error);
       }
     }
@@ -245,10 +237,6 @@ function assertPrivateOwnedDirectory(stat: Stats, lockPath: string): void {
   if (typeof process.getuid === "function" && stat.uid !== process.getuid()) {
     throw unsafePath("State lock directory must be owned by the current user", lockPath);
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseMetadata(content: string): StateLockMetadata | undefined {
@@ -324,10 +312,10 @@ async function openEntryForRead(entryPath: string, lockPath: string): Promise<Op
     if (error instanceof StateLockError) {
       throw error;
     }
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       throw error;
     }
-    if (hasCode(error, "ELOOP")) {
+    if (hasErrnoCode(error, "ELOOP")) {
       throw unsafePath("State lock token resolves through a symbolic link", lockPath, error);
     }
     throw ioError("Unable to inspect the state lock token", lockPath, error);
@@ -425,7 +413,7 @@ export async function inspectStateLock(
   try {
     return await inspectExistingLock(lockPath, now);
   } catch (error) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       return { status: "missing", path: lockPath };
     }
     throw error;
@@ -472,7 +460,7 @@ async function verifyDirectory(
   try {
     currentStat = await lstat(lockPath);
   } catch (error) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       throw changedLock("State lock directory disappeared", lockPath);
     }
     throw ioError("Unable to verify the state lock directory", lockPath, error);
@@ -488,7 +476,7 @@ async function verifyEntry(lockPath: string, expected: StateLockEntryInspection)
   try {
     current = await inspectEntry(lockPath, expected.name);
   } catch (error) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       throw changedLock("State lock owner token disappeared", lockPath);
     }
     throw error;
@@ -512,7 +500,7 @@ async function removeInspectedLock(
       try {
         await lstat(inspection.path);
       } catch (statError) {
-        if (hasCode(statError, "ENOENT")) {
+        if (hasErrnoCode(statError, "ENOENT")) {
           return false;
         }
       }
@@ -526,7 +514,7 @@ async function removeInspectedLock(
     try {
       await unlink(join(inspection.path, entry.name));
     } catch (error) {
-      if (hasCode(error, "ENOENT")) {
+      if (hasErrnoCode(error, "ENOENT")) {
         throw changedLock("State lock owner token disappeared before removal", inspection.path);
       }
       throw ioError("Unable to remove the state lock owner token", inspection.path, error);
@@ -537,10 +525,10 @@ async function removeInspectedLock(
     await rmdir(inspection.path);
     return true;
   } catch (error) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       return missingIsSuccess ? false : true;
     }
-    if (hasCode(error, "ENOTEMPTY") || hasCode(error, "EEXIST")) {
+    if (hasErrnoCode(error, "ENOTEMPTY") || hasErrnoCode(error, "EEXIST")) {
       throw changedLock("State lock directory changed before removal", inspection.path);
     }
     throw ioError("Unable to remove the state lock directory", inspection.path, error);
@@ -589,7 +577,7 @@ export async function acquireStateLock(options: AcquireStateLockOptions): Promis
   try {
     await mkdir(lockPath, { mode: PRIVATE_DIRECTORY_MODE });
   } catch (error) {
-    if (hasCode(error, "EEXIST")) {
+    if (hasErrnoCode(error, "EEXIST")) {
       throw contentionError(await inspectExistingLock(lockPath, now));
     }
     throw ioError("Unable to acquire the state lock directory", lockPath, error);

@@ -465,6 +465,21 @@ interface ToolCheckResult {
 }
 ```
 
+### Small Helpers
+
+```typescript
+import { errorMessage, hasErrnoCode, isPlainRecord, isRecord, sleep } from "@rfmedia/common/utils";
+
+isRecord(value); // non-null, non-array object (class instances allowed)
+isPlainRecord(value); // object literal, parsed JSON/YAML mapping or null-prototype object
+errorMessage(error); // error.message, or String(error) for non-Error values
+hasErrnoCode(error, "ENOENT", "ENOTDIR"); // true if error.code is any of the codes
+await sleep(500); // milliseconds
+```
+
+Import these from the `utils` subpath inside `lib/` modules. It has no dependencies, and tests that
+mock `@rfmedia/common` do not have to stub it.
+
 ## Subpath Exports
 
 The package supports subpath exports for granular imports:
@@ -478,6 +493,7 @@ import { logInfo, logError } from "@rfmedia/common/logger";
 import { runTasks, withSpinner } from "@rfmedia/common/progress";
 import { confirm, prompt } from "@rfmedia/common/prompt";
 import { checkOp, envFileExists } from "@rfmedia/common/env-tools";
+import { isRecord, sleep } from "@rfmedia/common/utils";
 ```
 
 ## Development

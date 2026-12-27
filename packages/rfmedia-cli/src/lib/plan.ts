@@ -21,6 +21,7 @@ import { homedir, hostname, userInfo } from "node:os";
 import { basename, join, parse, resolve } from "node:path";
 import { constants } from "node:fs";
 import { lstat, open, readdir, stat, unlink, type FileHandle } from "node:fs/promises";
+import { hasErrnoCode, isRecord } from "@rfmedia/common/utils";
 import { logDebug, logWarn } from "./logger.js";
 import { PlanArtifactError, PlanValidationError } from "./errors.js";
 import {
@@ -73,10 +74,6 @@ const MANAGED_PLAN_FILE_PATTERN = /^plan-.*\.json$/u;
 const CHECKSUM_PATTERN = /^sha256:[0-9a-f]{64}$/u;
 const PLAN_ARTIFACT_SUBJECT = "Plan artifact";
 const PLAN_AUDIT_SUBJECT = "Plan audit ledger";
-
-function hasCode(error: unknown, code: string): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === code;
-}
 
 function unsafePlanPath(message: string, planPath?: string, cause?: unknown): PlanArtifactError {
   return new PlanArtifactError(
@@ -322,15 +319,13 @@ function canonicalizeReview(review: PlanReviewSection): PlanReviewSection {
 
 function canonicalizeFingerprints(fingerprints: PlanFingerprints): PlanFingerprints {
   return {
-    sources: fingerprints.sources.map(
-      (source): PlanSourceFingerprint => ({
-        path: source.path,
-        exists: source.exists,
-        fileCount: source.fileCount,
-        totalBytes: source.totalBytes,
-        maxMtimeMs: source.maxMtimeMs,
-      }),
-    ),
+    sources: fingerprints.sources.map((source): PlanSourceFingerprint => ({
+      path: source.path,
+      exists: source.exists,
+      fileCount: source.fileCount,
+      totalBytes: source.totalBytes,
+      maxMtimeMs: source.maxMtimeMs,
+    })),
     destination: {
       path: fingerprints.destination.path,
       exists: fingerprints.destination.exists,
@@ -393,10 +388,6 @@ const FORBIDDEN_KEYS = new Set([
 
 function fail(detail: string): never {
   throw new PlanValidationError(detail);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isAbsent(value: unknown): value is null | undefined {
@@ -899,11 +890,7 @@ export function toPlanExecutionOptions(options: CopyOptions): PlanExecutionOptio
 
 /** Compile-time drift fence: adding a CopyOptions field breaks the build until classified. */
 type ExcludedFromPlan =
-  | "dryRun"
-  | "selection"
-  | "plexToken"
-  | "capturePreview"
-  | "onHistorySession";
+  "dryRun" | "selection" | "plexToken" | "capturePreview" | "onHistorySession";
 type UnclassifiedCopyOptionKeys = Exclude<
   keyof CopyOptions,
   keyof PlanExecutionOptions | ExcludedFromPlan
@@ -945,7 +932,7 @@ export async function fingerprintSourceDir(dirPath: string): Promise<PlanSourceF
     const rootStat = await stat(resolvedPath);
     if (!rootStat.isDirectory()) return absent;
   } catch (error) {
-    if (hasCode(error, "ENOENT") || hasCode(error, "ENOTDIR")) return absent;
+    if (hasErrnoCode(error, "ENOENT") || hasErrnoCode(error, "ENOTDIR")) return absent;
     throw error;
   }
 
@@ -957,7 +944,7 @@ export async function fingerprintSourceDir(dirPath: string): Promise<PlanSourceF
     try {
       entries = await readdir(dir, { withFileTypes: true });
     } catch (error) {
-      if (hasCode(error, "ENOENT")) return;
+      if (hasErrnoCode(error, "ENOENT")) return;
       throw error;
     }
     for (const entry of entries) {
@@ -974,7 +961,7 @@ export async function fingerprintSourceDir(dirPath: string): Promise<PlanSourceF
         const mtime = Math.trunc(entryStat.mtimeMs);
         if (mtime > maxMtimeMs) maxMtimeMs = mtime;
       } catch (error) {
-        if (!hasCode(error, "ENOENT")) throw error;
+        if (!hasErrnoCode(error, "ENOENT")) throw error;
       }
     }
   };
@@ -1057,7 +1044,7 @@ async function inspectExistingArtifact(
     return { dev: artifactStat.dev, ino: artifactStat.ino };
   } catch (error) {
     if (error instanceof PlanArtifactError) throw error;
-    if (!hasCode(error, "ENOENT")) {
+    if (!hasErrnoCode(error, "ENOENT")) {
       throw unsafePlanPath("Plan artifact output cannot be inspected", artifactPath, error);
     }
     return undefined;
@@ -1202,7 +1189,7 @@ async function pathExistsSafe(targetPath: string): Promise<boolean> {
     await stat(targetPath);
     return true;
   } catch (error) {
-    if (hasCode(error, "ENOENT") || hasCode(error, "ENOTDIR")) return false;
+    if (hasErrnoCode(error, "ENOENT") || hasErrnoCode(error, "ENOTDIR")) return false;
     throw error;
   }
 }
@@ -1282,7 +1269,7 @@ export async function checkStaleness(
           Math.trunc(entryStat.mtimeMs) !== entry.sourceMtimeMs;
         if (sizeDrift || mtimeDrift) driftedEntries.push(entry.sourcePath);
       } catch (error) {
-        if (hasCode(error, "ENOENT") || hasCode(error, "ENOTDIR")) {
+        if (hasErrnoCode(error, "ENOENT") || hasErrnoCode(error, "ENOTDIR")) {
           driftedEntries.push(entry.sourcePath);
         } else {
           throw error;
@@ -1466,7 +1453,7 @@ export async function findPlanApplications(planId: string): Promise<PlanApplicat
     handle = await open(ledgerPath, constants.O_RDONLY | constants.O_NOFOLLOW);
     content = await handle.readFile("utf-8");
   } catch (error) {
-    if (!hasCode(error, "ENOENT")) {
+    if (!hasErrnoCode(error, "ENOENT")) {
       logWarn(
         `Unable to read the plan audit ledger at ${ledgerPath}; skipping the already-applied check: ${
           error instanceof Error ? error.message : String(error)
@@ -1511,7 +1498,7 @@ export async function prunePlans(max: number = MAX_PLANS): Promise<void> {
   try {
     entries = await readdir(planDir, { withFileTypes: true });
   } catch (error) {
-    if (hasCode(error, "ENOENT")) return;
+    if (hasErrnoCode(error, "ENOENT")) return;
     throw planIoError("Unable to scan the plans directory", planDir, error);
   }
 
@@ -1524,7 +1511,7 @@ export async function prunePlans(max: number = MAX_PLANS): Promise<void> {
       const entryStat = await stat(entryPath);
       candidates.push({ path: entryPath, mtimeMs: entryStat.mtimeMs });
     } catch (error) {
-      if (!hasCode(error, "ENOENT")) throw error;
+      if (!hasErrnoCode(error, "ENOENT")) throw error;
     }
   }
 
@@ -1536,7 +1523,7 @@ export async function prunePlans(max: number = MAX_PLANS): Promise<void> {
       await unlink(candidate.path);
       logDebug(`Pruned old plan artifact: ${candidate.path}`);
     } catch (error) {
-      if (!hasCode(error, "ENOENT")) throw error;
+      if (!hasErrnoCode(error, "ENOENT")) throw error;
     }
   }
 }

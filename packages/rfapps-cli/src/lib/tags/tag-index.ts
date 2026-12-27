@@ -27,6 +27,7 @@
  * All matching is against the **effective** set `E(s) = ⋃ tagAncestors(t)` over declared tags
  * (design §3.3), never the declared set.
  */
+import { isPlainRecord } from "@rfmedia/common/utils";
 
 import type { RfappsConfig } from "../../types/config.js";
 import type { TagIndex, TagPath } from "../../types/tags.js";
@@ -132,24 +133,6 @@ function normalizationMessage(service: string, authored: string, normalized: Tag
 
 /** Narrows a parsed YAML/JSON value to a plain object without reaching for `any`. */
 /**
- * Narrows to a **plain** object, not merely `typeof "object"`.
- *
- * A prototype check is load-bearing rather than pedantic: an explicit YAML type tag
- * (`!!set`, `!!omap`, `!!timestamp`, `!!binary`) parses to a `Set` / `Map` / `Date` /
- * `Buffer`, all of which are non-null, non-array objects whose `Object.keys()` is empty
- * or index-like. Admitting them would let `tags.mapping` silently resolve to an empty
- * taxonomy — the exact silent-wrong-selection failure `assertTagMapping` exists to stop.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-
-  const prototype = Object.getPrototypeOf(value) as object | null;
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
  * Proves the `tags.mapping` **container** really is a mapping before anything iterates it.
  *
  * This is the outer twin of {@link assertTagList}, and it has to exist separately because the
@@ -184,7 +167,7 @@ export function assertTagMapping(
     return {};
   }
 
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new ConfigValidationError(
       "tags.mapping",
       source,

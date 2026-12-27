@@ -39,6 +39,7 @@
  * would close an ESM cycle. The import direction is strictly
  * `types ← support ← signals ← rules ← engine`.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import type { PolicyConfigOptions } from "../../types/config.js";
 import type { LidarrProfile } from "../../types/lidarr.js";
@@ -291,11 +292,6 @@ function describeRule(id: PolicyRuleId): PolicyRuleDescriptor {
  */
 function readSlot(signals: PolicySignalBundle, signal: PolicySignal): PolicySignalSlot<unknown> {
   return signals[signal];
-}
-
-/** Extracts a bounded human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /**

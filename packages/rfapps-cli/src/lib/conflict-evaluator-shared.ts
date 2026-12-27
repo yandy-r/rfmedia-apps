@@ -7,6 +7,7 @@ import type {
   ServiceConflict,
   ServiceConflictCode,
 } from "../types/validation.js";
+import { compareCodePoint } from "./compare.js";
 
 const MAX_DISPLAY_LENGTH = 160;
 const MAX_COMPARISON_WORK = 499_500;
@@ -23,12 +24,6 @@ export interface EvaluationBudget {
   comparisonWork: number;
   findings: number;
   issue?: NormalizationIssue;
-}
-
-export function compareCodePoints(left: string, right: string): number {
-  if (left < right) return -1;
-  if (left > right) return 1;
-  return 0;
 }
 
 export function sanitizeDisplay(value: string, fallback = "unknown"): string {
@@ -97,7 +92,7 @@ export function resolutionId(action: ConflictResolution["action"], key: string):
 }
 
 export function sortedUnique(values: readonly string[]): string[] {
-  return [...new Set(values.map((value) => sanitizeDisplay(value)))].sort(compareCodePoints);
+  return [...new Set(values.map((value) => sanitizeDisplay(value)))].sort(compareCodePoint);
 }
 
 export function groupBy<T>(values: readonly T[], keyFor: (value: T) => string): Map<string, T[]> {
@@ -167,11 +162,11 @@ export function partyKey(party: ConflictParty): string {
 }
 
 export function sortParties<T extends ConflictParty>(parties: readonly T[]): T[] {
-  return parties.slice().sort((left, right) => compareCodePoints(partyKey(left), partyKey(right)));
+  return parties.slice().sort((left, right) => compareCodePoint(partyKey(left), partyKey(right)));
 }
 
 export function sortResolutions(resolutions: readonly ConflictResolution[]): ConflictResolution[] {
-  return resolutions.slice().sort((left, right) => compareCodePoints(left.id, right.id));
+  return resolutions.slice().sort((left, right) => compareCodePoint(left.id, right.id));
 }
 
 export function normalizeDriver(driver: string): string {

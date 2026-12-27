@@ -5,6 +5,7 @@ import { hostname as nodeHostname, userInfo } from "node:os";
 import { join, resolve } from "node:path";
 
 import pkg from "../../../package.json" with { type: "json" };
+import { hasErrnoCode } from "@rfmedia/common/utils";
 import {
   LidarrPlanAlreadyRunningError,
   LidarrPlanArtifactError,
@@ -220,8 +221,7 @@ export interface BuildLidarrAlbumMutationPlanInput {
 }
 
 export type BuildLidarrMutationPlanInput =
-  | BuildLidarrArtistMutationPlanInput
-  | BuildLidarrAlbumMutationPlanInput;
+  BuildLidarrArtistMutationPlanInput | BuildLidarrAlbumMutationPlanInput;
 
 /**
  * Structural narrowing guards: the widened per-kind unions carry no `kind`
@@ -657,13 +657,11 @@ export type LidarrArtistMonitoringOperationDefinition = LidarrMutationOperationD
 
 /** Exact definition union for the two immutable v1 monitoring operations. */
 export type LidarrMonitoringOperationDefinition =
-  | LidarrAlbumMonitoringOperationDefinition
-  | LidarrArtistMonitoringOperationDefinition;
+  LidarrAlbumMonitoringOperationDefinition | LidarrArtistMonitoringOperationDefinition;
 
 /** Public union spanning immutable v1 monitoring and strict v2 operations. */
 export type LidarrMutationOperationDefinition =
-  | LidarrAlbumMonitoringOperationDefinition
-  | LidarrMutationOperationDefinitionV2;
+  LidarrAlbumMonitoringOperationDefinition | LidarrMutationOperationDefinitionV2;
 
 /** Resolves the typed behavior owner for an allowlisted v1 or v2 operation. */
 export function getLidarrMutationOperationDefinition(
@@ -3719,10 +3717,6 @@ function requirePositiveIntegerOrZero(value: unknown, path: string, maximum: num
   return value;
 }
 
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && (error as NodeJS.ErrnoException).code === code;
-}
-
 const LIDARR_PLAN_ARTIFACT_SUBJECT = "Lidarr plan artifact";
 const LIDARR_PLAN_HISTORY_SUBJECT = "Lidarr plan history";
 
@@ -3837,8 +3831,7 @@ export function getLidarrPlanHistoryPath(): string {
 }
 
 type LidarrPossibleDispatchHistoryRecord =
-  | LidarrArtistDeletePossibleDispatchHistoryRecord
-  | LidarrArtistAddPossibleDispatchHistoryRecord;
+  LidarrArtistDeletePossibleDispatchHistoryRecord | LidarrArtistAddPossibleDispatchHistoryRecord;
 
 function isLidarrPossibleDispatchHistoryRecord(
   record: LidarrPlanHistoryRecord,
@@ -4190,10 +4183,7 @@ export async function readLidarrPlanHistory(
 
 /** Returns entries not durably recorded as succeeded or already satisfied. */
 type LidarrResumePlan =
-  | LidarrMutationPlan
-  | LidarrMutationPlanV3
-  | LidarrArtistAddPlanV2
-  | LidarrArtistAddPlanV3;
+  LidarrMutationPlan | LidarrMutationPlanV3 | LidarrArtistAddPlanV2 | LidarrArtistAddPlanV3;
 
 function isLidarrArtistAddPlan(
   plan: LidarrResumePlan,
@@ -4379,7 +4369,7 @@ function defaultIsProcessAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return !hasCode(error, "ESRCH");
+    return !hasErrnoCode(error, "ESRCH");
   }
 }
 
@@ -4398,10 +4388,10 @@ function translateLidarrIoFailure(
   const unsafe =
     (error instanceof SecureStoreError &&
       (error.code === "SECURE_STORE_UNSAFE_PATH" || error.code === "SECURE_STORE_PERMISSIONS")) ||
-    hasCode(error, "ELOOP") ||
-    hasCode(error, "ENOTDIR") ||
-    hasCode(error, "EACCES") ||
-    hasCode(error, "EPERM");
+    hasErrnoCode(error, "ELOOP") ||
+    hasErrnoCode(error, "ENOTDIR") ||
+    hasErrnoCode(error, "EACCES") ||
+    hasErrnoCode(error, "EPERM");
   const code = unsafe
     ? "LIDARR_PLAN_UNSAFE_PATH"
     : error instanceof SecureStoreError && error.code === "SECURE_STORE_TOO_LARGE"

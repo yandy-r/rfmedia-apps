@@ -10,7 +10,6 @@ import type {
 } from "../types/validation.js";
 import {
   appendFinding,
-  compareCodePoints,
   consumeComparisonWork,
   type EvaluationBudget,
   findingId,
@@ -21,11 +20,12 @@ import {
   sortParties,
   sortResolutions,
 } from "./conflict-evaluator-shared.js";
+import { compareCodePoint } from "./compare.js";
 
 function optionsKey(options: Readonly<Record<string, string>>): string {
   return Object.entries(options)
     .map(([key, value]) => [key.trim(), value.trim()] as const)
-    .sort(([left], [right]) => compareCodePoints(left, right))
+    .sort(([left], [right]) => compareCodePoint(left, right))
     .map(([key, value]) => `${key}=${value}`)
     .join("\u001f");
 }
@@ -132,7 +132,7 @@ export function evaluateVolumes(
     .filter((volume) => usedSources.has(volume.key) || usedSources.has(volume.name))
     .slice()
     .sort((left, right) =>
-      compareCodePoints(`${left.name}|${left.key}`, `${right.name}|${right.key}`),
+      compareCodePoint(`${left.name}|${left.key}`, `${right.name}|${right.key}`),
     );
   const runtimeByName = new Map(runtimeVolumes.map((volume) => [volume.name, volume]));
 

@@ -42,12 +42,12 @@ export interface WriteM3UResult {
 }
 
 /**
- * Formats duration from milliseconds to integer seconds for EXTINF.
+ * Converts a duration in milliseconds to integer seconds for EXTINF.
  *
  * @param durationMs - Duration in milliseconds (optional)
  * @returns Duration in seconds, or 0 if not provided
  */
-function formatDuration(durationMs?: number): number {
+function toExtInfSeconds(durationMs?: number): number {
   if (durationMs === undefined || durationMs <= 0) {
     return 0;
   }
@@ -77,7 +77,7 @@ function titleFromFilename(filePath: string): string {
  * @returns Formatted EXTINF line without the leading #EXTINF:
  */
 function formatExtInf(track: M3UTrackInfo): string {
-  const duration = formatDuration(track.durationMs);
+  const duration = toExtInfSeconds(track.durationMs);
   const title = track.title ?? titleFromFilename(track.filePath);
   const artist = track.artist;
 

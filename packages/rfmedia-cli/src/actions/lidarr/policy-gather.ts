@@ -39,6 +39,7 @@
  * `degraded`, and a Lidarr outage must degrade rather than read as an expected
  * absence.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import { resolveRequiredMediaServerAdapter } from "../../lib/adapters/action-helpers.js";
 import { plexAuthStoreExistsSync } from "../../lib/adapters/plex-adapter.js";
@@ -126,11 +127,6 @@ type PolicyGatherFailure = Extract<PolicySignalSlot<unknown>, { readonly status:
 type PolicyDrainOutcome<T> =
   | { readonly status: "drained"; readonly items: readonly T[] }
   | { readonly status: "bound-exceeded"; readonly observed: number; readonly maxItems: number };
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /** Narrows a configuration or override value to one that carries content. */
 function isPresent(value: string | undefined): value is string {
