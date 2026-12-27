@@ -1,6 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, open, opendir, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 
 import type { BackupManifest } from "../types/backup.js";
 import {
@@ -13,7 +14,6 @@ import {
   assertNoSymlinkComponents,
   assertRegularFileHandleIdentity,
   BackupStorageError,
-  hasCode,
   normalizePath,
   pinDirectory,
   revalidatePinnedDirectory,
@@ -32,7 +32,7 @@ export async function openBackupRegularFile(
   try {
     pathStat = await lstat(path);
   } catch (error: unknown) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       throw storageError("BACKUP_PATH_NOT_FOUND", "Backup file does not exist", path);
     }
     throw storageError("BACKUP_PATH_UNSAFE", "Backup file could not be inspected", path, error);
@@ -90,7 +90,7 @@ export async function revalidateBackupRegularFile(opened: OpenBackupRegularFile)
   } catch (error: unknown) {
     if (error instanceof BackupStorageError) {
       if (error.code !== "BACKUP_PATH_NOT_FOUND") throw error;
-    } else if (!hasCode(error, "ENOENT")) {
+    } else if (!hasErrnoCode(error, "ENOENT")) {
       throw storageError(
         "BACKUP_PATH_UNSAFE",
         "Backup file could not be revalidated safely",

@@ -10,6 +10,7 @@
  * cross the client boundary by reference. These are implementation details of
  * the Lidarr client and are not part of the package's public type barrel.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import type {
   LidarrAlbum,
@@ -235,10 +236,6 @@ export class StaticLidarrApiKeyProvider implements LidarrApiKeyProvider {
 // ── Wire guard primitives ──────────────────────────────────────────────────
 
 type UnknownRecord = Record<string, unknown>;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function hasString(record: UnknownRecord, key: string): boolean {
   return typeof record[key] === "string";

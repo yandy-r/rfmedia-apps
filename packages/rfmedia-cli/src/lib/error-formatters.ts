@@ -23,6 +23,7 @@ import {
   PlanValidationError,
   PlanStaleError,
 } from "./errors.js";
+import { formatBytes } from "./format.js";
 import { findClosestMatch } from "./fuzzy-match.js";
 import { PluginLoadError, PluginExecutionError } from "../types/plugins.js";
 
@@ -267,8 +268,8 @@ export function registerRfmediaErrorFormatters(): void {
   registerErrorFormatter({
     canHandle: (error): error is InsufficientSpaceError => error instanceof InsufficientSpaceError,
     formatMessage: (error) => {
-      const available = formatBytesSimple(error.availableBytes);
-      const required = formatBytesSimple(error.requiredBytes);
+      const available = formatBytes(error.availableBytes);
+      const required = formatBytes(error.requiredBytes);
       return `Insufficient disk space: ${available} available, ${required} required`;
     },
     getSuggestions: (error) => [
@@ -347,25 +348,4 @@ export function registerRfmediaErrorFormatters(): void {
     ],
     exitCode: 1,
   });
-}
-
-/**
- * Simple byte formatting helper (avoiding circular imports with disk.ts).
- */
-function formatBytesSimple(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let value = bytes;
-  let unitIndex = 0;
-
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-
-  const unit = units[unitIndex];
-  if (unit === undefined) {
-    return `${bytes} B`;
-  }
-
-  return `${value.toFixed(1)} ${unit}`;
 }

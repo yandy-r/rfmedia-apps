@@ -11,13 +11,13 @@ import {
   type FileHandle,
 } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 
 import type { BackupManifest } from "../types/backup.js";
 import { MAX_BACKUP_MANIFEST_BYTES, validateBackupManifest } from "./backup-schema.js";
 import {
   assertRegularFileHandleIdentity,
   BackupStorageError,
-  hasCode,
   normalizePath,
   pinDirectory,
   revalidatePinnedDirectory,
@@ -168,7 +168,7 @@ export async function reserveBackupBundle(
   } catch (error: unknown) {
     // Node has no descriptor-relative recursive deletion primitive. Retain any
     // private manifest-less reservation instead of deleting a substituted path.
-    if (!bundleCreated && hasCode(error, "EEXIST")) {
+    if (!bundleCreated && hasErrnoCode(error, "EEXIST")) {
       throw storageError("BACKUP_BUNDLE_EXISTS", "Backup bundle already exists", bundlePath);
     }
     const retainedReservation = bundleCreated
@@ -271,7 +271,7 @@ export async function createBackupArtifact(
     };
   } catch (error: unknown) {
     await handle?.close().catch(() => undefined);
-    if (hasCode(error, "EEXIST")) {
+    if (hasErrnoCode(error, "EEXIST")) {
       throw storageError("BACKUP_FILE_EXISTS", "Backup artifact already exists", artifactPath);
     }
     if (error instanceof BackupStorageError) throw error;
@@ -353,7 +353,7 @@ export async function discardBackupArtifact(artifact: BackupArtifactFile): Promi
     await parent.handle.sync();
     await revalidatePinnedDirectory(parent);
   } catch (error: unknown) {
-    if (hasCode(error, "ENOENT")) return;
+    if (hasErrnoCode(error, "ENOENT")) return;
     if (error instanceof BackupStorageError) throw error;
     throw storageError(
       "BACKUP_STORAGE_IO",
@@ -444,7 +444,7 @@ export async function publishBackupManifest(
       }
       await directories.root.handle.sync().catch(() => undefined);
     }
-    if (hasCode(error, "EEXIST")) {
+    if (hasErrnoCode(error, "EEXIST")) {
       throw storageError(
         "BACKUP_MANIFEST_EXISTS",
         "Backup manifest already exists",
@@ -484,7 +484,7 @@ async function manifestExists(bundle: ReservedBackupBundle): Promise<boolean> {
     await lstat(bundle.manifestPath);
     return true;
   } catch (error: unknown) {
-    if (hasCode(error, "ENOENT")) return false;
+    if (hasErrnoCode(error, "ENOENT")) return false;
     throw storageError(
       "BACKUP_STORAGE_IO",
       "Backup manifest state could not be inspected",

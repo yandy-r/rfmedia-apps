@@ -4,6 +4,7 @@
  * This module is the sole owner of credential-bearing Last.fm Fetch calls.
  * It performs one request per invocation; the shared scheduler owns retries.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import type { LastFmConfigOptions } from "../../types/config.js";
 import {
@@ -237,10 +238,6 @@ function decodeJson(body: Uint8Array): unknown {
   } catch {
     throw new InvalidBodyError("Last.fm response is not valid JSON");
   }
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function normalizeBoundedText(

@@ -5,6 +5,7 @@
  * these projectors so live values and decoded JSON cross the same strict
  * unknown-to-domain boundary.
  */
+import { isPlainRecord } from "@rfmedia/common/utils";
 
 import {
   BRIDGE_ARTIST_MAX_CANDIDATES,
@@ -39,7 +40,6 @@ const CANONICAL_MUSICBRAINZ_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 
 export type CacheOperation = BridgeIdentityCacheErrorOptions["operation"];
-type UnknownRecord = Record<string, unknown>;
 
 export function cacheError(
   operation: CacheOperation,
@@ -56,12 +56,6 @@ export function cacheError(
 
 function invalid(operation: CacheOperation, message: string): never {
   throw cacheError(operation, "invalid-snapshot", message);
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value) as unknown;
-  return prototype === Object.prototype || prototype === null;
 }
 
 function boundedString(
@@ -135,7 +129,7 @@ function canonicalOrigin(value: unknown, operation: CacheOperation): string {
 }
 
 export function projectScope(value: unknown, operation: CacheOperation): BridgeIdentityScope {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw cacheError(operation, "invalid-scope", "Bridge identity scope is invalid.");
   }
   if (value["entityKind"] !== "artist") {
@@ -164,7 +158,7 @@ export function projectCompatibleScopeSelector(
   value: unknown,
   operation: CacheOperation,
 ): BridgeIdentityCompatibleScopeSelector {
-  if (!isRecord(value) || value["entityKind"] !== "artist") {
+  if (!isPlainRecord(value) || value["entityKind"] !== "artist") {
     throw cacheError(operation, "invalid-scope", "Bridge identity scope selector is invalid.");
   }
   const plexLibraryId =
@@ -228,7 +222,7 @@ function projectCandidate(
   expectedRank: number,
   operation: CacheOperation,
 ): BridgeArtistCandidate {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains an invalid candidate.");
   }
   if (value["method"] !== "normalized-name" && value["method"] !== "fuzzy-name") {
@@ -293,7 +287,7 @@ function projectResolvedTarget(
   value: unknown,
   operation: CacheOperation,
 ): BridgeResolvedArtistTarget {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains an invalid resolved target.");
   }
   return Object.freeze({
@@ -314,7 +308,7 @@ function projectResolvedTarget(
 }
 
 function projectTargetArtist(value: unknown, operation: CacheOperation): BridgeTargetArtist {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains an invalid target artist.");
   }
   return Object.freeze({
@@ -354,7 +348,7 @@ function projectTargetArtists(
 }
 
 function projectOutcome(value: unknown, operation: CacheOperation): BridgeArtistResolutionOutcome {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains an invalid outcome.");
   }
   const plexId = boundedString(
@@ -439,14 +433,12 @@ function projectOutcome(value: unknown, operation: CacheOperation): BridgeArtist
     case "ambiguous": {
       const reason = value["reason"];
       const method = value["method"];
-      if (
-        !(
-          (reason === "normalized-name-collision" &&
-            (method === "normalized-name" || method === "none")) ||
-          (reason === "insufficient-margin" &&
-            (method === "normalized-name" || method === "fuzzy-name"))
-        )
-      ) {
+      if (!(
+        (reason === "normalized-name-collision" &&
+          (method === "normalized-name" || method === "none")) ||
+        (reason === "insufficient-margin" &&
+          (method === "normalized-name" || method === "fuzzy-name"))
+      )) {
         return invalid(
           operation,
           "Bridge identity snapshot contains an invalid ambiguous outcome.",
@@ -457,12 +449,10 @@ function projectOutcome(value: unknown, operation: CacheOperation): BridgeArtist
     case "unmatched": {
       const reason = value["reason"];
       const method = value["method"];
-      if (
-        !(
-          (reason === "insufficient-score" && method === "fuzzy-name") ||
-          ((reason === "no-candidate" || reason === "missing-source-mbid") && method === "none")
-        )
-      ) {
+      if (!(
+        (reason === "insufficient-score" && method === "fuzzy-name") ||
+        ((reason === "no-candidate" || reason === "missing-source-mbid") && method === "none")
+      )) {
         return invalid(
           operation,
           "Bridge identity snapshot contains an invalid unmatched outcome.",
@@ -542,7 +532,7 @@ function projectOutcome(value: unknown, operation: CacheOperation): BridgeArtist
 }
 
 function projectProvenance(value: unknown, operation: CacheOperation): BridgeIdentityProvenance {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains invalid provenance.");
   }
   const source = value["source"];
@@ -578,7 +568,7 @@ function projectCompleteness(
   outcomeCount: number,
   operation: CacheOperation,
 ): BridgeIdentityCompleteness {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot contains invalid completeness evidence.");
   }
   const sourceComplete = value["sourceComplete"];
@@ -634,7 +624,7 @@ export function projectSnapshot(
   value: unknown,
   operation: CacheOperation,
 ): BridgeArtistIdentitySnapshot {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return invalid(operation, "Bridge identity snapshot must be a plain object.");
   }
   if (

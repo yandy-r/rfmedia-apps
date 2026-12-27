@@ -1,6 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, open, type FileHandle } from "node:fs/promises";
 import { dirname, parse, resolve } from "node:path";
+import { hasErrnoCode } from "@rfmedia/common/utils";
 
 const MAX_PATH_BYTES = 4_096;
 
@@ -82,10 +83,6 @@ export interface PinnedDirectory {
   readonly mode: number;
 }
 
-export function hasCode(error: unknown, code: string): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === code;
-}
-
 export function storageError(
   code: BackupStorageErrorCode,
   message: string,
@@ -140,7 +137,7 @@ export async function assertNoSymlinkComponents(inputPath: string): Promise<void
       }
     } catch (error: unknown) {
       if (error instanceof BackupStorageError) throw error;
-      if (hasCode(error, "ENOENT")) {
+      if (hasErrnoCode(error, "ENOENT")) {
         throw storageError("BACKUP_PATH_NOT_FOUND", "Backup path does not exist", absolutePath);
       }
       throw storageError(
@@ -157,7 +154,7 @@ async function openDirectory(path: string): Promise<FileHandle> {
   try {
     return await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   } catch (error: unknown) {
-    if (hasCode(error, "ENOENT")) {
+    if (hasErrnoCode(error, "ENOENT")) {
       throw storageError("BACKUP_PATH_NOT_FOUND", "Backup directory does not exist", path);
     }
     throw storageError(
@@ -234,7 +231,7 @@ export async function revalidatePinnedDirectory(directory: PinnedDirectory): Pro
   } catch (error: unknown) {
     if (error instanceof BackupStorageError) {
       if (error.code !== "BACKUP_PATH_NOT_FOUND") throw error;
-    } else if (!hasCode(error, "ENOENT")) {
+    } else if (!hasErrnoCode(error, "ENOENT")) {
       throw storageError(
         "BACKUP_PATH_UNSAFE",
         "Backup directory could not be revalidated safely",

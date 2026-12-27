@@ -17,13 +17,13 @@ import {
   appendFinding,
   type EvaluationBudget,
   type NormalizationIssue,
-  compareCodePoints,
   consumeComparisonWork,
   findingId,
   groupBy,
   resolutionId,
   sanitizeDisplay,
 } from "./conflict-evaluator-shared.js";
+import { compareCodePoint } from "./compare.js";
 
 const MAX_CHOICE_ASSIGNMENT_WORK = 10_000;
 
@@ -267,11 +267,11 @@ function partyKey(party: ConflictParty): string {
 }
 
 function sortParties<T extends ConflictParty>(parties: readonly T[]): T[] {
-  return parties.slice().sort((left, right) => compareCodePoints(partyKey(left), partyKey(right)));
+  return parties.slice().sort((left, right) => compareCodePoint(partyKey(left), partyKey(right)));
 }
 
 function sortResolutions(resolutions: readonly ConflictResolution[]): ConflictResolution[] {
-  return resolutions.slice().sort((left, right) => compareCodePoints(left.id, right.id));
+  return resolutions.slice().sort((left, right) => compareCodePoint(left.id, right.id));
 }
 
 function changePortResolution(claim: DesiredPortClaim): ConflictResolution {
@@ -382,8 +382,8 @@ export function evaluatePorts(
     }
   }
 
-  desired.sort((left, right) => compareCodePoints(left.ownerKey, right.ownerKey));
-  runtime.sort((left, right) => compareCodePoints(left.ownerKey, right.ownerKey));
+  desired.sort((left, right) => compareCodePoint(left.ownerKey, right.ownerKey));
+  runtime.sort((left, right) => compareCodePoint(left.ownerKey, right.ownerKey));
 
   const fixedDesired = desired.filter(
     (
@@ -607,7 +607,7 @@ function compareChoicePorts(left: ChoicePort, right: ChoicePort): number {
   const intervalCompare =
     left.claim.allocation.published.end - right.claim.allocation.published.end ||
     left.claim.allocation.published.start - right.claim.allocation.published.start;
-  return intervalCompare || compareCodePoints(left.ownerKey, right.ownerKey);
+  return intervalCompare || compareCodePoint(left.ownerKey, right.ownerKey);
 }
 
 function choiceAssignmentResult(

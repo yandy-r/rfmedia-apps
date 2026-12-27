@@ -32,11 +32,12 @@ src/
 ├── secrets.ts      # {{ VAR }} template injection for config files
 ├── errors.ts       # Error formatter registry, formatError(), handleCliError()
 ├── env-tools.ts    # checkOp(), checkExternalTool(), envFileExists()
+├── utils.ts        # isRecord(), isPlainRecord(), errorMessage(), hasErrnoCode(), sleep()
 └── mcp/            # Shared MCP core: tool registry, schemas, error envelopes, server
 ```
 
 `package.json` also publishes subpath exports (`./logger`, `./progress`, `./prompt`,
-`./env-tools`). A new subpath needs a matching `exports` entry.
+`./env-tools`, `./completion`, `./utils`). A new subpath needs a matching `exports` entry.
 
 ## Development Commands
 

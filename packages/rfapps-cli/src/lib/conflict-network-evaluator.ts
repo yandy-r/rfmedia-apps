@@ -9,7 +9,6 @@ import type {
 } from "../types/validation.js";
 import {
   appendFinding,
-  compareCodePoints,
   consumeComparisonWork,
   type EvaluationBudget,
   findingId,
@@ -20,6 +19,7 @@ import {
   sortParties,
   sortResolutions,
 } from "./conflict-evaluator-shared.js";
+import { compareCodePoint } from "./compare.js";
 
 interface ParsedCidr {
   readonly family: PortAddressFamily;
@@ -173,7 +173,7 @@ export function evaluateNetworks(
     .filter((network) => referenced.has(network.key) || referenced.has(network.name))
     .slice()
     .sort((left, right) =>
-      compareCodePoints(`${left.name}|${left.key}`, `${right.name}|${right.key}`),
+      compareCodePoint(`${left.name}|${left.key}`, `${right.name}|${right.key}`),
     );
   const desiredClaims: Array<CidrClaim<DesiredNetworkProjection>> = [];
   const runtimeClaims: Array<CidrClaim<RuntimeNetworkProjection>> = [];
@@ -219,13 +219,13 @@ export function evaluateNetworks(
   }
 
   desiredClaims.sort((left, right) =>
-    compareCodePoints(
+    compareCodePoint(
       `${left.owner.name}|${left.cidr.canonical}`,
       `${right.owner.name}|${right.cidr.canonical}`,
     ),
   );
   runtimeClaims.sort((left, right) =>
-    compareCodePoints(
+    compareCodePoint(
       `${left.owner.name}|${left.owner.id}|${left.cidr.canonical}`,
       `${right.owner.name}|${right.owner.id}|${right.cidr.canonical}`,
     ),

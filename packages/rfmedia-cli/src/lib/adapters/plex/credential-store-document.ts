@@ -16,6 +16,7 @@
  * - `version` is monotonic and is incremented by exactly one on every write, so
  *   it can serve as the content axis of the store's compare-and-swap.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import { PlexAuthError } from "./errors.js";
 
@@ -101,10 +102,6 @@ interface MutableStore {
   refreshNotBeforeEpochSeconds: number;
   lastObservedSkewSeconds: number | null;
   authorizedOrigins: PlexAuthorizedOrigin[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isNonEmptyString(value: unknown): value is string {

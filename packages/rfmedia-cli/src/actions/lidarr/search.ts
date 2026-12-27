@@ -5,6 +5,7 @@
  * complete deduplicated/ranked projection, and pages after live or terminal
  * stale resolution so every page shares one exact query cache row.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import {
   resolveLidarrScheduler,
@@ -63,10 +64,6 @@ export interface LidarrSearchActionOptions extends LidarrSearchPageOptions {
 }
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function hasOnlyKeys(value: UnknownRecord, allowed: readonly string[]): boolean {
   const allowedKeys = new Set(allowed);

@@ -10,7 +10,7 @@
 
 import { Table } from "console-table-printer";
 import type { PreviewResult, AlbumPreview } from "../types/preview.js";
-import { formatBytes } from "./preview.js";
+import { formatBytes } from "./format.js";
 import { truncateToWidth, displayWidth } from "./terminal-table.js";
 
 /**

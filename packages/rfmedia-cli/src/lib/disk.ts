@@ -11,6 +11,7 @@ import checkDiskSpaceDefault from "check-disk-space";
 const checkDiskSpace = checkDiskSpaceDefault.default ?? checkDiskSpaceDefault;
 import { logDebug, logWarn } from "./logger.js";
 import type { ConvertFormat } from "../types/options.js";
+import { formatBytes } from "./format.js";
 
 /**
  * Result of a disk space check operation.
@@ -58,20 +59,6 @@ export class InsufficientSpaceError extends Error {
     this.requiredBytes = result.requiredBytes;
     this.diskPath = result.diskPath;
   }
-}
-
-/**
- * Formats a byte count into a human-readable string.
- *
- * @param bytes - Number of bytes
- * @returns Formatted string with appropriate unit (B, KB, MB, GB, TB)
- */
-export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  const value = bytes / Math.pow(1024, i);
-  return `${value.toFixed(1)} ${units[i]}`;
 }
 
 /**

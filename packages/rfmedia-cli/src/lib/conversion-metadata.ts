@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { deserialize } from "node:v8";
 
 import type { IAudioMetadata, IPicture } from "music-metadata";
+import { isRecord } from "@rfmedia/common/utils";
 
 import type { NormalizedRating } from "../types/index.js";
 import type { ConvertFormat } from "../types/options.js";
@@ -1929,10 +1930,6 @@ function isConversionPicture(value: unknown): value is ConversionPicture {
     return false;
   }
   return createHash("sha256").update(data).digest("hex") === digest;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isBoundedString(value: unknown, maxBytes: number): value is string {

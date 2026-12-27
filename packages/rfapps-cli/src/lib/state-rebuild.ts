@@ -26,8 +26,6 @@
  */
 
 import Database from "better-sqlite3";
-import { constants } from "node:fs";
-import { access } from "node:fs/promises";
 import { basename } from "node:path";
 
 import { logDebug } from "@rfmedia/common";
@@ -37,6 +35,7 @@ import type { DbConnection } from "./db.js";
 import { CURRENT_SCHEMA_VERSION } from "./migrations.js";
 import type { DeploymentAction } from "../types/state.js";
 import type { CarryOverCounts, StateDatabaseProbe } from "../types/state-rebuild.js";
+import { pathExists } from "./path-exists.js";
 
 export {
   buildReplacementDatabasePath,
@@ -159,15 +158,6 @@ function sanitizeReason(error: unknown, dbPath: string): string {
   return scrubbed.length > MAX_REASON_LENGTH
     ? `${scrubbed.slice(0, MAX_REASON_LENGTH - 3)}...`
     : scrubbed;
-}
-
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await access(path, constants.F_OK);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**

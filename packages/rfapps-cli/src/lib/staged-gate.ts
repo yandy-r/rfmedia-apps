@@ -30,6 +30,7 @@
  */
 
 import { logDebug } from "@rfmedia/common";
+import { sleep } from "@rfmedia/common/utils";
 
 import type {
   ReadinessPollSettings,
@@ -61,10 +62,6 @@ const STABLE_RUNNING_MS = 5000;
 
 /** Timeout applied to every Docker call made by the default batch observer. */
 const OBSERVE_TIMEOUT_MS = 15_000;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * Batch-gate observation. Superset of {@link TargetServiceObservation} with the

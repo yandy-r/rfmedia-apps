@@ -107,6 +107,9 @@ export { checkExternalTool, checkOp, envFileExists } from "./env-tools.js";
 
 export type { EnvTool, ToolCheckResult } from "./env-tools.js";
 
+// Small shared helpers
+export { errorMessage, hasErrnoCode, isPlainRecord, isRecord, sleep } from "./utils.js";
+
 // MCP shared utilities
 export {
   schemaString,

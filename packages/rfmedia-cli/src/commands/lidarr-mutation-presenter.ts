@@ -8,7 +8,7 @@
 import { Table } from "console-table-printer";
 import pc from "picocolors";
 
-import { formatBytes } from "../lib/disk.js";
+import { formatBytes } from "../lib/format.js";
 import { MissingRequiredArgumentError } from "../lib/errors.js";
 import { truncate } from "../lib/format.js";
 import { confirm, isInteractive } from "../lib/prompt.js";

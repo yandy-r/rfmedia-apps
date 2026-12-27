@@ -16,6 +16,7 @@
  * `./index.js` barrel on purpose: the barrel re-exports this module's siblings,
  * so a static import back into it would create an ESM cycle.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import type { DbConnection } from "../../types/db.js";
 import type { LidarrAuditQueueState } from "../../types/lidarr-audit.js";
@@ -48,11 +49,6 @@ const ZERO_COUNTS: Readonly<Record<DbLidarrDeferredIntentStatus, number>> = Obje
   failed: 0,
   cancelled: 0,
 });
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /** Derived per-row detail; every field is absent when the detail read failed. */
 type PendingIntentDetail = Pick<

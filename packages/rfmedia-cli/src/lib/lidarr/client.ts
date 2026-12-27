@@ -8,6 +8,7 @@
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { isRecord } from "@rfmedia/common/utils";
 
 import type {
   LidarrAlbum,
@@ -464,10 +465,6 @@ export interface LidarrClientApi {
    * @returns The validated wanted/missing page.
    */
   getWantedMissing(query?: LidarrWantedQuery): Promise<LidarrWantedPage>;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function callerAbortReason(signal: AbortSignal): unknown {

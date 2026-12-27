@@ -8,6 +8,7 @@ import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import YAML, { type ToJSOptions } from "yaml";
 import { logDebug } from "@rfmedia/common";
+import { isPlainRecord } from "@rfmedia/common/utils";
 import type { RfappsConfig, Profile } from "../types/index.js";
 import { listConfigLayerPaths } from "./config.js";
 import { ComposeFileParseError, ServiceNotFoundError } from "./errors.js";
@@ -311,20 +312,6 @@ export function validateTagReferences(
 const RECOGNIZED_TAG_KEYS: ReadonlySet<string> = new Set(["mapping"]);
 
 /** Narrows a parsed YAML/JSON value to a plain object without reaching for `any`. */
-/**
- * Narrows to a **plain** object. The prototype check keeps an explicit YAML type tag
- * (`!!set`, `!!omap`, `!!timestamp`) from passing as a well-formed `tags:` block and
- * suppressing the warnings below. See the matching guard in `lib/tags/tag-index.ts`.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-
-  const prototype = Object.getPrototypeOf(value) as object | null;
-  return prototype === Object.prototype || prototype === null;
-}
-
 /** Names a value's shape for an operator, distinguishing `null` and a list from an object. */
 function describeShape(value: unknown): string {
   if (value === null) {
@@ -376,7 +363,7 @@ async function validateTagBlockKeys(path: string): Promise<ValidationWarning[]> 
     return [];
   }
 
-  if (!isRecord(parsed) || !Object.hasOwn(parsed, "tags")) {
+  if (!isPlainRecord(parsed) || !Object.hasOwn(parsed, "tags")) {
     return [];
   }
 
@@ -388,7 +375,7 @@ async function validateTagBlockKeys(path: string): Promise<ValidationWarning[]> 
     return [];
   }
 
-  if (!isRecord(tags)) {
+  if (!isPlainRecord(tags)) {
     return [
       {
         message:

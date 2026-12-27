@@ -13,6 +13,7 @@ import type {
   RuntimeVolumeProjection,
 } from "../types/validation.js";
 import type { DockerExecOptions, DockerExecResult } from "./docker.js";
+import { compareCodePoint } from "./compare.js";
 
 export interface ConflictEvidenceAdapterDependencies {
   readonly defaultTimeoutMs: number;
@@ -45,10 +46,6 @@ const SAFE_COMPOSE_OPERAND = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 function normalizeCaptureLimit(value: number | undefined, fallback: number): number {
   if (value === undefined || !Number.isSafeInteger(value) || value < 0) return fallback;
   return value;
-}
-
-function compareCodePoint(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** Long-form published-port entry returned by canonical Compose JSON. */

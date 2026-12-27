@@ -9,6 +9,7 @@ import cliProgress from "cli-progress";
 import pc from "picocolors";
 
 import { isJsonMode } from "./logger.js";
+import { formatBytes, formatDuration } from "./format.js";
 
 /**
  * Options for creating a progress bar.
@@ -43,56 +44,6 @@ export interface ProgressStats {
 }
 
 /**
- * Formats bytes into human-readable string.
- *
- * @param bytes - Number of bytes to format
- * @returns Formatted string like "1.2 GB"
- */
-export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
-
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const k = 1024;
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), units.length - 1);
-  const value = bytes / Math.pow(k, i);
-
-  const decimals = i < 2 ? 0 : 1;
-  const unit = units[i];
-
-  if (unit === undefined) {
-    return `${bytes} B`;
-  }
-
-  return `${value.toFixed(decimals)} ${unit}`;
-}
-
-/**
- * Formats duration in milliseconds to human-readable string.
- *
- * @param ms - Duration in milliseconds
- * @returns Formatted string like "2m 30s" or "45s"
- */
-export function formatDuration(ms: number): string {
-  if (ms < 0 || !Number.isFinite(ms)) return "--";
-
-  const seconds = Math.round(ms / 1000);
-  if (seconds < 60) {
-    return `${seconds}s`;
-  }
-
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
-  if (minutes < 60) {
-    return remainingSeconds > 0 ? `${minutes}m ${remainingSeconds}s` : `${minutes}m`;
-  }
-
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
-}
-
-/**
  * Checks if progress bar should be displayed.
  *
  * @param options - Options containing progress preference
@@ -116,7 +67,7 @@ export function isProgressEnabled(options: { progress?: boolean }): boolean {
  * Progress bar for copy operations with ETA calculation.
  *
  * Uses exponential moving average for rate smoothing to provide stable ETA.
- * Displays format: "Copying Artist ████░░░░ 60% | 12/20 files | 1.2 GB/2.0 GB | ETA: 2m 30s"
+ * Displays format: "Copying Artist ████░░░░ 60% | 12/20 files | 1.2 GB/2.0 GB | ETA: 2:30"
  */
 export class CopyProgressBar {
   private bar: cliProgress.SingleBar | null = null;

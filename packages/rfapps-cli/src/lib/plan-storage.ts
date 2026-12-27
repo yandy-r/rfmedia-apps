@@ -21,6 +21,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, parse, resolve } from "node:path";
 import { logDebug, logWarn } from "@rfmedia/common";
+import { hasErrnoCode, isRecord } from "@rfmedia/common/utils";
 
 import type { DeploymentPlan, PlanValidation } from "../types/plan.js";
 import {
@@ -89,10 +90,6 @@ export interface ManagedArtifactWriteOptions {
   readonly overwrite?: boolean;
 }
 
-function hasCode(error: unknown, code: string): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === code;
-}
-
 function invalidArtifact(message: string, artifactPath?: string): ManagedArtifactStorageError {
   return new ManagedArtifactStorageError(message, "MANAGED_ARTIFACT_INVALID", artifactPath);
 }
@@ -115,10 +112,6 @@ function artifactIoError(
   return new ManagedArtifactStorageError(message, "MANAGED_ARTIFACT_IO_ERROR", artifactPath, {
     cause,
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function assertRecord(value: unknown, field: string): asserts value is Record<string, unknown> {
@@ -1097,13 +1090,11 @@ function toPersistedManagedResult(result: ManagedUpdateResult): ManagedUpdateRes
     ...(result.cleanupFailures === undefined
       ? {}
       : {
-          cleanupFailures: result.cleanupFailures.map(
-            (failure): ManagedUpdateCleanupFailure => ({
-              operation: failure.operation,
-              code: "CLEANUP_FAILED",
-              message: redactManagedMessage(failure.message, MAX_MESSAGE_LENGTH),
-            }),
-          ),
+          cleanupFailures: result.cleanupFailures.map((failure): ManagedUpdateCleanupFailure => ({
+            operation: failure.operation,
+            code: "CLEANUP_FAILED",
+            message: redactManagedMessage(failure.message, MAX_MESSAGE_LENGTH),
+          })),
         }),
   };
 }
@@ -1148,7 +1139,7 @@ async function assertNoSymlinkComponents(inputPath: string): Promise<void> {
       if (error instanceof ManagedArtifactStorageError) {
         throw error;
       }
-      if (!hasCode(error, "ENOENT")) {
+      if (!hasErrnoCode(error, "ENOENT")) {
         throw unsafeArtifactPath(
           `Managed artifact path cannot be inspected safely: ${component}`,
           artifactPath,
@@ -1223,7 +1214,7 @@ async function inspectExistingArtifact(artifactPath: string, overwrite: boolean)
     if (error instanceof ManagedArtifactStorageError) {
       throw error;
     }
-    if (!hasCode(error, "ENOENT")) {
+    if (!hasErrnoCode(error, "ENOENT")) {
       throw unsafeArtifactPath("Managed artifact output cannot be inspected", artifactPath, error);
     }
   }
@@ -1319,7 +1310,7 @@ async function readManagedArtifact(inputPath: string): Promise<unknown> {
     if (error instanceof ManagedArtifactStorageError) {
       throw error;
     }
-    if (hasCode(error, "ELOOP")) {
+    if (hasErrnoCode(error, "ELOOP")) {
       throw unsafeArtifactPath(
         "Managed artifact resolves through a symbolic link",
         artifactPath,

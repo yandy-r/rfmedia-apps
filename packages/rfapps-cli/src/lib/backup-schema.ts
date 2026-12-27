@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import { isRecord } from "@rfmedia/common/utils";
 
 import {
   BACKUP_HELPER_IMAGE_REFERENCE,
@@ -46,10 +47,6 @@ export class BackupSchemaError extends Error {
 
 function fail(code: BackupSchemaErrorCode, message: string): never {
   throw new BackupSchemaError(code, message);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function requireRecord(value: unknown, context: string): Record<string, unknown> {

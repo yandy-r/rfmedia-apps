@@ -18,12 +18,13 @@
 
 import Database from "better-sqlite3";
 import { existsSync } from "node:fs";
-import { readFile, mkdir, access, constants, chmod } from "node:fs/promises";
+import { readFile, mkdir, chmod } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 
 import { logDebug } from "@rfmedia/common";
 import { runMigrations } from "./migrations.js";
+import { pathExists } from "./path-exists.js";
 
 /**
  * Database connection type alias for better-sqlite3 Database instance.
@@ -90,21 +91,6 @@ async function loadSchema(): Promise<string> {
   // Schema file is in same directory as this module
   const schemaPath = new URL("./schema.sql", import.meta.url).pathname;
   return await readFile(schemaPath, "utf-8");
-}
-
-/**
- * Checks if a path exists and is accessible.
- *
- * @param path - The path to check
- * @returns true if path exists, false otherwise
- */
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await access(path, constants.F_OK);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**

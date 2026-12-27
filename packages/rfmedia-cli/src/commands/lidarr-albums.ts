@@ -20,7 +20,7 @@ import pc from "picocolors";
 import { isMachineFormat, type OutputFormat } from "@rfmedia/common";
 
 import { truncate } from "../lib/format.js";
-import { formatBytes } from "../lib/disk.js";
+import { formatBytes } from "../lib/format.js";
 import { MissingRequiredArgumentError } from "../lib/errors.js";
 import {
   parseAlbumTypeSelectors,

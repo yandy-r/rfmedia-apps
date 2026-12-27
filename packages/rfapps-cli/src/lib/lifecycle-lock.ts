@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, realpath, stat, unlink, type FileHandle } from "node:fs/promises";
 import { dirname, isAbsolute, join, parse, resolve } from "node:path";
+import { hasErrnoCode, isRecord } from "@rfmedia/common/utils";
 
 import { getDefaultDatabasePath } from "./db.js";
 
@@ -14,11 +15,7 @@ const PRIVATE_DIRECTORY_MODE = 0o700;
 const PRIVATE_FILE_MODE = 0o600;
 
 export type LifecycleLockErrorCode =
-  | "LOCK_HELD"
-  | "LOCK_STALE"
-  | "LOCK_METADATA_INVALID"
-  | "LOCK_PATH_UNSAFE"
-  | "LOCK_IO_ERROR";
+  "LOCK_HELD" | "LOCK_STALE" | "LOCK_METADATA_INVALID" | "LOCK_PATH_UNSAFE" | "LOCK_IO_ERROR";
 
 export interface LifecycleLockOwner {
   readonly pid: number;
@@ -65,15 +62,6 @@ export interface LifecycleLock {
   readonly path: string;
   readonly owner: LifecycleLockOwner;
   release(): Promise<void>;
-}
-
-function hasCode(error: unknown, code: string): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === code
-  );
 }
 
 function ioError(
@@ -156,7 +144,7 @@ async function assertNoSymlinkComponents(path: string): Promise<void> {
       if (error instanceof LifecycleLockError) {
         throw error;
       }
-      if (!hasCode(error, "ENOENT")) {
+      if (!hasErrnoCode(error, "ENOENT")) {
         throw unsafePath(
           `Lifecycle lock state path cannot be inspected: ${component}`,
           undefined,
@@ -216,10 +204,6 @@ function lockFileName(
     .update(composeProjectName ?? "")
     .digest("hex");
   return `lifecycle-${key}.lock`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseMetadata(
@@ -288,7 +272,7 @@ function processIsAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return !hasCode(error, "ESRCH");
+    return !hasErrnoCode(error, "ESRCH");
   }
 }
 
@@ -343,7 +327,7 @@ async function readExistingLock(
     if (error instanceof LifecycleLockError) {
       throw error;
     }
-    if (hasCode(error, "ELOOP")) {
+    if (hasErrnoCode(error, "ELOOP")) {
       throw unsafePath("Lifecycle lock path resolves through a symbolic link", lockPath, error);
     }
     throw ioError("Unable to inspect the existing lifecycle lock", lockPath, error);
@@ -364,7 +348,7 @@ async function removeOwnedLock(lockPath: string, handle: FileHandle): Promise<vo
     if (error instanceof LifecycleLockError) {
       throw error;
     }
-    if (!hasCode(error, "ENOENT")) {
+    if (!hasErrnoCode(error, "ENOENT")) {
       throw ioError("Unable to release the lifecycle lock", lockPath, error);
     }
   }
@@ -449,10 +433,10 @@ export async function acquireLifecycleLock(
       PRIVATE_FILE_MODE,
     );
   } catch (error) {
-    if (hasCode(error, "EEXIST")) {
+    if (hasErrnoCode(error, "EEXIST")) {
       throw await contentionError(lockPath, projectPath, options.dockerContext, isProcessAlive);
     }
-    if (hasCode(error, "ELOOP")) {
+    if (hasErrnoCode(error, "ELOOP")) {
       throw unsafePath("Lifecycle lock path resolves through a symbolic link", lockPath, error);
     }
     throw ioError("Unable to acquire the lifecycle lock", lockPath, error);

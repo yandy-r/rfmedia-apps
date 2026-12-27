@@ -31,6 +31,7 @@
  * requires a live Plex read, and `bridge_identity_snapshots` carries zero
  * consumption evidence, so an offline run could only emit skips.
  */
+import { errorMessage } from "@rfmedia/common/utils";
 
 import { resolvePolicyConfig, runLidarrPolicyEvaluation } from "../../lib/bridge/policy-engine.js";
 import { indexAuthoritativeIdentities } from "../../lib/bridge/policy-signals.js";
@@ -202,11 +203,6 @@ const DEFAULT_DEPENDENCIES: LidarrPolicyEvaluateDependencies = Object.freeze({
  * assignable to every `PolicySignalSlot<T>`.
  */
 type PolicyUnavailableSlot = Extract<PolicySignalSlot<unknown>, { readonly status: "unavailable" }>;
-
-/** Extracts a human-readable message from an unknown thrown value. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /** Clamps a detail so no single slot can dominate a `--json` report. */
 function boundedDetail(detail: string): string {

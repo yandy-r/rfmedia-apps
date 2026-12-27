@@ -4,6 +4,7 @@
 
 import net from "node:net";
 import { logDebug } from "@rfmedia/common";
+import { isRecord, sleep } from "@rfmedia/common/utils";
 
 import type { EnvToolExecConfig } from "../types/options.js";
 import type {
@@ -89,10 +90,6 @@ export interface ServiceVerificationDependencies {
   sleep: (ms: number) => Promise<void>;
   inspectTarget: () => Promise<TargetServiceObservation>;
   inspectDependencies: () => Promise<DependencyReadinessSummary>;
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -247,10 +244,6 @@ function statusPriority(status: DependencyReadinessStatus): number {
   if (status === "failed") return 3;
   if (status === "pending") return 2;
   return 1;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function parsePortNumber(value: string): number | undefined {

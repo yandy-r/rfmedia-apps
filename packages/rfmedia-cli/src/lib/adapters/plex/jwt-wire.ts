@@ -21,6 +21,7 @@
  * `jwt-wire.test.ts`. No HTTP, clock, or filesystem code lives here: every
  * export is a pure function of its arguments.
  */
+import { isRecord } from "@rfmedia/common/utils";
 
 import type { PlexEd25519PublicJwk } from "./jwt.js";
 
@@ -89,8 +90,7 @@ export interface PlexPinRecord {
 
 /** Claim state of a polled authorization pin. `pending` is a success, not an error. */
 export type PlexPinClaim =
-  | { readonly kind: "pending" }
-  | { readonly kind: "claimed"; readonly token: string };
+  { readonly kind: "pending" } | { readonly kind: "claimed"; readonly token: string };
 
 /** Normalized form of BOTH observed plex.tv error envelopes. */
 export interface PlexWireFailure {
@@ -162,10 +162,6 @@ const PLEX_JWT_WIRE_MESSAGES: Readonly<Record<PlexJwtWireErrorCode, string>> = O
   "unrecognized-token-grant":
     "Plex returned an unrecognized token response; this build's wire mapping may be out of date.",
 });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isAcceptableObservedKey(candidate: string): boolean {
   return (

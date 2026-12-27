@@ -23,22 +23,9 @@
 import { readFile } from "node:fs/promises";
 
 import YAML from "yaml";
+import { isPlainRecord } from "@rfmedia/common/utils";
 
 /** Narrows parsed YAML/JSON to a plain object without reaching for `any`. */
-/**
- * Narrows to a **plain** object, so a layer whose `tags:` block is an explicit YAML type
- * tag (`!!set`, `!!timestamp`) is not mistaken for a well-formed block that owns the
- * taxonomy. Mirrors the guard in `tag-index.ts`; keep the three in step.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-
-  const prototype = Object.getPrototypeOf(value) as object | null;
-  return prototype === Object.prototype || prototype === null;
-}
-
 /**
  * Reports whether a config layer is the one whose `tags:` block survives merging.
  *
@@ -71,13 +58,13 @@ export async function layerSuppliesTagMapping(path: string): Promise<boolean> {
     return false;
   }
 
-  if (!isRecord(parsed)) {
+  if (!isPlainRecord(parsed)) {
     return false;
   }
 
   const tags = parsed["tags"];
 
-  if (!isRecord(tags)) {
+  if (!isPlainRecord(tags)) {
     return false;
   }
 
