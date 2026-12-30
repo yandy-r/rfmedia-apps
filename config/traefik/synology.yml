@@ -5,8 +5,6 @@ http:
       entryPoints:
         - websecure
       service: nas01
-      middlewares:
-        # - authentik-dev-file
       tls:
         certResolver: letsencrypt
 
@@ -15,8 +13,6 @@ http:
       entryPoints:
         - websecure
       service: nas02
-      middlewares:
-        # - authentik-dev-file
       tls:
         certResolver: letsencrypt
 
