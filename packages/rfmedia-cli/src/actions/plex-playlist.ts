@@ -38,7 +38,6 @@ import {
   resolveRequiredMediaServerAdapter,
 } from "../lib/adapters/action-helpers.js";
 import { convertFile, getConvertedFilename } from "../lib/convert.js";
-import { processInParallel } from "../lib/parallel.js";
 import { CopyProgressBar } from "../lib/progress-bar.js";
 import { formatCopySummaryTable } from "../lib/table-format.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
@@ -285,7 +284,6 @@ export async function listPlaylists(
  *   destination: '/music/workout',
  *   hardlink: true,
  *   convertFormat: 'mp3',
- *   workers: 4,
  * });
  */
 export async function executePlaylistExport(
@@ -310,7 +308,6 @@ export async function executePlaylistExport(
     preserveStructure = copyConfig.preserveStructure ?? false,
     flat = false,
     folder,
-    workers = copyConfig.workers ?? 4,
     dryRun = false,
     progress = copyConfig.progress ?? true,
     plexScan = true,

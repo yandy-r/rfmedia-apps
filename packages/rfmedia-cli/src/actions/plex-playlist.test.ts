@@ -140,7 +140,6 @@ const mockLoadedConfig = vi.hoisted(() => ({
       scanAfterCopy: true,
     },
     copy: {
-      workers: 4,
       progress: true,
     },
   }),
@@ -444,7 +443,6 @@ function resetMocksToDefaults() {
       scanAfterCopy: true,
     },
     copy: {
-      workers: 4,
       progress: true,
     },
   });
@@ -1109,7 +1107,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1136,7 +1133,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1163,7 +1159,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1187,7 +1182,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         // No playlistDefaults section
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1211,7 +1205,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         playlistDefaults: {},
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1238,7 +1231,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1265,7 +1257,6 @@ describe("executePlaylistExport - Config playlistDefaults Consumption", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });
@@ -1495,7 +1486,6 @@ describe("executePlaylistExport - Sync-on-Copy Integration", () => {
         },
       },
       copy: {
-        workers: 4,
         progress: true,
       },
     });

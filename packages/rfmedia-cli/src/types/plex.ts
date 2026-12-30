@@ -492,7 +492,6 @@ export interface PlexCopyResult {
  *   playlistName: 'My Favorites',
  *   destination: '/music/exports/favorites',
  *   hardlink: true,
- *   workers: 4,
  *   progress: true,
  * };
  */
@@ -511,8 +510,6 @@ export interface PlaylistExportOptions {
   flat?: boolean;
   /** Custom folder name to use instead of playlist name (mutually exclusive with flat) */
   folder?: string;
-  /** Number of parallel workers for file operations (default: 4) */
-  workers?: number;
   /** Preview operations without executing them */
   dryRun?: boolean;
   /** Show progress bar during export operations */
@@ -543,7 +540,6 @@ export interface PlaylistExportOptions {
  *   playlistName: 'My Favorites',
  *   destination: '/music/exports/favorites',
  *   deleteRemoved: true,
- *   workers: 4,
  *   progress: true,
  * };
  */

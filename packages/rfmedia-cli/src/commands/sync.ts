@@ -8,7 +8,6 @@
  * - Filter mode: Syncs tracks meeting a rating threshold (--min-stars/--min-rating)
  */
 
-import os from "node:os";
 import { Command, Option } from "commander";
 import { parseRange } from "../lib/range.js";
 import { logDebug } from "../lib/logger.js";
@@ -59,11 +58,6 @@ interface SyncJsonOutput {
 const DEFAULT_OUTPUT_FOLDER = "liked-songs";
 
 /**
- * Maximum number of parallel workers allowed.
- */
-const MAX_WORKERS = os.cpus().length;
-
-/**
  * Parses a string to an integer.
  */
 function parseIntArg(value: string, optionName: string): number {
@@ -107,7 +101,6 @@ interface RawSyncOptions {
   outputFolder?: string;
   preserveStructure?: boolean;
   albumMode?: boolean;
-  workers?: number;
   convert?: string;
   progress?: boolean;
   resetInventory?: boolean;
@@ -194,9 +187,8 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
     };
   }
 
-  const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
-  const workers = validateWorkers(requestedWorkers);
-  logDebug(`Using ${workers} parallel workers`);
+  // CopyOptions.workers is retained for inventory hashing; sync runs sequentially.
+  const workers = validateWorkers(copyConfig.workers ?? getDefaultWorkers());
 
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
   let convertFormat: ConvertFormat | undefined;
@@ -295,12 +287,6 @@ export const syncCommand = new Command("sync")
       "-c, --convert <format>",
       "Convert audio files to format (alac, mp3, aac, opus)",
     ).choices(getValidFormats()),
-  )
-  .addOption(
-    new Option(
-      "-w, --workers <N>",
-      `Number of parallel workers (1-${MAX_WORKERS}, default: auto)`,
-    ).argParser(createIntArgParser("--workers")),
   )
   .addOption(new Option("--progress", "Show visual progress bar with ETA"))
   .addOption(new Option("--no-progress", "Disable progress bar"))

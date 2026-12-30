@@ -63,7 +63,6 @@ import { convertFile, getConvertedFilename } from "../lib/convert.js";
 import { calculateHash } from "../lib/integrity.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
-import { processInParallel } from "../lib/parallel.js";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
 import {
   formatDryRun,

@@ -56,7 +56,6 @@ options.
 | ------------------------ | ----------------------------------------------------- |
 | `--hardlink`             | Use hardlinks instead of byte copies                  |
 | `-c, --convert <format>` | Convert audio to `alac`, `mp3`, `aac`, or `opus`      |
-| `-w, --workers <N>`      | Number of parallel workers                            |
 | `--progress`             | Show a progress bar                                   |
 | `--dry-run`              | Preview changes without writing                       |
 | `--plex-scan`            | Trigger a Plex library scan after a successful change |
