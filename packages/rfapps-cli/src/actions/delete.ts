@@ -23,7 +23,7 @@ import {
 import type { OutputFormat } from "@rfmedia/common";
 
 import { formatOutput } from "../lib/formatters/index.js";
-import { DockerCommandError } from "../lib/errors.js";
+import { DockerCommandError, ProfileNotFoundError } from "../lib/errors.js";
 
 import type { DeleteOptions, DeleteResult, EnvToolExecConfig } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
@@ -115,13 +115,13 @@ export async function executeDelete(
   logDebug(`Delete options: ${JSON.stringify(options)}`);
 
   const config = await loadConfig();
+  if (options.profile !== undefined && !isValidProfile(options.profile, config)) {
+    throw new ProfileNotFoundError(options.profile, config.profiles.validProfiles);
+  }
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
+    profile: options.profile,
     noSidecars: options.noSidecars,
   });
 

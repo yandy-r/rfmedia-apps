@@ -144,6 +144,21 @@ export function autoDetectProfiles(services: string[], config: RfappsConfig): Pr
 }
 
 /**
+ * Expand a profile to the services mapped to it in `profiles.mapping`.
+ *
+ * rfapps profiles are not Compose profiles (only `forgejo`/`t3` carry a
+ * Compose `profiles:` key), so `--profile <name>` must be turned into an
+ * explicit service list; passing it to Compose alone narrows nothing.
+ * Returns services in mapping order. `all` is not expanded here: callers
+ * keep the empty-list "whole project" sentinel for it.
+ */
+export function expandProfileServices(profile: Profile, config: RfappsConfig): string[] {
+  return Object.entries(config.profiles.mapping)
+    .filter(([, mapped]) => mapped === profile)
+    .map(([service]) => service);
+}
+
+/**
  * Validate a profile name
  */
 export function isValidProfile(profile: string, config: RfappsConfig): profile is Profile {

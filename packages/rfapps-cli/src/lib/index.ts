@@ -8,7 +8,12 @@
  */
 
 // Service utilities (now config-driven, no hardcoded constants)
-export { expandServicesWithSidecars, autoDetectProfiles, isValidProfile } from "./services.js";
+export {
+  expandServicesWithSidecars,
+  expandProfileServices,
+  autoDetectProfiles,
+  isValidProfile,
+} from "./services.js";
 
 // Docker execution utilities
 export {

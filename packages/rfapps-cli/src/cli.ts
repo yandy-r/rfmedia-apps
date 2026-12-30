@@ -500,6 +500,7 @@ Vulnerability scanning:
 addServiceTargetOptions(program.command("stop").description("Stop Docker services"))
   .option("-f, --compose <path>", "Path to Docker Compose file")
   .option("-e, --env-file <path>", "Path to environment file")
+  .option("-p, --profile <name>", "Docker Compose profile to use")
   .action(async (options) => {
     const { executeStop } = await import("./actions/stop.js");
     await executeStop(options, program.opts());
@@ -534,6 +535,7 @@ addServiceTargetOptions(
   .option("--images", "Also remove images", false)
   .option("-f, --compose <path>", "Path to Docker Compose file")
   .option("-e, --env-file <path>", "Path to environment file")
+  .option("-p, --profile <name>", "Docker Compose profile to use")
   .action(async (options) => {
     const { executeDelete } = await import("./actions/delete.js");
     await executeDelete(options, program.opts());
@@ -545,6 +547,7 @@ addServiceTargetOptions(program.command("prune").description("Prune Docker resou
   .option("--volumes", "Also prune volumes", false)
   .option("-f, --compose <path>", "Path to Docker Compose file")
   .option("-e, --env-file <path>", "Path to environment file")
+  .option("-p, --profile <name>", "Docker Compose profile to use")
   .action(async (options) => {
     const { executePrune } = await import("./actions/prune.js");
     await executePrune(options, program.opts());

@@ -33,7 +33,7 @@ import {
   resolveServicesWithInteractive,
 } from "../lib/index.js";
 
-import { DockerCommandError } from "../lib/errors.js";
+import { DockerCommandError, ProfileNotFoundError } from "../lib/errors.js";
 
 /**
  * Parse raw stop options from CLI
@@ -102,13 +102,13 @@ export async function executeStop(
   logDebug(`Stop options: ${JSON.stringify(options)}`);
 
   const config = await loadConfig();
+  if (options.profile !== undefined && !isValidProfile(options.profile, config)) {
+    throw new ProfileNotFoundError(options.profile, config.profiles.validProfiles);
+  }
   const finalConfig = applyCliOverrides(config, {
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
+    profile: options.profile,
     noSidecars: options.noSidecars,
   });
 

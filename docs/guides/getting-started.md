@@ -234,16 +234,18 @@ Services are organized into profiles for grouped deployment:
 
 | Profile          | Description                                                   | Service Count |
 | ---------------- | ------------------------------------------------------------- | ------------- |
-| `core`           | Essential infrastructure (Traefik, Authentik)                 | 7             |
-| `infrastructure` | Management tools (Uptime Kuma, Homarr, StirlingPDF)           | 4             |
-| `downloads`      | Download clients and helpers                                  | 9             |
-| `arr-stack`      | Media automation (Sonarr, Radarr, Bazarr, Lidarr)             | 7             |
-| `media`          | Media servers (Plex, Tautulli, Plexseerr, Jellyseerr, Kometa) | 5+            |
+| `core`           | Essential infrastructure (Traefik, Authentik)                 | 9             |
+| `infrastructure` | Management tools (Uptime Kuma, Homarr, StirlingPDF)           | 13            |
+| `downloads`      | Download clients and helpers                                  | 7             |
+| `arr-stack`      | Media automation (Sonarr, Radarr, Bazarr, Lidarr)             | 9             |
+| `media`          | Media servers (Plex, Tautulli, Plexseerr, Jellyseerr, Kometa) | 9             |
 | `photos`         | Photo management (Immich)                                     | 4             |
-| `all`            | All services                                                  | 35            |
+| `all`            | All services                                                  | 60            |
 
-**Important:** Running `docker compose up` without specifying `--profile` starts nothing. Always
-specify a profile.
+Counts follow `profiles.mapping` in `rfapps.config.yaml`. `-p <profile>` expands to the services
+mapped to that profile, so it acts on that profile only. Only the optional `forgejo` and `t3`
+services carry a real Compose `profiles:` key; running `docker compose up` without `--profile`
+starts every other service.
 
 ### Deploy Core Services First
 

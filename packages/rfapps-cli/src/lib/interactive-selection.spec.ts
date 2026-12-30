@@ -29,6 +29,7 @@ vi.mock("./services.js", () => ({
   expandServiceGroup: vi.fn(),
   getAvailableGroups: vi.fn(),
   expandServicesWithSidecars: vi.fn(),
+  expandProfileServices: vi.fn(),
   autoDetectProfiles: vi.fn(),
 }));
 
@@ -165,6 +166,11 @@ describe("Interactive Selection", () => {
     },
   };
 
+  const allProfileConfig: RfappsConfig = {
+    ...mockConfig,
+    profiles: { ...mockConfig.profiles, defaultProfile: "all" },
+  };
+
   const composePath = "/path/to/compose.yml";
   const projectDir = "/path/to/project";
 
@@ -172,6 +178,11 @@ describe("Interactive Selection", () => {
     vi.clearAllMocks();
     // Default mock implementations
     vi.mocked(services.expandServicesWithSidecars).mockImplementation((svcs) => svcs);
+    vi.mocked(services.expandProfileServices).mockImplementation((profile, cfg) =>
+      Object.entries(cfg.profiles.mapping)
+        .filter(([, mapped]) => mapped === profile)
+        .map(([service]) => service),
+    );
     vi.mocked(services.autoDetectProfiles).mockReturnValue(["core"]);
     vi.mocked(services.getAvailableGroups).mockReturnValue(["media-stack", "core-stack"]);
   });
@@ -326,7 +337,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -348,7 +359,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -363,7 +374,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -383,7 +394,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -395,7 +406,7 @@ describe("Interactive Selection", () => {
         expect(interactive.selectServicesInteractive).not.toHaveBeenCalled();
       });
 
-      it("should use default profile when services array is empty", async () => {
+      it("should expand a specific default profile to its mapped services", async () => {
         const options = { noSidecars: true };
 
         const result = await resolveServicesWithInteractive(
@@ -406,8 +417,26 @@ describe("Interactive Selection", () => {
         );
 
         expect(result).not.toBeNull();
-        expect(result?.profiles).toEqual(["core"]); // defaultProfile from mockConfig
-        expect(services.autoDetectProfiles).not.toHaveBeenCalled();
+        expect(result?.services).toEqual(["traefik"]);
+        expect(result?.profiles).toEqual(["core"]);
+        expect(services.expandProfileServices).toHaveBeenCalledWith("core", mockConfig);
+        expect(interactive.selectServicesInteractive).not.toHaveBeenCalled();
+      });
+
+      it("should fail closed when a specific profile maps to no services", async () => {
+        const emptyProfileConfig: RfappsConfig = {
+          ...mockConfig,
+          profiles: { ...mockConfig.profiles, defaultProfile: "photos", mapping: {} },
+        };
+
+        await expect(
+          resolveServicesWithInteractive(
+            { noSidecars: true },
+            emptyProfileConfig,
+            composePath,
+            projectDir,
+          ),
+        ).rejects.toThrow(InvalidArgumentError);
       });
     });
 
@@ -500,7 +529,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -570,7 +599,7 @@ describe("Interactive Selection", () => {
 
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           composePath,
           projectDir,
         );
@@ -661,7 +690,7 @@ describe("Interactive Selection", () => {
 
         // The function should propagate the error or handle it gracefully
         await expect(
-          resolveServicesWithInteractive(options, mockConfig, composePath, projectDir),
+          resolveServicesWithInteractive(options, allProfileConfig, composePath, projectDir),
         ).rejects.toThrow("Docker daemon not available");
       });
 
@@ -750,7 +779,7 @@ describe("Interactive Selection", () => {
         // Pass null as compose path - should be handled
         const result = await resolveServicesWithInteractive(
           options,
-          mockConfig,
+          allProfileConfig,
           null as unknown as string,
           projectDir,
         );
@@ -810,7 +839,7 @@ describe("Interactive Selection", () => {
 
           const result = await resolveServicesWithInteractive(
             options,
-            mockConfig,
+            allProfileConfig,
             composePath,
             projectDir,
           );
