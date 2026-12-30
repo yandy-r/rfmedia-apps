@@ -72,6 +72,26 @@ x-common-env: &common-env
   PGID: ${PGID}
 
 # ==================================================================================================
+# Authentik Environment (shared by authentik-server and authentik-worker)
+# ==================================================================================================
+x-authentik-env: &authentik-env
+  AUTHENTIK_REDIS__HOST: authentik-redis
+  AUTHENTIK_POSTGRESQL__HOST: authentik-db
+  AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+  AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+  AUTHENTIK_ERROR_REPORTING__ENABLED: true
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASSWORD}
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+  AUTHENTIK_EMAIL__HOST: ${AUTHENTIK_EMAIL_HOST}
+  AUTHENTIK_EMAIL__PORT: ${AUTHENTIK_EMAIL_PORT}
+  AUTHENTIK_EMAIL__USERNAME: ${AUTHENTIK_EMAIL_USERNAME}
+  AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL_PASSWORD}
+  AUTHENTIK_EMAIL__USE_TLS: ${AUTHENTIK_EMAIL_USE_TLS:-true}
+  AUTHENTIK_EMAIL__USE_SSL: ${AUTHENTIK_EMAIL_USE_SSL:-false}
+  AUTHENTIK_EMAIL__TIMEOUT: ${AUTHENTIK_EMAIL_TIMEOUT:-10}
+  AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_EMAIL_FROM}
+
+# ==================================================================================================
 # tsdproxy-rfapps labels
 # ==================================================================================================
 # Pin hosts to Tailscale provider `rfapps` so a second tsdproxy on the same Docker
@@ -254,22 +274,7 @@ services:
       retries: 5
       start_period: 30s
     environment:
-      <<: *common-env
-      AUTHENTIK_REDIS__HOST: authentik-redis
-      AUTHENTIK_POSTGRESQL__HOST: authentik-db
-      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
-      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
-      AUTHENTIK_ERROR_REPORTING__ENABLED: true
-      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASSWORD}
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-      AUTHENTIK_EMAIL__HOST: ${AUTHENTIK_EMAIL_HOST}
-      AUTHENTIK_EMAIL__PORT: ${AUTHENTIK_EMAIL_PORT}
-      AUTHENTIK_EMAIL__USERNAME: ${AUTHENTIK_EMAIL_USERNAME}
-      AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL_PASSWORD}
-      AUTHENTIK_EMAIL__USE_TLS: ${AUTHENTIK_EMAIL_USE_TLS:-true}
-      AUTHENTIK_EMAIL__USE_SSL: ${AUTHENTIK_EMAIL_USE_SSL:-false}
-      AUTHENTIK_EMAIL__TIMEOUT: ${AUTHENTIK_EMAIL_TIMEOUT:-10}
-      AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_EMAIL_FROM}
+      <<: [*common-env, *authentik-env]
       AUTHENTIK_STORAGE__MEDIA__BACKEND: ${AUTHENTIK_STORAGE__MEDIA__BACKEND:-file}
       AUTHENTIK_STORAGE__MEDIA__S3__BUCKET_NAME: ${AUTHENTIK_STORAGE__MEDIA__S3__BUCKET_NAME:-""}
       AUTHENTIK_STORAGE__MEDIA__S3__ACCESS_KEY: ${AUTHENTIK_STORAGE__MEDIA__S3__ACCESS_KEY:-""}
@@ -329,14 +334,7 @@ services:
       start_period: 40s
       timeout: 5s
     environment:
-      <<: *common-env
-      AUTHENTIK_REDIS__HOST: authentik-redis
-      AUTHENTIK_POSTGRESQL__HOST: authentik-db
-      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
-      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
-      AUTHENTIK_ERROR_REPORTING__ENABLED: true
-      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASSWORD}
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_POSTGRES_PASSWORD}
+      <<: [*common-env, *authentik-env]
     volumes:
       - ${DOCKER_DIR}/authentik-server/data:/data
       - ${DOCKER_DIR}/authentik-server/custom-templates:/templates
