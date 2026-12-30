@@ -1024,9 +1024,9 @@ services:
     image: docker.io/library/busybox:1.37
 
   speedtest-tracker:
+    <<: *service-base
     container_name: speedtest-tracker
     hostname: speedtest
-    restart: unless-stopped
     networks:
       apps: {}
     logging: *logging-default
@@ -1040,8 +1040,6 @@ services:
       <<: *common-env
       APP_KEY: ${SPEEDTEST_APP_KEY}
       DB_CONNECTION: sqlite
-      SPEEDTEST_SCHEDULER:
-      SPEEDTEST_SERVERS:
     labels:
       traefik.enable: true
       traefik.http.routers.speedtest-tracker.rule: Host(`speedtest.${DOMAIN}`)
