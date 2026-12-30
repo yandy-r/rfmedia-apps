@@ -2,11 +2,19 @@
  * Unit tests for metadata filter routing helpers.
  */
 
+import { mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { parseFile } from "music-metadata";
 import type { IAudioMetadata } from "music-metadata";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { hasExtendedFilters, readReconciliationMetadata } from "./metadata.js";
+import {
+  hasExtendedFilters,
+  readExtendedMetadata,
+  readReconciliationMetadata,
+} from "./metadata.js";
 import type { RatingFilter } from "../types/options.js";
 import type { SmartFilter } from "../types/filters.js";
 
@@ -83,6 +91,39 @@ describe("readReconciliationMetadata", () => {
       ok: false,
       error: { code: "read-failed" },
     });
+  });
+});
+
+describe("readExtendedMetadata dateAdded", () => {
+  beforeEach(() => {
+    mockedParseFile.mockReset();
+  });
+
+  it("exposes the file modification time as dateAdded", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "rfmedia-metadata-"));
+    try {
+      const filePath = join(dir, "track.flac");
+      await writeFile(filePath, "audio");
+      const mtime = new Date("2024-01-15T12:00:00.000Z");
+      await utimes(filePath, mtime, mtime);
+      mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
+
+      await expect(readExtendedMetadata(filePath)).resolves.toMatchObject({
+        dateAdded: mtime.toISOString(),
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves dateAdded undefined when the file cannot be stated", async () => {
+    mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
+
+    await expect(readExtendedMetadata("/music/missing.flac")).resolves.toMatchObject({
+      common: { title: "Track" },
+    });
+    const result = await readExtendedMetadata("/music/missing.flac");
+    expect(result?.dateAdded).toBeUndefined();
   });
 });
 

@@ -10,6 +10,8 @@
  * - Common tags (genre, year, bpm, artist, artists, album, albumartist)
  */
 
+import { stat } from "node:fs/promises";
+
 import { parseFile } from "music-metadata";
 import type { IFormat } from "music-metadata";
 import type { NormalizedRating, RatingFilter } from "../types/index.js";
@@ -25,6 +27,8 @@ import { extractNormalizedRating } from "./ratings.js";
 export interface ExtendedMetadata {
   /** Normalized rating (0.0-1.0) or null if unrated */
   rating: NormalizedRating | null;
+  /** File modification time as an ISO date string (the `date_added` filter field); undefined when the file cannot be stated */
+  dateAdded?: string;
   /** Audio format/encoding information */
   format: IFormat;
   /** Common music tags for filtering */
@@ -123,8 +127,18 @@ export async function readExtendedMetadata(filePath: string): Promise<ExtendedMe
       albumartist: metadata.common.albumartist,
     };
 
+    // date_added is the file's modification time, as documented for smart filters
+    let dateAdded: string | undefined;
+    try {
+      dateAdded = (await stat(filePath)).mtime.toISOString();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      logDebug(`Failed to stat ${filePath} for date_added: ${message}`);
+    }
+
     return {
       rating,
+      dateAdded,
       format: metadata.format,
       common,
     };
