@@ -117,13 +117,19 @@ describe("readExtendedMetadata dateAdded", () => {
   });
 
   it("leaves dateAdded undefined when the file cannot be stated", async () => {
-    mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
+    const dir = await mkdtemp(join(tmpdir(), "rfmedia-metadata-"));
+    try {
+      const missingPath = join(dir, "missing.flac");
+      mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
 
-    await expect(readExtendedMetadata("/music/missing.flac")).resolves.toMatchObject({
-      common: { title: "Track" },
-    });
-    const result = await readExtendedMetadata("/music/missing.flac");
-    expect(result?.dateAdded).toBeUndefined();
+      await expect(readExtendedMetadata(missingPath)).resolves.toMatchObject({
+        common: { title: "Track" },
+      });
+      const result = await readExtendedMetadata(missingPath);
+      expect(result?.dateAdded).toBeUndefined();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 
