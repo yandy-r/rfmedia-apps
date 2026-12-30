@@ -47,9 +47,11 @@ function metadata(
     year: number;
     bpm: number;
     album: string;
+    dateAdded: string;
   }> = {},
 ): ExtendedMetadata {
   return {
+    dateAdded: overrides.dateAdded,
     rating:
       overrides.rating !== undefined && overrides.rating !== null
         ? { value: overrides.rating, source: "Vorbis" }
@@ -302,6 +304,30 @@ describe("smart filter evaluation", () => {
       ["bpm greater-than", metadata({ bpm: 140 }), rule("bpm", ">=", 120), true],
       ["bpm less-than", metadata({ bpm: 100 }), rule("bpm", "<=", 120), true],
       ["missing date", metadata(), rule("date_added", "within", "30d"), false],
+      [
+        "recent date within period",
+        metadata({ dateAdded: new Date(Date.now() - 60_000).toISOString() }),
+        rule("date_added", "within", "30d"),
+        true,
+      ],
+      [
+        "old date outside period",
+        metadata({ dateAdded: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString() }),
+        rule("date_added", "within", "30d"),
+        false,
+      ],
+      [
+        "invalid date value",
+        metadata({ dateAdded: "not-a-date" }),
+        rule("date_added", "within", "30d"),
+        false,
+      ],
+      [
+        "invalid within duration",
+        metadata({ dateAdded: new Date().toISOString() }),
+        rule("date_added", "within", "soon"),
+        false,
+      ],
     ];
 
     for (const [name, candidate, candidateRule, expected] of cases) {

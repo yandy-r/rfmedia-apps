@@ -2,11 +2,19 @@
  * Unit tests for metadata filter routing helpers.
  */
 
+import { mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { parseFile } from "music-metadata";
 import type { IAudioMetadata } from "music-metadata";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { hasExtendedFilters, readReconciliationMetadata } from "./metadata.js";
+import {
+  hasExtendedFilters,
+  readExtendedMetadata,
+  readReconciliationMetadata,
+} from "./metadata.js";
 import type { RatingFilter } from "../types/options.js";
 import type { SmartFilter } from "../types/filters.js";
 
@@ -83,6 +91,49 @@ describe("readReconciliationMetadata", () => {
       ok: false,
       error: { code: "read-failed" },
     });
+  });
+});
+
+describe("readExtendedMetadata dateAdded", () => {
+  const tempDirs: string[] = [];
+
+  async function makeTempDir(): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), "rfmedia-metadata-"));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  beforeEach(() => {
+    mockedParseFile.mockReset();
+  });
+
+  afterEach(async () => {
+    await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  it("exposes the file modification time as dateAdded", async () => {
+    const dir = await makeTempDir();
+    const filePath = join(dir, "track.flac");
+    await writeFile(filePath, "audio");
+    const mtime = new Date("2024-01-15T12:00:00.000Z");
+    await utimes(filePath, mtime, mtime);
+    mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
+
+    await expect(readExtendedMetadata(filePath)).resolves.toMatchObject({
+      dateAdded: mtime.toISOString(),
+    });
+  });
+
+  it("leaves dateAdded undefined when the file cannot be stated", async () => {
+    const dir = await makeTempDir();
+    const missingPath = join(dir, "missing.flac");
+    mockedParseFile.mockResolvedValue(parsedMetadata({ title: "Track" }));
+
+    await expect(readExtendedMetadata(missingPath)).resolves.toMatchObject({
+      common: { title: "Track" },
+    });
+    const result = await readExtendedMetadata(missingPath);
+    expect(result?.dateAdded).toBeUndefined();
   });
 });
 

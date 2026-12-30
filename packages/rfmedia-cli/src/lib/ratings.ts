@@ -581,9 +581,8 @@ function getFieldValue(
     case "bpm":
       return metadata.common.bpm;
     case "date_added":
-      // date_added would come from inventory database, not file metadata
-      // For now, return undefined - this requires integration with inventory system
-      return undefined;
+      // File modification time, populated by readExtendedMetadata from fs.stat
+      return metadata.dateAdded;
     default: {
       // Exhaustive type checking - this should never happen
       const exhaustiveCheck: never = field;
@@ -668,6 +667,10 @@ function evaluateFilterRule(metadata: ExtendedMetadata, rule: FilterRule): boole
       try {
         const durationMs = parseTimeDuration(String(value));
         const fieldDate = new Date(fieldValue).getTime();
+        if (Number.isNaN(fieldDate)) {
+          logWarn(`Failed to parse date_added filter: invalid date "${fieldValue}"`);
+          return false;
+        }
         const cutoffDate = Date.now() - durationMs;
         return fieldDate >= cutoffDate;
       } catch (error) {
