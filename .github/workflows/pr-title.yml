@@ -106,14 +106,14 @@ jobs:
           # whitespace.
           cleaned="$(
             printf '%s' "$cleaned" | sed -E \
-              's/^[[:space:]]*(feat|fix|docs|refactor|perf|test|build|ci|chore|style)[[:space:]]+([^[:space:]].*)$/\L\1\E: \2/I'
+              's/^[[:space:]]*(feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert)[[:space:]]+([^[:space:]].*)$/\L\1\E: \2/I'
           )"
 
           # Pass 2b: lowercase a leading capitalized type prefix with colon,
           # e.g. "Refactor: X" -> "refactor: X", "Feat(auth): X" -> "feat(auth): X".
           cleaned="$(
             printf '%s' "$cleaned" | sed -E \
-              's/^[[:space:]]*(feat|fix|docs|refactor|perf|test|build|ci|chore|style)(\([^)]+\))?(!?):/\L\1\E\2\3:/I'
+              's/^[[:space:]]*(feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert)(\([^)]+\))?(!?):/\L\1\E\2\3:/I'
           )"
 
           if [[ "$cleaned" == "$PR_TITLE" ]]; then
@@ -157,7 +157,7 @@ jobs:
           # Live title, so a title normalize just rewrote is what gets checked.
           PR_TITLE="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq '.title')"
 
-          types='feat|fix|docs|refactor|perf|test|build|ci|chore|style'
+          types='feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert'
           cc_pattern="^(${types})(\\([^)]+\\))?!?: .+"
 
           if ! printf '%s' "$PR_TITLE" | grep -Eq "$cc_pattern"; then
