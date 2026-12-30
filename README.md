@@ -1,6 +1,6 @@
 # RFmedia Apps
 
-A Docker-based self-hosting platform orchestrating 60 containerized services across multiple
+A Docker-based self-hosting platform orchestrating 59 containerized services across multiple
 categories including infrastructure, media management, downloads, and productivity tools.
 
 ## Quick Start
@@ -196,7 +196,7 @@ op run --env-file .env.local -- docker compose up -d
 
 Services with database backends and tailnet labels:
 
-- `authentik-server` depends on `authentik-db` (PostgreSQL), `authentik-redis`
+- `authentik-server` depends on `authentik-db` (PostgreSQL)
 - `immich-server` depends on `immich-postgres`, `immich-redis`
 - `nextcloud` depends on `nextcloud-postgres`, `nextcloud-redis`
 - `traefik` runs in the `traefik-ts` Tailscale sidecar's network namespace

@@ -26,7 +26,6 @@ The platform manages multiple types of data that require different backup strate
 | Service   | Database Type               | Data Location                           |
 | --------- | --------------------------- | --------------------------------------- |
 | Authentik | PostgreSQL 16               | `${DOCKER_DATA_DIR}/authentik-db`       |
-| Authentik | Redis                       | `${DOCKER_DATA_DIR}/authentik-redis`    |
 | Immich    | PostgreSQL 14 (vectorchord) | `${DOCKER_DATA_DIR}/immich-postgres`    |
 | Immich    | Valkey (Redis)              | Named volume (immich-redis)             |
 | Forgejo   | PostgreSQL 16               | `${DOCKER_DATA_DIR}/forgejo-postgres`   |
@@ -322,19 +321,6 @@ ls -la "${BACKUP_DIR}"/*-${DATE}.*
 
 Redis data is typically transient cache but some services persist data:
 
-**Authentik Redis**:
-
-```bash
-# Trigger RDB save
-docker exec authentik-redis redis-cli BGSAVE
-
-# Wait for save to complete
-docker exec authentik-redis redis-cli LASTSAVE
-
-# Copy RDB file
-docker cp authentik-redis:/data/dump.rdb ./authentik-redis-backup-$(date +%Y%m%d).rdb
-```
-
 **Immich Redis (Valkey)**:
 
 ```bash
@@ -559,19 +545,6 @@ docker exec -u www-data nextcloud php occ maintenance:mode --off
 Check the site, then delete the `*.before-*` directories. The restored database role passwords come
 from the backup, so keep the matching `NEXTCLOUD_DB_PASSWORD`.
 
-### Restore Redis Data
-
-```bash
-# Stop the service using Redis
-rfapps stop -s authentik-redis --yes
-
-# Copy RDB file to container
-docker cp authentik-redis-backup.rdb authentik-redis:/data/dump.rdb
-
-# Restart Redis
-rfapps deploy -s authentik-redis --yes
-```
-
 ### Restore Application Configuration
 
 ```bash
@@ -666,12 +639,6 @@ docker exec forgejo-postgres pg_dump -U forgejo -Fc forgejo > "${BACKUP_DIR}/for
 # Back up the Nextcloud database, app directory, and user files together
 log "Backing up Nextcloud..."
 /usr/local/bin/backup-nextcloud.sh "${BACKUP_DIR}/nextcloud" || log "WARN: nextcloud backup failed"
-
-# Backup Redis
-log "Backing up Redis data..."
-docker exec authentik-redis redis-cli BGSAVE 2>/dev/null || true
-sleep 5
-docker cp authentik-redis:/data/dump.rdb "${BACKUP_DIR}/authentik-redis.rdb" 2>/dev/null || log "WARN: authentik-redis backup failed"
 
 # Backup configuration directories (excluding large cache files)
 log "Backing up configuration..."

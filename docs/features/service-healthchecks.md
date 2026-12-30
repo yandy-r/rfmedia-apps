@@ -112,7 +112,6 @@ The following probes are explicitly immutable in this rollout and must not be ch
 | `authentik-server`  | dedicated-http       | dedicated-http     | yes    | Immutable exemption.                                           |
 | `authentik-worker`  | no-check             | process-command    | no     | Worker daemon process check.                                   |
 | `authentik-db`      | db-cache-native      | db-cache-native    | no     | Keep `pg_isready`.                                             |
-| `authentik-redis`   | db-cache-native      | db-cache-native    | no     | Keep `redis-cli ping`.                                         |
 | `authentik-media`   | no-check             | process-command    | no     | Proxy daemon process check.                                    |
 | `uptime-kuma`       | root-fallback        | root-fallback      | no     | Keep root probe; no verified dedicated endpoint in-scope.      |
 | `speedtest-tracker` | root-fallback        | dedicated-http     | no     | Migrate to `/api/healthcheck`.                                 |

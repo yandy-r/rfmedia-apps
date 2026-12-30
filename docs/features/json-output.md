@@ -235,7 +235,7 @@ rfapps prune -g auth-stack --images --json --yes
 
 ```json
 {
-  "services": ["authentik-server", "authentik-worker", "authentik-db", "authentik-redis"],
+  "services": ["authentik-server", "authentik-worker", "authentik-db"],
   "failed": [],
   "containers": 4,
   "images": 4,

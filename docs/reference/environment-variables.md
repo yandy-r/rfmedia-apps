@@ -142,15 +142,11 @@ Configuration for the Authentik identity provider.
 | `AUTHENTIK_EMAIL_USE_SSL`  | Enable SSL for SMTP          | No       | `false` | `true`, `false`         |
 | `AUTHENTIK_EMAIL_TIMEOUT`  | SMTP connection timeout      | No       | `10`    | `10`                    |
 
-### S3 Media Storage (Optional)
+### Media Storage
 
-| Variable                                    | Description           | Required | Default     | Example           |
-| ------------------------------------------- | --------------------- | -------- | ----------- | ----------------- |
-| `AUTHENTIK_STORAGE__MEDIA__BACKEND`         | Media storage backend | No       | `file`      | `file`, `s3`      |
-| `AUTHENTIK_STORAGE__MEDIA__S3__BUCKET_NAME` | S3 bucket name        | No       | -           | `authentik-media` |
-| `AUTHENTIK_STORAGE__MEDIA__S3__ACCESS_KEY`  | S3 access key         | No       | -           | -                 |
-| `AUTHENTIK_STORAGE__MEDIA__S3__SECRET_KEY`  | S3 secret key         | No       | -           | -                 |
-| `AUTHENTIK_STORAGE__MEDIA__S3__REGION`      | S3 region             | No       | `us-east-1` | `us-east-1`       |
+| Variable                            | Description           | Required | Default | Example |
+| ----------------------------------- | --------------------- | -------- | ------- | ------- |
+| `AUTHENTIK_STORAGE__MEDIA__BACKEND` | Media storage backend | No       | `file`  | `file`  |
 
 ## Database Variables
 

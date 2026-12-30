@@ -9,7 +9,6 @@ Authentik provides identity and access management for the platform, including SS
 - **authentik-server** - Web UI and API (HTTPS on 9443)
 - **authentik-worker** - Background tasks and outpost provisioning
 - **authentik-db** - PostgreSQL database
-- **authentik-redis** - Redis cache
 - **authentik-media** - Media outpost for Traefik forward auth
 
 ## Network Model
@@ -38,11 +37,9 @@ authentik-server:
   environment:
     <<: *common-env
     AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-    AUTHENTIK_REDIS__HOST: authentik-redis
     AUTHENTIK_POSTGRESQL__HOST: authentik-db
   depends_on:
     - authentik-db
-    - authentik-redis
   labels:
     traefik.enable: true
     traefik.http.routers.authentik.rule: Host(`authentik.${DOMAIN}`)
@@ -68,8 +65,8 @@ authentik-server:
 # Check server logs
 docker compose logs authentik-server
 
-# Verify database and redis
-docker compose ps authentik-db authentik-redis
+# Verify database
+docker compose ps authentik-db
 ```
 
 ### Forward Auth Errors

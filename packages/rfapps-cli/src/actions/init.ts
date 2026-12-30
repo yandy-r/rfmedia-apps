@@ -206,13 +206,7 @@ async function generateConfigFromCompose(composePath: string): Promise<PartialRf
   }
 
   // Auth stack (default: Authentik authentication services)
-  const authServices = [
-    "authentik-server",
-    "authentik-worker",
-    "authentik-db",
-    "authentik-redis",
-    "authentik-media",
-  ];
+  const authServices = ["authentik-server", "authentik-worker", "authentik-db", "authentik-media"];
   const authStack = authServices.flatMap((s) => {
     const sidecar = sidecarMapping[s];
     return sidecar !== undefined ? [s, sidecar] : [s];

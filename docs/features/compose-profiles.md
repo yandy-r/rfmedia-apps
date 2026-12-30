@@ -100,7 +100,7 @@ unless the service is optional and must stay off by default.
 
 | Profile          | Services                                                                                                                                                                    | Compose profile |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db, authentik-redis                                              | No              |
+| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db                                              | No              |
 | `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia, nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres, t3-oauth | No              |
 | `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                                                                           | No              |
 | `arr-stack`      | notifiarr, bazarr, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, praxrr, arr-scripts                                                                                        | No              |
@@ -214,7 +214,7 @@ Deploy just the essential infrastructure for testing:
 
 ```bash
 # Deploy core services
-rfapps deploy --services docktail,traefik,authentik-server,authentik-worker,authentik-db,authentik-redis --yes
+rfapps deploy --services docktail,traefik,authentik-server,authentik-worker,authentik-db --yes
 ```
 
 ### Media Stack
@@ -310,7 +310,7 @@ Before deploying application services, ensure core infrastructure is running:
 rfapps status
 
 # Check specific services with Docker Compose
-docker compose ps traefik authentik-server authentik-db authentik-redis
+docker compose ps traefik authentik-server authentik-db
 
 # Deploy core infrastructure if needed
 rfapps deploy --services docktail,traefik --yes
@@ -375,7 +375,7 @@ Ensure Authentik services are healthy:
 
 ```bash
 # Check Authentik health
-docker compose ps authentik-server authentik-db authentik-redis
+docker compose ps authentik-server authentik-db
 
 # Rebuild if needed
 rfapps rebuild --services authentik-server,authentik-worker --yes
