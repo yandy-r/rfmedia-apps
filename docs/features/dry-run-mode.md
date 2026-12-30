@@ -153,7 +153,6 @@ Output:
   - authentik-server
   - authentik-worker
   - authentik-db
-  - authentik-redis
   - authentik-media
 
 [DRY-RUN] Cleanup flags:

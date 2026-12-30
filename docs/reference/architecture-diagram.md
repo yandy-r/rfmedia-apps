@@ -50,7 +50,6 @@ flowchart TB
         authentik-server[authentik-server]
         authentik-worker[authentik-worker]
         authentik-db[authentik-db]
-        authentik-redis[authentik-redis]
         authentik-media[authentik-media]
     end
 
@@ -130,18 +129,14 @@ flowchart TD
 
     subgraph AuthentikStack["Authentik Stack"]
         authentik-db[(authentik-db<br/>PostgreSQL)]
-        authentik-redis[(authentik-redis<br/>Redis)]
         authentik-server[authentik-server]
         authentik-worker[authentik-worker]
         authentik-media[authentik-media]
 
         authentik-server --> authentik-db
-        authentik-server --> authentik-redis
         authentik-worker --> authentik-db
-        authentik-worker --> authentik-redis
         authentik-media --> authentik-server
         authentik-media --> authentik-db
-        authentik-media --> authentik-redis
     end
 
     subgraph UptimeKumaStack["Uptime Kuma Stack"]
@@ -297,7 +292,7 @@ This diagram shows which services belong to which Docker Compose profiles.
 
 ```mermaid
 flowchart TB
-    subgraph CoreProfile["core (9 services)"]
+    subgraph CoreProfile["core (8 services)"]
         direction LR
         core_docktail[docktail]
         core_traefik[traefik]
@@ -305,7 +300,6 @@ flowchart TB
         core_authentik_server[authentik-server]
         core_authentik_worker[authentik-worker]
         core_authentik_db[authentik-db]
-        core_authentik_redis[authentik-redis]
     end
 
     subgraph InfraProfile["infrastructure (4 services)"]
@@ -354,7 +348,7 @@ flowchart TB
         photos_immich_redis[immich-redis]
     end
 
-    subgraph AllProfile["all (60 services)"]
+    subgraph AllProfile["all (59 services)"]
         direction TB
         all_note[Contains ALL services from<br/>all profiles combined]
     end
@@ -371,9 +365,9 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    all[all<br/>60 services]
+    all[all<br/>59 services]
 
-    core[core<br/>9 services]
+    core[core<br/>8 services]
     infrastructure[infrastructure<br/>4 services]
     downloads[downloads<br/>6 services]
     arr[arr-stack<br/>9 services]
@@ -544,7 +538,7 @@ flowchart LR
 
 | Profile        | Service Count | Description                                      |
 | -------------- | ------------- | ------------------------------------------------ |
-| core           | 9             | Essential infrastructure (proxy, authentication) |
+| core           | 8             | Essential infrastructure (proxy, authentication) |
 | infrastructure | 16            | Core + management tools and file sharing         |
 | downloads      | 6             | Download clients and indexers                    |
 | arr-stack      | 9             | Media automation (Sonarr, Radarr, etc.)          |
@@ -559,7 +553,6 @@ flowchart LR
 | Service          | Database           | Type                     |
 | ---------------- | ------------------ | ------------------------ |
 | authentik-server | authentik-db       | PostgreSQL 16            |
-| authentik-server | authentik-redis    | Redis                    |
 | uptime-kuma      | uptime-kuma-db     | MariaDB                  |
 | immich-server    | immich-postgres    | PostgreSQL 14 + pgvector |
 | immich-server    | immich-redis       | Valkey                   |

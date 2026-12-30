@@ -472,7 +472,6 @@ docker compose logs docktail --tail 20
 
 # Database checks
 docker exec authentik-db pg_isready -U authentik
-docker exec authentik-redis redis-cli ping
 ```
 
 ## Environment Variables

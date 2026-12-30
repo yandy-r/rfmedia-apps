@@ -256,10 +256,7 @@ rfapps rebuild --services authentik-server,authentik-worker,authentik-media --ye
 # 2. Verify database connectivity
 docker exec authentik-db pg_isready -U authentik
 
-# 3. Check Redis connectivity
-docker exec authentik-redis redis-cli ping
-
-# 4. Clear browser cookies for the domain
+# 3. Clear browser cookies for the domain
 ```
 
 #### 403 Forbidden After Login
@@ -496,20 +493,19 @@ docker network inspect apps | jq '.[0].Containers | to_entries[] | select(.value
 
 #### Redis Connection Issues
 
-**Symptoms**: Authentik or Immich shows Redis connection errors.
+**Symptoms**: Immich shows Redis connection errors.
 
 **Diagnostic Commands**:
 
 ```bash
 # Test Redis connectivity
-docker exec authentik-redis redis-cli ping
 docker exec immich-redis redis-cli ping
 
 # Check Redis memory usage
-docker exec authentik-redis redis-cli INFO memory | grep used_memory_human
+docker exec immich-redis redis-cli INFO memory | grep used_memory_human
 
 # Monitor Redis connections
-docker exec authentik-redis redis-cli CLIENT LIST
+docker exec immich-redis redis-cli CLIENT LIST
 ```
 
 ### Tailscale Connectivity Problems
@@ -842,7 +838,6 @@ graph TB
         docktail --> traefik
         traefik --> authentik-server
         authentik-server --> authentik-db
-        authentik-server --> authentik-redis
     end
 
     subgraph "Media Stack"
@@ -1261,16 +1256,16 @@ docker exec authentik-db psql -U authentik -d authentik -c "SELECT pid, now() - 
 
 ```bash
 # Interactive redis-cli
-docker exec -it authentik-redis redis-cli
+docker exec -it immich-redis redis-cli
 
 # Check all keys
-docker exec authentik-redis redis-cli KEYS '*'
+docker exec immich-redis redis-cli KEYS '*'
 
 # Monitor commands in real-time
-docker exec authentik-redis redis-cli MONITOR
+docker exec immich-redis redis-cli MONITOR
 
 # Check memory usage by key pattern
-docker exec authentik-redis redis-cli --bigkeys
+docker exec immich-redis redis-cli --bigkeys
 ```
 
 ### Network Packet Capture

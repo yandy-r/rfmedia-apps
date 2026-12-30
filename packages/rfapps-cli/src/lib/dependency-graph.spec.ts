@@ -568,7 +568,6 @@ describe("buildServiceDependencyGraph + topologicalSort integration", () => {
       "plex-ts": svc("plex-ts"),
       "immich-ts": svc("immich-ts"),
       "authentik-db": svc("authentik-db"),
-      "authentik-redis": svc("authentik-redis"),
       "immich-ml": svc("immich-ml"),
       "immich-postgres": svc("immich-postgres"),
       "immich-redis": svc("immich-redis"),
@@ -583,7 +582,6 @@ describe("buildServiceDependencyGraph + topologicalSort integration", () => {
       "authentik-server": svc("authentik-server", {
         depends_on: {
           "authentik-db": { condition: "service_started" },
-          "authentik-redis": { condition: "service_started" },
         },
       }),
       "immich-server": svc("immich-server", {
@@ -608,14 +606,12 @@ describe("buildServiceDependencyGraph + topologicalSort integration", () => {
         depends_on: {
           "authentik-server": { condition: "service_healthy" },
           "authentik-db": { condition: "service_started" },
-          "authentik-redis": { condition: "service_started" },
         },
       }),
       "authentik-media": svc("authentik-media", {
         depends_on: {
           "authentik-server": { condition: "service_healthy" },
           "authentik-db": { condition: "service_started" },
-          "authentik-redis": { condition: "service_started" },
         },
       }),
     });
@@ -637,7 +633,6 @@ describe("buildServiceDependencyGraph + topologicalSort integration", () => {
     expect(phase0!.services).toContain("sonarr");
     expect(phase0!.services).toContain("radarr");
     expect(phase0!.services).toContain("authentik-db");
-    expect(phase0!.services).toContain("authentik-redis");
     expect(phase0!.services).toContain("immich-ml");
     expect(phase0!.services).toContain("immich-postgres");
     expect(phase0!.services).toContain("immich-redis");

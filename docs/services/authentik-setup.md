@@ -62,7 +62,6 @@ flowchart TD
 
     subgraph Shared Components
         DB[(authentik-db<br/>PostgreSQL)]
-        Redis[(authentik-redis<br/>Cache)]
         Worker[authentik-worker<br/>Background Tasks]
     end
 
@@ -80,11 +79,8 @@ flowchart TD
     end
 
     Auth1 --> DB
-    Auth1 --> Redis
     Auth2 --> DB
-    Auth2 --> Redis
     Worker --> DB
-    Worker --> Redis
 
     Traefik -.->|authentik-dev| Auth1
     Infrastructure Services -.->|authentik-dev| Auth1
@@ -97,7 +93,6 @@ flowchart TD
 2. **authentik-media** - Proxy outpost for media services authentication
 3. **authentik-worker** - Background worker for async tasks
 4. **authentik-db** - PostgreSQL database for user and configuration data
-5. **authentik-redis** - Redis cache for sessions and job queues
 
 ## Initial Admin Setup
 
@@ -110,7 +105,6 @@ mkdir -p ${DOCKER_DIR}/authentik-server/custom-templates
 
 # Create database data directories
 mkdir -p ${DOCKER_DATA_DIR}/authentik-db
-mkdir -p ${DOCKER_DATA_DIR}/authentik-redis
 ```
 
 ### Step 2: Generate Secret Key
@@ -132,7 +126,6 @@ rfapps deploy -g auth-stack --yes
 
 # Or deploy individual components
 rfapps deploy -s authentik-db --yes
-rfapps deploy -s authentik-redis --yes
 rfapps deploy -s authentik-server --yes
 rfapps deploy -s authentik-worker --yes
 
@@ -140,7 +133,7 @@ rfapps deploy -s authentik-worker --yes
 rfapps deploy -g auth-stack --use-op .env.local --yes
 
 # Or deploy all at once using Docker Compose
-docker compose up -d authentik-db authentik-redis authentik-server authentik-worker authentik-media
+docker compose up -d authentik-db authentik-server authentik-worker authentik-media
 ```
 
 ### Step 4: Complete Initial Setup
@@ -499,8 +492,6 @@ docker compose logs -f authentik-server
 # Check database connectivity
 docker exec authentik-db pg_isready -U authentik
 
-# Check Redis connectivity
-docker exec authentik-redis redis-cli ping
 ```
 
 ### Password Reset Not Working
@@ -558,19 +549,6 @@ docker exec authentik-db psql -U authentik -d authentik -c "SELECT COUNT(*) FROM
 
 # Backup database
 docker exec authentik-db pg_dump -U authentik authentik > authentik-backup.sql
-```
-
-### Redis Operations
-
-```bash
-# Test Redis connection
-docker exec authentik-redis redis-cli ping
-
-# View session count
-docker exec authentik-redis redis-cli DBSIZE
-
-# Clear all sessions (caution)
-docker exec authentik-redis redis-cli FLUSHALL
 ```
 
 ### Reset Admin Password

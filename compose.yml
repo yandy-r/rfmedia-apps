@@ -75,7 +75,6 @@ x-common-env: &common-env
 # Authentik Environment (shared by authentik-server and authentik-worker)
 # ==================================================================================================
 x-authentik-env: &authentik-env
-  AUTHENTIK_REDIS__HOST: authentik-redis
   AUTHENTIK_POSTGRESQL__HOST: authentik-db
   AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
   AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
@@ -276,12 +275,6 @@ services:
     environment:
       <<: [*common-env, *authentik-env]
       AUTHENTIK_STORAGE__MEDIA__BACKEND: ${AUTHENTIK_STORAGE__MEDIA__BACKEND:-file}
-      AUTHENTIK_STORAGE__MEDIA__S3__BUCKET_NAME: ${AUTHENTIK_STORAGE__MEDIA__S3__BUCKET_NAME:-""}
-      AUTHENTIK_STORAGE__MEDIA__S3__ACCESS_KEY: ${AUTHENTIK_STORAGE__MEDIA__S3__ACCESS_KEY:-""}
-      AUTHENTIK_STORAGE__MEDIA__S3__SECRET_KEY: ${AUTHENTIK_STORAGE__MEDIA__S3__SECRET_KEY:-""}
-      AUTHENTIK_STORAGE__MEDIA__S3__REGION: ${AUTHENTIK_STORAGE__MEDIA__S3__REGION:-"us-east-1"}
-      AUTHENTIK_LISTEN__HTTP: 0.0.0.0:9000 # derfault only here for reference
-      AUTHENTIK_LISTEN__HTTPS: 0.0.0.0:9443 # derfault only here for reference
     labels:
       traefik.enable: true
       traefik.http.routers.authentik-dev.rule: Host(`authentik.${DOMAIN}`)
@@ -316,7 +309,6 @@ services:
       - ${DOCKER_DIR}/letsencrypt/certs/live:/certs
     depends_on:
       - authentik-db
-      - authentik-redis
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.12}
 
   authentik-worker:
@@ -343,8 +335,6 @@ services:
       authentik-server:
         condition: service_healthy
       authentik-db:
-        condition: service_started
-      authentik-redis:
         condition: service_started
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.12}
 
@@ -378,24 +368,6 @@ services:
       - ${DOCKER_DATA_DIR}/authentik-db:/var/lib/postgresql/data
     image: docker.io/library/postgres:16-alpine
 
-  authentik-redis:
-    <<: *service-base
-    container_name: authentik-redis
-    hostname: authentik-redis
-    networks:
-      apps: {}
-    command: --save 60 1 --loglevel warning
-    logging: *logging-default
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
-      start_period: 20s
-      interval: 30s
-      retries: 5
-      timeout: 3s
-    volumes:
-      - ${DOCKER_DATA_DIR}/authentik-redis:/data
-    image: docker.io/library/redis:alpine
-
   authentik-media:
     <<: *service-base
     container_name: authentik-media
@@ -419,8 +391,6 @@ services:
       authentik-server:
         condition: service_healthy
       authentik-db:
-        condition: service_started
-      authentik-redis:
         condition: service_started
     image: ghcr.io/goauthentik/proxy:${AUTHENTIK_TAG:-2025.12}
 

@@ -73,7 +73,7 @@ selection time:
 | `download-stack` | unpackerr, autobrr, sabnzbd, slskd, nzbget, qbittorrent                                                                                          |
 | `arr-stack`      | sonarr, radarr, lidarr, bazarr, prowlarr, praxrr                                                                                                 |
 | `media-stack`    | plex, plex-music, jellyfin, plex-ratings-sync, kometa, tautulli, plexseerr, jellyseerr, watchstate, sonarr, radarr, lidarr, bazarr               |
-| `auth-stack`     | authentik-server, authentik-worker, authentik-db, authentik-redis, authentik-media                                                               |
+| `auth-stack`     | authentik-server, authentik-worker, authentik-db, authentik-media                                                               |
 | `photo-stack`    | immich-server, immich-ml, immich-redis, immich-postgres                                                                                          |
 | `cloud-stack`    | nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres, t3-oauth                                                                         |
 

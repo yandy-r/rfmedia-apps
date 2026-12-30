@@ -77,7 +77,6 @@ groups:
     - authentik-server
     - authentik-worker
     - authentik-db
-    - authentik-redis
     - authentik-media
   photo-stack:
     - immich-server
@@ -115,7 +114,6 @@ profiles:
     authentik-media: core
     authentik-worker: core
     authentik-db: core
-    authentik-redis: core
     # Infrastructure
     homarr: infrastructure
     uptime-kuma: infrastructure
