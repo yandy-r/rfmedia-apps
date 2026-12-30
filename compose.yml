@@ -89,6 +89,31 @@ x-tsdproxy-rfapps: &tsdproxy-rfapps
   tsdproxy.ephemeral: "false"
 
 # ==================================================================================================
+# Forgejo Runner (shared by the six forgejo-runner services; each keeps its own
+# container_name, hostname and volumes)
+# ==================================================================================================
+x-forgejo-runner: &forgejo-runner
+  <<: *service-base
+  profiles: [forgejo]
+  user: "${PUID}:${PGID}"
+  group_add:
+    - 988
+  networks:
+    apps: {}
+  logging: *logging-default
+  environment:
+    <<: *common-env
+  depends_on:
+    forgejo:
+      condition: service_healthy
+  command:
+    - forgejo-runner
+    - daemon
+    - --config
+    - /data/runner-config.yml
+  image: data.forgejo.org/forgejo/runner:12
+
+# ==================================================================================================
 # Services
 # ==================================================================================================
 services:
@@ -663,162 +688,54 @@ services:
     image: data.forgejo.org/forgejo/forgejo:15-rootless
 
   forgejo-runner:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-runner
     hostname: forgejo-runner
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-runner:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   forgejo-runner-2:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-runner-2
     hostname: forgejo-runner-2
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-runner-2:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   forgejo-runner-3:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-runner-3
     hostname: forgejo-runner-3
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-runner-3:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   forgejo-itcn-runner:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-itcn-runner
     hostname: forgejo-itcn-runner
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-itcn-runner:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   # itcn runner 2
   forgejo-itcn-runner-2:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-itcn-runner-2
     hostname: forgejo-itcn-runner-2
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-itcn-runner-2:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   # itcn runner 3
   forgejo-itcn-runner-3:
-    <<: *service-base
-    profiles: [forgejo]
+    <<: *forgejo-runner
     container_name: forgejo-itcn-runner-3
     hostname: forgejo-itcn-runner-3
-    user: "${PUID}:${PGID}"
-    group_add:
-      - 988
-    networks:
-      apps: {}
-    logging: *logging-default
-    environment:
-      <<: *common-env
     volumes:
       - ${DOCKER_DIR}/forgejo-itcn-runner-3:/data
       - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      forgejo:
-        condition: service_healthy
-    command:
-      - forgejo-runner
-      - daemon
-      - --config
-      - /data/runner-config.yml
-    image: data.forgejo.org/forgejo/runner:12
 
   # No Authentik forward-auth: Nextcloud logs in through Authentik with OIDC (user_oidc app), and
   # its desktop, mobile, and DAV clients cannot follow a forward-auth redirect.
