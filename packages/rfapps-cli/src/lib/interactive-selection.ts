@@ -23,6 +23,7 @@ import type { DockerExecOptions } from "./docker.js";
 import {
   expandServicesWithSidecars,
   expandServiceGroup,
+  expandProfileServices,
   getAvailableGroups,
   autoDetectProfiles,
 } from "./services.js";
@@ -48,6 +49,8 @@ import { parseComposeFile, validateServiceNames } from "./validation.js";
  * Note: Commander.js sets sidecars=false for --no-sidecars, so check sidecars === false.
  */
 export interface ResolveServicesSelection extends ServiceTargetOptions {
+  /** Explicit `-p/--profile` from the CLI; absent means no profile targeting */
+  profile?: string;
   /** Auto-confirm flag (--yes) - skips interactive selection */
   yes?: boolean;
   /** Sidecars flag - Commander sets to false for --no-sidecars */
@@ -241,6 +244,23 @@ export async function resolveServicesWithInteractive(
         services = narrowed;
       }
     }
+  } else if (rawOptions.profile !== undefined && rawOptions.profile !== "all") {
+    // No explicit selector, but `-p` was given. rfapps profiles are
+    // mapping-only for most services, so `--profile core` passed to Compose
+    // narrows nothing and the empty-list sentinel would act on the whole
+    // stack. Expand the profile to its mapped services instead; fail closed
+    // when it maps to none rather than widening to every service. A bare
+    // command without `-p` keeps the previous whole-project behavior, even
+    // when `profiles.defaultProfile` is not `all`.
+    const profileServices = expandProfileServices(rawOptions.profile as Profile, config);
+    if (profileServices.length === 0) {
+      throw new InvalidArgumentError(
+        "--profile",
+        rawOptions.profile,
+        "Profile names no services in profiles.mapping; refusing to act on the whole stack",
+      );
+    }
+    services = profileServices;
   } else if (shouldShowInteractiveSelection({ ...rawOptions })) {
     const selected = await selectServicesInteractive(composePath, projectDir, {
       ...(options.envTool === undefined ? {} : { envTool: options.envTool }),

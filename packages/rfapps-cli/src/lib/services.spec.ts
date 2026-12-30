@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RfappsConfig } from "../types/index.js";
 import {
   autoDetectProfiles,
+  expandProfileServices,
   expandServiceGroup,
   expandServicesWithSidecars,
   getAvailableGroups,
@@ -67,6 +68,12 @@ describe("service mapping utilities", () => {
     expect(expandServiceGroup("downloads", config)).toEqual(["sabnzbd", "slskd", "vpn-ts"]);
     expect(expandServiceGroup("missing", config)).toBeUndefined();
     expect(getAvailableGroups(config)).toEqual(["media", "downloads"]);
+  });
+
+  it("expands a profile to its mapped services in mapping order", () => {
+    expect(expandProfileServices("media", config)).toEqual(["plex", "plex-ts"]);
+    expect(expandProfileServices("downloads", config)).toEqual(["sabnzbd", "slskd"]);
+    expect(expandProfileServices("all", config)).toEqual([]);
   });
 
   it("validates profile names against configured profiles", () => {

@@ -91,8 +91,7 @@ async function hintsFor(config: unknown = mockConfig): Promise<ValueHints> {
   await executeCompletion("bash", {}, program);
   log.mockRestore();
   const call = dependencyMocks.generateCompletionScript.mock.lastCall as unknown as
-    | [string, Command, ValueHints]
-    | undefined;
+    [string, Command, ValueHints] | undefined;
   if (call === undefined) throw new Error("no script was generated");
   return call[2];
 }

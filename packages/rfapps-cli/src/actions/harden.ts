@@ -205,6 +205,7 @@ export async function executeHarden(
       services: options.services,
       group: options.group,
       tag: options.tag,
+      profile: options.profile,
       noSidecars: options.noSidecars,
       sidecars: options.noSidecars === true ? false : undefined,
       yes: options.yes,

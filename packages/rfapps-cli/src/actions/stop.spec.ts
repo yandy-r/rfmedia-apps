@@ -164,6 +164,36 @@ describe("Stop Action", () => {
     expect(process.exitCode).toBe(1);
   });
 
+  it("stops only the profile's services when -p is given with no selector", async () => {
+    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+      services: ["plex", "jellyfin"],
+      profiles: ["media"],
+      preSidecarCount: 2,
+      sidecarsExpanded: false,
+    });
+
+    await executeStop({ profile: "media" }, { yes: true });
+
+    expect(lib.applyCliOverrides).toHaveBeenCalledWith(
+      mockConfig,
+      expect.objectContaining({ profile: "media" }),
+    );
+    expect(lib.stopServices).toHaveBeenCalledWith("compose.yml", ["plex", "jellyfin"], {
+      streamOutput: true,
+      profiles: ["media"],
+      envTool: undefined,
+    });
+  });
+
+  it("rejects an unknown profile instead of stopping the whole stack", async () => {
+    vi.mocked(lib.isValidProfile).mockReturnValue(false);
+
+    await expect(executeStop({ profile: "bogus" }, { yes: true })).rejects.toThrow(
+      "Unknown profile: 'bogus'",
+    );
+    expect(lib.stopServices).not.toHaveBeenCalled();
+  });
+
   it("formats unexpected stop errors", async () => {
     vi.mocked(lib.stopServices).mockRejectedValue(new Error("docker exploded"));
 

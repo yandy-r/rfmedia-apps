@@ -66,6 +66,43 @@ describe("Delete Action", () => {
     process.exitCode = originalExitCode;
   });
 
+  it("deletes only the profile's services when -p is given with no selector", async () => {
+    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+      services: ["plex", "jellyfin"],
+      profiles: ["media"],
+      preSidecarCount: 2,
+      sidecarsExpanded: false,
+    });
+
+    await executeDelete({ profile: "media" }, { yes: true });
+
+    expect(lib.applyCliOverrides).toHaveBeenCalledWith(
+      mockConfig,
+      expect.objectContaining({ profile: "media" }),
+    );
+    expect(lib.stopServices).toHaveBeenCalledWith("compose.yml", ["plex", "jellyfin"], {
+      streamOutput: true,
+      profiles: ["media"],
+      envTool: undefined,
+    });
+    expect(lib.removeServices).toHaveBeenCalledWith("compose.yml", ["plex", "jellyfin"], {
+      streamOutput: true,
+      profiles: ["media"],
+      force: true,
+      envTool: undefined,
+    });
+  });
+
+  it("rejects an unknown profile instead of deleting the whole stack", async () => {
+    vi.mocked(lib.isValidProfile).mockReturnValue(false);
+
+    await expect(executeDelete({ profile: "bogus" }, { yes: true })).rejects.toThrow(
+      "Unknown profile: 'bogus'",
+    );
+    expect(lib.stopServices).not.toHaveBeenCalled();
+    expect(lib.removeServices).not.toHaveBeenCalled();
+  });
+
   it("stops, removes, optionally cleans extras, and records deletion state", async () => {
     await executeDelete(
       { service: "plex", volumes: true, images: true },
