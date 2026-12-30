@@ -78,8 +78,10 @@ accumulate values.
 
 ### Configuration
 
-Layered YAML, highest precedence first: `.rfapps.yaml` (cwd) → `~/.config/rfapps/config.yaml` →
-`~/.rfapps.yaml` → `rfapps.config.yaml` (project root, required) → `RFAPPS_*` environment variables.
+Layered YAML, highest precedence first: CLI overrides (`applyCliOverrides()`) → `RFAPPS_*`
+environment variables → `.rfapps.yaml` (cwd) → `~/.config/rfapps/config.yaml` (the XDG layer also
+accepts `.rfapps.yaml` there, which wins when both exist) → `~/.rfapps.yaml` → `rfapps.config.yaml`
+(project root, required).
 Loaded by `loadConfig()` and overridden by `applyCliOverrides()` in `src/lib/config.ts`.
 
 To add an option: extend `RfappsConfig` and `PartialRfappsConfig` (`src/types/config.ts`), then

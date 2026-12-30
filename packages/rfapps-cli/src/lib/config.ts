@@ -2,12 +2,12 @@
  * Configuration loading and management for rfapps CLI
  *
  * Configuration search order (highest priority first):
- * 1. .rfapps.yaml/.rfapps.yml/.rfapps.json in current directory
- * 2. ~/.config/rfapps/config.yaml/.yml/.json
- * 3. ~/.rfapps.yaml/.yml/.json
- * 4. rfapps.config.yaml in current working directory (required, fallback to repo root)
- *
- * Environment variables and command line options override file config.
+ * 1. Command line options (via applyCliOverrides)
+ * 2. RFAPPS_* environment variables
+ * 3. .rfapps.yaml/.rfapps.yml/.rfapps.json in current directory
+ * 4. ~/.config/rfapps/config.yaml/.yml/.json (also accepts .rfapps.yaml/.yml/.json there)
+ * 5. ~/.rfapps.yaml/.yml/.json
+ * 6. rfapps.config.yaml in current working directory (required, fallback to repo root)
  */
 
 import { readFile, access, constants } from "node:fs/promises";
@@ -33,6 +33,14 @@ import { getDefaultDatabasePath } from "./db.js";
  * Configuration file names to search for (in order of priority)
  */
 const CONFIG_FILE_NAMES = [".rfapps.yaml", ".rfapps.yml", ".rfapps.json"];
+
+/**
+ * Configuration file names for the XDG directory (~/.config/rfapps).
+ * The documented `config.*` names are accepted alongside the `.rfapps.*`
+ * names the loader has historically found there; `.rfapps.*` keeps priority
+ * when both exist so existing setups keep their effective config.
+ */
+const XDG_CONFIG_FILE_NAMES = [...CONFIG_FILE_NAMES, "config.yaml", "config.yml", "config.json"];
 
 /**
  * Project root configuration file name
@@ -92,8 +100,11 @@ async function fileExists(path: string): Promise<boolean> {
 /**
  * Find configuration file in a directory
  */
-async function findConfigFile(dir: string): Promise<string | undefined> {
-  for (const name of CONFIG_FILE_NAMES) {
+async function findConfigFile(
+  dir: string,
+  names: readonly string[] = CONFIG_FILE_NAMES,
+): Promise<string | undefined> {
+  for (const name of names) {
     const path = join(dir, name);
     if (await fileExists(path)) {
       return path;
@@ -418,7 +429,7 @@ function loadConfigFromEnv(): PartialRfappsConfig {
  * Search order (lowest to highest priority):
  * 1. Project config (rfapps.config.yaml) - required, contains service mappings
  * 2. Home config (~/.rfapps.yaml) - user defaults
- * 3. XDG config (~/.config/rfapps/config.yaml) - XDG compliant location
+ * 3. XDG config (~/.config/rfapps/config.yaml, also .rfapps.yaml there) - XDG compliant location
  * 4. Local config (.rfapps.yaml in current directory) - project-specific overrides
  * 5. Environment variables (RFAPPS_*) - runtime overrides
  *
@@ -471,7 +482,7 @@ export async function loadConfig(cwd?: string): Promise<RfappsConfig> {
 
   // 3. Load XDG config from ~/.config/rfapps
   const xdgConfigDir = join(homeDir, ".config", "rfapps");
-  const xdgConfigPath = await findConfigFile(xdgConfigDir);
+  const xdgConfigPath = await findConfigFile(xdgConfigDir, XDG_CONFIG_FILE_NAMES);
   if (xdgConfigPath !== undefined) {
     logDebug(`Loading XDG config from ${xdgConfigPath}`);
     const xdgConfig = await loadConfigFromFile(xdgConfigPath);
@@ -511,7 +522,7 @@ export async function loadConfig(cwd?: string): Promise<RfappsConfig> {
  * won it. Results are returned in precedence order, **highest priority first**:
  *
  * 1. Local config (`.rfapps.yaml`/`.yml`/`.json` in the working directory)
- * 2. XDG config (`~/.config/rfapps/.rfapps.yaml`/`.yml`/`.json`)
+ * 2. XDG config (`~/.config/rfapps/config.yaml`/`.yml`/`.json`, also `.rfapps.*` there)
  * 3. Home config (`~/.rfapps.yaml`/`.yml`/`.json`)
  * 4. Project config (`rfapps.config.yaml` in the working directory, else the repo root copy)
  *
@@ -539,7 +550,7 @@ export async function listConfigLayerPaths(cwd?: string): Promise<string[]> {
 
   const candidates = [
     await findConfigFile(workingDir),
-    await findConfigFile(join(homeDir, ".config", "rfapps")),
+    await findConfigFile(join(homeDir, ".config", "rfapps"), XDG_CONFIG_FILE_NAMES),
     await findConfigFile(homeDir),
     (await fileExists(projectConfigPath)) ? projectConfigPath : undefined,
   ];
