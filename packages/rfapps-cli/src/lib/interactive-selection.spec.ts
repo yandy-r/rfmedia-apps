@@ -406,8 +406,8 @@ describe("Interactive Selection", () => {
         expect(interactive.selectServicesInteractive).not.toHaveBeenCalled();
       });
 
-      it("should expand a specific default profile to its mapped services", async () => {
-        const options = { noSidecars: true };
+      it("should expand an explicit -p profile to its mapped services", async () => {
+        const options = { noSidecars: true, profile: "core" };
 
         const result = await resolveServicesWithInteractive(
           options,
@@ -431,7 +431,7 @@ describe("Interactive Selection", () => {
 
         await expect(
           resolveServicesWithInteractive(
-            { noSidecars: true },
+            { noSidecars: true, profile: "photos" },
             emptyProfileConfig,
             composePath,
             projectDir,

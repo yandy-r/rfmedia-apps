@@ -360,6 +360,7 @@ export async function executeLint(
       services: options.services,
       group: options.group,
       tag: options.tag,
+      profile: options.profile,
       noSidecars: options.noSidecars,
       sidecars: options.noSidecars === true ? false : undefined,
       yes: globalOptions.yes ?? false,

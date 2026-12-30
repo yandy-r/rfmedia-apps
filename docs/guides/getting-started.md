@@ -243,7 +243,9 @@ Services are organized into profiles for grouped deployment:
 | `all`            | All services                                                  | 60            |
 
 Counts follow `profiles.mapping` in `rfapps.config.yaml`. `-p <profile>` expands to the services
-mapped to that profile, so it acts on that profile only. Only the optional `forgejo` and `t3`
+mapped to that profile when no explicit selector (`-s`, `--services`, `-g`, or `--tag`) is given,
+so it acts on that profile only (normal sidecar expansion still applies). An explicit selector is
+not intersected with the profile mapping. Only the optional `forgejo` and `t3`
 services carry a real Compose `profiles:` key; running `docker compose up` without `--profile`
 starts every other service.
 

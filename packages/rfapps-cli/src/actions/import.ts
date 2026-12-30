@@ -270,6 +270,7 @@ export async function executeImport(
         .filter((service) => service.length > 0),
       group: rawOptions.group,
       tag: rawOptions.tag,
+      profile: rawOptions.profile,
       noSidecars,
       sidecars: noSidecars ? false : undefined,
       // Import selection is deterministic; never enter interactive multi-select.
