@@ -1784,15 +1784,9 @@ services:
     #           capabilities: [gpu]
     environment:
       <<: *common-env
-      PLEX_UID: ${PUID}
-      PLEX_GID: ${PGID}
-      DEBUG: no
-      VERSION: latest
       PLEX_CLAIM_TOKEN: ${PLEX_CLAIM}
       PLEX_BETA_INSTALL: true
       PLEX_ADVERTISE_URL: ${PLEX_ADVERTISE_URL}
-      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:plex|linuxserver/mods:plex-absolute-hama|linuxserver/mods:plex-audnexus
-      TP_THEME: ${TP_THEME}
     #-------------------------------------------------------------------------
     # If you have an nvidia GPU
     #-------------------------------------------------------------------------
@@ -1847,15 +1841,9 @@ services:
       timeout: 10s
     environment:
       <<: *common-env
-      PLEX_UID: ${PUID}
-      PLEX_GID: ${PGID}
-      DEBUG: no
-      VERSION: latest
       PLEX_CLAIM_TOKEN: ${PLEX_CLAIM_MUSIC}
       PLEX_BETA_INSTALL: true
       PLEX_ADVERTISE_URL: ${PLEX_ADVERTISE_URL_MUSIC}
-      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:plex|linuxserver/mods:plex-absolute-hama|linuxserver/mods:plex-audnexus
-      TP_THEME: ${TP_THEME}
     labels:
       traefik.enable: true
       traefik.http.routers.plex-music.rule: Host(`plex-music.${DOMAIN2}`)
@@ -2040,8 +2028,6 @@ services:
       retries: 3
     environment:
       <<: *common-env
-      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:overseerr
-      TP_THEME: ${TP_THEME}
     labels:
       traefik.enable: true
       traefik.http.routers.plexseerr.rule: Host(`plexseerr.${DOMAIN2}`)
@@ -2071,8 +2057,6 @@ services:
       retries: 3
     environment:
       <<: *common-env
-      DOCKER_MODS: ghcr.io/themepark-dev/theme.park:overseerr
-      TP_THEME: ${TP_THEME}
     labels:
       traefik.enable: true
       traefik.http.routers.jellyseerr.rule: Host(`jellyseerr.${DOMAIN2}`)
