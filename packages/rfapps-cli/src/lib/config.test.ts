@@ -378,6 +378,123 @@ docker:
     });
   });
 
+  describe("XDG config layer", () => {
+    let fakeHome: string;
+
+    beforeEach(async () => {
+      fakeHome = join(tmpdir(), `rfapps-config-home-${Date.now()}-${Math.random()}`);
+      await mkdir(join(fakeHome, ".config", "rfapps"), { recursive: true });
+      vi.stubEnv("HOME", fakeHome);
+    });
+
+    afterEach(async () => {
+      await rm(fakeHome, { recursive: true, force: true });
+    });
+
+    it("should load ~/.config/rfapps/config.yaml as the XDG layer", async () => {
+      await createProjectConfig({ healthCheck: { timeout: 60 } });
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", "config.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 123 } }),
+        "utf-8",
+      );
+
+      const { loadConfig } = await import("../lib/config.js");
+      const config = await loadConfig(testDir);
+
+      expect(config.healthCheck.timeout).toBe(123);
+    });
+
+    it("should load ~/.config/rfapps/config.json as the XDG layer", async () => {
+      await createProjectConfig({ healthCheck: { timeout: 60 } });
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", "config.json"),
+        JSON.stringify({ healthCheck: { timeout: 124 } }),
+        "utf-8",
+      );
+
+      const { loadConfig } = await import("../lib/config.js");
+      const config = await loadConfig(testDir);
+
+      expect(config.healthCheck.timeout).toBe(124);
+    });
+
+    it("should still load ~/.config/rfapps/.rfapps.yaml as the XDG layer", async () => {
+      await createProjectConfig({ healthCheck: { timeout: 60 } });
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", ".rfapps.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 125 } }),
+        "utf-8",
+      );
+
+      const { loadConfig } = await import("../lib/config.js");
+      const config = await loadConfig(testDir);
+
+      expect(config.healthCheck.timeout).toBe(125);
+    });
+
+    it("should prefer .rfapps.yaml over config.yaml when both exist in the XDG directory", async () => {
+      await createProjectConfig({ healthCheck: { timeout: 60 } });
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", "config.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 126 } }),
+        "utf-8",
+      );
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", ".rfapps.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 127 } }),
+        "utf-8",
+      );
+
+      const { loadConfig } = await import("../lib/config.js");
+      const config = await loadConfig(testDir);
+
+      expect(config.healthCheck.timeout).toBe(127);
+    });
+
+    it("should rank XDG above home and below local, with RFAPPS_* env above all file layers", async () => {
+      await createProjectConfig({ healthCheck: { timeout: 60 } });
+      await writeFile(
+        join(fakeHome, ".rfapps.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 100 } }),
+        "utf-8",
+      );
+      await writeFile(
+        join(fakeHome, ".config", "rfapps", "config.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 111 } }),
+        "utf-8",
+      );
+
+      const { loadConfig } = await import("../lib/config.js");
+
+      // XDG (111) beats home (100) and project (60).
+      expect((await loadConfig(testDir)).healthCheck.timeout).toBe(111);
+
+      // Local (122) beats XDG.
+      await writeFile(
+        join(testDir, ".rfapps.yaml"),
+        YAML.stringify({ healthCheck: { timeout: 122 } }),
+        "utf-8",
+      );
+      expect((await loadConfig(testDir)).healthCheck.timeout).toBe(122);
+
+      // Env beats every file layer.
+      vi.stubEnv("RFAPPS_HEALTH_TIMEOUT", "133");
+      expect((await loadConfig(testDir)).healthCheck.timeout).toBe(133);
+    });
+
+    it("should report the XDG config.yaml layer from listConfigLayerPaths", async () => {
+      await createProjectConfig({});
+      const xdgConfigPath = join(fakeHome, ".config", "rfapps", "config.yaml");
+      await writeFile(xdgConfigPath, YAML.stringify({ envFile: ".env.xdg" }), "utf-8");
+
+      const { listConfigLayerPaths } = await import("../lib/config.js");
+      const layers = await listConfigLayerPaths(testDir);
+
+      expect(layers).toContain(xdgConfigPath);
+    });
+  });
+
   describe("listConfigLayerPaths", () => {
     it("should report existing layers in precedence order, highest first", async () => {
       await createProjectConfig({});

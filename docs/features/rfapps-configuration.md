@@ -12,10 +12,14 @@ users to customize behavior without modifying code.
 
 Configuration files are loaded with the following priority (highest priority first):
 
-1. `.rfapps.yaml` / `.rfapps.yml` / `.rfapps.json` in current working directory
-2. `~/.config/rfapps/config.yaml` / `.yml` / `.json`
-3. `~/.rfapps.yaml` / `.yml` / `.json`
-4. `rfapps.config.yaml` in project root (ships with repository, lowest priority)
+1. Command line options (via `applyCliOverrides()`)
+2. `RFAPPS_*` environment variables (see [Environment Variables](#environment-variables))
+3. `.rfapps.yaml` / `.rfapps.yml` / `.rfapps.json` in current working directory
+4. `~/.config/rfapps/config.yaml` / `.yml` / `.json` (the XDG layer also accepts
+   `.rfapps.yaml` / `.yml` / `.json` in that directory; when both naming schemes exist there,
+   the `.rfapps.*` file wins)
+5. `~/.rfapps.yaml` / `.yml` / `.json`
+6. `rfapps.config.yaml` in project root (ships with repository, lowest priority)
 
 Later configurations override earlier ones using a merge strategy.
 
