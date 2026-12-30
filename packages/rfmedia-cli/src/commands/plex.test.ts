@@ -474,7 +474,6 @@ describe("plex commands", () => {
         expect.arrayContaining([
           "--hardlink",
           "--convert <format>",
-          "-w, --workers <n>",
           "--dry-run",
           "--no-progress",
           "--plex-scan",
@@ -962,17 +961,9 @@ describe("plex commands", () => {
       );
     });
 
-    it("should pass workers option", async () => {
-      await rootCommand.parseAsync(
-        ["node", "rfmedia", "plex", "playlist", "export", "MyPlaylist", "/dest", "-w", "8"],
-        { from: "node" },
-      );
-
-      expect(mockActions.executePlaylistExport).toHaveBeenCalledWith(
-        expect.objectContaining({
-          workers: 8,
-        }),
-      );
+    it("does not expose a workers option on playlist export", () => {
+      const playlistExport = findCommand(findCommand(plexCommand, "playlist"), "export");
+      expect(optionFlags(playlistExport)).not.toContain("-w, --workers <n>");
     });
 
     it("should pass dry-run option", async () => {

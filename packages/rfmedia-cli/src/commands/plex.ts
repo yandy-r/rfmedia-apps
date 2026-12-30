@@ -1079,7 +1079,6 @@ const playlistExportCommand = new Command("export")
       "alac",
     ]),
   )
-  .option("-w, --workers <n>", "Number of parallel workers", parsePositiveInt, 4)
   .option("--dry-run", "Preview without copying")
   .option("--no-progress", "Disable progress bar")
   .option("--plex-scan", "Trigger Plex scan after export")
@@ -1119,7 +1118,6 @@ const playlistExportCommand = new Command("export")
           destination,
           hardlink: cmdOptions["hardlink"] as boolean | undefined,
           convertFormat: cmdOptions["convert"] as "mp3" | "aac" | "opus" | "alac" | undefined,
-          workers: cmdOptions["workers"] as number | undefined,
           dryRun: cmdOptions["dryRun"] as boolean | undefined,
           progress: cmdOptions["progress"] !== false && !isMachineFormat(globalOpts?.output),
           plexScan: cmdOptions["plexScan"] as boolean | undefined,
@@ -1181,7 +1179,6 @@ const playlistSyncCommand = new Command("sync")
       "alac",
     ]),
   )
-  .option("-w, --workers <n>", "Number of parallel workers", parsePositiveInt, 4)
   .option("--dry-run", "Preview without syncing")
   .option("--no-progress", "Disable progress bar")
   .option("--plex-scan", "Trigger Plex scan after sync")
@@ -1222,7 +1219,6 @@ const playlistSyncCommand = new Command("sync")
           deleteRemoved: cmdOptions["deleteRemoved"] as boolean | undefined,
           hardlink: cmdOptions["hardlink"] as boolean | undefined,
           convertFormat: cmdOptions["convert"] as "mp3" | "aac" | "opus" | "alac" | undefined,
-          workers: cmdOptions["workers"] as number | undefined,
           dryRun: cmdOptions["dryRun"] as boolean | undefined,
           progress: cmdOptions["progress"] !== false && !isMachineFormat(globalOpts?.output),
           plexScan: cmdOptions["plexScan"] as boolean | undefined,
@@ -1469,8 +1465,7 @@ const playlistCreateCommand = new Command("create")
           type: "track",
           // Rating filters
           minTrackRating: (cmdOptions["minTrackStars"] ?? cmdOptions["minStars"]) as
-            | number
-            | undefined,
+            number | undefined,
           minArtistRating: cmdOptions["minArtistStars"] as number | undefined,
           maxArtistRating: cmdOptions["maxArtistStars"] as number | undefined,
           minAlbumRating: cmdOptions["minAlbumStars"] as number | undefined,
@@ -1614,8 +1609,7 @@ const playlistAddCommand = new Command("add")
           type: "track",
           // Rating filters (--min-track-stars and --max-track-stars; --min-stars fallback)
           minTrackRating: (cmdOptions["minTrackStars"] ?? cmdOptions["minStars"]) as
-            | number
-            | undefined,
+            number | undefined,
           minArtistRating: cmdOptions["minArtistStars"] as number | undefined,
           maxArtistRating: cmdOptions["maxArtistStars"] as number | undefined,
           minAlbumRating: cmdOptions["minAlbumStars"] as number | undefined,

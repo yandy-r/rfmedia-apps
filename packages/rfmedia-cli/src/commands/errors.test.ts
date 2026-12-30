@@ -155,11 +155,11 @@ describe("command fail-fast typed errors", () => {
   it("sync throws InvalidNumericArgumentError with specific option name for integer parsing", async () => {
     await expect(
       rootCommand.parseAsync(
-        ["node", "rfmedia", "sync", "--file", "sources.txt", "/dest", "--workers", "oops"],
+        ["node", "rfmedia", "sync", "--file", "sources.txt", "/dest", "--min-rating", "oops"],
         { from: "node" },
       ),
     ).rejects.toMatchObject({
-      argument: "--workers",
+      argument: "--min-rating",
       name: "InvalidNumericArgumentError",
     });
   });
