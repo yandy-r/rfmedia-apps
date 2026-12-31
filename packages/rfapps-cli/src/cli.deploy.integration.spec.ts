@@ -32,6 +32,7 @@ import {
 } from "./testing/deploy-scenarios.js";
 import { argvLines, composePsStatusJson } from "./testing/mock-docker.js";
 import type { DockerInvocation, MockDockerRule } from "./testing/mock-docker.js";
+import { skipWithoutNativeDumper } from "./testing/native-dumper.js";
 import type { ConflictValidationResult, DeployResult } from "./types/index.js";
 
 interface ValidateFirstDryRunResult {
@@ -217,7 +218,8 @@ describe("rfapps deploy (integration)", () => {
     expect(preview.invocations).toHaveLength(0);
   }, 30_000);
 
-  it("V1: passing validate-first dry-run emits one deterministic document without mutation", async () => {
+  it("V1: passing validate-first dry-run emits one deterministic document without mutation", async (context) => {
+    skipWithoutNativeDumper(context);
     const paths = preflightPaths(project);
     const args = ["deploy", "-s", "web", "--validate-first", "--dry-run", "--yes", "--json"];
     const first = await runCli(args, {
@@ -283,7 +285,8 @@ describe("rfapps deploy (integration)", () => {
     expect(existsSync(project.stateDbPath)).toBe(false);
   }, 30_000);
 
-  it("V2: validate-first runtime port conflict blocks before mutation, readiness, and state", async () => {
+  it("V2: validate-first runtime port conflict blocks before mutation, readiness, and state", async (context) => {
+    skipWithoutNativeDumper(context);
     const result = await runCli(["deploy", "-s", "web", "--validate-first", "--yes", "--json"], {
       project,
       scenario: { rules: preflightBlockedRules(preflightPaths(project)) },
@@ -320,7 +323,8 @@ describe("rfapps deploy (integration)", () => {
     expect(existsSync(project.stateDbPath)).toBe(false);
   });
 
-  it("V3: validate-first required-evidence failure is inconclusive at the same boundary", async () => {
+  it("V3: validate-first required-evidence failure is inconclusive at the same boundary", async (context) => {
+    skipWithoutNativeDumper(context);
     const result = await runCli(["deploy", "-s", "web", "--validate-first", "--yes", "--json"], {
       project,
       scenario: { rules: preflightInconclusiveRules(preflightPaths(project)) },
@@ -390,7 +394,8 @@ describe("rfapps deploy (integration)", () => {
     expect(existsSync(project.stateDbPath)).toBe(false);
   });
 
-  it("V4: passing validate-first revalidates its binding before handing off to deploy", async () => {
+  it("V4: passing validate-first revalidates its binding before handing off to deploy", async (context) => {
+    skipWithoutNativeDumper(context);
     const result = await runCli(["deploy", "-s", "web", "--validate-first", "--yes", "--json"], {
       project,
       scenario: {

@@ -25,6 +25,8 @@ umask 022
 unset FORCE_COLOR
 
 log "running monorepo test suite (umask 022, FORCE_COLOR unset)"
+# The CLI packages import the built rf-common, which a fresh worktree does not have.
+npm run build:common
 npm run test:common
 npm run test:rfmedia
 npm run test:rfapps

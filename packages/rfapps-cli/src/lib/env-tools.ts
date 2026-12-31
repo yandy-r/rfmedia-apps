@@ -218,7 +218,7 @@ async function assertNativeEnvironmentDumperSafe(dumperPath: string): Promise<vo
   }
 }
 
-const resolveConfiguredEnvironmentDumper: EnvironmentDumperResolver = async () => {
+export const resolveConfiguredEnvironmentDumper: EnvironmentDumperResolver = async () => {
   for (const dumperPath of STATIC_ENVIRONMENT_DUMPER_PATHS) {
     try {
       await assertNativeEnvironmentDumperSafe(dumperPath);

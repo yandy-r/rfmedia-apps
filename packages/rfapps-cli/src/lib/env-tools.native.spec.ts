@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { captureEffectiveEnvironment, isStaticNativeElfExecutable } from "./env-tools.js";
+import { skipWithoutNativeDumper } from "../testing/native-dumper.js";
 
 const execFileAsync = promisify(execFile);
 const temporaryDirectories: string[] = [];
@@ -21,7 +22,8 @@ describe("native effective environment capture", () => {
     );
   });
 
-  it("captures NODE_OPTIONS as data without executing its import", async () => {
+  it("captures NODE_OPTIONS as data without executing its import", async (context) => {
+    skipWithoutNativeDumper(context);
     const environment = await captureEffectiveEnvironment({
       tool: "none",
       env: {
@@ -42,7 +44,8 @@ describe("native effective environment capture", () => {
     expect(isStaticNativeElfExecutable(systemEnv)).toBe(false);
   });
 
-  it("captures wrapper-injected loader controls without loading their code", async () => {
+  it("captures wrapper-injected loader controls without loading their code", async (context) => {
+    skipWithoutNativeDumper(context);
     const directory = await mkdtemp(join(tmpdir(), "rfapps-static-env-"));
     temporaryDirectories.push(directory);
     const sourcePath = join(directory, "loader-probe.c");
