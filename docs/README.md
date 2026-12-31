@@ -435,19 +435,11 @@ rfapps deploy -e .env.prod --yes    # Uses .env.prod
 
 ### npm Scripts
 
-The project also provides npm scripts for convenient Docker operations:
+To run the CLI from the repository without building or linking it:
 
 ```bash
-# Basic operations
-npm run apps:deploy         # Deploy all services
-npm run apps:start          # Alias for deploy
-npm run apps:stop           # Stop all services
-npm run apps:rebuild        # Rebuild all services
-npm run apps:status         # Show service status
-npm run apps:pull           # Pull latest images
-npm run apps:build          # Build containers
-npm run apps:delete         # Delete services
-npm run apps:prune          # Prune services and images
+npm run rfapps -- deploy --yes   # Deploy all services
+npm run rfapps -- status --all   # Show service status
 ```
 
 See the [rfapps CLI README](../packages/rfapps-cli/README.md) for complete usage documentation.
