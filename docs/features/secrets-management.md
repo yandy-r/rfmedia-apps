@@ -102,7 +102,7 @@ Examples:
 scripts/with-secrets.sh -- docker compose --profile all config --quiet
 
 # Use a different env file
-scripts/with-secrets.sh --env-file .env.staging -- rfmedia scan
+scripts/with-secrets.sh --env-file .env.staging -- rfmedia plex query run --library Music
 ```
 
 The sign-in check runs `op whoami`, which only reports the session and never reads a secret.
@@ -225,19 +225,19 @@ Template variables are resolved from `process.env`, which can be populated by:
 
    ```bash
    export PLEX_TOKEN="your-token-here"
-   rfmedia scan
+   rfmedia plex query run --library Music
    ```
 
 2. **Secrets loader** - `scripts/with-secrets.sh` resolves `op://` references in `.env.local`
 
    ```bash
-   scripts/with-secrets.sh -- rfmedia scan
+   scripts/with-secrets.sh -- rfmedia plex query run --library Music
    ```
 
 3. **1Password CLI** - `op run` directly
 
    ```bash
-   op run --env-file .env.local -- rfmedia scan
+   op run --env-file .env.local -- rfmedia plex query run --library Music
    ```
 
 4. **CLI Integration** - Use the `--use-op` flag (rfapps and rfmedia)
@@ -252,7 +252,7 @@ When a template variable is not found in the environment, the CLI throws a `Secr
 and halts execution immediately:
 
 ```bash
-$ rfmedia scan
+$ rfmedia plex query run --library Music
 Error: Environment variable 'PLEX_TOKEN' is not set (required by config template in .rfmedia.yaml)
 ```
 

@@ -668,7 +668,7 @@ Supported Plex library scan endpoints:
 
 ### Library Not Found
 
-- Run `rfmedia plex query --list-libraries` to see available libraries
+- A `Library "<name>" not found` error from a query lists the available libraries
 - Library names are case-sensitive
 
 ### Scan Not Triggering

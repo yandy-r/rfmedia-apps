@@ -491,7 +491,7 @@ Additional cleanup:
 If dry-run includes unexpected services, check:
 
 1. **Sidecar linking**: Use `--no-sidecars` to disable automatic expansion
-2. **Group definition**: Verify group membership with `rfapps --list-groups`
+2. **Group definition**: Verify group membership under `groups:` in `rfapps.config.yaml`
 3. **Dependencies**: Some services may be included as dependencies
 
 ```bash

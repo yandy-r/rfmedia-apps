@@ -570,10 +570,6 @@ rfapps deploy -p core -p infrastructure -p media --yes
 # Deploy everything
 rfapps deploy -p all --yes
 
-# npm script shortcuts
-npm run apps:deploy        # Deploy all services
-npm run apps:start         # Alias for deploy
-
 # Using rfapps directly with service groups
 rfapps deploy -g media-stack --yes     # plex, sonarr(-4k), radarr(-4k), lidarr, bazarr
 rfapps deploy -g arr-stack --yes       # sonarr(-4k), radarr(-4k), lidarr, bazarr, prowlarr

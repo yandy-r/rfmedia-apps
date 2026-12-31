@@ -154,17 +154,9 @@ See [Docker Compose Profiles](docs/features/compose-profiles.md) for the profile
 
 ### npm Scripts
 
-For convenience, npm scripts wrap common operations:
+To run the CLI from the repository without building or linking it:
 
 ```bash
-# Basic operations
-npm run apps:pull      # Pull all images
-npm run apps:deploy    # Deploy all services
-npm run apps:rebuild   # Rebuild all services
-npm run apps:stop      # Stop all services
-npm run apps:status    # Show service status
-
-# Direct rfapps access (for additional options)
 npm run rfapps -- deploy -s plex --yes
 npm run rfapps -- rebuild -g media-stack --yes
 ```

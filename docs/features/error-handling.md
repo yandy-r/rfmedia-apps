@@ -406,7 +406,7 @@ Suggestions:
 Saved deployment plans are validated before apply. Stale or corrupt plans produce clear messages.
 
 ```
-$ rfapps apply --plan-file /path/to/stale-plan.json --yes
+$ rfapps apply /path/to/stale-plan.json --yes
 
 Error: Plan validation failed: Compose file has changed since plan was generated
 

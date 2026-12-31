@@ -563,9 +563,4 @@ rfapps deploy -e .env.prod --yes
 
 # Preview without executing
 rfapps deploy --dry-run
-
-# Use npm scripts (alternative)
-npm run apps:deploy
-npm run apps:status
-npm run apps:stop
 ```
