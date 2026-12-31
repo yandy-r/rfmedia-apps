@@ -5,9 +5,18 @@ import path from "node:path";
 
 const mockResolveOptionalScanAdapter = vi.hoisted(() => vi.fn());
 const mockScanTrigger = vi.hoisted(() => vi.fn());
+const mockConfirm = vi.hoisted(() => vi.fn());
 
 vi.mock("../lib/adapters/action-helpers.js", () => ({
   resolveOptionalScanAdapter: mockResolveOptionalScanAdapter,
+}));
+
+vi.mock("../lib/prompt.js", () => ({
+  confirm: mockConfirm,
+}));
+
+vi.mock("../lib/loaded-config.js", () => ({
+  getLoadedConfig: vi.fn(() => ({})),
 }));
 
 vi.mock("../lib/logger.js", () => ({
@@ -30,6 +39,7 @@ vi.mock("../lib/history.js", () => ({
 }));
 
 import type { DeleteOptions } from "../types/index.js";
+import { pathExists } from "../lib/filesystem.js";
 import { executeFilterDeleteWithFileInput } from "./delete-filter.js";
 
 describe("executeFilterDeleteWithFileInput adapter scan integration", () => {
@@ -142,6 +152,50 @@ describe("executeFilterDeleteWithFileInput adapter scan integration", () => {
     );
 
     expect(result.deleted).toBe(1);
+    expect(mockScanTrigger).not.toHaveBeenCalled();
+  });
+
+  it("leaves temp files intact when confirmation is declined and deletes when accepted", async () => {
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const likedSongsDir = path.join(destinationDir, "Artist", "liked-songs");
+      mockConfirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+      const declined = await executeFilterDeleteWithFileInput(
+        sourceDir,
+        destinationDir,
+        createOptions({ force: false }),
+      );
+      expect(mockConfirm).toHaveBeenCalledWith("Proceed with deletion?");
+      expect(declined.deleted).toBe(0);
+      expect(await pathExists(likedSongsDir)).toBe(true);
+      expect(mockScanTrigger).not.toHaveBeenCalled();
+
+      const accepted = await executeFilterDeleteWithFileInput(
+        sourceDir,
+        destinationDir,
+        createOptions({ force: false }),
+      );
+      expect(accepted.deleted).toBe(1);
+      expect(await pathExists(likedSongsDir)).toBe(false);
+      expect(mockScanTrigger).toHaveBeenCalledTimes(1);
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
+
+  it("skips confirmation, keeps temp files, and skips real scan in dry-run mode", async () => {
+    const likedSongsDir = path.join(destinationDir, "Artist", "liked-songs");
+
+    const result = await executeFilterDeleteWithFileInput(
+      sourceDir,
+      destinationDir,
+      createOptions({ force: false, dryRun: true }),
+    );
+
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(result.deleted).toBe(1);
+    expect(await pathExists(likedSongsDir)).toBe(true);
     expect(mockScanTrigger).not.toHaveBeenCalled();
   });
 });
