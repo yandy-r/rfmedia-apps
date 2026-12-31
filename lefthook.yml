@@ -1,10 +1,10 @@
 # lefthook.yml — git hook manager for rfmedia-apps
 #
-# Install with ./scripts/install-lefthook.sh (bootstraps the binary and runs
-# `lefthook install` to wire .git/hooks). See docs/lefthook-usage.md for details.
+# `npm install` wires the hooks: the root `prepare` script runs `lefthook install`
+# with the lefthook devDependency. See docs/lefthook-usage.md for details.
 #
 # Bypass a hook once:   git commit --no-verify / git push --no-verify
-# Disable all hooks:    LEFTHOOK=0 git commit ...  (CI never runs `lefthook install`, so hooks don't fire there)
+# Disable all hooks:    LEFTHOOK=0 git commit ...  (`prepare` skips CI, so hooks don't fire there)
 
 pre-commit:
   parallel: true

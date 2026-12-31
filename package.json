@@ -17,7 +17,11 @@
   "workspaces": [
     "packages/*"
   ],
+  "allowScripts": {
+    "lefthook": false
+  },
   "scripts": {
+    "prepare": "[ -n \"$CI\" ] || [ \"$LEFTHOOK\" = 0 ] || [ ! -e .git ] || [ ! -x node_modules/.bin/lefthook ] || lefthook install",
     "rfmedia": "npm run dev -w packages/rfmedia-cli --",
     "rfapps": "npm run dev -w packages/rfapps-cli --",
     "format": "prettier --write .",
@@ -56,6 +60,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "lefthook": "^2.3.3",
     "markdownlint-cli2": "^0.25.0",
     "prettier": "^3.10.3"
   }

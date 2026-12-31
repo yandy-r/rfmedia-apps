@@ -7,15 +7,25 @@ hook manager — to run linters, formatters, and validation automatically around
 
 ## First-time setup
 
-Run the bootstrap once per checkout:
+Hooks are set up by the normal dependency install:
 
 ```bash
-./scripts/install-lefthook.sh
+npm install
 ```
 
-The script runs `npm install` for the project's devDependencies, installs the `lefthook` binary if it
-is not on `PATH` (via Homebrew, Go, Cargo, or pipx), and wires hooks via `lefthook install`. It is
-safe to re-run.
+`lefthook` is a devDependency, and the root `prepare` script runs `lefthook install` after every
+`npm install` or `npm ci`. It is safe to re-run. `prepare` skips the hooks when:
+
+- `CI` is set
+- `LEFTHOOK=0` is set (`LEFTHOOK=0 npm install`)
+- the directory is not a Git checkout (for example, a source archive)
+- lefthook is not installed (`npm ci --omit=dev`)
+
+`npm install --ignore-scripts` skips them too. The `allowScripts` entry in `package.json` turns off
+lefthook's own postinstall script, which would install hooks without these checks.
+
+Git worktrees share one hooks directory, so installing in one worktree turns the hooks on for every
+worktree of the clone.
 
 ---
 
@@ -39,9 +49,8 @@ whole tree manually, run `npm run format`; `npm run format:check` verifies witho
 - **One commit**: `git commit --no-verify`
 - **One push**: `git push --no-verify`
 - **All hooks, one command**: `LEFTHOOK=0 git commit ...`
-- **In CI**: hooks are only wired by `lefthook install` (run by `./scripts/install-lefthook.sh`),
-  which CI never runs, so they do not fire there. CI enforces the secrets policy and tests through
-  its own workflows.
+- **In CI**: `prepare` does nothing when `CI` is set, so hooks are never wired there. CI enforces the
+  secrets policy and tests through its own workflows.
 
 ---
 
@@ -66,11 +75,14 @@ lifecycle stages (`pre-commit`, `commit-msg`, `pre-push`, `post-checkout`, `post
 
 ## Troubleshooting
 
-- **Hook didn't fire**: run `lefthook dump` to confirm the config is loaded, then
+- **Hook didn't fire**: run `npx lefthook dump` to confirm the config is loaded, then
   `ls -la .git/hooks/` to confirm the hook files are present.
-- **Hook fires but fails immediately**: the binary may not be on `$PATH`. The install script installs
-  it globally via Homebrew, Go, Cargo, or pipx when it is missing. Re-run
-  `./scripts/install-lefthook.sh`.
+- **Hook fires but fails immediately**: `node_modules` may be missing or out of date. Re-run
+  `npm install`.
+- **`npm install` fails because `core.hooksPath` is set**: another hook manager (such as husky) or your
+  global Git config set it. Run `git config --show-origin --get core.hooksPath` to find out where. For a
+  repository setting, run `git config --unset-all --local core.hooksPath` and install again. To keep the
+  setting, use `LEFTHOOK=0 npm install`.
 - **Pre-push tests fail locally but pass in CI**: `npm run test:run` runs via
   `scripts/test-run.sh`, which forces `umask 022` and unsets `FORCE_COLOR`. Shells with
   `umask 002` or agent environments that export `FORCE_COLOR` otherwise fail filesystem and
@@ -91,6 +103,7 @@ pre-commit uninstall
 
 # husky
 rm -rf .husky
+git config --unset-all --local core.hooksPath
 ```
 
-Then run `./scripts/install-lefthook.sh` to rewrite `.git/hooks/` cleanly.
+Then run `npm install` to rewrite `.git/hooks/` cleanly.
