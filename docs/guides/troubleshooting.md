@@ -806,7 +806,7 @@ docker exec sonarr nslookup radarr
 ```mermaid
 graph TB
     subgraph "Core Infrastructure"
-        docktail --> traefik
+        traefik --> traefik-ts
         traefik --> authentik-server
         authentik-server --> authentik-db
     end

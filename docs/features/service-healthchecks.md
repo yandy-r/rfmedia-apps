@@ -153,5 +153,5 @@ The following probes are explicitly immutable in this rollout and must not be ch
   confirmation.
 - For services in `depends_on.condition: service_healthy` chains, prioritize startup-tolerant probes
   and timings over aggressive failure detection.
-- For tailnet ingress containers (e.g. `docktail`), prefer native health commands over app endpoint
+- For tailnet ingress containers (e.g. `traefik-ts`), prefer native health commands over app endpoint
   checks.
