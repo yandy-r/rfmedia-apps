@@ -391,8 +391,10 @@ sets today (for example `TS_ACCEPT_DNS: false` and `TS_HOSTNAME: traefik`):
 
 ## CLI Configuration
 
-`rfapps` is configured with command flags and `rfapps.config.yaml`. Run `rfapps --help` or
-`rfapps <command> --help` for the available options.
+`rfapps` is configured with command flags, `rfapps.config.yaml`, optional `.rfapps.yaml` overrides
+and `RFAPPS_*` environment variables. See
+[rfapps Configuration](../features/rfapps-configuration.md), or run `rfapps <command> --help` for a
+command's options.
 
 ## Registry and Authentication
 
