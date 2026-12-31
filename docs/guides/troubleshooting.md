@@ -159,7 +159,6 @@ docker compose logs traefik 2>&1 | grep sonarr
 1. Service is starting up
 2. Health check is failing
 3. Service overloaded
-4. Docktail reconciler not ready
 
 **Diagnostic Commands**:
 
@@ -507,34 +506,9 @@ docker exec immich-redis redis-cli CLIENT LIST
 
 ### Tailscale Connectivity Problems
 
-Tailnet ingress uses **Docktail** for Tailscale Services (`traefik`) and **tsdproxy-rfapps** for
+Tailnet ingress uses the **`traefik-ts`** sidecar for Traefik and **tsdproxy-rfapps** for
 shareable hosts (`git`, `plex`, `plex-music`, `jellyfin`, `images`). See
 [Tailscale Integration Documentation](../features/tailscale-integration.md).
-
-#### Docktail / Tailnet Ingress
-
-**Symptoms**: Traefik or Docktail-labeled services unreachable on the tailnet.
-
-**Diagnostic Commands**:
-
-```bash
-# Check Docktail reconciler
-docker compose logs docktail 2>&1 | tail -50
-
-# Verify host Tailscale daemon
-tailscale status
-
-# Confirm Traefik responds on apps network
-docker exec traefik wget --no-verbose --tries=1 --spider https://localhost:443
-```
-
-**Common Causes and Solutions**:
-
-1. **Host Tailscale not running**: Restart `tailscaled` on the host
-2. **OAuth credentials missing or invalid**: Verify `TAILSCALE_OAUTH_CLIENT_ID` and
-   `TAILSCALE_OAUTH_CLIENT_SECRET` in `.env.local`, then redeploy Docktail
-3. **ACL tag not approved**: Ensure the host node can advertise the Docktail service tag
-4. **Missing labels**: Verify `docktail.service.*` labels on Traefik and other exposed services
 
 #### Media / Photo Services Not on Tailnet
 
@@ -560,7 +534,6 @@ docker inspect plex --format '{{json .Config.Labels}}' | jq 'with_entries(select
 3. **Duplicate `*-1` machines**: Another tsdproxy (usually `praxrr-tsdproxy`) is claiming the same
    labels — see [Duplicate tsdproxy Tailscale machines](#duplicate-tsdproxy-tailscale-machines)
 4. **Service not on `apps` network**: Ensure `networks: apps: {}` and explicit `hostname`
-5. **OAuth / ACL issues**: Same as Docktail / tailnet ingress section above
 
 #### Service Not Accessible via Tailnet
 
@@ -832,7 +805,7 @@ docker exec sonarr nslookup radarr
 ```mermaid
 graph TB
     subgraph "Core Infrastructure"
-        docktail --> traefik
+        traefik --> traefik-ts
         traefik --> authentik-server
         authentik-server --> authentik-db
     end
@@ -1704,7 +1677,7 @@ docker system df
 - [Backup and Restore Guide](backup-restore.md) - Comprehensive backup and recovery procedures
 - [Traefik Reverse Proxy](../features/traefik-reverse-proxy.md) - Traefik architecture and
   configuration
-- [Tailscale Integration](../features/tailscale-integration.md) - Docktail setup and
+- [Tailscale Integration](../features/tailscale-integration.md) - `traefik-ts`, tsdproxy and
   troubleshooting
 - [Authentik Integration](../features/authentik-integration.md) - SSO and authentication
   configuration

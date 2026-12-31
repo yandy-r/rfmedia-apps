@@ -10,9 +10,9 @@ This project uses Traefik as the primary reverse proxy for all containerized ser
 
 1. **Traefik** - Modern reverse proxy and load balancer
    - Container: `traefik`
-   - Network: Docker `apps` bridge network
-   - Tailnet access: Advertised by Docktail as a Tailscale Service
-   - Dashboard available at `traefik.${DOMAIN}` (and via tailnet through Docktail)
+   - Network: shares the `traefik-ts` sidecar's network namespace (on `apps` as `traefik`)
+   - Tailnet access: through the `traefik-ts` Tailscale sidecar
+   - Dashboard available at `traefik.${DOMAIN}`
 
 2. **Authentik Forward Authentication** - Two separate middleware instances
    - `authentik-dev` - For development/infrastructure services
@@ -22,7 +22,7 @@ This project uses Traefik as the primary reverse proxy for all containerized ser
 
 ### Data Flow
 
-1. **External Request** → Tailnet (Docktail) or Cloudflare tunnel → Traefik on `apps`
+1. **External Request** → Tailnet (`traefik-ts`) or Cloudflare tunnel → Traefik
 2. **Traefik** → Checks routing rules (Host-based routing)
 3. **Traefik** → Applies Authentik middleware (if configured)
 4. **Authentik** → Validates user session/credentials
@@ -59,12 +59,14 @@ External services running on separate servers can be proxied through Traefik usi
 - **zigbee2mqtt** - Zigbee device bridge (z2m.${DOMAIN})
 
 These services are defined in file-based Traefik configuration files and route to `${HOMEAUTO_SERVER}`.
+File-based configuration also routes the UniFi gateway `unifi` (`config/traefik/network.yml`) through
+`authentik-dev-file`.
 
 ### Services Without Authentication
 
+- **nas01**, **nas02** - NAS hosts routed by `config/traefik/synology.yml` - No Authentik middleware
 - **plex** - Media server (plex.${DOMAIN2}) - Uses native Plex authentication
 - **plex-music** - Music Plex instance (plex-music.${DOMAIN2}) - Uses native Plex authentication
-- **uptime-kuma** - Uptime monitoring - Explicitly excluded from Authentik middleware
 - **forgejo** - Git forge (git.${DOMAIN}, forgejo.${DOMAIN}) - Uses native Forgejo authentication for web UI, Git HTTP, webhooks, and API tokens. Git SSH is exposed on the tailnet through tsdproxy host `git`, not Traefik.
 
 ## Configuration Pattern
@@ -155,7 +157,7 @@ All services connect to the `apps` custom bridge network, allowing Traefik to ro
 ## Implementation Files
 
 - `compose.yml` - Service definitions and Traefik labels
-- `${DOCKER_DIR}/traefik/` - Traefik configuration directory (formerly `config/traefik-external/`)
+- `${DOCKER_DIR}/traefik/` - Traefik configuration directory
 - `${DOCKER_DIR}/traefik/acme/acme.json` - Let's Encrypt certificate storage
 - `config/traefik/` - File-based configuration for both Docker and external services
   - Static configuration files for Traefik routing rules
@@ -278,7 +280,7 @@ To add Traefik routing to a new Docker service:
 2. **Choose appropriate middleware**:
    - Use `authentik-dev@docker` for infrastructure services
    - Use `authentik-media@docker` for media services
-   - Omit middleware line for services with native authentication (e.g., Plex, Uptime Kuma)
+   - Omit middleware line for services with native authentication (e.g., Plex)
 
 3. **Ensure service is on apps network**:
 
@@ -311,157 +313,6 @@ traefik.tcp.services.authentik-db.loadbalancer.server.port: 5432
 ```
 
 See [Traefik Setup Guide](../services/traefik-setup.md) for the general TCP label pattern.
-
-## Recent Changes
-
-### File-Based to Label-Based Configuration Migration (2025-11-13)
-
-**Major architectural change**: Migrated from external file-based Traefik configuration to Docker label-based dynamic routing.
-
-#### Problem Statement
-
-The previous architecture used a hybrid approach where:
-
-- **Docker services** used file-based configuration in `config/traefik-external/*.yml`
-- **Middleware** was defined in separate files (`middlewares.yml`)
-- **External services** also used file-based configuration
-- **Configuration scattered** across multiple YAML files that had to be manually synchronized
-
-This created several issues:
-
-- Configuration for Docker services existed in TWO places (compose.yml service definition + external routing files)
-- Middleware definitions used outdated hostnames (`authentik-server`, `authentik-media`) instead of container hostnames
-- Difficult to understand which services had Traefik routing without checking multiple files
-- Risk of configuration drift between service definitions and routing rules
-- External file-based configs required container restart to reload
-
-#### Solution
-
-Migrated to a **label-based dynamic configuration** approach where all Docker service routing is defined directly in `compose.yml` using Traefik labels. File-based configuration is now ONLY used for external services (non-Docker services on remote servers).
-
-#### Benefits of Label-Based Configuration
-
-1. **Co-location**: Service configuration and routing rules in one place
-2. **Dynamic updates**: Traefik automatically detects label changes when containers restart
-3. **Easier maintenance**: Single source of truth per service
-4. **Better visibility**: `docker inspect` shows complete routing configuration
-5. **Consistency**: All Docker services use labels, all external services use files
-6. **Correctness**: Middleware addresses use proper container hostnames
-
-#### Migration Details
-
-**Deleted Files** (moved from file-based to labels):
-
-```bash
-config/traefik-external/
-├── homeauto.yml       # 64 lines - Home automation routing (kept as external)
-├── middlewares.yml    # 27 lines - Authentik middleware definitions
-├── network.yml        # 22 lines - Network infrastructure routing
-└── synology.yml       # 101 lines - NAS and utility service routing
-```
-
-**New Configuration Structure**:
-
-```bash
-config/traefik/
-├── homeauto.yml       # External services only (homebridge, homeassistant, etc.)
-├── middlewares.yml    # File-based middleware for external services
-├── network.yml        # External network infrastructure
-└── synology.yml       # External NAS and utility services
-```
-
-**Services Migrated to Labels** (from synology.yml):
-
-- `uptime-kuma` - Uptime monitoring
-- `speedtest-tracker` - Network speed monitoring
-- `stirling-pdf` - PDF manipulation tool
-
-These services now have Traefik labels defined directly in compose.yml and connect via the `apps`
-network instead of direct IP addresses.
-
-**File-Based Configuration Retained For**:
-
-External services running on separate physical servers:
-
-- Home automation: homebridge, homeassistant, scrypted, zigbee2mqtt
-- NAS devices: nas01, nas02
-- Network infrastructure: unifi gateway
-
-**Middleware Migration**:
-
-```diff
-# OLD (file-based in middlewares.yml)
-- address: "https://authentik-server:9443/..."
-- address: "https://authentik-media:9443/..."
-
-# NEW (Docker labels)
-+ address: "https://authentik-server:9443/..."
-+ address: "https://authentik-server:9443/..."
-```
-
-All middleware now correctly references Docker service names (`authentik-server`).
-
-#### Label Pattern Used
-
-Standard pattern for Docker services:
-
-```yaml
-labels:
-  traefik.enable: true
-  traefik.http.routers.<service>.rule: Host(`<service>.${DOMAIN}`)
-  traefik.http.routers.<service>.entrypoints: websecure
-  traefik.http.routers.<service>.tls: true
-  traefik.http.routers.<service>.tls.certresolver: letsencrypt
-  traefik.http.routers.<service>.tls.domains[0].main: <service>.${DOMAIN}
-  traefik.http.services.<service>.loadbalancer.server.port: <port>
-  traefik.http.services.<service>.loadbalancer.server.scheme: http
-  traefik.http.routers.<service>.middlewares: authentik-dev@docker
-```
-
-#### Breaking Changes
-
-1. **Middleware References**: Services using file-based middleware must update references:
-   - `authentik-dev-file` → `authentik-dev@docker` (for Docker services)
-   - `authentik-media-file` → `authentik-media@docker` (for Docker services)
-   - File-based middleware (`*-file` suffix) only for external services
-
-2. **Configuration Directory**: `DOCKER_DIR` environment variable updated from pointing to `config/traefik-external/` to `config/traefik/`
-
-3. **Service Restarts**: Services must be recreated (not just config reload) to apply label changes
-
-#### Migration Checklist for Other Services
-
-If migrating additional services from file-based to label-based configuration:
-
-- [ ] Remove service entry from `config/traefik/*.yml` file
-- [ ] Add Traefik labels to service definition in `compose.yml`
-- [ ] Update middleware reference to use `@docker` suffix
-- [ ] Ensure middleware points to Docker service hostname (e.g., `authentik-server:9443`)
-- [ ] Recreate service: `docker compose up -d --force-recreate <service>`
-- [ ] Verify routing: `docker logs traefik`
-- [ ] Test access via browser
-- [ ] Remove empty/unused external config files
-
-### Authentik Integration
-
-Authentik runs on the `apps` bridge network. Traefik middlewares reference Docker service names (e.g., `authentik-server:9443`) instead of Tailscale hostnames.
-
-### Tailscale Usage
-
-Tailnet web ingress flows through the **`traefik-ts`** Tailscale sidecar: Traefik runs with
-`network_mode: service:traefik-ts`, so it shares the sidecar's tailnet node (`traefik`) and its
-`apps` network attachment (alias `traefik`). Direct tailnet access uses tsdproxy hosts for `plex`,
-`plex-music`, `jellyfin`, and `images`. Other services remain on the standard Docker bridge
-network.
-
-### Platform Integration
-
-This configuration represents the completion of Traefik integration across the platform:
-
-- Added Traefik routing for: autobrr, notifiarr, bazarr, plex, tautulli, plexseerr, jellyseerr
-- Added Authentik authentication for: speedtest-tracker, uptime-kuma, sabnzbd, prowlarr, autobrr, notifiarr, bazarr, tautulli, plexseerr, jellyseerr
-- Removed Authentik authentication from uptime-kuma (administrative access)
-- Added external service routing for home automation services (homebridge, homeassistant, scrypted, zigbee2mqtt)
 
 ## Related Documentation
 

@@ -194,6 +194,6 @@ Homarr complements the platform's existing infrastructure:
 - [Quick Reference](quick-reference.md) - Common commands and shortcuts
 - [Traefik Reverse Proxy](traefik-reverse-proxy.md) - Routing and SSL configuration
 - [Authentik Integration](authentik-integration.md) - SSO and authentication
-- [Tailscale Integration](tailscale-integration.md) - Docktail tailnet entry point
+- [Tailscale Integration](tailscale-integration.md) - `traefik-ts` tailnet entry point
 - [Docker Compose Extensions](docker-compose-extensions.md) - Service configuration patterns
 - [Troubleshooting Guide](../guides/troubleshooting.md) - Common issues and recovery

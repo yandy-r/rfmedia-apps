@@ -31,7 +31,7 @@ Index of the documentation in this directory. For the platform overview and quic
 - [Docker Compose Extensions](features/docker-compose-extensions.md) - Reusable configuration
   templates
 - [Compose Profiles](features/compose-profiles.md) - Docker Compose profile organization
-- [Tailscale Integration](features/tailscale-integration.md) - Secure remote access via Docktail and tsdproxy-rfapps
+- [Tailscale Integration](features/tailscale-integration.md) - Secure remote access via `traefik-ts` and tsdproxy-rfapps
 - [Sidecar Linking](features/sidecar-linking.md) - CLI sidecar expansion (pairs `traefik` with `traefik-ts`)
 
 **Application Features:**

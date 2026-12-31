@@ -335,7 +335,7 @@ See [Nextcloud setup](../services/nextcloud-setup.md).
 | `FORGEJO_RUNNER_INTERNAL_URL` | Docker-network URL for runner-to-Forgejo traffic; typical value for `server.connections.url` in `runner-config.yml` | No       | -         | `http://forgejo:3000`     |
 
 > **Note:** `FORGEJO_DB_PASSWORD` is a secret and should be injected via 1Password CLI.
-> Forgejo Git SSH is exposed on the tailnet through Docktail at `git.${TS_DOMAIN}:22`; Traefik only
+> Forgejo Git SSH is exposed on the tailnet through tsdproxy at `git.${TS_DOMAIN}:22`; Traefik only
 > exposes Forgejo HTTP(S). Forgejo Actions runner credentials
 > (UUID and token) belong in `${DOCKER_DIR}/forgejo-runner/runner-config.yml` and
 > `${DOCKER_DIR}/forgejo-runner/runner-token`, not in `.env`. See
