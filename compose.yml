@@ -909,6 +909,7 @@ services:
       <<: *common-env
       APP_KEY: ${SPEEDTEST_APP_KEY}
       DB_CONNECTION: sqlite
+      SPEEDTEST_SCHEDULE: ${SPEEDTEST_SCHEDULE:-}
     labels:
       traefik.enable: true
       traefik.http.routers.speedtest-tracker.rule: Host(`speedtest.${DOMAIN}`)
