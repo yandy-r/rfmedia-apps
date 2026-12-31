@@ -1,8 +1,7 @@
 # CLAUDE.md
 
 Guidance for coding agents working in `packages/rf-common` (`@rfmedia/common`). This file holds
-structure, commands and conventions only. The public API, with examples, is documented in
-`README.md`.
+structure, commands and conventions only.
 
 Repository-wide rules (GitHub issue/PR templates, formatting, `any` ban) are in the root
 `CLAUDE.md` and are not repeated here.
