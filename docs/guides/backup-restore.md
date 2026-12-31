@@ -10,7 +10,7 @@ The platform manages multiple types of data that require different backup strate
 | Data Type                 | Location                          | Backup Priority | Notes                                       |
 | ------------------------- | --------------------------------- | --------------- | ------------------------------------------- |
 | Application Configuration | `${DOCKER_DIR}/[service]`         | Critical        | Service settings, API keys, preferences     |
-| Database Data             | `${DOCKER_DATA_DIR}/[service-db]` | Critical        | PostgreSQL, MariaDB, Redis data             |
+| Database Data             | `${DOCKER_DATA_DIR}/[service-db]` | Critical        | PostgreSQL, Redis data                      |
 | Media Files               | `${DATA_DIR}/media`               | Important       | Photos, videos, media library               |
 | SSL Certificates          | `${DOCKER_DIR}/traefik/acme`      | Important       | Let's Encrypt certificates                  |
 | Tailscale Sidecar State   | `${DOCKER_DIR}/traefik-ts`        | Moderate        | Can be regenerated with auth key            |
@@ -46,11 +46,11 @@ The platform manages multiple types of data that require different backup strate
 - Plex media: `${DATA_DIR}/media`
 - Authentik media (`/data`): `${DOCKER_DIR}/authentik-server/data`
 
-## Native and Legacy Backup Systems
+## Native Backup
 
-The current CLI provides an on-demand cold filesystem backup and an offline verifier. It does not
-provide the deprecated `manage.sh` automatic-before-stop behavior, scheduling, retention, remote
-upload, encryption, signing, or automated restore.
+The CLI provides an on-demand cold filesystem backup and an offline verifier. It does not provide
+automatic-before-stop backups, scheduling, retention, remote upload, encryption, signing, or
+automated restore. Run `rfapps backup --help` for the available options.
 
 ### Native rfapps Filesystem Backup
 
@@ -89,67 +89,7 @@ SQLite, and application-specific consistency needs. See
 [rfapps Native Backup](../features/rfapps-backup.md) for the complete selection, safety, manifest,
 verification, output, exit-code, and manual-restore contracts.
 
-### BACKUP_ON_STOP Configuration (Legacy - Not Available)
-
-The following section documents the deprecated `manage.sh` backup functionality for historical
-reference only. These automatic-before-stop settings are **not available** in the `rfapps` CLI.
-
-**Configuration Options**:
-
-| Variable                | Default     | Description                                |
-| ----------------------- | ----------- | ------------------------------------------ |
-| `BACKUP_ON_STOP`        | `false`     | Create backups before stopping services    |
-| `BACKUP_DIR`            | `./backups` | Directory for backup storage               |
-| `BACKUP_RETENTION_DAYS` | `7`         | Days to keep backups (0 = disable cleanup) |
-| `BACKUP_COMPRESSION`    | `true`      | Compress backups with gzip                 |
-
-### Automatic Backups (Legacy - Not Available)
-
-> **WARNING:** The following commands use the deprecated `manage.sh` script and **will not work**
-> with the current `rfapps` CLI. They are documented for historical reference only.
-
-<details>
-<summary>Legacy manage.sh backup commands (click to expand)</summary>
-
-**Method 1: Environment Variable**
-
-```bash
-# Enable for a single command (DEPRECATED)
-BACKUP_ON_STOP=true ./manage.sh delete --yes
-
-# Or export for session (DEPRECATED)
-export BACKUP_ON_STOP=true
-export BACKUP_DIR=/mnt/backups/docker
-./manage.sh delete --yes
-```
-
-**Method 2: Configuration File**
-
-Create `scripts/.env` with backup settings (DEPRECATED):
-
-```bash
-BACKUP_ON_STOP=true
-BACKUP_DIR=/mnt/backups/docker
-BACKUP_RETENTION_DAYS=14
-BACKUP_COMPRESSION=true
-```
-
-**Command-Line Backup Options (DEPRECATED)**
-
-```bash
-# Force backup regardless of BACKUP_ON_STOP setting
-./manage.sh delete --backup --yes
-
-# Skip backup even if BACKUP_ON_STOP=true
-./manage.sh delete --skip-backup --yes
-
-# Dry run to preview backup behavior
-./manage.sh delete --backup --dry-run
-```
-
-</details>
-
-### Modern Backup Approach with rfapps CLI
+### Backup Before Destructive Operations
 
 Create and verify a native filesystem bundle before a destructive operation. Add database-native
 dumps when the service requires application-level consistency:
@@ -169,29 +109,6 @@ rfapps delete -s [service_name] --yes
 
 # Or for rebuilding
 rfapps rebuild -s [service_name] --yes
-```
-
-### How Volume Backup Worked (Legacy - Not Available)
-
-> **Note:** This describes the deprecated `manage.sh` backup system behavior for historical
-> reference.
-
-When triggered, the legacy backup system:
-
-1. Creates a timestamped directory: `${BACKUP_DIR}/volumes-backup-YYYYMMDD-HHMMSS/`
-2. Identifies all Docker volumes used by the compose project
-3. Creates tar archives of each volume using an Alpine container
-4. Optionally compresses archives with gzip (default: enabled)
-5. Reports success/failure for each volume
-
-**Backup Output Structure**:
-
-```
-${BACKUP_DIR}/
-  volumes-backup-20251221-143022/
-    volume-name-1.tar.gz
-    volume-name-2.tar.gz
-    ...
 ```
 
 ## Manual Backup Procedures
@@ -426,24 +343,6 @@ Named-volume restores require a helper with the volume mounted writable and the 
 read-only. Remote-daemon restores require authority-specific transfer or mount handling; a path on
 the rfapps client is not necessarily visible to that daemon. See
 [Manual Restore](../features/rfapps-backup.md#manual-restore) for the complete safety checklist.
-
-### Restore from Volume Backup
-
-```bash
-# List available backups
-ls -la ${BACKUP_DIR:-./backups}/
-
-# Restore specific volume from backup
-docker volume create [volume_name]
-docker run --rm \
-    -v [volume_name]:/volume \
-    -v ${BACKUP_DIR}/volumes-backup-YYYYMMDD-HHMMSS:/backup \
-    alpine \
-    sh -c "cd /volume && tar xzf /backup/[volume_name].tar.gz"
-
-# Restart the service
-rfapps deploy -s [service_name] --yes
-```
 
 ### Restore PostgreSQL Database
 
@@ -766,5 +665,3 @@ tar tzf backup.tar.gz > /dev/null && echo "Archive OK" || echo "Archive CORRUPT"
 - [rfapps Native Backup](../features/rfapps-backup.md) - Cold filesystem backup and offline verify
 - [Troubleshooting Guide](troubleshooting.md) - Recovery procedures
 - [rfapps CLI Reference](../../packages/rfapps-cli/README.md) - CLI command reference
-- [Environment Variables Reference](../reference/environment-variables.md) - Backup configuration
-  variables

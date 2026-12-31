@@ -150,17 +150,6 @@ Configuration for the Authentik identity provider.
 
 ## Database Variables
 
-### MariaDB (MySQL)
-
-Used by Uptime Kuma and other services.
-
-| Variable              | Description               | Required | Default       | Example                |
-| --------------------- | ------------------------- | -------- | ------------- | ---------------------- |
-| `MYSQL_ROOT_PASSWORD` | Root password for MariaDB | Yes      | -             | `secure_root_password` |
-| `MYSQL_PASSWORD`      | Application user password | Yes      | -             | `secure_password`      |
-| `UPTIME_KUMA_DB`      | Uptime Kuma database name | No       | `uptime-kuma` | `uptime-kuma`          |
-| `UPTIME_KUMA_DB_USER` | Uptime Kuma database user | No       | `uptime-kuma` | `uptime-kuma`          |
-
 ### PostgreSQL
 
 Used by Authentik, Immich, Forgejo, and Nextcloud.
@@ -400,91 +389,12 @@ sets today (for example `TS_ACCEPT_DNS: false` and `TS_HOSTNAME: traefik`):
 | `TS_EXTRA_ARGS`   | Additional Tailscale arguments | `--accept-routes=false --accept-dns=true --advertise-tags=tag:docker,tag:network` |
 | `TS_HOSTNAME`     | Hostname in Tailnet            | Service-specific                                                                  |
 
-## Script Configuration Variables (Deprecated)
+## CLI Configuration
 
-> **DEPRECATION NOTICE**
->
-> The following variables were part of the legacy `manage.sh` script system and are **no longer
-> used**. The `rfapps` CLI does not use these configuration variables.
->
-> This section is retained for historical reference only. If you are migrating from the old
-> `manage.sh` script, these variables can be safely removed from your environment files.
-
-### Logging Configuration (Legacy)
-
-| Variable             | Description                  | Default  | Values                           |
-| -------------------- | ---------------------------- | -------- | -------------------------------- |
-| `LOG_TO_FILE`        | Enable logging to file       | `false`  | `true`, `false`                  |
-| `LOG_LEVEL`          | Minimum log level to display | `INFO`   | `DEBUG`, `INFO`, `WARN`, `ERROR` |
-| `LOG_DIR`            | Directory for log files      | `./logs` | Any valid path                   |
-| `LOG_RETENTION_DAYS` | Days to keep log files       | `30`     | `0` = disable cleanup            |
-
-### Docker Cleanup Configuration (Legacy)
-
-| Variable           | Description                           | Default | Values          |
-| ------------------ | ------------------------------------- | ------- | --------------- |
-| `PRUNE_IMAGES`     | Remove unused images after operations | `true`  | `true`, `false` |
-| `PRUNE_NETWORKS`   | Remove unused networks after stopping | `true`  | `true`, `false` |
-| `PRUNE_VOLUMES`    | Remove unused volumes after stopping  | `false` | `true`, `false` |
-| `PRUNE_ALL_IMAGES` | Remove ALL unused images              | `false` | `true`, `false` |
-
-### Health Check Configuration (Legacy)
-
-| Variable                | Description                               | Default | Notes             |
-| ----------------------- | ----------------------------------------- | ------- | ----------------- |
-| `HEALTH_CHECK_TIMEOUT`  | Max wait time for health checks (seconds) | `300`   | `0` = disable     |
-| `HEALTH_CHECK_INTERVAL` | Time between health check polls (seconds) | `5`     | -                 |
-| `HEALTH_CHECK_SERVICES` | Space-separated list of critical services | Empty   | Empty = check all |
-
-### Backup Configuration (Legacy)
-
-| Variable                | Description                             | Default     | Notes                 |
-| ----------------------- | --------------------------------------- | ----------- | --------------------- |
-| `BACKUP_ON_STOP`        | Create backups before stopping services | `false`     | -                     |
-| `BACKUP_DIR`            | Backup storage directory                | `./backups` | -                     |
-| `BACKUP_RETENTION_DAYS` | Days to keep backups                    | `7`         | `0` = disable cleanup |
-| `BACKUP_COMPRESSION`    | Compress backups with gzip              | `true`      | -                     |
-
-### Startup Configuration (Legacy)
-
-| Variable              | Description                          | Default   | Notes                        |
-| --------------------- | ------------------------------------ | --------- | ---------------------------- |
-| `PULL_BEFORE_START`   | Pull latest images before starting   | `true`    | -                            |
-| `PULL_TIMEOUT`        | Max time for image pulls (seconds)   | `600`     | `0` = no timeout             |
-| `PULL_POLICY`         | Docker pull policy                   | `always`  | `always`, `missing`          |
-| `START_TIMEOUT`       | Max time for service start (seconds) | `300`     | `0` = no timeout             |
-| `RECREATE_CONTAINERS` | When to recreate containers          | `changed` | `always`, `never`, `changed` |
-
-### Environment Configuration (Legacy)
-
-| Variable            | Description                    | Default                                   | Notes           |
-| ------------------- | ------------------------------ | ----------------------------------------- | --------------- |
-| `ENV_FILE`          | Path to environment file       | `.env.local`                              | -               |
-| `ENV_TOOL`          | Tool for loading environment   | `op`                                      | `op`, `none`    |
-| `ENV_VALIDATION`    | Validate required variables    | `true`                                    | -               |
-| `REQUIRED_ENV_VARS` | Required variables to validate | `DOCKER_DIR DOCKER_DATA_DIR TZ PUID PGID` | Space-separated |
-
-### Notification Configuration (Legacy)
-
-| Variable               | Description                             | Default | Notes |
-| ---------------------- | --------------------------------------- | ------- | ----- |
-| `ENABLE_NOTIFICATIONS` | Send notifications on completion/errors | `false` | -     |
-| `NOTIFICATION_URL`     | Webhook URL for notifications           | Empty   | -     |
-| `NOTIFY_ON_SUCCESS`    | Notify on successful operations         | `false` | -     |
-| `NOTIFY_ON_ERROR`      | Notify on errors                        | `true`  | -     |
-
-### Advanced Configuration (Legacy)
-
-| Variable               | Description                       | Default         | Notes                        |
-| ---------------------- | --------------------------------- | --------------- | ---------------------------- |
-| `DRY_RUN`              | Preview actions without executing | `false`         | -                            |
-| `VERBOSE`              | Enable verbose output             | `false`         | -                            |
-| `PARALLEL_OPERATIONS`  | Enable parallel Docker operations | `true`          | -                            |
-| `COMPOSE_FILE`         | Path to compose.yml               | `./compose.yml` | -                            |
-| `COMPOSE_PROJECT_NAME` | Docker Compose project name       | Empty           | Uses directory name if empty |
-| `STOP_TIMEOUT`         | Graceful stop timeout (seconds)   | `10`            | -                            |
-| `REMOVE_ORPHANS`       | Remove orphaned containers        | `true`          | -                            |
-| `ENABLE_COLORS`        | Enable colored terminal output    | `true`          | Auto-disabled if not TTY     |
+`rfapps` is configured with command flags, `rfapps.config.yaml`, optional `.rfapps.yaml` overrides
+and `RFAPPS_*` environment variables. See
+[rfapps Configuration](../features/rfapps-configuration.md), or run `rfapps <command> --help` for a
+command's options.
 
 ## Registry and Authentication
 
