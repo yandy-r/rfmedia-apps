@@ -11,6 +11,6 @@ before writing code. The PR essentials:
   GitHub's native Draft PR status instead. Fix a rejected title in place with
   `gh pr edit <number> --title "<new-title>"`; do not open a replacement PR.
 - **Body:** follow [`pull_request_template.md`](pull_request_template.md) and link the issue
-  (`Closes #…`). Use only labels from [`labels.md`](labels.md).
+  (`Closes #…`).
 - **Scope:** one logical change per PR.
 - **Secrets:** never commit `.env` files, tokens or credentials.
