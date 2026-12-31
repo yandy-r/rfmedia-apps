@@ -56,7 +56,12 @@ describe("numeric option parsers", () => {
   });
 
   it("accepts ratings from 1.0 to 5.0 only", () => {
+    expect(parseFloatArg("1", "--min-stars")).toBe(1);
     expect(parseFloatArg("3.5", "--min-stars")).toBe(3.5);
+    expect(parseFloatArg("5", "--min-stars")).toBe(5);
+    for (const value of ["abc", "0.5", "5.5"]) {
+      expect(() => parseFloatArg(value, "--min-stars")).toThrow(InvalidNumericArgumentError);
+    }
     expect(() => parseFloatArg("abc", "--min-stars")).toThrow(
       "Invalid value 'abc' for --min-stars: expected a numeric value",
     );

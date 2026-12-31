@@ -102,6 +102,7 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 | File                          | Purpose                                    |
 | ----------------------------- | ------------------------------------------ |
 | `src/lib/ratings.ts`          | Core rating functions with float precision |
+| `src/lib/command-args.ts`     | `parseFloatArg()` shared by copy and sync  |
 | `src/commands/copy.ts`        | CLI option parsing with `parseFloatArg()`  |
 | `src/commands/verify.ts`      | CLI option parsing with `parseFloatArg()`  |
 | `src/commands/watch.ts`       | CLI option parsing with `parseFloatArg()`  |
@@ -112,7 +113,10 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 
 ## Key Functions
 
-### parseFloatArg (in each command file)
+### parseFloatArg
+
+`copy` and `sync` share the version in `src/lib/command-args.ts`, which throws
+`InvalidNumericArgumentError`. `verify` keeps its own, which throws a plain `Error`:
 
 ```typescript
 function parseFloatArg(value: string, optionName: string = "value"): number {
