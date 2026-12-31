@@ -293,9 +293,10 @@ not start without a valid one. Keep it stable: it decrypts the stored API keys.
 
 ### Speedtest Tracker
 
-| Variable            | Description             | Required | Default | Example       |
-| ------------------- | ----------------------- | -------- | ------- | ------------- |
-| `SPEEDTEST_APP_KEY` | Laravel application key | Yes      | -       | `base64:xxxx` |
+| Variable             | Description                   | Required | Default | Example       |
+| -------------------- | ----------------------------- | -------- | ------- | ------------- |
+| `SPEEDTEST_APP_KEY`  | Laravel application key       | Yes      | -       | `base64:xxxx` |
+| `SPEEDTEST_SCHEDULE` | Cron expression for test runs | No       | (none)  | `0 */6 * * *` |
 
 ### Immich
 
