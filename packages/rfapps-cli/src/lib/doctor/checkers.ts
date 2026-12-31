@@ -18,7 +18,7 @@ import type {
   DoctorFinding,
 } from "../../types/doctor.js";
 import type { AuditComposeConfig, AuditFinding } from "../../types/audit.js";
-import type { LintComposeConfig, LintFinding, LintIgnoreEntry } from "../../types/lint.js";
+import type { LintComposeConfig, LintIgnoreEntry } from "../../types/lint.js";
 import type { StateEntry } from "../../types/state.js";
 
 export interface DoctorCheckerResult {
@@ -96,17 +96,15 @@ export async function runConfigDoctorCheck(
 
   const lintFindings = lintResult.findings
     .filter((finding) => finding.ruleId !== "privileged-enabled")
-    .map(
-      (finding): DoctorFinding => ({
-        id: `config.${finding.ruleId}`,
-        severity: finding.severity,
-        category: "config",
-        service: finding.service,
-        message: finding.message,
-        evidence: [`lint rule ${finding.ruleId}`, `severity=${finding.severity}`],
-        suggestedCommand: lintSuggestedCommand(finding.service),
-      }),
-    );
+    .map((finding): DoctorFinding => ({
+      id: `config.${finding.ruleId}`,
+      severity: finding.severity,
+      category: "config",
+      service: finding.service,
+      message: finding.message,
+      evidence: [`lint rule ${finding.ruleId}`, `severity=${finding.severity}`],
+      suggestedCommand: lintSuggestedCommand(finding.service),
+    }));
   const securityFindings = auditResult.findings.map(mapAuditFinding);
 
   return {
@@ -262,25 +260,23 @@ export async function runUpdateDoctorCheck(
 
   const findings = plan.services
     .filter((service) => service.image.updateAvailable === true)
-    .map(
-      (service): DoctorFinding => ({
-        id: "updates.image-available",
-        severity: "warn",
-        category: "updates",
-        service: service.service,
-        message: "Container image update is available",
-        evidence: [
-          `image=${service.image.desired ?? service.image.current ?? "unknown"}`,
-          service.image.localDigest !== undefined
-            ? `localDigest=${service.image.localDigest}`
-            : "localDigest=unknown",
-          service.image.remoteDigest !== undefined
-            ? `remoteDigest=${service.image.remoteDigest}`
-            : "remoteDigest=unknown",
-        ],
-        suggestedCommand: `rfapps plan -s ${service.service} --check-updates`,
-      }),
-    );
+    .map((service): DoctorFinding => ({
+      id: "updates.image-available",
+      severity: "warn",
+      category: "updates",
+      service: service.service,
+      message: "Container image update is available",
+      evidence: [
+        `image=${service.image.desired ?? service.image.current ?? "unknown"}`,
+        service.image.localDigest !== undefined
+          ? `localDigest=${service.image.localDigest}`
+          : "localDigest=unknown",
+        service.image.remoteDigest !== undefined
+          ? `remoteDigest=${service.image.remoteDigest}`
+          : "remoteDigest=unknown",
+      ],
+      suggestedCommand: `rfapps plan -s ${service.service} --check-updates`,
+    }));
 
   return {
     checks: [{ id: "image-updates", category: "updates", status: "run" }],

@@ -22,7 +22,6 @@ import type { OutputFormat } from "@rfmedia/common";
 
 import type {
   StatusOptions,
-  GlobalOptions,
   StatusResult,
   ServiceStatus,
   ResourceStats,

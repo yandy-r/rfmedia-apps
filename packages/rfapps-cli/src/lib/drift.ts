@@ -202,17 +202,6 @@ function parseComposeVolumes(
 }
 
 /**
- * Compare two values and create a diff
- */
-function createDiff<T>(current: T | undefined, desired: T | undefined): ConfigDiff<T> {
-  return {
-    current,
-    desired,
-    changed: JSON.stringify(current) !== JSON.stringify(desired),
-  };
-}
-
-/**
  * Compare two arrays in an order-independent way
  * Uses Set-based comparison for better performance on larger arrays
  */

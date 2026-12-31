@@ -263,7 +263,7 @@ describe("rfapps backup (integration)", () => {
   });
 
   it("fails an absent-helper dry-run deterministically with zero mutation", async () => {
-    const { project, sourcePath, destinationPath, composeJson } = await createBackupFixture();
+    const { project, destinationPath, composeJson } = await createBackupFixture();
     const scenario: MockDockerScenario = {
       rules: [
         ...authorityRules(composeJson),

@@ -252,8 +252,6 @@ export async function generateUniquePathForConflict(destPath: string): Promise<s
 
   validatePathSafety(destPath, destDir);
 
-  const key = USE_CASE_INSENSITIVE_COLLISIONS ? filename.toLowerCase() : filename;
-
   // Start from -002 and find first non-existing path
   let suffix = 2;
   let candidatePath: string;
@@ -451,7 +449,7 @@ export async function applyResolution(
 ): Promise<ConflictResolutionResult> {
   const {
     dryRun = false,
-    usedNames = new Map<string, number>(),
+    usedNames: _usedNames = new Map<string, number>(),
     hardlink = false,
     useTrash = false,
   } = options;

@@ -46,7 +46,7 @@ export interface PluginListOptions {
  * // Output: { "plugins": [...] }
  * ```
  */
-export async function executePluginList(options: PluginListOptions): Promise<void> {
+export async function executePluginList(_options: PluginListOptions): Promise<void> {
   const manager = getPluginManager();
   const plugins = manager.getPlugins();
 
@@ -104,7 +104,7 @@ export async function executePluginList(options: PluginListOptions): Promise<voi
  * // Output: { "plugin": { ... } }
  * ```
  */
-export async function executePluginInfo(name: string, options: PluginListOptions): Promise<void> {
+export async function executePluginInfo(name: string, _options: PluginListOptions): Promise<void> {
   const manager = getPluginManager();
   const plugin = manager.getPluginByName(name);
 

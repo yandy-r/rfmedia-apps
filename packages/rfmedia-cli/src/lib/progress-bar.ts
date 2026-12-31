@@ -143,7 +143,7 @@ export class CopyProgressBar {
   private formatBar(
     options: cliProgress.Options,
     params: cliProgress.Params,
-    payload: Record<string, unknown>,
+    _payload: Record<string, unknown>,
   ): string {
     const percentage = Math.min(100, Math.round((params.value / params.total) * 100));
     const barSize = options.barsize ?? 20;

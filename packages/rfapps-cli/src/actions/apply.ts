@@ -22,7 +22,6 @@ import type { OutputFormat } from "@rfmedia/common";
 import { formatOutput } from "../lib/formatters/index.js";
 
 import type { ApplyResult } from "../types/plan.js";
-import type { DeployResult, EnvToolExecConfig } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {

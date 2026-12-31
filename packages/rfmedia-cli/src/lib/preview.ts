@@ -253,53 +253,6 @@ export function getActionSymbol(action: PreviewAction): string {
 }
 
 /**
- * Formats a single album preview for output.
- *
- * @param preview - Album preview to format
- * @param formatOptions - Formatting options
- */
-function formatAlbumPreview(preview: AlbumPreview, formatOptions: PreviewFormatOptions): void {
-  console.error(`Album: ${preview.albumName}`);
-
-  for (const suffix of preview.suffixes) {
-    const actionColor = getActionColor(suffix.action);
-    const symbol = getActionSymbol(suffix.action);
-    const destName = path.basename(suffix.destPath);
-
-    let line: string;
-
-    switch (suffix.action) {
-      case "create":
-        line = `  ${symbol} Will create: ${destName}/ (${suffix.fileCount} files, ${formatBytes(suffix.totalBytes)})`;
-        break;
-      case "skip":
-        line = `  ${symbol} Will skip: ${destName}/ (${suffix.reason})`;
-        break;
-      case "overwrite":
-        line = `  ${symbol} Will overwrite: ${destName}/ (${suffix.fileCount} files, ${formatBytes(suffix.totalBytes)})`;
-        break;
-      case "incomplete":
-        line = `  ${symbol} Will recreate: ${destName}/ (${suffix.reason})`;
-        break;
-      default:
-        line = `  ${symbol} ${destName}/`;
-    }
-
-    console.error(actionColor(line));
-  }
-
-  const actionTypes = new Set(preview.suffixes.map((s) => s.action));
-  if (actionTypes.size > 1) {
-    const parts: string[] = [];
-    if (preview.summary.willCreate > 0) parts.push(`${preview.summary.willCreate} create`);
-    if (preview.summary.willSkip > 0) parts.push(`${preview.summary.willSkip} skip`);
-    if (preview.summary.willOverwrite > 0) parts.push(`${preview.summary.willOverwrite} overwrite`);
-    if (preview.summary.willRecreate > 0) parts.push(`${preview.summary.willRecreate} recreate`);
-    console.error(colors.gray(`  Summary: ${parts.join(", ")}`));
-  }
-}
-
-/**
  * Formats the complete preview result for output.
  *
  * @param result - Preview result to format

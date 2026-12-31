@@ -10,11 +10,9 @@ import type {
   VerifyOptions,
   VerifyCommandResult,
   VerifiedFile,
-  FailedOperation,
   FixResult,
   RatingFilter,
   PathEntry,
-  CopyRange,
   ConflictContext,
   ConflictResolutionResult,
   ConflictResolution,
@@ -382,7 +380,7 @@ async function fixFilteredTracks(
   source: string,
   destDir: string,
   issues: VerifiedFile[],
-  filter: RatingFilter,
+  _filter: RatingFilter,
   options: VerifyOptions,
   evidence: FilterVerificationEvidence,
   signal?: AbortSignal,
@@ -1249,12 +1247,6 @@ async function verifyAlbumMode(
 
   // Phase 1: Scan and group liked tracks by album (parallel rating reads)
   const checkMetadata = hasMetadataFilters(filter);
-
-  interface RatingResult {
-    filePath: string;
-    meetsThreshold: boolean;
-    albumName: string;
-  }
 
   const ratingResults = await processInParallel(
     audioFiles,

@@ -21,7 +21,6 @@ import {
   acquireLidarrPlanClaim,
   appendLidarrPlanHistory,
   getLidarrMutationOperationDefinition,
-  hasLidarrArtistAddPossibleDispatchEvidence,
   hasLidarrArtistDeletePossibleDispatchEvidence,
   readLidarrPlanArtifact,
   readLidarrPlanHistory,
@@ -80,7 +79,6 @@ import {
   type LidarrApplyResourceContext as ResourceContext,
 } from "./apply-resources.js";
 import { reconcileLidarrDeferredEntries } from "./apply-deferred-replay.js";
-import { executeLidarrApplyEntry } from "./apply-entry-execution.js";
 import {
   executeLidarrApplyMutations,
   type LidarrApplyExecutionSupport,
@@ -128,9 +126,7 @@ type LidarrOperationDefinition =
   | LidarrAlbumMutationOperationDefinition;
 type AnyLidarrPlanEntry = LidarrMutationPlanEntry | LidarrMutationPlanEntryV2;
 type AnyLidarrPlanEntryExtended =
-  | AnyLidarrPlanEntry
-  | LidarrAlbumMutationPlanEntryV2
-  | LidarrTrackFileFilterPlanEntryV2;
+  AnyLidarrPlanEntry | LidarrAlbumMutationPlanEntryV2 | LidarrTrackFileFilterPlanEntryV2;
 
 function isArtistAddPlan(
   plan: LidarrStoredMutationPlan,

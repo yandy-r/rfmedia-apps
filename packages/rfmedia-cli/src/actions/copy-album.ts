@@ -13,7 +13,6 @@ import path from "node:path";
 import { readdir } from "node:fs/promises";
 
 import {
-  copyDirectory,
   copyOrLink,
   copyOrLinkWithHash,
   ensureDir,
@@ -45,7 +44,6 @@ import {
   recordFailed,
   calculateTimingStats,
   loadCompletedAlbumCopiesForSource,
-  getPendingSuffixes,
   buildOptionsHash,
 } from "../lib/completed-tracker.js";
 import type { TrackingConfig, TrackingStats } from "../types/tracking.js";
@@ -59,7 +57,7 @@ import {
 import { processInParallel } from "../lib/parallel.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
-import { formatSuffix, detectHighestSuffix, buildAutoRange, formatRange } from "../lib/range.js";
+import { formatSuffix, detectHighestSuffix, buildAutoRange } from "../lib/range.js";
 import { verifyAlbumComplete } from "../lib/verify.js";
 import { calculateHash, verifyFileIntegrity } from "../lib/integrity.js";
 import { createFileInventoryEntry } from "../lib/inventory.js";
@@ -1694,10 +1692,6 @@ export async function executeAlbumCopyWithFileInput(
             logWarn(`Plex scan failed for ${artistDest}: ${scanResult.message}`);
           }
         } else if (scanPerSource && options.dryRun && result.created > 0) {
-          const artistName = options.albumOnly
-            ? path.basename(path.dirname(sourcePath))
-            : path.basename(sourcePath);
-          const artistDest = path.join(destination, artistName);
           // Plex scan message suppressed in dry-run mode for cleaner output
         }
       } catch (err) {

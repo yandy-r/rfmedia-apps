@@ -74,7 +74,6 @@ import {
   type LidarrPlanCreatedBy,
   type LidarrPlanHistoryOutcome,
   type LidarrPlanHistoryRecord,
-  type LidarrPlanOperationSummaryV2,
   type LidarrPlanOperationSummaryV2Extended,
   type LidarrPlanResourceReference,
   type LidarrPlanRootFolderReference,
@@ -83,7 +82,6 @@ import {
   type LidarrPlanSelectionV2,
   type LidarrPlanSelectionV2Extended,
   type LidarrPlanTagReference,
-  type LidarrTrackFileFilterOperationV2,
   type LidarrTrackFileFilterPlanEntryV2,
   type LidarrTrackFileFilterPlanV2,
   type LidarrTrackFileFilterPlanEntryV3,
@@ -643,14 +641,6 @@ const ALBUM_MONITORING_DEFINITION = Object.freeze<LidarrAlbumMonitoringOperation
     };
   },
 });
-
-const LIDARR_MUTATION_OPERATION_DEFINITIONS: ReadonlyMap<
-  LidarrMutationOperation["kind"],
-  LidarrMutationOperationDefinitionV1
-> = new Map([
-  [ARTIST_MONITORING_DEFINITION_V1.kind, ARTIST_MONITORING_DEFINITION_V1],
-  [ALBUM_MONITORING_DEFINITION.kind, ALBUM_MONITORING_DEFINITION],
-]);
 
 export type LidarrArtistMonitoringOperationDefinition = LidarrMutationOperationDefinitionV1 &
   LidarrDeferableMutationOperationDefinitionV2;

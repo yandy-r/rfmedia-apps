@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, realpath, stat, unlink, type FileHandle } from "node:fs/promises";
-import { dirname, isAbsolute, join, parse, resolve } from "node:path";
+import { dirname, join, parse, resolve } from "node:path";
 import { hasErrnoCode, isRecord } from "@rfmedia/common/utils";
 
 import { getDefaultDatabasePath } from "./db.js";

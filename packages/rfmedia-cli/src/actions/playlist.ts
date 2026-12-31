@@ -870,7 +870,7 @@ export async function listSmartPlaylists(
  */
 export async function showSmartPlaylist(
   name: string,
-  options: PlaylistShowOptions,
+  _options: PlaylistShowOptions,
 ): Promise<PlaylistShowResult> {
   let db: DbConnection | undefined;
   try {

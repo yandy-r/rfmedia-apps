@@ -6,7 +6,6 @@ import { LidarrPlanValidationError } from "../errors.js";
 import {
   LIDARR_PLAN_MAX_BATCH,
   LIDARR_PLAN_MAX_ENTRIES,
-  LIDARR_PLAN_VERSION_V2,
   type LidarrCascadePolicy,
   type LidarrPlanRiskSummary,
   type LidarrTrackFileDeleteCandidateV2,

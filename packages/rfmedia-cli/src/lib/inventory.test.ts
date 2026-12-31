@@ -27,7 +27,7 @@ import {
 } from "./db.js";
 import type { DbConnection } from "../types/db.js";
 import type { FileInventoryEntry, SourceInventory, InventoryContext } from "../types/inventory.js";
-import type { RatingFilter, CopyOptions } from "../types/options.js";
+import type { RatingFilter } from "../types/options.js";
 
 /**
  * Helper: Create a test inventory entry
@@ -1198,8 +1198,3 @@ describe("Helper Functions", () => {
     });
   });
 });
-
-async function readFile(path: string, encoding: "utf-8"): Promise<string> {
-  const fs = await import("node:fs/promises");
-  return fs.readFile(path, encoding);
-}

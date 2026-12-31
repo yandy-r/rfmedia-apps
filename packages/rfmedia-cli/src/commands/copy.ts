@@ -7,16 +7,8 @@
  */
 
 import os from "node:os";
-import path from "node:path";
 import { Command, Option } from "commander";
-import {
-  parseRange,
-  tryParseRange,
-  isValidRange,
-  detectHighestSuffix,
-  buildAutoRange,
-  formatRange,
-} from "../lib/range.js";
+import { parseRange, tryParseRange, isValidRange } from "../lib/range.js";
 import { parseDuration } from "../lib/ratings.js";
 import { logDebug } from "../lib/logger.js";
 import { isMachineFormat } from "@rfmedia/common";
@@ -92,22 +84,6 @@ function hasRangeSuffix(pathString: string): boolean {
 
   const potentialRange = pathString.substring(lastCommaIdx + 1);
   return isValidRange(potentialRange);
-}
-
-/**
- * Extracts the artist name from a source path based on albumOnly mode.
- *
- * @param sourcePath - Source path to extract artist name from
- * @param albumOnly - Whether the source is a single album (true) or artist folder (false)
- * @returns Artist name (directory name)
- */
-function extractArtistName(sourcePath: string, albumOnly: boolean): string {
-  if (albumOnly) {
-    // Source is album folder, artist is parent directory
-    return path.basename(path.dirname(sourcePath));
-  }
-  // Source is artist folder
-  return path.basename(sourcePath);
 }
 
 /**

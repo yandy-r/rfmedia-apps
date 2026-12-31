@@ -28,7 +28,7 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { formatDeleteSummaryTable } from "../lib/table-format.js";
-import { listNumberedSuffixDirs, formatSuffix, formatRange } from "../lib/range.js";
+import { listNumberedSuffixDirs } from "../lib/range.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import {
@@ -46,9 +46,7 @@ import type { DbConnection } from "../types/db.js";
 import type {
   DeleteOptions,
   DeleteResult,
-  FailedOperation,
   RatingFilter,
-  CopyRange,
   PathEntry,
   SmartFilter,
 } from "../types/index.js";

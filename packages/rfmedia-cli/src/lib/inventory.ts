@@ -15,7 +15,6 @@ import type {
   SyncDiff,
   LoadedInventory,
   InventoryOptionsHash,
-  DowngradedFileInfo,
   InventoryContext,
 } from "../types/inventory.js";
 import type { DbConnection } from "../types/db.js";
@@ -276,14 +275,14 @@ export async function getFileMetadata(filePath: string): Promise<BasicFileMetada
  * @param source - Source directory path
  * @param inventory - Existing inventory for this source (or undefined)
  * @param filter - Rating filter for threshold checking
- * @param destination - Destination base path
+ * @param _destination - Destination base path
  * @returns SyncDiff with categorized files
  */
 export async function computeFilterSyncDiff(
   source: string,
   inventory: SourceInventory | undefined,
   filter: RatingFilter,
-  destination: string,
+  _destination: string,
 ): Promise<SyncDiff> {
   const diff: SyncDiff = {
     newFiles: [],
@@ -414,13 +413,13 @@ export async function computeFilterSyncDiff(
  *
  * @param source - Source directory path
  * @param inventory - Existing inventory for this source (or undefined)
- * @param destination - Destination base path
+ * @param _destination - Destination base path
  * @returns SyncDiff with categorized files
  */
 export async function computeAlbumSyncDiff(
   source: string,
   inventory: SourceInventory | undefined,
-  destination: string,
+  _destination: string,
 ): Promise<SyncDiff> {
   const diff: SyncDiff = {
     newFiles: [],

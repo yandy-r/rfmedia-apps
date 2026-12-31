@@ -25,7 +25,7 @@ import type { OutputFormat } from "@rfmedia/common";
 import { formatOutput } from "../lib/formatters/index.js";
 import { DockerCommandError, ProfileNotFoundError } from "../lib/errors.js";
 
-import type { DeleteOptions, DeleteResult, EnvToolExecConfig } from "../types/index.js";
+import type { DeleteOptions, DeleteResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {

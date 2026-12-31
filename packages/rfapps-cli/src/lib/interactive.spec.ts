@@ -86,7 +86,7 @@ describe("Interactive Module", () => {
         const { selectServicesInteractive } = await import("./interactive.js");
         // Note: This will return null because ink render is mocked and doesn't set selectedServices
         // But it verifies the file access check passes
-        const result = await selectServicesInteractive("./compose.yml", "/project");
+        await selectServicesInteractive("./compose.yml", "/project");
 
         expect(fsPromises.access).toHaveBeenCalledWith("./compose.yml");
         expect(docker.getComposeServices).toHaveBeenCalled();

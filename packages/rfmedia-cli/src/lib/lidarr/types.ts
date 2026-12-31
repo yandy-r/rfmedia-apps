@@ -1032,7 +1032,6 @@ function hasExpectedCustomFormatFields(
   implementation: LidarrPresetCustomFormatImplementation,
   fields: Readonly<Record<string, LidarrPresetFieldValue>>,
 ): boolean {
-  const expected = CUSTOM_FORMAT_FIELD_NAMES[implementation];
   const actual = Object.keys(fields);
   if (!hasExpectedCustomFormatFieldNames(implementation, actual)) {
     return false;

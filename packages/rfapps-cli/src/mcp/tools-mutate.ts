@@ -7,7 +7,6 @@ import type {
   ApplyToolArgs,
   DeleteToolArgs,
   DeployToolArgs,
-  DriftDetectToolArgs,
   DriftImportToolArgs,
   PruneToolArgs,
   PullToolArgs,
