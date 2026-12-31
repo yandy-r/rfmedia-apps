@@ -2,7 +2,7 @@
 
 ## Overview
 
-Authentik provides identity and access management for the platform, including SSO, MFA, and forward authentication for Traefik routes. All Authentik services run on the `apps` bridge network with Traefik forwarding traffic to `authentik-server`.
+Authentik provides identity and access management for the platform, including SSO, MFA, and forward authentication for Traefik routes. All Authentik services run on the `apps` bridge network with Traefik sending forward-auth requests to `authentik-server` or `authentik-media`, depending on the middleware.
 
 ## Services
 
@@ -14,7 +14,9 @@ Authentik provides identity and access management for the platform, including SS
 ## Network Model
 
 - All services use `networks: apps: {}`
-- Traefik middlewares reference `authentik-server:9443`
+- `authentik-dev` (compose label) and `authentik-dev-file` (`config/traefik/middlewares.yml`) use
+  `authentik-server:9443`
+- `authentik-media` (compose label) uses `authentik-media:9443`
 - No Tailscale sidecars are required for Authentik
 
 ## Traefik Middleware Example
@@ -71,7 +73,8 @@ docker compose ps authentik-db
 
 ### Forward Auth Errors
 
-- Confirm middleware uses `authentik-server:9443`
+- Confirm the middleware address: `authentik-media:9443` for `authentik-media`, `authentik-server:9443`
+  for `authentik-dev` and `authentik-dev-file`
 - Check outpost status in Authentik UI
 - Verify `authentik-media` is running
 

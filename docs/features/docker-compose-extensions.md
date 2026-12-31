@@ -97,15 +97,15 @@ x-tsdproxy-rfapps: &tsdproxy-rfapps
   tsdproxy.ephemeral: "false"
 ```
 
-**Used by:** `forgejo`, `plex`, `plex-music`, `jellyfin`, `immich-server`
+**Used by:** `tokenhop`, `headroom`, `forgejo`, `plex`, `plex-music`, `jellyfin`, `immich-server`
 
 ### Tailscale Sidecar Extensions (removed)
 
 The `x-tailscale-sidecar-base`, `x-ts-env-dns-enabled`, and `x-ts-env-dns-disabled` extensions were
 removed when the media/photo sidecars were retired. Tailnet exposure now uses the `traefik-ts`
 sidecar (defined inline in `compose.yml`, without an extension) for Traefik, and shareable
-`tsdproxy.*` hosts (`git`, `plex`, `plex-music`, `jellyfin`, `images`) pinned with
-`tsdproxy.proxyprovider: rfapps`.
+`tsdproxy.*` hosts (`tokenhop`, `headroom`, `git`, `plex`, `plex-music`, `jellyfin`, `images`) pinned
+with `tsdproxy.proxyprovider: rfapps`.
 
 ## Service Profiles
 
@@ -213,11 +213,11 @@ new-service:
   image: linuxserver/new-service:latest
 ```
 
-**Service with tailnet exposure (Docktail labels):**
+**Service with tailnet exposure (tsdproxy labels):**
 
-Services that need direct tailnet access use `docktail.service.*` labels on the `apps` network.
-The `x-tailscale-sidecar-*` extensions were removed; see the changelog in the Extensions section
-above or [`docs/features/tailscale-integration.md`](tailscale-integration.md) for details.
+Services that need a tailnet host merge `*tsdproxy-rfapps` into their labels and set the `tsdproxy.*`
+name, dashboard label, and port (here, tailnet HTTPS 443 to container port 8080). See
+[`docs/features/tailscale-integration.md`](tailscale-integration.md) for details.
 
 ```yaml
 new-service:
@@ -227,8 +227,10 @@ new-service:
   networks:
     apps: {}
   labels:
-    docktail.service.new-service.hostname: new-service
-    docktail.service.new-service.port: "8080"
+    <<: *tsdproxy-rfapps
+    tsdproxy.name: "new-service"
+    tsdproxy.dash.label: "New Service"
+    tsdproxy.port.1: "443/https:8080/http"
   logging: *logging-default
   environment:
     <<: *common-env
@@ -273,7 +275,7 @@ Healthcheck rollout is now part of the active architecture, not a roadmap item:
   and `immich-server` `/api/server/ping`).
 - Dependency-critical services in `condition: service_healthy` chains use startup-tolerant timing
   values.
-- Docktail-advertised services use standard container healthchecks on the `apps` network.
+- Tailnet-exposed (`tsdproxy.*`) services use standard container healthchecks on the `apps` network.
 - Services without verified unauthenticated dedicated routes keep explicit fallback probes with
   inline rationale comments.
 
