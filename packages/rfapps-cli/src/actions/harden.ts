@@ -190,7 +190,6 @@ export async function executeHarden(
     envFile: rawOptions.envFile,
     profile: rawOptions.profile,
     apply: rawOptions.apply === true,
-    overridePath: rawOptions.out,
     includeReview,
     rules,
     backup,

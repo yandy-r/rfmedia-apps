@@ -7,15 +7,10 @@
  */
 
 import type * as z from "zod";
-import type { copySchema } from "../lib/config-schema/copy.js";
 import type {
-  cleanSchema,
   commandPluginSchema,
-  globalSchema,
   interactiveSchema,
   pluginsSchema,
-  trackingSchema,
-  undoSchema,
 } from "../lib/config-schema/general.js";
 import type { configSchema } from "../lib/config-schema/index.js";
 import type {
@@ -29,21 +24,13 @@ import type { presetPackSchema } from "../lib/config-schema/lidarr-presets.js";
 import type {
   plexAuthSchema,
   plexCacheSchema,
-  plexDefaultFiltersSchema,
   plexLibrarySchema,
-  plexPlaylistDefaultsSchema,
   plexSchema,
-  plexSyncDefaultsSchema,
 } from "../lib/config-schema/plex.js";
 import type {
-  discoverySchema,
-  discoverySeedSchema,
   lastFmSchema,
   policyOverrideSchema,
-  policyRulesSchema,
   policySchema,
-  ratingQualityUpgradeSchema,
-  staleMonitoringSchema,
 } from "../lib/config-schema/policy.js";
 import type { DeepReadonly } from "./deep-readonly.js";
 
@@ -52,22 +39,6 @@ import type { DeepReadonly } from "./deep-readonly.js";
  * Each command can have its own section with default options.
  */
 export type ConfigFile = z.output<typeof configSchema>;
-
-/**
- * Configuration options for the copy command.
- * These values serve as defaults when not specified on the command line.
- */
-export type CopyConfigOptions = z.output<typeof copySchema>;
-
-/**
- * Configuration options for the clean command.
- */
-export type CleanConfigOptions = z.output<typeof cleanSchema>;
-
-/**
- * Global configuration options applied to all commands.
- */
-export type GlobalConfigOptions = z.output<typeof globalSchema>;
 
 /**
  * Result of loading configuration from the filesystem.
@@ -86,21 +57,6 @@ export interface ConfigLoadResult {
  * Used for automatic library detection based on destination path.
  */
 export type PlexLibraryMapping = z.output<typeof plexLibrarySchema>;
-
-/**
- * Default filters to apply to all Plex queries.
- */
-export type PlexDefaultFilters = z.output<typeof plexDefaultFiltersSchema>;
-
-/**
- * Default settings for Plex playlist operations.
- */
-export type PlexPlaylistDefaults = z.output<typeof plexPlaylistDefaultsSchema>;
-
-/**
- * Default settings for Plex rating sync operations.
- */
-export type PlexSyncDefaults = z.output<typeof plexSyncDefaultsSchema>;
 
 /**
  * Cache configuration for Plex API responses.
@@ -152,41 +108,11 @@ export type LidarrConfigOptions = z.output<typeof lidarrSchema>;
 /** Configuration for the fixed Last.fm discovery boundary. */
 export type LastFmConfigOptions = DeepReadonly<z.output<typeof lastFmSchema>>;
 
-/** Independent discovery configuration. */
-export type DiscoveryConfigOptions = DeepReadonly<z.output<typeof discoverySchema>>;
-
-/** Configuration for the fixed `rating-quality-upgrade` policy rule. */
-export type PolicyRatingQualityUpgradeConfigOptions = DeepReadonly<
-  z.output<typeof ratingQualityUpgradeSchema>
->;
-
-/** Configuration for the fixed `stale-monitoring-cleanup` policy rule. */
-export type PolicyStaleMonitoringConfigOptions = DeepReadonly<
-  z.output<typeof staleMonitoringSchema>
->;
-
-/** Configuration for the fixed `discovery-seed` policy rule. */
-export type PolicyDiscoverySeedConfigOptions = DeepReadonly<z.output<typeof discoverySeedSchema>>;
-
-/** The three fixed policy rules. Unknown rule ids are rejected. */
-export type PolicyRulesConfigOptions = DeepReadonly<z.output<typeof policyRulesSchema>>;
-
 /** One durable, evidence-bound operator decision override. */
 export type PolicyOverrideConfigOptions = DeepReadonly<z.output<typeof policyOverrideSchema>>;
 
 /** Consumption-driven Lidarr policy engine options. */
 export type PolicyConfigOptions = DeepReadonly<z.output<typeof policySchema>>;
-
-/**
- * Configuration options for undo/history tracking.
- * Controls how operation history is recorded for later undo.
- */
-export type UndoConfigOptions = z.output<typeof undoSchema>;
-
-/**
- * Configuration options for tracking database.
- */
-export type TrackingConfigOptions = z.output<typeof trackingSchema>;
 
 /**
  * Configuration options for interactive selection UI.

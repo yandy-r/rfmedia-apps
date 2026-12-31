@@ -19,13 +19,7 @@ export type HardenSeverity = "error" | "warn" | "info";
 
 /** Posture area a harden rule belongs to. */
 export type HardenCategory =
-  | "capabilities"
-  | "identity"
-  | "filesystem"
-  | "logging"
-  | "limits"
-  | "health"
-  | "availability";
+  "capabilities" | "identity" | "filesystem" | "logging" | "limits" | "health" | "availability";
 
 /**
  * How a proposal may be written.
@@ -262,8 +256,6 @@ export interface HardenConfig {
 export interface HardenOptions extends GlobalOptions, ServiceTargetOptions, ComposeOptions {
   /** Write patches back into the compose file. */
   readonly apply: boolean;
-  /** Emit a compose override fragment at this path instead of patching in place. */
-  readonly overridePath?: string;
   /** Include review-confidence proposals in writes. */
   readonly includeReview: boolean;
   /** Rule allowlist; omit to run the full catalog. */
