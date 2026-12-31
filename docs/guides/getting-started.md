@@ -230,24 +230,9 @@ If validation passes with no output, your configuration is correct.
 
 ### Understanding Service Profiles
 
-Services are organized into profiles for grouped deployment:
-
-| Profile          | Description                                                   | Service Count |
-| ---------------- | ------------------------------------------------------------- | ------------- |
-| `core`           | Essential infrastructure (Traefik, Authentik)                 | 9             |
-| `infrastructure` | Management tools (Uptime Kuma, Homarr, StirlingPDF)           | 13            |
-| `downloads`      | Download clients and helpers                                  | 7             |
-| `arr-stack`      | Media automation (Sonarr, Radarr, Bazarr, Lidarr)             | 9             |
-| `media`          | Media servers (Plex, Tautulli, Plexseerr, Jellyseerr, Kometa) | 9             |
-| `photos`         | Photo management (Immich)                                     | 4             |
-| `all`            | All services                                                  | 60            |
-
-Counts follow `profiles.mapping` in `rfapps.config.yaml`. `-p <profile>` expands to the services
-mapped to that profile when no explicit selector (`-s`, `--services`, `-g`, or `--tag`) is given,
-so it acts on that profile only (normal sidecar expansion still applies). An explicit selector is
-not intersected with the profile mapping. Only the optional `forgejo` and `t3`
-services carry a real Compose `profiles:` key; running `docker compose up` without `--profile`
-starts every other service.
+Services are organized into rfapps profiles for grouped deployment. See
+[rfapps Service Profiles](../features/compose-profiles.md#rfapps-service-profiles) for the list and
+how `-p <profile>` selects services.
 
 ### Deploy Core Services First
 

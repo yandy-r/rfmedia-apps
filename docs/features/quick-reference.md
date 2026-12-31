@@ -295,18 +295,10 @@ rfapps rebuild -g arr-stack --yes
 
 ## Docker Compose Profiles
 
-| Profile          | Description                                                               | Count |
-| ---------------- | ------------------------------------------------------------------------- | ----- |
-| `core`           | Essential infrastructure (Traefik, Authentik)                             | 7     |
-| `infrastructure` | Management tools (Uptime Kuma, Homarr, StirlingPDF)                       | 4     |
-| `downloads`      | Download clients and helpers                                              | 9     |
-| `arr-stack`      | Automation (Sonarr, Radarr, Bazarr, Lidarr)                               | 7     |
-| `media`          | Media servers (Plex, Tautulli, Plexseerr, Jellyseerr, Kometa, WatchState) | 6+    |
-| `photos`         | Photo management (Immich)                                                 | 4     |
-| `all`            | All services                                                              | 36    |
+See [rfapps Service Profiles](compose-profiles.md#rfapps-service-profiles) for which services belong
+to each profile and which are real Compose profiles.
 
 ```bash
-docker compose --profile core up -d
 docker compose --profile all config --quiet  # Validate
 ```
 

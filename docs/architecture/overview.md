@@ -7,80 +7,9 @@ the infrastructure layer (Docker services) and the package layer (CLI tools and 
 
 The rfmedia-apps project is a comprehensive self-hosting platform that combines:
 
-1. **Infrastructure Layer**: 31 containerized applications managed via Docker Compose
+1. **Infrastructure Layer**: Containerized applications managed via Docker Compose
 2. **Package Layer**: TypeScript monorepo with CLI tools for orchestration and media management
 3. **Shared Utilities**: Common library providing consistent UX across all CLI tools
-
-```mermaid
-flowchart TB
-    subgraph UserInterface["User Interface Layer"]
-        direction LR
-        CLI1["rfapps CLI"]
-        CLI2["rfmedia CLI"]
-        NPM["npm scripts"]
-    end
-
-    subgraph PackageLayer["Package Layer (TypeScript Monorepo)"]
-        direction TB
-        subgraph CLIPackages["CLI Packages"]
-            RFAPPS["rfapps-cli<br/>Docker Orchestration"]
-            RFMEDIA["rfmedia-cli<br/>Media Management"]
-        end
-        subgraph SharedLib["Shared Library"]
-            COMMON["@rfmedia/common<br/>Logger, Progress, Prompts"]
-        end
-        RFAPPS --> COMMON
-        RFMEDIA --> COMMON
-    end
-
-    subgraph OrchestrationLayer["Orchestration Layer"]
-        direction LR
-        COMPOSE["compose.yml<br/>31 Services"]
-        CONFIG["Configuration<br/>.env, config/"]
-        DOCKER["Docker Engine"]
-    end
-
-    subgraph InfrastructureLayer["Infrastructure Layer"]
-        direction TB
-        subgraph CoreServices["Core Services"]
-            TRAEFIK["Traefik<br/>Reverse Proxy"]
-            AUTHENTIK["Authentik<br/>Identity Provider"]
-        end
-        subgraph MediaServices["Media Services"]
-            PLEX["Plex"]
-            ARR["*arr Stack"]
-            DOWNLOADS["Download Clients"]
-        end
-        subgraph SupportServices["Support Services"]
-            UPTIME_KUMA["Uptime Kuma"]
-            HOMARR["Homarr"]
-            STIRLING_PDF["Stirling PDF"]
-            SPEEDTEST_TRACKER["Speedtest Tracker"]
-        end
-    end
-
-    subgraph NetworkLayer["Network Layer"]
-        APPS_NET["apps Bridge Network"]
-        TAILSCALE["Tailscale: traefik-ts sidecar + tsdproxy hosts"]
-    end
-
-    CLI1 --> RFAPPS
-    CLI2 --> RFMEDIA
-    NPM --> RFAPPS
-    NPM --> RFMEDIA
-
-    RFAPPS --> COMPOSE
-    RFAPPS --> CONFIG
-    COMPOSE --> DOCKER
-    DOCKER --> CoreServices
-    DOCKER --> MediaServices
-    DOCKER --> SupportServices
-
-    CoreServices --> APPS_NET
-    MediaServices --> APPS_NET
-    TAILSCALE -.-> CoreServices
-    TAILSCALE -.-> MediaServices
-```
 
 ## Layer Descriptions
 
@@ -113,7 +42,7 @@ All packages use:
 
 Configuration and service definitions:
 
-- **compose.yml**: Single Docker Compose file defining all 31 services
+- **compose.yml**: Single Docker Compose file defining all services
 - **Configuration**: Environment variables (`.env`), service configs (`config/`)
 - **Docker Engine**: Local or remote Docker context for container management
 
