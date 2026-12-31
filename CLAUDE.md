@@ -175,7 +175,6 @@ When adding or modifying services:
    - `<<: *service-base` - Restart policy and pull behavior
    - `logging: *logging-default` - Standard logging
    - `<<: *common-env` - TZ/PUID/PGID environment variables
-   - For Tailscale Services: add `docktail.service.*` labels
    - For shareable hosts: add `tsdproxy.*` labels with `<<: *tsdproxy-rfapps` (see `plex`, `forgejo`)
 
 2. **Map the service to a profile in `rfapps.config.yaml`:**
@@ -192,7 +191,6 @@ When adding or modifying services:
    - Use `apps` network with explicit `hostname` for all services
    - Exception: a service with `network_mode: service:<name>` (`traefik`) takes its network and
      hostname from that service; Docker rejects `hostname` there
-   - Add Docktail labels when direct tailnet access is required (media streaming, etc.)
 
 5. **Traefik labels** (for web services):
    - Enable Traefik routing
