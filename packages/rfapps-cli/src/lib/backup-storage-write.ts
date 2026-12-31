@@ -10,7 +10,7 @@ import {
   unlink,
   type FileHandle,
 } from "node:fs/promises";
-import { dirname, isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import { hasErrnoCode } from "@rfmedia/common/utils";
 
 import type { BackupManifest } from "../types/backup.js";
@@ -23,7 +23,6 @@ import {
   revalidatePinnedDirectory,
   storageError,
   syncPinnedDirectory,
-  type BackupArtifactFile,
   type PinnedDirectory,
   type ReservedBackupBundle,
   type ValidatedBackupDestination,
@@ -32,7 +31,6 @@ import {
 const PRIVATE_DIRECTORY_MODE = 0o700;
 const PRIVATE_FILE_MODE = 0o600;
 const MAX_PATH_BYTES = 4_096;
-const ARTIFACT_PATH_PATTERN = /^artifacts\/[^/]+\.tar\.gz$/u;
 const BUNDLE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 
 export interface BackupReservationDependencies {
@@ -219,151 +217,6 @@ async function pinBundleDirectories(
   } catch (error: unknown) {
     await root.handle.close().catch(() => undefined);
     throw error;
-  }
-}
-
-function validateArtifactPath(relativePath: string): string {
-  if (
-    isAbsolute(relativePath) ||
-    !ARTIFACT_PATH_PATTERN.test(relativePath) ||
-    relativePath.includes("\\") ||
-    relativePath.split("/").some((segment) => segment === "." || segment === "..")
-  ) {
-    throw storageError("BACKUP_PATH_INVALID", "Backup artifact path is invalid");
-  }
-  return relativePath;
-}
-
-export async function createBackupArtifact(
-  bundle: ReservedBackupBundle,
-  relativePath: string,
-): Promise<BackupArtifactFile> {
-  const safeRelativePath = validateArtifactPath(relativePath);
-  const artifactPath = join(bundle.bundlePath, safeRelativePath);
-  if (dirname(artifactPath) !== bundle.artifactsPath) {
-    throw storageError("BACKUP_PATH_UNSAFE", "Backup artifact escaped its directory", artifactPath);
-  }
-  const directories = await pinBundleDirectories(bundle);
-  let handle: FileHandle | undefined;
-  try {
-    await revalidatePinnedDirectory(directories.root);
-    await revalidatePinnedDirectory(directories.artifacts);
-    handle = await open(
-      artifactPath,
-      constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW,
-      PRIVATE_FILE_MODE,
-    );
-    await handle.chmod(PRIVATE_FILE_MODE);
-    await assertRegularFileHandleIdentity(
-      artifactPath,
-      handle,
-      "Backup artifact changed while it was being created",
-    );
-    await revalidatePinnedDirectory(directories.root);
-    await revalidatePinnedDirectory(directories.artifacts);
-    return {
-      relativePath: safeRelativePath,
-      path: artifactPath,
-      handle,
-      parentPath: directories.artifacts.path,
-      parentDevice: directories.artifacts.device,
-      parentInode: directories.artifacts.inode,
-    };
-  } catch (error: unknown) {
-    await handle?.close().catch(() => undefined);
-    if (hasErrnoCode(error, "EEXIST")) {
-      throw storageError("BACKUP_FILE_EXISTS", "Backup artifact already exists", artifactPath);
-    }
-    if (error instanceof BackupStorageError) throw error;
-    throw storageError(
-      "BACKUP_STORAGE_IO",
-      "Backup artifact could not be created",
-      artifactPath,
-      error,
-    );
-  } finally {
-    await directories.artifacts.handle.close().catch(() => undefined);
-    await directories.root.handle.close().catch(() => undefined);
-  }
-}
-
-async function pinArtifactParent(artifact: BackupArtifactFile): Promise<PinnedDirectory> {
-  try {
-    return await pinDirectory(artifact.parentPath, {
-      device: artifact.parentDevice,
-      inode: artifact.parentInode,
-    });
-  } catch (error: unknown) {
-    await artifact.handle.close().catch(() => undefined);
-    throw error;
-  }
-}
-
-export async function finalizeBackupArtifact(artifact: BackupArtifactFile): Promise<void> {
-  const parent = await pinArtifactParent(artifact);
-  try {
-    await revalidatePinnedDirectory(parent);
-    await assertRegularFileHandleIdentity(
-      artifact.path,
-      artifact.handle,
-      "Backup artifact changed before finalization",
-    );
-    await artifact.handle.chmod(PRIVATE_FILE_MODE);
-    await artifact.handle.sync();
-    await assertRegularFileHandleIdentity(
-      artifact.path,
-      artifact.handle,
-      "Backup artifact changed during finalization",
-    );
-    await syncPinnedDirectory(parent);
-    await artifact.handle.close();
-  } catch (error: unknown) {
-    await artifact.handle.close().catch(() => undefined);
-    if (error instanceof BackupStorageError) throw error;
-    throw storageError(
-      "BACKUP_STORAGE_IO",
-      "Backup artifact could not be finalized",
-      artifact.path,
-      error,
-    );
-  } finally {
-    await parent.handle.close().catch(() => undefined);
-  }
-}
-
-export async function discardBackupArtifact(artifact: BackupArtifactFile): Promise<void> {
-  const parent = await pinArtifactParent(artifact);
-  try {
-    await revalidatePinnedDirectory(parent);
-    await assertRegularFileHandleIdentity(
-      artifact.path,
-      artifact.handle,
-      "Backup artifact changed before it could be discarded",
-    );
-    // Node exposes no unlinkat. Keep the trusted parent and file handles open,
-    // recheck both immediately before the narrow path-based unlink, then sync
-    // the pinned parent handle.
-    await revalidatePinnedDirectory(parent);
-    await assertRegularFileHandleIdentity(
-      artifact.path,
-      artifact.handle,
-      "Backup artifact changed before it could be discarded",
-    );
-    await unlink(artifact.path);
-    await parent.handle.sync();
-    await revalidatePinnedDirectory(parent);
-  } catch (error: unknown) {
-    if (hasErrnoCode(error, "ENOENT")) return;
-    if (error instanceof BackupStorageError) throw error;
-    throw storageError(
-      "BACKUP_STORAGE_IO",
-      "Backup artifact could not be discarded",
-      artifact.path,
-      error,
-    );
-  } finally {
-    await artifact.handle.close().catch(() => undefined);
-    await parent.handle.close().catch(() => undefined);
   }
 }
 

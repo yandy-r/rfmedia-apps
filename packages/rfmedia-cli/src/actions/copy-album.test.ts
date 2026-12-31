@@ -285,7 +285,6 @@ vi.mock("../lib/completed-tracker.js", () => ({
   recordFailed: vi.fn().mockResolvedValue(undefined),
   calculateTimingStats: vi.fn().mockReturnValue({ eta: "N/A", rate: "N/A" }),
   loadCompletedAlbumCopiesForSource: vi.fn().mockReturnValue(new Map()),
-  getPendingSuffixes: vi.fn().mockReturnValue([]),
   buildOptionsHash: vi.fn().mockReturnValue({ hash: "test", ratingKey: null }),
 }));
 

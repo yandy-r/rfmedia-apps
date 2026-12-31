@@ -13,7 +13,6 @@ import { join } from "node:path";
 import { cleanupTempDir, createTempTestDir } from "../test-utils/filesystem.js";
 
 import {
-  getPendingSuffixes,
   loadCompletedAlbumCopiesForSource,
   initializeTracking,
   loadTrackingState,
@@ -27,7 +26,7 @@ import {
   createOperation,
   recordCompletedAlbumCopy as dbRecordCompletedAlbumCopy,
 } from "./db.js";
-import type { CopyRange, CopyOptions } from "../types/index.js";
+import type { CopyOptions } from "../types/index.js";
 import type { DbConnection } from "../types/db.js";
 import type { TrackingConfig } from "../types/tracking.js";
 
@@ -59,60 +58,6 @@ function getCompletedSuffixesForAlbum(
           .all(operationId, sourcePath, albumName, ratingKey) as { suffix: string }[]);
   return new Set(rows.map((r) => r.suffix));
 }
-
-describe("getPendingSuffixes", () => {
-  it("should return all suffixes when none are completed", () => {
-    const completedSuffixes = new Set<string>();
-    const range: CopyRange = { start: 1, end: 5, padWidth: 3 };
-
-    const pending = getPendingSuffixes(completedSuffixes, range);
-
-    expect(pending).toEqual(["001", "002", "003", "004", "005"]);
-  });
-
-  it("should return only pending suffixes when some are completed", () => {
-    const completedSuffixes = new Set<string>(["001", "002"]);
-    const range: CopyRange = { start: 1, end: 5, padWidth: 3 };
-
-    const pending = getPendingSuffixes(completedSuffixes, range);
-
-    expect(pending).toEqual(["003", "004", "005"]);
-  });
-
-  it("should return empty array when all suffixes are completed", () => {
-    const completedSuffixes = new Set<string>(["001", "002", "003", "004", "005"]);
-    const range: CopyRange = { start: 1, end: 5, padWidth: 3 };
-
-    const pending = getPendingSuffixes(completedSuffixes, range);
-
-    expect(pending).toEqual([]);
-  });
-
-  it("should handle range expansion scenario", () => {
-    // First run completed 001-002
-    const completedSuffixes = new Set<string>(["001", "002"]);
-    // Second run with expanded range 001-020
-    const range: CopyRange = { start: 1, end: 20, padWidth: 3 };
-
-    const pending = getPendingSuffixes(completedSuffixes, range);
-
-    // Should only return 003-020
-    expect(pending.length).toBe(18);
-    expect(pending[0]).toBe("003");
-    expect(pending[pending.length - 1]).toBe("020");
-    expect(pending).not.toContain("001");
-    expect(pending).not.toContain("002");
-  });
-
-  it("should handle different pad widths", () => {
-    const completedSuffixes = new Set<string>(["01", "02"]);
-    const range: CopyRange = { start: 1, end: 5, padWidth: 2 };
-
-    const pending = getPendingSuffixes(completedSuffixes, range);
-
-    expect(pending).toEqual(["03", "04", "05"]);
-  });
-});
 
 describe("Database granular tracking", () => {
   let tempDir: string;
@@ -219,15 +164,8 @@ describe("Database granular tracking", () => {
       const completedCopies = loadCompletedAlbumCopiesForSource(db, operationId, sourcePath);
       const album1Completed = completedCopies.get("Album1") ?? new Set<string>();
 
-      // Check pending suffixes for expanded range 001-020
-      const expandedRange: CopyRange = { start: 1, end: 20, padWidth: 3 };
-      const pending = getPendingSuffixes(album1Completed, expandedRange);
-
-      // Should only have 003-020 pending
-      expect(pending.length).toBe(18);
-      expect(pending).not.toContain("001");
-      expect(pending).not.toContain("002");
-      expect(pending[0]).toBe("003");
+      // Only the first-run suffixes are recorded as completed
+      expect(album1Completed).toEqual(new Set(["001", "002"]));
     } finally {
       closeDatabase(db);
     }
@@ -410,7 +348,6 @@ describe("Rating-aware granular tracking", () => {
 
       const sourcePath = "/music/Artist";
       const albumName = "Album1";
-      const range: CopyRange = { start: 1, end: 5, padWidth: 3 };
 
       // First run with r50 filter - complete all suffixes
       dbRecordCompletedAlbumCopy(db, operationId, sourcePath, albumName, "001", "r50");
@@ -419,7 +356,7 @@ describe("Rating-aware granular tracking", () => {
       dbRecordCompletedAlbumCopy(db, operationId, sourcePath, albumName, "004", "r50");
       dbRecordCompletedAlbumCopy(db, operationId, sourcePath, albumName, "005", "r50");
 
-      // Check pending for r50 - should be empty (all done)
+      // r50 has every suffix completed; r80 (different filter) has none
       const r50Completed = getCompletedSuffixesForAlbum(
         db,
         operationId,
@@ -427,10 +364,8 @@ describe("Rating-aware granular tracking", () => {
         albumName,
         "r50",
       );
-      const r50Pending = getPendingSuffixes(r50Completed, range);
-      expect(r50Pending.length).toBe(0);
+      expect(r50Completed).toEqual(new Set(["001", "002", "003", "004", "005"]));
 
-      // Check pending for r80 - should have all suffixes pending (different filter)
       const r80Completed = getCompletedSuffixesForAlbum(
         db,
         operationId,
@@ -438,9 +373,7 @@ describe("Rating-aware granular tracking", () => {
         albumName,
         "r80",
       );
-      const r80Pending = getPendingSuffixes(r80Completed, range);
-      expect(r80Pending.length).toBe(5);
-      expect(r80Pending).toEqual(["001", "002", "003", "004", "005"]);
+      expect(r80Completed.size).toBe(0);
     } finally {
       closeDatabase(db);
     }

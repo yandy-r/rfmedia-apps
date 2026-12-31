@@ -115,7 +115,6 @@ export {
   schemaString,
   schemaNumber,
   schemaBoolean,
-  schemaNull,
   schemaEnum,
   schemaArray,
   schemaUnknown,

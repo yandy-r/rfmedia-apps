@@ -258,29 +258,6 @@ export function loadCompletedAlbumCopiesForLibraryRoot(
 }
 
 /**
- * Gets pending suffixes for an album based on the requested range.
- *
- * Compares the requested suffixes against the already completed suffixes
- * to determine which ones still need processing.
- *
- * @param completedSuffixes - Set of already completed suffixes for this album
- * @param range - The range of suffixes being requested
- * @returns Array of suffix strings that still need processing
- */
-export function getPendingSuffixes(completedSuffixes: Set<string>, range: CopyRange): string[] {
-  const pending: string[] = [];
-
-  for (let i = range.start; i <= range.end; i++) {
-    const suffix = formatSuffix(i, range.padWidth);
-    if (!completedSuffixes.has(suffix)) {
-      pending.push(suffix);
-    }
-  }
-
-  return pending;
-}
-
-/**
  * Checks if a source path has any pending work for the given range and rating.
  *
  * Returns true if ANY suffix in the range is not completed for ANY album.

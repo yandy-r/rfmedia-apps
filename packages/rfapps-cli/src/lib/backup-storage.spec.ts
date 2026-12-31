@@ -20,9 +20,6 @@ import type { BackupManifest } from "../types/backup.js";
 import { MAX_BACKUP_MANIFEST_ENTRIES } from "./backup-schema.js";
 import {
   BackupStorageError,
-  createBackupArtifact,
-  discardBackupArtifact,
-  finalizeBackupArtifact,
   listBackupRegularArtifacts,
   publishBackupManifest,
   removeIncompleteBackupBundle,
@@ -164,26 +161,6 @@ describe("backup storage", () => {
     await expect(lstat(artifactsPath)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  it("creates, syncs, and discards exclusive private artifact files", async () => {
-    const bundle = await reserveBackupBundle(
-      await validateBackupDestination(destination),
-      "rfapps-backup-test",
-    );
-    const artifact = await createBackupArtifact(bundle, "artifacts/mount-0001.tar.gz");
-    await artifact.handle.writeFile(Buffer.from([0x00, 0xff, 0x42]));
-    await finalizeBackupArtifact(artifact);
-
-    expect((await stat(artifact.path)).mode & 0o777).toBe(0o600);
-    expect(await readFile(artifact.path)).toEqual(Buffer.from([0x00, 0xff, 0x42]));
-    await expect(createBackupArtifact(bundle, "artifacts/mount-0001.tar.gz")).rejects.toMatchObject(
-      { code: "BACKUP_FILE_EXISTS" },
-    );
-
-    const discarded = await createBackupArtifact(bundle, "artifacts/mount-0002.tar.gz");
-    await discardBackupArtifact(discarded);
-    await expect(lstat(discarded.path)).rejects.toMatchObject({ code: "ENOENT" });
-  });
-
   it("rejects replacement of the reserved artifacts directory", async () => {
     const bundle = await reserveBackupBundle(
       await validateBackupDestination(destination),
@@ -194,40 +171,7 @@ describe("backup storage", () => {
     await rm(bundle.artifactsPath, { recursive: true });
     await symlink(replacement, bundle.artifactsPath);
 
-    await expect(createBackupArtifact(bundle, "artifacts/mount-0001.tar.gz")).rejects.toMatchObject(
-      { code: "BACKUP_PATH_UNSAFE" },
-    );
-  });
-
-  it("does not discard a replacement for the reserved artifact handle", async () => {
-    const bundle = await reserveBackupBundle(
-      await validateBackupDestination(destination),
-      "rfapps-backup-test",
-    );
-    const artifact = await createBackupArtifact(bundle, "artifacts/mount-0001.tar.gz");
-    const movedPath = join(bundle.artifactsPath, "moved.tar.gz");
-    await rename(artifact.path, movedPath);
-    await writeFile(artifact.path, "replacement", { mode: 0o600 });
-
-    await expect(discardBackupArtifact(artifact)).rejects.toMatchObject({
-      code: "BACKUP_PATH_UNSAFE",
-    });
-    expect(await readFile(artifact.path, "utf8")).toBe("replacement");
-  });
-
-  it("rejects a substituted artifact parent even when the file inode still matches", async () => {
-    const bundle = await reserveBackupBundle(
-      await validateBackupDestination(destination),
-      "rfapps-backup-test",
-    );
-    const artifact = await createBackupArtifact(bundle, "artifacts/mount-0001.tar.gz");
-    await artifact.handle.writeFile("archive");
-    const originalArtifacts = join(bundle.bundlePath, "original-artifacts");
-    await rename(bundle.artifactsPath, originalArtifacts);
-    await mkdir(bundle.artifactsPath, { mode: 0o700 });
-    await link(join(originalArtifacts, "mount-0001.tar.gz"), artifact.path);
-
-    await expect(finalizeBackupArtifact(artifact)).rejects.toMatchObject({
+    await expect(publishBackupManifest(bundle, manifest())).rejects.toMatchObject({
       code: "BACKUP_PATH_UNSAFE",
     });
   });

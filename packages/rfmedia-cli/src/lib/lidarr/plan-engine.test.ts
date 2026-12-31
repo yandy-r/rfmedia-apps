@@ -43,7 +43,6 @@ import {
   createLidarrMutationExecutors,
   findLidarrArtistAddPossibleDispatchEvidence,
   getLidarrMutationOperationDefinition,
-  hasLidarrArtistAddPossibleDispatchEvidence,
   hasLidarrArtistDeletePossibleDispatchEvidence,
   readLidarrPlanArtifact,
   readLidarrPlanHistory,
@@ -1941,7 +1940,6 @@ describe("Lidarr plan history and claims", () => {
     const pending = await readLidarrPlanHistory(plan.id, plan.payloadChecksum, historyPath);
     expect(pending).toEqual([possible]);
     expect(selectLidarrResumeEntries(plan, pending)).toEqual(plan.entries);
-    expect(hasLidarrArtistAddPossibleDispatchEvidence(plan, entry, pending)).toBe(true);
     expect(findLidarrArtistAddPossibleDispatchEvidence(plan, entry, pending)).toEqual(possible);
 
     const boundPossible = { ...possible, lidarrId: 42 };
@@ -1973,7 +1971,6 @@ describe("Lidarr plan history and claims", () => {
       readLidarrPlanHistory(plan.id, plan.payloadChecksum, historyPath),
     ).resolves.toEqual([completed]);
     expect(selectLidarrResumeEntries(plan, [completed])).toEqual([]);
-    expect(hasLidarrArtistAddPossibleDispatchEvidence(plan, entry, [completed])).toBe(false);
   });
 
   it("rejects foreign-ID history that does not exactly identify its artist-add entry", async () => {
