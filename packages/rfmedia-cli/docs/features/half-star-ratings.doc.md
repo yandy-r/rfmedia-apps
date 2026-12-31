@@ -4,7 +4,7 @@ This document describes the half-star rating support feature, which enables prec
 
 ## Overview
 
-The `--min-stars` option now accepts float values between 1.0 and 5.0, allowing half-star precision for rating-based filtering. It applies to `copy`, `verify`, `sync`, `delete` and the `plex` commands that filter by rating.
+The `--min-stars` option now accepts float values between 1.0 and 5.0, allowing half-star precision for rating-based filtering. It applies to `copy`, `verify`, `sync`, `delete` the `plex` commands that filter by rating and `lidarr sync-ratings`. `lidarr plan track-filter` also takes `--min-stars`, but its range is 0.5-5 in half steps.
 
 ## User Interface
 
@@ -44,12 +44,12 @@ All shells (bash, zsh, fish) provide half-star suggestions:
 
 Actual rating precision depends on the audio format's metadata storage:
 
-| Format   | Metadata System    | Precision   | Notes                                                |
-| -------- | ------------------ | ----------- | ---------------------------------------------------- |
-| MP3      | POPM (0-255 scale) | ~0.02 stars | 255 discrete levels mapped to 5 stars                |
-| FLAC     | Vorbis Comment     | Arbitrary   | Float values stored directly (0.0-1.0 or 0.0-5.0)    |
-| OGG/Opus | Vorbis Comment     | Arbitrary   | Same as FLAC                                         |
-| M4A      | iTunes rating      | Limited     | iTunes stores ratings in database, not file metadata |
+| Format   | Metadata System    | Precision   | Notes                                             |
+| -------- | ------------------ | ----------- | ------------------------------------------------- |
+| MP3      | POPM (0-255 scale) | ~0.02 stars | 255 discrete levels mapped to 5 stars             |
+| FLAC     | Vorbis Comment     | Arbitrary   | Float values stored directly (0.0-1.0 or 0.0-5.0) |
+| OGG/Opus | Vorbis Comment     | Arbitrary   | Same as FLAC                                      |
+| M4A/AAC  | None               | Unsupported | Always treated as unrated                         |
 
 ### MP3 POPM Precision Example
 
@@ -82,7 +82,7 @@ rfmedia verify "/music/Artist" /dest --min-stars=2.5
 ### Combined with Other Options
 
 ```bash
-# Half-star filter with album mode
+# Half-star filter with numbered copies
 rfmedia copy "/music/Artist" /dest --min-stars=3.5 --range=001-005
 
 # Half-star filter with conversion
@@ -116,9 +116,8 @@ differences:
   `--min-rating`.
 - **FLAC / OGG / Opus (Vorbis comments)**: Reads the `RATING` field and auto-detects `0-1`, `0-5`,
   or `0-100` scales with arbitrary float precision.
-- **M4A / AAC (iTunes)**: iTunes stores ratings in its database rather than file metadata, so files
-  rated only in iTunes appear unrated; ratings written by third-party tools into MP4 atom metadata
-  may be detected.
+- **M4A / AAC**: Ratings are not supported, so these files are always treated as unrated. iTunes
+  stores its ratings in a database rather than an interoperable file tag.
 
 ### Supported Audio Formats
 
@@ -127,5 +126,4 @@ differences:
 ## Related Documentation
 
 - [Copy Command Reference](copy-command.md) - Filter mode options and half-star examples
-- [CLAUDE.md](../../CLAUDE.md) - Technical details for rating detection
 - [Audio Conversion](audio-conversion.doc.md) - Format handling details
