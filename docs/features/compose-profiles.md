@@ -89,8 +89,11 @@ This page is the single source for how services are grouped. Two mechanisms exis
   service to one profile. When `rfapps` targets services it passes their mapped profiles to
   Compose as `--profile` flags, and `deploy`/`build` warn when a service is missing from the
   mapping. These are not Compose profiles: the services have no `profiles:` key in
-  `compose.yml`, so a plain `docker compose up -d` starts them, and a `--profile core` flag does not
-  narrow anything. Use groups (`-g`, the `groups:` section) or `--services` to deploy a subset.
+  `compose.yml`, so a plain `docker compose up -d` starts them, and
+  `docker compose --profile core` does not narrow anything. With `rfapps`, `-p <profile>` expands to
+  the services mapped to that profile when no explicit selector (`-s`, `--services`, `-g`, or
+  `--tag`) is given (normal sidecar expansion still applies). An explicit selector is not intersected
+  with the profile mapping.
 - **Compose profiles** (optional services only). The Forgejo services (`profiles: [forgejo]`) and
   the T3 Code bridge (`profiles: [t3]`) carry a real Compose profile, so they start only when that
   profile is enabled or when they are named explicitly.
@@ -100,7 +103,7 @@ unless the service is optional and must stay off by default.
 
 | Profile          | Services                                                                                                                                                                    | Compose profile |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db                                              | No              |
+| `core`           | docktail, traefik, traefik-ts, cloudflared, authentik-server, authentik-worker, authentik-media, authentik-db                                                               | No              |
 | `infrastructure` | tsdproxy-rfapps, homarr, uptime-kuma, tokenhop, headroom, stirling-pdf, speedtest-tracker, ofelia, nextcloud, nextcloud-cron, nextcloud-redis, nextcloud-postgres, t3-oauth | No              |
 | `downloads`      | autobrr, sabnzbd, prowlarr, nzbget, slskd, qbittorrent, unpackerr                                                                                                           | No              |
 | `arr-stack`      | notifiarr, bazarr, sonarr, sonarr-4k, radarr, radarr-4k, lidarr, praxrr, arr-scripts                                                                                        | No              |
