@@ -59,6 +59,8 @@ External services running on separate servers can be proxied through Traefik usi
 - **zigbee2mqtt** - Zigbee device bridge (z2m.${DOMAIN})
 
 These services are defined in file-based Traefik configuration files and route to `${HOMEAUTO_SERVER}`.
+File-based configuration also routes the NAS hosts `nas01` and `nas02` (`config/traefik/synology.yml`)
+and the UniFi gateway `unifi` (`config/traefik/network.yml`).
 
 ### Services Without Authentication
 

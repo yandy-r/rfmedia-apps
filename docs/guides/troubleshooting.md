@@ -159,7 +159,6 @@ docker compose logs traefik 2>&1 | grep sonarr
 1. Service is starting up
 2. Health check is failing
 3. Service overloaded
-4. Docktail reconciler not ready
 
 **Diagnostic Commands**:
 
@@ -1678,7 +1677,7 @@ docker system df
 - [Backup and Restore Guide](backup-restore.md) - Comprehensive backup and recovery procedures
 - [Traefik Reverse Proxy](../features/traefik-reverse-proxy.md) - Traefik architecture and
   configuration
-- [Tailscale Integration](../features/tailscale-integration.md) - Docktail setup and
+- [Tailscale Integration](../features/tailscale-integration.md) - `traefik-ts`, tsdproxy and
   troubleshooting
 - [Authentik Integration](../features/authentik-integration.md) - SSO and authentication
   configuration
