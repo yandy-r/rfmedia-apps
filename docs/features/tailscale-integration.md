@@ -79,8 +79,8 @@ nothing to expand, so pass `--force-recreate` explicitly in that case. See
 
 1. **Traefik-routed services** → `https://<host>` resolved to the `traefik` tailnet node →
    `traefik-ts` network namespace → Traefik → backend on `apps`
-2. **Shareable host** → tsdproxy host (`git`, `plex`, `plex-music`, `jellyfin`, `images`) →
-   labeled container ports on `apps`
+2. **Shareable host** → tsdproxy host (`tokenhop`, `headroom`, `git`, `plex`, `plex-music`,
+   `jellyfin`, `images`) → labeled container ports on `apps`
 
 **Inter-service (Docker bridge):**
 
@@ -142,6 +142,8 @@ TSDProxy skips containers whose provider is not defined in that instance's `tsdp
 
 | Compose service | tsdproxy host | Ports                            | Notes                                         |
 | --------------- | ------------- | -------------------------------- | --------------------------------------------- |
+| `tokenhop`      | `tokenhop`    | HTTPS 443 → `tokenhop:20128`     | Shareable tokenhop host                       |
+| `headroom`      | `headroom`    | HTTPS 443 → `headroom:8787`      | Shareable Headroom host                       |
 | `forgejo`       | `git`         | HTTPS 443, Git SSH TCP 22        | Shareable Git forge on tailnet                |
 | `plex`          | `plex`        | HTTPS 443 → `plex:32400`         | Shareable Plex host; self-signed backend TLS  |
 | `plex-music`    | `plex-music`  | HTTPS 443 → `plex-music:32400`   | Shareable music Plex; self-signed backend TLS |
