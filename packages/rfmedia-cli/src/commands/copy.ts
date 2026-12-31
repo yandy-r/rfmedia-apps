@@ -6,13 +6,19 @@
  * - Filter mode: Copies tracks meeting a rating threshold (--min-stars/--min-rating)
  */
 
-import os from "node:os";
 import { Command, Option } from "commander";
-import { parseRange, tryParseRange, isValidRange } from "../lib/range.js";
+import { parseRange, tryParseRange } from "../lib/range.js";
 import { parseDuration } from "../lib/ratings.js";
 import { logDebug } from "../lib/logger.js";
 import { isMachineFormat } from "@rfmedia/common";
-import { getDefaultWorkers, validateWorkers } from "../lib/parallel.js";
+import {
+  MAX_WORKERS_HINT,
+  createIntArgParser,
+  hasRangeSuffix,
+  parseFloatArg,
+  parsePathWithRange,
+  resolveWorkerCount,
+} from "../lib/command-args.js";
 import { getValidFormats, isValidConvertFormat, requireFfmpeg } from "../lib/convert.js";
 import { loadAndValidatePathsYaml } from "../lib/paths-yaml.js";
 import {
@@ -39,54 +45,6 @@ import type {
 } from "../types/index.js";
 
 /**
- * Parses a path string that may include an optional range suffix.
- *
- * Format: "path,START-END" (e.g., "/music/Artist/Album,001-005")
- * Uses the same comma delimiter logic as file-based input.
- *
- * @param pathString - Path string from CLI argument
- * @returns PathEntry with path and optional range
- */
-function parsePathWithRange(pathString: string): PathEntry {
-  const lastCommaIdx = pathString.lastIndexOf(",");
-
-  if (lastCommaIdx === -1) {
-    return { path: pathString };
-  }
-
-  const potentialRange = pathString.substring(lastCommaIdx + 1);
-
-  if (isValidRange(potentialRange)) {
-    const range = tryParseRange(potentialRange);
-    const pathPart = pathString.substring(0, lastCommaIdx);
-
-    if (range) {
-      logDebug(`Parsed CLI path range: ${pathPart} with range ${potentialRange}`);
-      return { path: pathPart, range };
-    }
-  }
-
-  return { path: pathString };
-}
-
-/**
- * Checks if a path string has a range suffix.
- *
- * @param pathString - Path string to check
- * @returns True if the path has a valid range suffix
- */
-function hasRangeSuffix(pathString: string): boolean {
-  const lastCommaIdx = pathString.lastIndexOf(",");
-
-  if (lastCommaIdx === -1) {
-    return false;
-  }
-
-  const potentialRange = pathString.substring(lastCommaIdx + 1);
-  return isValidRange(potentialRange);
-}
-
-/**
  * JSON output structure for copy command.
  */
 interface CopyJsonOutput {
@@ -106,42 +64,6 @@ interface CopyJsonOutput {
  * Default output folder name for filter mode.
  */
 const DEFAULT_OUTPUT_FOLDER = "liked-songs";
-
-/**
- * Maximum number of parallel workers allowed.
- */
-const MAX_WORKERS = os.cpus().length;
-
-/**
- * Parses a string to an integer.
- * Used as argParser for numeric options.
- */
-function parseIntArg(value: string, optionName: string): number {
-  const parsed = parseInt(value, 10);
-  if (Number.isNaN(parsed)) {
-    throw new InvalidNumericArgumentError(optionName, value, "expected an integer");
-  }
-  return parsed;
-}
-
-function createIntArgParser(optionName: string): (value: string) => number {
-  return (value: string) => parseIntArg(value, optionName);
-}
-
-/**
- * Parses a string to a float for rating values.
- * Supports both integer (4) and float (3.5) formats.
- */
-function parseFloatArg(value: string, optionName: string = "value"): number {
-  const parsed = parseFloat(value);
-  if (Number.isNaN(parsed)) {
-    throw new InvalidNumericArgumentError(optionName, value, "expected a numeric value");
-  }
-  if (parsed < 1.0 || parsed > 5.0) {
-    throw new InvalidNumericArgumentError(optionName, parsed, "out of range", 1.0, 5.0);
-  }
-  return parsed;
-}
 
 /**
  * Raw options as parsed by Commander.js before transformation.
@@ -388,8 +310,7 @@ function buildCopyOptions(
     };
   }
 
-  const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
-  const workers = validateWorkers(requestedWorkers);
+  const workers = resolveWorkerCount(rawOptions.workers, copyConfig.workers);
   logDebug(`Using ${workers} parallel workers`);
 
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
@@ -531,7 +452,7 @@ export const copyCommand = new Command("copy")
   .addOption(
     new Option(
       "-w, --workers <N>",
-      `Number of parallel workers (1-${MAX_WORKERS}, default: auto)`,
+      `Number of parallel workers (1-${MAX_WORKERS_HINT}, default: auto)`,
     ).argParser(createIntArgParser("--workers")),
   )
   .addOption(
