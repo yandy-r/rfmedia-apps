@@ -236,25 +236,6 @@ export function schemaBoolean(options?: { description?: string }): McpSchema<boo
 }
 
 /**
- * Null schema.
- */
-export function schemaNull(options?: { description?: string }): McpSchema<null> {
-  return createSchema(
-    "null",
-    {
-      type: "null",
-      description: options?.description,
-    },
-    (value, path) => {
-      if (value !== null) {
-        fail(path, "null", value, `Expected null at ${path}`);
-      }
-      return null;
-    },
-  );
-}
-
-/**
  * Literal enum schema.
  */
 export function schemaEnum<TValues extends readonly (string | number | boolean | null)[]>(

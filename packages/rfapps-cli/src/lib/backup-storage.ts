@@ -6,7 +6,6 @@ export {
 } from "./backup-storage-read.js";
 export { BackupStorageError } from "./backup-storage-shared.js";
 export type {
-  BackupArtifactFile,
   BackupStorageErrorCode,
   OpenBackupRegularFile,
   RetainedBackupReservation,
@@ -15,9 +14,6 @@ export type {
 } from "./backup-storage-shared.js";
 export {
   type BackupReservationDependencies,
-  createBackupArtifact,
-  discardBackupArtifact,
-  finalizeBackupArtifact,
   publishBackupManifest,
   removeIncompleteBackupBundle,
   reserveBackupBundle,

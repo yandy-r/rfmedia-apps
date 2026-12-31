@@ -59,15 +59,6 @@ export interface ReservedBackupBundle {
   readonly artifactsInode: number;
 }
 
-export interface BackupArtifactFile {
-  readonly relativePath: string;
-  readonly path: string;
-  readonly handle: FileHandle;
-  readonly parentPath: string;
-  readonly parentDevice: number;
-  readonly parentInode: number;
-}
-
 export interface OpenBackupRegularFile {
   readonly path: string;
   readonly handle: FileHandle;

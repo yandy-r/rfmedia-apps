@@ -4310,18 +4310,6 @@ export function hasLidarrArtistDeletePossibleDispatchEvidence(
 }
 
 /**
- * Returns whether an artist-add target has durable possible-dispatch evidence
- * for this exact sealed foreign-ID entry.
- */
-export function hasLidarrArtistAddPossibleDispatchEvidence(
-  plan: LidarrArtistAddPlanV2 | LidarrArtistAddPlanV3,
-  entry: LidarrArtistAddPlanEntryV2,
-  history: readonly LidarrPlanHistoryRecord[],
-): boolean {
-  return findLidarrArtistAddPossibleDispatchEvidence(plan, entry, history) !== undefined;
-}
-
-/**
  * Returns the durable artist-add possible-dispatch record for one exact sealed
  * foreign-ID entry, including its create-response identity when available.
  */
