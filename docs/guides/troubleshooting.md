@@ -425,9 +425,6 @@ docker exec prowlarr curl -s "http://localhost:9696/api/v1/indexerstatus" -H "X-
 
 # Check for DNS resolution issues
 docker exec prowlarr nslookup google.com
-
-# Verify FlareSolverr if using protected indexers
-docker compose logs flaresolverr 2>&1 | tail -20
 ```
 
 **Resolution Steps**:
@@ -445,7 +442,7 @@ rfapps rebuild -s prowlarr --yes
 
 ### Database Connection Failures
 
-The platform uses PostgreSQL (Authentik, Immich) and MariaDB (legacy npm).
+The platform uses PostgreSQL (Authentik, Immich, Forgejo, Nextcloud).
 
 #### PostgreSQL Connection Refused
 
@@ -1584,45 +1581,8 @@ flowchart TD
 
 ## Exit Codes Reference
 
-The `rfapps` CLI uses standard exit codes for scripting and automation:
-
-| Code | Meaning       | Common Causes                                               |
-| ---- | ------------- | ----------------------------------------------------------- |
-| 0    | Success       | Command completed without errors                            |
-| 1    | General error | Docker command failed, service unhealthy, invalid arguments |
-
-**Usage in scripts**:
-
-```bash
-# Basic error handling
-rfapps deploy -s uptime-kuma --yes
-if [ $? -ne 0 ]; then
-    echo "Deployment failed - check logs for details"
-    exit 1
-fi
-
-# Using JSON output for detailed error information
-result=$(rfapps deploy -s uptime-kuma --yes --json 2>&1)
-if [ $? -ne 0 ]; then
-    echo "$result" | jq '.error // "Unknown error"'
-fi
-
-# Dry-run validation before deployment
-rfapps deploy -g media-stack --dry-run --json
-if [ $? -eq 0 ]; then
-    rfapps deploy -g media-stack --yes
-fi
-```
-
-**Debugging failed commands**:
-
-```bash
-# Enable verbose output for more context
-rfapps deploy -s uptime-kuma --verbose --yes
-
-# Enable debug mode for detailed diagnostics
-rfapps deploy -s uptime-kuma --debug --yes
-```
+See [Error Handling](../features/error-handling.md#exit-codes) for `rfapps` exit codes, and run
+`rfapps <command> --help` for a command's options.
 
 ## Log Locations
 
@@ -1640,16 +1600,6 @@ docker inspect --format='{{.LogPath}}' [container_name]
 # Log rotation settings (from compose.yml)
 # max-file: ${DOCKERLOGGING_MAXFILE}
 # max-size: ${DOCKERLOGGING_MAXSIZE}
-```
-
-### Script Logs
-
-```bash
-# Script logs (when LOG_TO_FILE=true)
-${LOG_DIR:-./logs}/docker-apps-YYYYMMDD.log
-
-# Default location
-./logs/docker-apps-$(date +%Y%m%d).log
 ```
 
 ### Application-Specific Logs
