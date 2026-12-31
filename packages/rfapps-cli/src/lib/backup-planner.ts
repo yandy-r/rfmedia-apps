@@ -16,7 +16,6 @@ import type {
   CanonicalComposeConfig,
   CanonicalComposeConfigEvidence,
   CanonicalComposeMountConfig,
-  CanonicalComposeServiceConfig,
 } from "./docker-conflict-evidence.js";
 import {
   EffectiveServiceClosureError,
@@ -25,10 +24,7 @@ import {
 } from "./dependency-graph.js";
 
 export type BackupPlannerErrorCode =
-  | BackupPreflightFailureCode
-  | "DEPENDENCY_CYCLE"
-  | "SERVICE_NOT_FOUND"
-  | "INVALID_SCOPE";
+  BackupPreflightFailureCode | "DEPENDENCY_CYCLE" | "SERVICE_NOT_FOUND" | "INVALID_SCOPE";
 
 /** Sanitized fail-closed planning error. */
 export class BackupPlannerError extends Error {

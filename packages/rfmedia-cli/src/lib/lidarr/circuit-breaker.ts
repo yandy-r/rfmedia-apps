@@ -96,13 +96,13 @@ export type CircuitDecision =
  * the crashed-probe self-heal rule.
  *
  * @param state - Circuit state loaded from the store.
- * @param policy - Tuning knobs (threshold, window, cooldown).
+ * @param _policy - Tuning knobs (threshold, window, cooldown).
  * @param nowIso - Current time as an ISO-8601 string (injectable for tests).
  * @returns The gate decision, including the `next` state to persist.
  */
 export function evaluateCircuit(
   state: CircuitState,
-  policy: CircuitPolicy,
+  _policy: CircuitPolicy,
   nowIso: string,
 ): CircuitDecision {
   const nowMs = Date.parse(nowIso);
@@ -327,8 +327,7 @@ export function createSqliteCircuitStore(db: DbConnection): CircuitStore {
   return {
     load(origin: string, scope: CircuitScope): CircuitState {
       const row = selectStmt.get(origin, scope) as
-        | Pick<DbLidarrCircuitState, "state_json">
-        | undefined;
+        Pick<DbLidarrCircuitState, "state_json"> | undefined;
       if (row === undefined) {
         return { state: "closed", recentFailures: [] };
       }

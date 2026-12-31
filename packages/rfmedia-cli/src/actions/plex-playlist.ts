@@ -910,7 +910,7 @@ export async function executePlaylistSync(
     return result;
   }
 
-  const config = getLoadedConfig();
+  getLoadedConfig();
 
   const mediaServerAdapter = resolveRequiredMediaServerAdapter({});
 

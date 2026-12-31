@@ -13,7 +13,6 @@
  */
 
 import os from "node:os";
-import path from "node:path";
 import { Command, Option } from "commander";
 import { parseRange, tryParseRange, isValidRange } from "../lib/range.js";
 import { parseDuration } from "../lib/ratings.js";

@@ -20,7 +20,6 @@ import type {
   FilterRule,
   FilterGroup,
   FilterField,
-  FilterOperator,
 } from "../types/index.js";
 import type { ExtendedMetadata } from "./metadata.js";
 import { logDebug, logWarn } from "./logger.js";

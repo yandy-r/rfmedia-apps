@@ -10,18 +10,11 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { rename } from "node:fs/promises";
 
-import type {
-  CopyOptions,
-  CopyResult,
-  RatingFilter,
-  ConvertFormat,
-  PathEntry,
-} from "../types/index.js";
+import type { CopyOptions, RatingFilter, ConvertFormat, PathEntry } from "../types/index.js";
 import type {
   SyncOptions,
   SyncResult,
   SyncFailedOperation,
-  SyncDiff,
   SourceInventory,
   DowngradedFileInfo,
   InventoryContext,
@@ -32,7 +25,6 @@ import {
   computeFilterSyncDiff,
   computeAlbumSyncDiff,
   createFileInventoryEntry,
-  getFileMetadata,
   buildInventoryOptionsHash,
   buildSyncInventoryKey,
 } from "../lib/inventory.js";
@@ -47,7 +39,7 @@ import {
 } from "../lib/db.js";
 import type { DbConnection } from "../types/db.js";
 import { readSourcePaths } from "../lib/input-file.js";
-import { findAudioFiles, isAudioFile } from "../lib/audio.js";
+import { isAudioFile } from "../lib/audio.js";
 import {
   copyOrLink,
   ensureDir,
@@ -57,7 +49,7 @@ import {
   normalizePathResolved,
   remove,
 } from "../lib/filesystem.js";
-import { readRating, meetsThreshold } from "../lib/ratings.js";
+import { readRating } from "../lib/ratings.js";
 import { formatSuffix } from "../lib/range.js";
 import { convertFile, getConvertedFilename } from "../lib/convert.js";
 import { calculateHash } from "../lib/integrity.js";
@@ -74,29 +66,6 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { formatSyncSummaryTable } from "../lib/table-format.js";
-
-/**
- * Copies or converts a single audio file based on options.
- *
- * @param source - Source file path
- * @param dest - Destination file path
- * @param hardlink - Whether to use hardlinks for copy
- * @param convertFormat - If set, convert to this format instead of copying
- * @returns 'converted' | 'hardlink' | 'copy' indicating the method used
- */
-async function copyOrConvertFile(
-  source: string,
-  dest: string,
-  hardlink: boolean,
-  convertFormat?: ConvertFormat,
-): Promise<"converted" | "hardlink" | "copy"> {
-  if (convertFormat) {
-    await convertFile(source, dest, convertFormat);
-    return "converted";
-  }
-  const method = await copyOrLink(source, dest, hardlink);
-  return method;
-}
 
 /**
  * Gets the destination filename, handling conversion extension changes.

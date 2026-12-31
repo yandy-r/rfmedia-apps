@@ -499,8 +499,6 @@ export function buildReconcilePlan(input: BuildReconcilePlanInput): ReconcileRes
   };
 }
 
-type Awaitable<T> = T | Promise<T>;
-
 /** Options owned by the action boundary; the coordinator never reads process state. */
 export interface RunReconcileOptions {
   projectDir?: string;

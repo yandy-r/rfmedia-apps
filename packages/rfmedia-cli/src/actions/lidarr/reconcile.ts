@@ -50,7 +50,6 @@ import type {
 } from "../../lib/lidarr/scheduler.js";
 import type { LidarrArtist } from "../../types/lidarr.js";
 import type { LidarrTier } from "../../lib/lidarr/tiers.js";
-import type { DbConnection } from "../../types/db.js";
 
 /** Reliability tier for live reconciliation. No upstream metadata lookup occurs. */
 export const TIER: LidarrTier = "local-only";

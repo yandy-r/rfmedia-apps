@@ -30,7 +30,6 @@ export {
 import type {
   DbConnection,
   DbOperation,
-  DbCompletedSource,
   DbCompletedAlbumCopy,
   DbFailedSource,
   DbInventoryEntry,

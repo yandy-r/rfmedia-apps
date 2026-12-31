@@ -72,7 +72,7 @@ const TEMPLATE_PATTERN = /\{\{\s*(\w+)\s*\}\}/g;
 export function injectSecrets(content: string, options: InjectSecretsOptions = {}): string {
   const { env = process.env, configPath } = options;
 
-  return content.replace(TEMPLATE_PATTERN, (match, varName: string) => {
+  return content.replace(TEMPLATE_PATTERN, (_match, varName: string) => {
     const value = env[varName];
     if (value === undefined) {
       throw new SecretsInjectionError(varName, configPath);

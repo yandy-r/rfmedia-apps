@@ -8,7 +8,6 @@ import * as lintLib from "../lint.js";
 import * as planLib from "../plan-generator.js";
 import * as securityAuditLib from "../security-audit.js";
 import * as serviceStatusLib from "../service-status.js";
-import * as stateQueriesLib from "../state-queries.js";
 import {
   runConfigDoctorCheck,
   runDoctorChecks,

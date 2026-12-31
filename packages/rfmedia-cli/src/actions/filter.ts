@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import * as yaml from "js-yaml";
 
 import { getLoadedConfig, clearConfigCache } from "../lib/loaded-config.js";
-import { logDebug, logInfo, logWarn, logSuccess, logError } from "../lib/logger.js";
+import { logDebug, logInfo, logWarn, logSuccess } from "../lib/logger.js";
 import { pathExists } from "../lib/filesystem.js";
 import { getConfigSearchPaths } from "../lib/config.js";
 import { confirm, selectOption, inputText, inputNumber, isInteractive } from "../lib/prompt.js";
@@ -700,7 +700,7 @@ function formatRuleTree(filter: SmartFilter): string {
   lines.push("");
   lines.push("Rules:");
 
-  formatRulesRecursive(filter.rules, lines, "  ", filter.match);
+  formatRulesRecursive(filter.rules, lines, "  ");
 
   return lines.join("\n");
 }
@@ -711,14 +711,8 @@ function formatRuleTree(filter: SmartFilter): string {
  * @param rules - Array of rules to format
  * @param lines - Output lines array
  * @param indent - Current indentation string
- * @param parentMatch - Parent group's match type for context
  */
-function formatRulesRecursive(
-  rules: SmartFilterRule[],
-  lines: string[],
-  indent: string,
-  parentMatch: FilterMatch,
-): void {
+function formatRulesRecursive(rules: SmartFilterRule[], lines: string[], indent: string): void {
   for (let i = 0; i < rules.length; i++) {
     const rule = rules[i];
     if (!rule) continue;
@@ -733,7 +727,7 @@ function formatRulesRecursive(
     } else if (isFilterGroup(rule)) {
       const groupLabel = rule.match === "all" ? "AND" : "OR";
       lines.push(`${indent}${connector} [${groupLabel} Group]`);
-      formatRulesRecursive(rule.rules, lines, childIndent, rule.match);
+      formatRulesRecursive(rule.rules, lines, childIndent);
     }
   }
 }

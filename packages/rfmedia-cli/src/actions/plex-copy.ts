@@ -32,7 +32,6 @@ import { resolveUndoDatabasePath, getAllowedLibraryRoots } from "../lib/config.j
 import type { SavedMediaFilePathRow } from "../lib/media-file-paths.js";
 import { executePlexQuery } from "./plex-query.js";
 import type {
-  PlexCopyOptions,
   PlexCopyResult,
   PlexCopyQueryResultsOptions,
   PlexCopyQueryOptions,

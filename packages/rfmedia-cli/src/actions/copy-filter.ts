@@ -81,7 +81,7 @@ import {
 import { processInParallel } from "../lib/parallel.js";
 import { runTasks } from "@rfmedia/common/progress";
 import { CopyProgressBar, isProgressEnabled } from "../lib/progress-bar.js";
-import { convertFile, getConvertedFilename, getFormatDescription } from "../lib/convert.js";
+import { convertFile, getConvertedFilename } from "../lib/convert.js";
 import { allocateUniqueDestinationPaths } from "../lib/verify.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
@@ -745,7 +745,7 @@ async function processAlbumMode(
       console.error(colors.bold("--- Track-Level Details ---"));
       console.error("");
 
-      for (const [_key, { artistName, albumName, tracks }] of likedTracksByArtistAlbum) {
+      for (const [_key, { albumName, tracks }] of likedTracksByArtistAlbum) {
         console.error(colors.bold(`Album: ${albumName}`));
         console.error(
           colors.gray(`  ${tracks.length} liked tracks will be copied ${rangeCount} times:`),
@@ -2666,22 +2666,6 @@ export async function executeFilterCopyWithFileInput(
             logWarn(`Plex scan failed for ${scanDestPath}: ${scanResult.message}`);
           }
         } else if (scanPerSource && options.dryRun && result.created > 0) {
-          const ratingFilter =
-            pathOptions.mode.type === "filter" ? pathOptions.mode.rating : undefined;
-          let scanDestPath: string;
-
-          if (ratingFilter?.albumMode) {
-            const artistName = pathOptions.albumOnly
-              ? path.basename(path.dirname(sourcePath))
-              : path.basename(sourcePath);
-            scanDestPath = path.join(destination, artistName);
-          } else {
-            const outputFolder = ratingFilter?.outputFolder ?? "liked-songs";
-            const artistName = pathOptions.albumOnly
-              ? path.basename(path.dirname(sourcePath))
-              : path.basename(sourcePath);
-            scanDestPath = path.join(destination, artistName, outputFolder);
-          }
           // Plex scan message suppressed in dry-run mode for cleaner output
         }
       } catch (err) {

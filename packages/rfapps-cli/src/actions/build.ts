@@ -25,7 +25,7 @@ import type { OutputFormat } from "@rfmedia/common";
 
 import { formatOutput } from "../lib/formatters/index.js";
 
-import type { BuildOptions, BuildResult, EnvToolExecConfig } from "../types/index.js";
+import type { BuildOptions, BuildResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {

@@ -31,7 +31,7 @@ import type {
   ConvertFormat,
   PathEntry,
 } from "../types/index.js";
-import type { SyncOptions, SyncResult } from "../types/inventory.js";
+import type { SyncOptions } from "../types/inventory.js";
 
 /**
  * JSON output structure for sync command.

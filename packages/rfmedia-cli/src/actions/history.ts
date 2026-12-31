@@ -5,9 +5,6 @@
  * and duplicate detection capabilities.
  */
 
-import { join } from "node:path";
-import { homedir } from "node:os";
-
 import { initializeDatabase, closeDatabase } from "../lib/db.js";
 import type { DbConnection } from "../types/db.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";

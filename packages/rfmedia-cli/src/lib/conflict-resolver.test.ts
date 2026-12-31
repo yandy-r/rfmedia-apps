@@ -14,7 +14,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { ConflictContext, ConflictResolution, ConflictStrategy } from "../types/conflict.js";
+import type { ConflictContext, ConflictResolution } from "../types/conflict.js";
 
 // Step 1: Define mocks with vi.hoisted()
 const mockFilesystem = vi.hoisted(() => ({

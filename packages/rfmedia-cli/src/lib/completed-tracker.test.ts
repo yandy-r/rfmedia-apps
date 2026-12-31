@@ -15,7 +15,6 @@ import { cleanupTempDir, createTempTestDir } from "../test-utils/filesystem.js";
 import {
   getPendingSuffixes,
   loadCompletedAlbumCopiesForSource,
-  recordCompletedAlbumCopy,
   initializeTracking,
   loadTrackingState,
   recordCompleted,

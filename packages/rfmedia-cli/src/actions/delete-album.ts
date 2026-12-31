@@ -27,12 +27,7 @@ import {
   logWarn,
 } from "../lib/logger.js";
 import { formatDeleteSummaryTable } from "../lib/table-format.js";
-import {
-  listNumberedSuffixDirs,
-  formatSuffix,
-  detectHighestSuffix,
-  formatRange,
-} from "../lib/range.js";
+import { listNumberedSuffixDirs } from "../lib/range.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
 import {
@@ -45,16 +40,9 @@ import {
 } from "../lib/db.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
 import { resolveUndoDatabasePath } from "../lib/config.js";
-import { buildOptionsHash, formatOptionsHash } from "../lib/completed-tracker.js";
 import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
 import type { DbConnection } from "../types/db.js";
-import type {
-  DeleteOptions,
-  DeleteResult,
-  FailedOperation,
-  CopyRange,
-  PathEntry,
-} from "../types/index.js";
+import type { DeleteOptions, DeleteResult, PathEntry } from "../types/index.js";
 
 /**
  * Builds per-source options by applying YAML per-source overrides.

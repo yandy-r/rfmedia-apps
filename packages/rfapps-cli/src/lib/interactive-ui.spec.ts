@@ -432,7 +432,6 @@ describe("ServiceSelector Component", () => {
 
     it("should return green checkmark for running service without health check", () => {
       const state = "running";
-      const health = "none";
       // Running without health check defaults to healthy indicator
       const indicator = state === "running" ? "[green]✓[/green]" : "[dim]-[/dim]";
 

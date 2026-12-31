@@ -22,7 +22,7 @@ import type { OutputFormat } from "@rfmedia/common";
 
 import { formatOutput } from "../lib/formatters/index.js";
 
-import type { StopOptions, StopResult, EnvToolExecConfig } from "../types/index.js";
+import type { StopOptions, StopResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {

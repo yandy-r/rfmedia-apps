@@ -6,8 +6,6 @@
  * data-only and is the only path to Docker mutation.
  */
 
-import { dirname } from "node:path";
-
 import { confirm, isMachineFormat, logDebug, type OutputFormat } from "@rfmedia/common";
 
 import type { RfappsConfig } from "../types/config.js";

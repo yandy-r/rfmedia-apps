@@ -25,7 +25,6 @@ import { parseDocument, isMap, isSeq } from "yaml";
 import { DRIFT_SCHEMA_VERSION } from "../types/drift.js";
 import type { DriftResult, ServiceDrift } from "../types/drift.js";
 import type { EnvChange, PortMapping, VolumeMapping } from "../types/plan.js";
-import type { Profile, RfappsConfig } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {

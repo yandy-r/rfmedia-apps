@@ -6,7 +6,7 @@ import type { BackupCoordinatorDependencies, RunBackupInput } from "../lib/backu
 import type { BackupPlannerInput } from "../lib/backup-planner.js";
 import type { RfappsConfig } from "../types/config.js";
 import type { BackupPlan, BackupResult } from "../types/backup.js";
-import { executeBackup, type BackupActionDependencies, type RawBackupOptions } from "./backup.js";
+import { executeBackup, type BackupActionDependencies } from "./backup.js";
 
 function config(): RfappsConfig {
   return {

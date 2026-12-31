@@ -237,7 +237,7 @@ registerErrorFormatter({
     const maxKb = Math.round(error.maxSize / 1024);
     return `Config file${pathInfo} exceeds maximum size: ${actualKb}KB > ${maxKb}KB limit`;
   },
-  getSuggestions: (error) => [
+  getSuggestions: (_error) => [
     "Remove unnecessary content from the config file",
     "Split configuration into multiple smaller files",
     "Check for accidental large data in the config",

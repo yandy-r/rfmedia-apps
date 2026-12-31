@@ -26,7 +26,7 @@ import {
 
 import type { OutputFormat } from "@rfmedia/common";
 
-import type { RebuildOptions, RebuildResult, EnvToolExecConfig } from "../types/index.js";
+import type { RebuildOptions, RebuildResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {
