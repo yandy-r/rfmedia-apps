@@ -79,9 +79,10 @@ lifecycle stages (`pre-commit`, `commit-msg`, `pre-push`, `post-checkout`, `post
   `ls -la .git/hooks/` to confirm the hook files are present.
 - **Hook fires but fails immediately**: `node_modules` may be missing or out of date. Re-run
   `npm install`.
-- **`npm install` fails because `core.hooksPath` is set**: another hook manager (such as husky) set it.
-  Run `git config --unset-all --local core.hooksPath` and install again, or keep your setting with
-  `LEFTHOOK=0 npm install`.
+- **`npm install` fails because `core.hooksPath` is set**: another hook manager (such as husky) or your
+  global Git config set it. Run `git config --show-origin --get core.hooksPath` to find out where. For a
+  repository setting, run `git config --unset-all --local core.hooksPath` and install again. To keep the
+  setting, use `LEFTHOOK=0 npm install`.
 - **Pre-push tests fail locally but pass in CI**: `npm run test:run` runs via
   `scripts/test-run.sh`, which forces `umask 022` and unsets `FORCE_COLOR`. Shells with
   `umask 002` or agent environments that export `FORCE_COLOR` otherwise fail filesystem and
