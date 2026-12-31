@@ -83,6 +83,20 @@ interface AlbumGroup {
 }
 
 /**
+ * One copy of a track to write.
+ */
+interface CopyDestination {
+  destDir: string;
+  destPath: string;
+  /** Copy number in the range, or null when no range is used */
+  suffix: string | null;
+  isFirstCopy: boolean;
+}
+
+/** Lists the copies to write for one track, given its destination filename. */
+type DestinationResolver = (filename: string) => CopyDestination[];
+
+/**
  * Projects compatibility and persistence rows to the only field required by
  * local path extraction. Keeping this projection narrow prevents Plex and
  * database fields from leaking into the generic filesystem helper.
@@ -496,158 +510,58 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
         const firstCopyPaths = new Map<string, string>();
 
+        // Album mode finishes one numbered folder before starting the next, so it runs one
+        // pass per suffix. Filter mode runs one pass and makes all copies of a track together.
+        const passes: DestinationResolver[] = [];
+
         if (albumMode) {
           // ALBUM MODE: Suffix goes on folder name
-          // Process each suffix (different folders)
-          for (let suffixIndex = 0; suffixIndex < suffixes.length; suffixIndex++) {
-            const suffix = suffixes[suffixIndex];
-            const isFirstCopy = suffixIndex === 0;
-
+          for (const [suffixIndex, suffix] of suffixes.entries()) {
             const albumFolderName = suffix !== null ? `${albumName}-${suffix}` : albumName;
             const destDir = path.join(destination, artistName, albumFolderName);
 
             // Validate path doesn't escape destination (defense against path traversal)
             validateDestinationPath(destDir, destination);
 
-            await processInParallel(
-              tracks,
-              async (trackPath: string) => {
-                if (abortSignal.aborted) {
-                  return;
-                }
-
-                const fileSize = await getFileSize(trackPath);
-                const originalFilename = path.basename(trackPath);
-                const destFilename = getDestFilename(originalFilename, convertFormat);
-                const destPath = path.join(destDir, destFilename);
-
-                try {
-                  if (!dryRun && (await pathExists(destPath))) {
-                    logDebug(`File already exists, skipping: ${destPath}`);
-                    result.skipped++;
-                    progressBar?.updateFile(fileSize);
-
-                    if (isFirstCopy && !firstCopyPaths.has(originalFilename)) {
-                      firstCopyPaths.set(originalFilename, destPath);
-                    }
-                    return;
-                  }
-
-                  if (dryRun) {
-                    const action = convertFormat
-                      ? `convert (${convertFormat})`
-                      : hardlink
-                        ? "hardlink"
-                        : "copy";
-                    logDebug(`[DRY RUN] ${action}: ${trackPath} -> ${destPath}`);
-                    result.created++;
-                    result.totalSize += fileSize;
-
-                    if (syncRatings && isFirstCopy) {
-                      const plexRating = ratingLookup.get(trackPath);
-                      if (plexRating !== undefined && plexRating > 0) {
-                        await syncTrackRating(destPath, plexRating, {
-                          popmEmail,
-                          vorbisScale,
-                          dryRun,
-                        });
-                      }
-                    }
-
-                    progressBar?.updateFile(fileSize);
-                  } else {
-                    await ensureDir(destDir);
-
-                    const copySource = isFirstCopy
-                      ? trackPath
-                      : (firstCopyPaths.get(originalFilename) ?? trackPath);
-
-                    if (convertFormat && isFirstCopy) {
-                      await convertFile(
-                        copySource,
-                        destPath,
-                        convertFormat as "mp3" | "aac" | "opus" | "alac",
-                      );
-                      result.created++;
-                      result.totalSize += fileSize;
-                    } else {
-                      const method = await copyOrLink(copySource, destPath, hardlink);
-                      logDebug(
-                        `${method === "hardlink" ? "Hardlinked" : "Copied"}: ${copySource} -> ${destPath}`,
-                      );
-                      result.created++;
-                      result.totalSize += fileSize;
-                    }
-
-                    if (syncRatings && isFirstCopy) {
-                      const plexRating = ratingLookup.get(trackPath);
-                      if (plexRating !== undefined && plexRating > 0) {
-                        const syncResult = await syncTrackRating(destPath, plexRating, {
-                          popmEmail,
-                          vorbisScale,
-                          dryRun,
-                        });
-                        if (!syncResult.success && !syncResult.skipped) {
-                          logDebug(`Rating sync failed for ${destPath}: ${syncResult.message}`);
-                        }
-                      }
-                    }
-
-                    if (isFirstCopy) {
-                      firstCopyPaths.set(originalFilename, destPath);
-                    }
-
-                    progressBar?.updateFile(fileSize);
-                  }
-                } catch (error) {
-                  const message = error instanceof Error ? error.message : String(error);
-                  const suffixInfo = suffix !== null ? ` (suffix ${suffix})` : "";
-                  logDebug(`Failed to process ${trackPath}${suffixInfo}: ${message}`);
-
-                  const failedOp: FailedOperation = {
-                    path: trackPath,
-                    message,
-                  };
-
-                  if (error instanceof Error && "code" in error) {
-                    failedOp.code = (error as NodeJS.ErrnoException).code;
-                  }
-
-                  result.failed.push(failedOp);
-
-                  // In fail-fast mode, abort further processing
-                  if (failFast) {
-                    abortController.abort();
-                  }
-                }
+            passes.push((filename) => [
+              {
+                destDir,
+                destPath: path.join(destDir, filename),
+                suffix,
+                isFirstCopy: suffixIndex === 0,
               },
-              { workers },
-            );
-
-            if (abortSignal.aborted) {
-              break;
-            }
+            ]);
           }
         } else {
           // FILTER MODE: Suffix goes on filename (if range specified)
-          // Calculate destination directory
-          let destDir: string;
-          if (preserveStructure) {
-            // Preserve structure: {dst}/{Artist}/{outputFolder}/{Album}/
-            destDir = path.join(destination, artistName, outputFolder, albumName);
-          } else {
-            destDir = path.join(destination, artistName, outputFolder);
-          }
+          // Preserve structure: {dst}/{Artist}/{outputFolder}/{Album}/
+          const destDir = preserveStructure
+            ? path.join(destination, artistName, outputFolder, albumName)
+            : path.join(destination, artistName, outputFolder);
 
           // Validate path doesn't escape destination (defense against path traversal)
           validateDestinationPath(destDir, destination);
 
-          let usedNames = usedNamesPerFolder.get(destDir);
-          if (!usedNames) {
-            usedNames = new Map<string, number>();
-            usedNamesPerFolder.set(destDir, usedNames);
-          }
+          const usedNames = usedNamesPerFolder.get(destDir) ?? new Map<string, number>();
+          usedNamesPerFolder.set(destDir, usedNames);
 
+          passes.push((filename) => {
+            const ext = path.extname(filename);
+            const baseName = path.basename(filename, ext);
+
+            return suffixes.map((suffix, suffixIndex) => ({
+              destDir,
+              destPath:
+                suffix === null
+                  ? getUniquePath(destDir, filename, usedNames)
+                  : path.join(destDir, `${baseName}-${suffix}${ext}`),
+              suffix,
+              isFirstCopy: suffixIndex === 0,
+            }));
+          });
+        }
+
+        for (const resolveDestinations of passes) {
           await processInParallel(
             tracks,
             async (trackPath: string) => {
@@ -657,26 +571,11 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
 
               const fileSize = await getFileSize(trackPath);
               const originalFilename = path.basename(trackPath);
-              const baseDestFilename = getDestFilename(originalFilename, convertFormat);
+              const destinations = resolveDestinations(
+                getDestFilename(originalFilename, convertFormat),
+              );
 
-              for (let suffixIndex = 0; suffixIndex < suffixes.length; suffixIndex++) {
-                const suffix = suffixes[suffixIndex];
-                const isFirstCopy = suffixIndex === 0;
-
-                let destFilename: string;
-                if (suffix !== null && effectiveRange) {
-                  const ext = path.extname(baseDestFilename);
-                  const baseName = path.basename(baseDestFilename, ext);
-                  destFilename = `${baseName}-${suffix}${ext}`;
-                } else {
-                  destFilename = baseDestFilename;
-                }
-
-                const destPath =
-                  suffix === null
-                    ? getUniquePath(destDir, destFilename, usedNames!)
-                    : path.join(destDir, destFilename);
-
+              for (const { destDir, destPath, suffix, isFirstCopy } of destinations) {
                 try {
                   if (!dryRun && (await pathExists(destPath))) {
                     logDebug(`File already exists, skipping: ${destPath}`);
@@ -774,13 +673,17 @@ export async function executePlexCopy(options: PlexCopyActionOptions): Promise<P
                   // In fail-fast mode, abort further processing
                   if (failFast) {
                     abortController.abort();
-                    break; // Exit the suffix loop for this track
+                    break; // Skip the remaining copies of this track
                   }
                 }
               }
             },
             { workers },
           );
+
+          if (abortSignal.aborted) {
+            break;
+          }
         }
 
         if (abortSignal.aborted) {
