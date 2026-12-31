@@ -4,7 +4,7 @@ This document describes the half-star rating support feature, which enables prec
 
 ## Overview
 
-The `--min-stars` option now accepts float values between 1.0 and 5.0, allowing half-star precision for rating-based filtering. This enhancement affects all commands that support rating filtering: copy, verify, watch, and sync.
+The `--min-stars` option now accepts float values between 1.0 and 5.0, allowing half-star precision for rating-based filtering. It applies to `copy`, `verify`, `sync`, `delete` and the `plex` commands that filter by rating.
 
 ## User Interface
 
@@ -67,98 +67,6 @@ FLAC and OGG files store ratings as text values in Vorbis Comments, supporting a
 - `0-5` scale (stars)
 - `0-100` scale (percentage)
 
-## Data Flow
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    CLI Option Parsing                           │
-├─────────────────────────────────────────────────────────────────┤
-│  1. parseFloatArg() parses string to float                      │
-│  2. Validates range: 1.0 <= value <= 5.0                        │
-│  3. Passes float value to RatingFilter interface                │
-└─────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Config Validation                            │
-├─────────────────────────────────────────────────────────────────┤
-│  validateStarRating() accepts float values (1.0-5.0)            │
-│  No longer requires integer values                              │
-└─────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Rating Comparison (ratings.ts)               │
-├─────────────────────────────────────────────────────────────────┤
-│  meetsThreshold(rating, filter):                                │
-│  1. Convert minStars to normalized scale: threshold / 5.0       │
-│  2. Compare: rating >= normalizedThreshold                      │
-│  3. No rounding - preserves float precision                     │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## Implementation Files
-
-| File                          | Purpose                                    |
-| ----------------------------- | ------------------------------------------ |
-| `src/lib/ratings.ts`          | Core rating functions with float precision |
-| `src/lib/command-args.ts`     | `parseFloatArg()` shared by copy and sync  |
-| `src/commands/copy.ts`        | CLI option parsing with `parseFloatArg()`  |
-| `src/commands/verify.ts`      | CLI option parsing with `parseFloatArg()`  |
-| `src/commands/watch.ts`       | CLI option parsing with `parseFloatArg()`  |
-| `src/commands/sync.ts`        | CLI option parsing with `parseFloatArg()`  |
-| `src/lib/config-schema/`      | Config validation for float `minStars`     |
-| `src/types/options.ts`        | Type documentation for `RatingFilter`      |
-| `src/lib/completion-hints.ts` | Half-star suggestions for shell completion |
-
-## Key Functions
-
-### parseFloatArg
-
-`copy` and `sync` share the version in `src/lib/command-args.ts`, which throws
-`InvalidNumericArgumentError`. `verify` keeps its own, which throws a plain `Error`:
-
-```typescript
-function parseFloatArg(value: string, optionName: string = "value"): number {
-  const parsed = parseFloat(value);
-  if (Number.isNaN(parsed)) {
-    throw new Error(`Invalid number for ${optionName}: ${value}`);
-  }
-  if (parsed < 1.0 || parsed > 5.0) {
-    throw new Error(`${optionName} must be between 1.0 and 5.0, got ${parsed}`);
-  }
-  return parsed;
-}
-```
-
-### meetsThreshold (ratings.ts)
-
-```typescript
-export function meetsThreshold(rating: number, filter: RatingFilter): boolean {
-  if (filter.minStars !== undefined) {
-    // Direct comparison on normalized scale for precision
-    const normalizedThreshold = starsToNormalized(filter.minStars);
-    return rating >= normalizedThreshold;
-  }
-  // ... minRating handling
-}
-```
-
-### starRating (config-schema/primitives.ts)
-
-```typescript
-/** A star rating; half stars and other fractions are allowed. */
-export const starRating = () => numberBetween(1, 5, "1.0 and 5.0");
-```
-
-## Backward Compatibility
-
-This feature is fully backward compatible:
-
-- Integer values (1-5) continue to work exactly as before
-- Existing config files with integer `minStars` values are unchanged
-- The `--min-rating` option (0-100 scale) is unaffected
-
 ## Usage Examples
 
 ### Basic Half-Star Filtering
@@ -195,20 +103,6 @@ rfmedia copy "/music/Artist" /dest --min-stars=3.5 --preserve-structure
   }
 }
 ```
-
-## Design Decisions
-
-### Why Remove Math.round()?
-
-Rounding a normalized rating to whole stars loses half-star precision. A track with normalized rating 0.7 (3.5 stars) would round to 4, so filtering at the 3.5 threshold would be imprecise.
-
-### Why Threshold Comparison on Normalized Scale?
-
-Converting the threshold to normalized scale (0.0-1.0) before comparison avoids precision loss from multiple conversions. The stored rating and threshold are compared directly without intermediate rounding.
-
-### Why parseFloat Instead of parseInt?
-
-The `parseFloatArg()` function uses `parseFloat()` to accept both integer (`4`) and decimal (`3.5`) input formats, supporting the full 1.0-5.0 range.
 
 ## Precision and Format Compatibility
 
