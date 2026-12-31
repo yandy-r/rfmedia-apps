@@ -46,8 +46,6 @@ This project uses Traefik as the primary reverse proxy for all containerized ser
 - **notifiarr** - Notification integration (notifiarr.${DOMAIN2})
 - **bazarr** - Subtitle management (bazarr.${DOMAIN2})
 - **tautulli** - Plex analytics (tautulli.${DOMAIN2})
-- **plexseerr** - Plex media requests (plexseerr.${DOMAIN2})
-- **jellyseerr** - Jellyfin media requests (jellyseerr.${DOMAIN2})
 
 ### External Services (authentik-dev-file middleware)
 
@@ -65,6 +63,8 @@ File-based configuration also routes the UniFi gateway `unifi` (`config/traefik/
 ### Services Without Authentication
 
 - **nas01**, **nas02** - NAS hosts routed by `config/traefik/synology.yml` - No Authentik middleware
+- **plexseerr** - Plex media requests (plexseerr.${DOMAIN2}) - Uses native Seerr authentication (Plex sign-in); no Authentik middleware in `compose.yml`
+- **jellyseerr** - Jellyfin media requests (jellyseerr.${DOMAIN2}) - Uses native Seerr authentication (Jellyfin sign-in); no Authentik middleware in `compose.yml`
 - **plex** - Media server (plex.${DOMAIN2}) - Uses native Plex authentication
 - **plex-music** - Music Plex instance (plex-music.${DOMAIN2}) - Uses native Plex authentication
 - **forgejo** - Git forge (git.${DOMAIN}, forgejo.${DOMAIN}) - Uses native Forgejo authentication for web UI, Git HTTP, webhooks, and API tokens. Git SSH is exposed on the tailnet through tsdproxy host `git`, not Traefik.
