@@ -241,10 +241,11 @@ through `traefik-ts` instead. Examples:
 Traefik middlewares reference services by Docker container name:
 
 ```yaml
+# authentik-dev (compose.yml label) and authentik-dev-file (config/traefik/middlewares.yml)
 address: https://authentik-server:9443/outpost.goauthentik.io/auth/traefik
+# authentik-media (compose.yml label)
+address: https://authentik-media:9443/outpost.goauthentik.io/auth/traefik
 ```
-
-This applies to both `authentik-dev` and `authentik-media` in `config/traefik/middlewares.yml`.
 
 ## Jellyfin Hardware Transcoding
 

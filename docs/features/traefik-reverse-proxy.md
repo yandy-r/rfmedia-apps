@@ -118,7 +118,7 @@ traefik.http.middlewares.authentik-dev.forwardauth.authResponseHeaders: X-authen
 ### authentik-media Middleware
 
 ```yaml
-traefik.http.middlewares.authentik-media.forwardauth.address: https://authentik-server:9443/outpost.goauthentik.io/auth/traefik
+traefik.http.middlewares.authentik-media.forwardauth.address: https://authentik-media:9443/outpost.goauthentik.io/auth/traefik
 traefik.http.middlewares.authentik-media.forwardauth.tls.insecureSkipVerify: true
 traefik.http.middlewares.authentik-media.forwardauth.trustForwardHeader: true
 traefik.http.middlewares.authentik-media.forwardauth.maxResponseBodySize: "1048576"
