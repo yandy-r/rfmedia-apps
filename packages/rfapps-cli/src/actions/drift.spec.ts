@@ -25,11 +25,9 @@ vi.mock("../lib/index.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/index.js")>();
   return {
     ...actual,
-    loadConfig: vi.fn(),
-    applyCliOverrides: vi.fn(),
+    resolveActionContext: vi.fn(),
     isValidProfile: vi.fn(),
     formatOutput: vi.fn(),
-    resolveServicesWithInteractive: vi.fn(),
     autoDetectProfiles: vi.fn(),
     startServices: vi.fn(),
   };
@@ -95,16 +93,14 @@ describe("Drift Actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.exitCode = undefined;
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
     vi.mocked(lib.isValidProfile).mockReturnValue(true);
     vi.mocked(lib.formatOutput).mockResolvedValue(undefined);
-    // Default mock for resolveServicesWithInteractive
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    // Default mock for resolveActionContext
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: [],
       profiles: ["core"],
-      preSidecarCount: 0,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.autoDetectProfiles).mockReturnValue(["core"]);
     vi.mocked(reconcileAction.executeReconcile).mockResolvedValue(undefined);

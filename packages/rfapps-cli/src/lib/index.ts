@@ -150,7 +150,8 @@ export {
 } from "./generations.js";
 
 // Action helpers (shared utilities for deploy/rebuild actions)
-export { inspectContainersWithRetry } from "./action-helpers.js";
+export { inspectContainersWithRetry, resolveActionContext } from "./action-helpers.js";
+export type { ActionContext, ActionContextRequest, ActionProfileMode } from "./action-helpers.js";
 
 // Dependency graph utilities
 export { computeExecutionPhases } from "./dependency-graph.js";

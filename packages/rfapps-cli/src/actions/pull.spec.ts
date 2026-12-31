@@ -50,14 +50,11 @@ describe("Pull Action", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.pullImages).mockResolvedValue({
       success: true,
@@ -85,12 +82,8 @@ describe("Pull Action", () => {
   it("pulls resolved services with profiles and env tool settings", async () => {
     await executePull({ service: "plex" }, { yes: true, verbose: true });
 
-    expect(lib.resolveServicesWithInteractive).toHaveBeenCalledWith(
-      expect.objectContaining({ service: "plex", yes: true }),
-      mockConfig,
-      "compose.yml",
-      process.cwd(),
-      { envTool: undefined },
+    expect(lib.resolveActionContext).toHaveBeenCalledWith(
+      expect.objectContaining({ service: "plex", yes: true, profileMode: "lenient" }),
     );
     expect(lib.pullImages).toHaveBeenCalledWith("compose.yml", ["plex"], {
       streamOutput: true,
@@ -116,7 +109,7 @@ describe("Pull Action", () => {
   });
 
   it("returns when interactive resolution is cancelled", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue(null);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue(null);
 
     await executePull({ service: "plex" }, { yes: true });
 

@@ -76,8 +76,12 @@ describe("Apply Action", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
+      services: [],
+      profiles: [],
+    });
     vi.mocked(lib.initializeDatabase).mockResolvedValue(mockDb as any);
     vi.mocked(lib.closeDatabase).mockReturnValue(undefined);
     vi.mocked(lib.recordDeployments).mockReturnValue(undefined as any);
@@ -124,8 +128,7 @@ describe("Apply Action", () => {
 
   function expectOrdinaryApplyNotStarted(): void {
     expect(planStorage.validatePlan).not.toHaveBeenCalled();
-    expect(lib.loadConfig).not.toHaveBeenCalled();
-    expect(lib.applyCliOverrides).not.toHaveBeenCalled();
+    expect(lib.resolveActionContext).not.toHaveBeenCalled();
     expect(lib.pullImages).not.toHaveBeenCalled();
     expect(lib.startServices).not.toHaveBeenCalled();
     expect(lib.computeExecutionPhases).not.toHaveBeenCalled();
@@ -195,7 +198,10 @@ describe("Apply Action", () => {
       await executeApply({ planFile: "/tmp/legacy-plan.json" }, { yes: true, dryRun: true });
 
       expect(planStorage.validatePlan).toHaveBeenCalledWith(mockPlan, { force: false });
-      expect(lib.loadConfig).toHaveBeenCalledOnce();
+      expect(lib.resolveActionContext).toHaveBeenCalledOnce();
+      expect(lib.resolveActionContext).toHaveBeenCalledWith(
+        expect.objectContaining({ composePath: mockPlan.composePath, resolveServices: false }),
+      );
     });
   });
 
@@ -396,7 +402,7 @@ describe("Apply Action", () => {
         total: 0,
         success: true,
       });
-      expect(lib.loadConfig).not.toHaveBeenCalled();
+      expect(lib.resolveActionContext).not.toHaveBeenCalled();
     });
 
     it("applies a valid plan through the parallel execution path", async () => {

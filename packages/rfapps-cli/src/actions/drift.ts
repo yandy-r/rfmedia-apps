@@ -28,11 +28,9 @@ import type { EnvChange, PortMapping, VolumeMapping } from "../types/plan.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {
-  loadConfig,
-  applyCliOverrides,
+  resolveActionContext,
   autoDetectProfiles,
   isValidProfile,
-  resolveServicesWithInteractive,
   formatOutput,
   DockerCommandError,
   InvalidArgumentError,
@@ -402,39 +400,27 @@ export async function executeDriftDetect(
 
   logDebug(`Drift detect options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  const context = await resolveActionContext({
+    service: options.service,
+    services: options.services,
+    group: options.group,
+    tag: options.tag,
+    profile: options.profile,
+    noSidecars: options.noSidecars,
+    yes: options.yes,
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
-    noSidecars: options.noSidecars,
+    envTool,
+    // Lenient on purpose: drift silently drops an unknown profile and
+    // keeps the config default (see ActionProfileMode).
+    profileMode: "lenient",
   });
 
-  const resolved = await resolveServicesWithInteractive(
-    {
-      service: options.service,
-      services: options.services,
-      group: options.group,
-      tag: options.tag,
-      profile: options.profile,
-      noSidecars: options.noSidecars,
-      sidecars: options.noSidecars === true ? false : undefined,
-      yes: options.yes,
-    },
-    finalConfig,
-    finalConfig.composePath,
-    process.cwd(),
-    { envTool },
-  );
-
-  if (resolved === null) {
+  if (context === null) {
     return; // User cancelled or no services selected
   }
 
-  const { services, profiles } = resolved;
+  const { finalConfig, services, profiles } = context;
 
   if (options.dryRun) {
     const serviceList = services.length > 0 ? services.join(", ") : "all services";
@@ -535,15 +521,17 @@ export async function executeDriftShow(
 
   logDebug(`Drift show options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  // No interactive resolution here: drift show names exactly one service,
+  // so only the config half of the shared preamble applies.
+  const context = await resolveActionContext({
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
+    profile: options.profile,
+    envTool,
+    profileMode: "lenient",
+    resolveServices: false,
   });
+  const { config, finalConfig } = context;
 
   const profiles =
     options.profile !== undefined && isValidProfile(options.profile, config)
@@ -676,40 +664,25 @@ export async function executeDriftImport(
 
   logDebug(`Drift import options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  const context = await resolveActionContext({
+    service: options.service,
+    services: options.services,
+    group: options.group,
+    tag: options.tag,
+    profile: options.profile,
+    noSidecars: options.noSidecars,
+    yes: options.yes,
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
-    noSidecars: options.noSidecars,
+    envTool,
+    profileMode: "lenient",
   });
 
-  // Note: Import typically uses -s/-g flags, but uses the centralized helper for consistency
-  const resolved = await resolveServicesWithInteractive(
-    {
-      service: options.service,
-      services: options.services,
-      group: options.group,
-      tag: options.tag,
-      profile: options.profile,
-      noSidecars: options.noSidecars,
-      sidecars: options.noSidecars === true ? false : undefined,
-      yes: options.yes,
-    },
-    finalConfig,
-    finalConfig.composePath,
-    process.cwd(),
-    { envTool },
-  );
-
-  if (resolved === null) {
+  if (context === null) {
     return; // User cancelled or no services selected
   }
 
-  const { services, profiles } = resolved;
+  const { finalConfig, services, profiles } = context;
 
   const driftResult = await detectDrift(
     {
