@@ -23,20 +23,17 @@ import {
 import type { OutputFormat } from "@rfmedia/common";
 
 import { formatOutput } from "../lib/formatters/index.js";
-import { DockerCommandError, ProfileNotFoundError } from "../lib/errors.js";
+import { DockerCommandError } from "../lib/errors.js";
 
 import type { DeleteOptions, DeleteResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {
-  loadConfig,
-  applyCliOverrides,
+  resolveActionContext,
   stopServices,
   removeServices,
   downServices,
   pruneImages,
-  isValidProfile,
-  resolveServicesWithInteractive,
   initializeDatabase,
   recordDeployments,
   closeDatabase,
@@ -114,39 +111,27 @@ export async function executeDelete(
 
   logDebug(`Delete options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  if (options.profile !== undefined && !isValidProfile(options.profile, config)) {
-    throw new ProfileNotFoundError(options.profile, config.profiles.validProfiles);
-  }
-  const finalConfig = applyCliOverrides(config, {
-    composePath: options.composePath,
-    envFile: options.envFile,
+  const context = await resolveActionContext({
+    service: options.service,
+    services: options.services,
+    group: options.group,
+    tag: options.tag,
     profile: options.profile,
     noSidecars: options.noSidecars,
+    yes: options.yes,
+    composePath: options.composePath,
+    envFile: options.envFile,
+    envTool,
+    // Strict on purpose: delete rejects an unknown profile rather than
+    // silently deleting the whole stack (see ActionProfileMode).
+    profileMode: "strict",
   });
 
-  const resolved = await resolveServicesWithInteractive(
-    {
-      service: options.service,
-      services: options.services,
-      group: options.group,
-      tag: options.tag,
-      profile: options.profile,
-      noSidecars: options.noSidecars,
-      sidecars: options.noSidecars === true ? false : undefined,
-      yes: options.yes,
-    },
-    finalConfig,
-    finalConfig.composePath,
-    process.cwd(),
-    { envTool },
-  );
-
-  if (resolved === null) {
+  if (context === null) {
     return; // User cancelled or no services selected
   }
 
-  const { services, profiles } = resolved;
+  const { finalConfig, services, profiles } = context;
 
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Deleting services: ${services.length > 0 ? services.join(", ") : "all"}`);

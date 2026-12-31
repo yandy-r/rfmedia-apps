@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as common from "@rfmedia/common";
 import { executeDelete } from "./delete.js";
 import * as lib from "../lib/index.js";
+import { ProfileNotFoundError } from "../lib/errors.js";
 import { formatOutput } from "../lib/formatters/index.js";
 
 vi.mock("../lib/index.js");
@@ -34,14 +35,11 @@ describe("Delete Action", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.stopServices).mockResolvedValue(ok);
     vi.mocked(lib.removeServices).mockResolvedValue(ok);
@@ -67,18 +65,17 @@ describe("Delete Action", () => {
   });
 
   it("deletes only the profile's services when -p is given with no selector", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex", "jellyfin"],
       profiles: ["media"],
-      preSidecarCount: 2,
-      sidecarsExpanded: false,
     });
 
     await executeDelete({ profile: "media" }, { yes: true });
 
-    expect(lib.applyCliOverrides).toHaveBeenCalledWith(
-      mockConfig,
-      expect.objectContaining({ profile: "media" }),
+    expect(lib.resolveActionContext).toHaveBeenCalledWith(
+      expect.objectContaining({ profile: "media", profileMode: "strict" }),
     );
     expect(lib.stopServices).toHaveBeenCalledWith("compose.yml", ["plex", "jellyfin"], {
       streamOutput: true,
@@ -94,7 +91,9 @@ describe("Delete Action", () => {
   });
 
   it("rejects an unknown profile instead of deleting the whole stack", async () => {
-    vi.mocked(lib.isValidProfile).mockReturnValue(false);
+    vi.mocked(lib.resolveActionContext).mockRejectedValue(
+      new ProfileNotFoundError("bogus", ["core", "all"]),
+    );
 
     await expect(executeDelete({ profile: "bogus" }, { yes: true })).rejects.toThrow(
       "Unknown profile: 'bogus'",
@@ -162,15 +161,15 @@ describe("Delete Action", () => {
   });
 
   it("returns when resolution is cancelled or confirmation is denied", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue(null);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue(null);
     await executeDelete({ service: "plex" }, { yes: true });
     expect(lib.stopServices).not.toHaveBeenCalled();
 
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(common.confirm).mockResolvedValue(false);
     await executeDelete({ service: "plex" }, {});
@@ -193,14 +192,11 @@ describe("Delete Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.stopServices).mockResolvedValue(ok);
     vi.mocked(lib.removeServices).mockResolvedValue({

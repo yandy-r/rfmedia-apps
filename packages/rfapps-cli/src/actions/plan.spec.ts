@@ -134,14 +134,11 @@ describe("Plan Action", () => {
     process.exitCode = undefined;
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(generatePlan).mockResolvedValue(plan);
     vi.mocked(savePlan).mockResolvedValue("/tmp/plan.json");
@@ -204,7 +201,7 @@ describe("Plan Action", () => {
     await executePlan({ service: "plex" }, { dryRun: true, yes: true });
     expect(generatePlan).not.toHaveBeenCalled();
 
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue(null);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue(null);
     await executePlan({ service: "plex" }, { yes: true });
     expect(generatePlan).not.toHaveBeenCalled();
   });

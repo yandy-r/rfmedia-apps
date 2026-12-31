@@ -26,13 +26,7 @@ import { formatOutput } from "../lib/formatters/index.js";
 import type { PullOptions, PullResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
-import {
-  loadConfig,
-  applyCliOverrides,
-  pullImages,
-  isValidProfile,
-  resolveServicesWithInteractive,
-} from "../lib/index.js";
+import { pullImages, resolveActionContext } from "../lib/index.js";
 
 import { ImagePullError } from "../lib/errors.js";
 
@@ -104,39 +98,27 @@ export async function executePull(
 
   logDebug(`Pull options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  const context = await resolveActionContext({
+    service: options.service,
+    services: options.services,
+    group: options.group,
+    tag: options.tag,
+    profile: options.profile,
+    noSidecars: options.noSidecars,
+    yes: options.yes,
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
-    noSidecars: options.noSidecars,
+    envTool,
+    // Lenient on purpose: pull silently drops an unknown profile and keeps
+    // the config default (see ActionProfileMode).
+    profileMode: "lenient",
   });
 
-  const resolved = await resolveServicesWithInteractive(
-    {
-      service: options.service,
-      services: options.services,
-      group: options.group,
-      tag: options.tag,
-      profile: options.profile,
-      noSidecars: options.noSidecars,
-      sidecars: options.noSidecars === true ? false : undefined,
-      yes: options.yes,
-    },
-    finalConfig,
-    finalConfig.composePath,
-    process.cwd(),
-    { envTool },
-  );
-
-  if (resolved === null) {
+  if (context === null) {
     return; // User cancelled or no services selected
   }
 
-  const { services, profiles } = resolved;
+  const { finalConfig, services, profiles } = context;
 
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Pulling services: ${services.length > 0 ? services.join(", ") : "all"}`);

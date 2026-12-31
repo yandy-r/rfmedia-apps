@@ -47,14 +47,11 @@ describe("Rebuild Action", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.stopServices).mockResolvedValue(ok);
     vi.mocked(lib.pullImages).mockResolvedValue(ok);
@@ -146,11 +143,11 @@ describe("Rebuild Action", () => {
   });
 
   it("skips pull, handles all-services rebuild status fallback, and records healthy containers", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: [],
       profiles: ["all"],
-      preSidecarCount: 0,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.getRunningContainers).mockResolvedValue({
       success: false,
@@ -201,15 +198,15 @@ describe("Rebuild Action", () => {
   });
 
   it("returns when service selection is cancelled or confirmation is denied", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue(null);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue(null);
     await executeRebuild({ service: "plex" }, { yes: true });
     expect(lib.stopServices).not.toHaveBeenCalled();
 
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(common.confirm).mockResolvedValue(false);
     await executeRebuild({ service: "plex" }, {});
@@ -232,14 +229,11 @@ describe("Rebuild Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.stopServices).mockResolvedValue(ok);
     vi.mocked(lib.pullImages).mockResolvedValue({
@@ -255,14 +249,11 @@ describe("Rebuild Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.stopServices).mockResolvedValue(ok);
     vi.mocked(lib.pullImages).mockResolvedValue(ok);
@@ -331,14 +322,11 @@ describe("Rebuild Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.computeExecutionPhases).mockResolvedValue({
       phases: [],

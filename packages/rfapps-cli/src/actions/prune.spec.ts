@@ -35,14 +35,11 @@ describe("Prune Action", () => {
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
 
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.getComposeConfig).mockResolvedValue({
       services: {
@@ -128,11 +125,11 @@ describe("Prune Action", () => {
   });
 
   it("skips shared images when pruning only one of multiple services using the image", async () => {
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["sonarr"],
       profiles: ["arr-stack"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
 
     await executePrune({ service: "sonarr" }, { yes: true, output: "json" });
@@ -159,14 +156,11 @@ describe("Prune Action", () => {
     );
 
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.getComposeConfig).mockResolvedValue({
       services: { plex: { image: "plex:latest" } },
@@ -197,15 +191,15 @@ describe("Prune Action", () => {
       composePath: "compose.yml",
     });
 
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue(null);
+    vi.mocked(lib.resolveActionContext).mockResolvedValue(null);
     await executePrune({ service: "plex" }, { yes: true });
     expect(lib.getComposeConfig).not.toHaveBeenCalled();
 
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(common.confirm).mockResolvedValue(false);
     await executePrune({ service: "plex" }, {});
@@ -220,14 +214,11 @@ describe("Prune Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.getComposeConfig).mockResolvedValue({
       services: { plex: { image: "plex:latest" } },
@@ -244,14 +235,11 @@ describe("Prune Action", () => {
 
     process.exitCode = undefined;
     vi.clearAllMocks();
-    vi.mocked(lib.loadConfig).mockResolvedValue(mockConfig as any);
-    vi.mocked(lib.applyCliOverrides).mockReturnValue(mockConfig as any);
-    vi.mocked(lib.isValidProfile).mockReturnValue(true);
-    vi.mocked(lib.resolveServicesWithInteractive).mockResolvedValue({
+    vi.mocked(lib.resolveActionContext).mockResolvedValue({
+      config: mockConfig as any,
+      finalConfig: mockConfig as any,
       services: ["plex"],
       profiles: ["media"],
-      preSidecarCount: 1,
-      sidecarsExpanded: false,
     });
     vi.mocked(lib.getComposeConfig).mockResolvedValue({
       services: { plex: { image: "plex:latest" } },

@@ -30,16 +30,13 @@ import type { RebuildOptions, RebuildResult } from "../types/index.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {
-  loadConfig,
-  applyCliOverrides,
+  resolveActionContext,
   stopServices,
   pullImages,
   buildImages,
   startServices,
   getRunningContainers,
   waitForDependencyReadiness,
-  isValidProfile,
-  resolveServicesWithInteractive,
   initializeDatabase,
   recordDeployments,
   closeDatabase,
@@ -140,17 +137,30 @@ export async function executeRebuild(
 
   logDebug(`Rebuild options: ${JSON.stringify(options)}`);
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  const context = await resolveActionContext({
+    service: options.service,
+    services: options.services,
+    group: options.group,
+    tag: options.tag,
+    profile: options.profile,
+    noSidecars: options.noSidecars,
+    yes: options.yes,
     composePath: options.composePath,
     envFile: options.envFile,
-    profile:
-      options.profile !== undefined && isValidProfile(options.profile, config)
-        ? options.profile
-        : undefined,
-    noSidecars: options.noSidecars,
+    envTool,
+    // Lenient on purpose: rebuild silently drops an unknown profile and
+    // keeps the config default (see ActionProfileMode).
+    profileMode: "lenient",
   });
 
+  if (context === null) {
+    return; // User cancelled or no services selected
+  }
+
+  const { finalConfig, services, profiles } = context;
+
+  // Derived from finalConfig only; resolution does not mutate the config,
+  // so computing these after resolution matches the previous ordering.
   const healthTimeout =
     Number.isFinite(options.healthTimeout) && options.healthTimeout > 0
       ? options.healthTimeout
@@ -163,29 +173,6 @@ export async function executeRebuild(
     options.workers !== undefined && Number.isFinite(options.workers) && options.workers > 0
       ? options.workers
       : finalConfig.parallel.workers;
-
-  const resolved = await resolveServicesWithInteractive(
-    {
-      service: options.service,
-      services: options.services,
-      group: options.group,
-      tag: options.tag,
-      profile: options.profile,
-      noSidecars: options.noSidecars,
-      sidecars: options.noSidecars === true ? false : undefined,
-      yes: options.yes,
-    },
-    finalConfig,
-    finalConfig.composePath,
-    process.cwd(),
-    { envTool },
-  );
-
-  if (resolved === null) {
-    return; // User cancelled or no services selected
-  }
-
-  const { services, profiles } = resolved;
 
   logDebug(`Using profiles: ${profiles.join(", ")}`);
   logDebug(`Rebuilding services: ${services.length > 0 ? services.join(", ") : "all"}`);

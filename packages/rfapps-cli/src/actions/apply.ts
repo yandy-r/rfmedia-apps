@@ -25,8 +25,7 @@ import type { ApplyResult } from "../types/plan.js";
 import { getEnvToolExecConfig } from "../types/index.js";
 
 import {
-  loadConfig,
-  applyCliOverrides,
+  resolveActionContext,
   pullImages,
   startServices,
   getRunningContainers,
@@ -167,9 +166,13 @@ export async function executeApply(
     return;
   }
 
-  const config = await loadConfig();
-  const finalConfig = applyCliOverrides(config, {
+  // Targets come from the saved plan, so only the config half of the
+  // shared preamble applies; the plan's compose path is the sole override.
+  const { finalConfig } = await resolveActionContext({
     composePath: plan.composePath,
+    envTool,
+    profileMode: "lenient",
+    resolveServices: false,
   });
 
   // Resolve parallel execution options from CLI flags -> config defaults
