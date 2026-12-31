@@ -55,8 +55,8 @@ See [Traefik Reverse Proxy](docs/features/traefik-reverse-proxy.md) and
 ### Network Architecture
 
 - Custom bridge network `apps` for inter-service communication
-- **Docktail** for Tailscale Services (Traefik, jellyfin, images, and other labeled services)
-- **tsdproxy-rfapps** for shareable hosts (`git`, `plex`, `plex-music`)
+- **`traefik-ts`** Tailscale sidecar for tailnet access to Traefik
+- **tsdproxy-rfapps** for shareable hosts (`git`, `plex`, `plex-music`, `jellyfin`, `images`)
 - See [Tailscale Integration](docs/features/tailscale-integration.md) for the full network model
 
 ## Management Commands

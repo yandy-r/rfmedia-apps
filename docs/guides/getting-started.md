@@ -247,7 +247,7 @@ This starts the essential services:
 
 - **Traefik** - Reverse proxy with automatic SSL
 - **Authentik** - Identity provider and authentication
-- **Tailscale (Docktail)** - Secure remote access via tailnet ingress
+- **Tailscale (`traefik-ts`)** - Secure remote access via tailnet ingress
 
 Wait for the services to become healthy (this may take 2-5 minutes on first run).
 
@@ -426,41 +426,6 @@ docker compose logs -f authentik-db
 
 # Verify database credentials in .env.local
 grep -E "PASSWORD|DB_" .env.local
-```
-
-### Issue: Tailnet / Docktail Not Working
-
-**Symptoms:** Services not accessible via Tailscale network; Traefik unreachable on tailnet.
-
-**Solution:**
-
-```bash
-# Check Docktail reconciler
-docker compose logs docktail --tail 50
-
-# Verify host Tailscale daemon
-tailscale status
-
-# Confirm OAuth env vars are set
-grep -E "TAILSCALE_OAUTH" .env.local
-
-# Check Traefik is healthy on apps network
-docker compose ps traefik
-docker compose logs traefik --tail 30
-```
-
-### Issue: Docktail / Tailnet Not Connecting
-
-**Symptoms:** Plex/Jellyfin/Immich not accessible via tailnet (MagicDNS or Tailscale Services URL).
-
-**Solution:**
-
-```bash
-# Check Docktail logs for reconciler errors
-docker compose logs docktail --tail 30
-
-# Verify TAILSCALE_OAUTH_CLIENT_ID / _SECRET are set
-grep -E "TAILSCALE_OAUTH" .env.local
 ```
 
 ### Issue: Image Pull Failures

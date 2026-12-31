@@ -22,7 +22,7 @@ flowchart LR
     end
 
     subgraph Tailnet
-        DT[Docktail]
+        TS[traefik-ts]
     end
 
     subgraph Docker Stack
@@ -37,8 +37,8 @@ flowchart LR
         Z2M[Zigbee2MQTT :8080]
     end
 
-    User --> DT
-    DT --> TR
+    User --> TS
+    TS --> TR
     TR <--> AUTH
     TR --> HB
     TR --> HA

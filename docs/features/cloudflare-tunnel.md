@@ -242,5 +242,5 @@ and similar sync tools.
 ## Related documentation
 
 - [Traefik reverse proxy](./traefik-reverse-proxy.md) — routing and TLS for tunnel origins
-- [Tailscale integration](./tailscale-integration.md) — private access via Docktail and split-DNS
+- [Tailscale integration](./tailscale-integration.md) — private access via `traefik-ts` and split-DNS
 - [Secrets management](./secrets-management.md) — keeping credentials off git

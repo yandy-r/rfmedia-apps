@@ -128,7 +128,7 @@ The following diagram illustrates the dependency relationships between service c
 ```mermaid
 graph TB
     subgraph "Layer 1: Tailnet Ingress"
-        DT[Docktail]
+        TS[traefik-ts]
     end
 
     subgraph "Layer 2: Core Infrastructure"
@@ -150,7 +150,7 @@ graph TB
         DEV[Development Tools]
     end
 
-    DT --> TR
+    TS --> TR
 
     TR --> MEDIA
     TR --> ARR
@@ -177,15 +177,15 @@ Due to the dependency relationships, services start in a specific order:
 
 ```mermaid
 sequenceDiagram
-    participant DT as Docktail
+    participant TS as traefik-ts
     participant DB as Databases
     participant CACHE as Cache Services
     participant TR as Traefik
     participant AK as Authentik
     participant APP as Application Services
 
-    DT->>DT: Start (Layer 1)
-    Note over DT: Tailnet ingress reconciler
+    TS->>TS: Start (Layer 1)
+    Note over TS: Tailnet ingress sidecar
 
     DB->>DB: Start (Layer 2)
     CACHE->>CACHE: Start (Layer 2)

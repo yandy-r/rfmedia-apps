@@ -389,21 +389,6 @@ The platform runs two [Seerr](https://github.com/seerr-team/seerr) instances: **
 and **jellyseerr** for Jellyfin. Each has its own config under `${DOCKER_DIR}/plexseerr` and
 `${DOCKER_DIR}/jellyseerr`.
 
-### Migrate from Overseerr
-
-If replacing a single `overseerr` container:
-
-```bash
-rfapps stop -s overseerr --yes
-rfapps delete -s overseerr --yes
-mkdir -p "${DOCKER_DIR}/plexseerr" "${DOCKER_DIR}/jellyseerr"
-chown -R "${PUID}:${PGID}" "${DOCKER_DIR}/plexseerr" "${DOCKER_DIR}/jellyseerr"
-rfapps deploy -s plexseerr,jellyseerr --yes
-```
-
-Add DNS records for `plexseerr.${DOMAIN2}` and `jellyseerr.${DOMAIN2}`. Update Homarr, Authentik,
-and bookmarks that pointed at `overseerr.${DOMAIN2}`.
-
 ### Initial Plexseerr setup
 
 1. Access Plexseerr at `https://plexseerr.${DOMAIN2}`

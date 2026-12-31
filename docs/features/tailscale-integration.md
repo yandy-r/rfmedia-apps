@@ -255,45 +255,6 @@ After deploy:
 3. Set the transcode directory to `/config/cache` (mounted from `${DOCKER_DIR}/jellyfin-transcode`).
 4. Add libraries pointing at `/data/media/...`.
 
-## Migration History
-
-### Traefik sidecar restored (current)
-
-- Restored `traefik-ts`; Traefik runs with `network_mode: service:traefik-ts`
-- `traefik-ts` keeps the `apps` network alias `traefik`, so `cloudflared`'s origin
-  `https://traefik:443` is unchanged
-- Docktail stays deployed but no longer advertises `traefik`
-- `rfapps.config.yaml`: `sidecars.enabled: true`, mapping `traefik: traefik-ts`
-
-### Plex tsdproxy hosts
-
-- Moved `plex` from Docktail Tailscale Services to a shareable tsdproxy host (`plex`)
-- Added `plex-music` as a second Plex instance with tsdproxy host `plex-music`
-- Backend TLS: `443/https:32400/https, no_tlsvalidate` (Plex self-signed cert on 32400)
-- Jellyfin and Immich moved from Docktail Services to shareable tsdproxy hosts (`jellyfin`, `images`)
-- `tsdproxy.proxyprovider: rfapps` pins hosts so praxrr-tsdproxy on the same Docker socket cannot
-  register duplicate Tailscale machines (`git` / `git-1`)
-
-### Docktail-only ingress
-
-- Removed `plex-ts`, `jellyfin-ts`, and `immich-ts` sidecar containers
-- Removed `x-tailscale-sidecar-base` and `x-ts-env-*` Compose extensions
-- Added Docktail labels on `plex`, `jellyfin`, and `immich-server` (Plex later moved to tsdproxy)
-- Preserved tailnet-facing names: `plex`, `jellyfin`, `images`
-- `rfapps.config.yaml`: `sidecars.enabled: false`, empty mapping (later re-enabled for
-  `traefik-ts`, above)
-
-### Prior: Traefik sidecar removal (reverted)
-
-- Removed `traefik-ts`; Traefik connected directly to `apps`
-- Docktail advertised Traefik as the tailnet reverse-proxy entry point
-- Reverted by the Traefik sidecar restoration above
-
-### Prior: Architecture simplification
-
-Removed 15+ per-service Tailscale sidecars in favor of Docker bridge networking, retaining only
-media/photo sidecars until the Docktail-only migration above.
-
 ## Security Considerations
 
 1. **Controlled entry points** — Tailnet traffic enters via the `traefik-ts` node and tsdproxy hosts
