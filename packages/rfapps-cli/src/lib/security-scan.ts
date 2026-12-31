@@ -31,13 +31,8 @@ import type {
   SecurityScanDependencies,
 } from "../types/security-scan.js";
 
-export { resolveScannerBackend, SCANNER_BACKENDS, SCANNER_IDS } from "./security-scan-backends.js";
-export {
-  normalizeScanSuppressions,
-  parseScanFailOn,
-  resolveScanSettings,
-  SCAN_SEVERITY_RANK,
-} from "./security-scan-settings.js";
+export { SCANNER_BACKENDS } from "./security-scan-backends.js";
+export { resolveScanSettings } from "./security-scan-settings.js";
 export { formatScanText } from "./security-scan-format.js";
 
 /** Scanner reports are unbounded external input; cap capture and retention. */

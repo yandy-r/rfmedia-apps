@@ -246,10 +246,9 @@ describe("formatters", () => {
     });
 
     describe("options forwarding", () => {
-      it("should not forward colorize option to formatMachineOutput", async () => {
-        await formatOutput("json", sampleData, { colorize: true });
+      it("should not forward options to formatMachineOutput when no columns are set", async () => {
+        await formatOutput("json", sampleData, {});
 
-        // colorize is not part of CsvOptions, so csvOptions should be undefined
         expect(formatMachineOutput).toHaveBeenCalledWith("json", sampleData, undefined);
       });
 
@@ -271,12 +270,12 @@ describe("formatters", () => {
       });
 
       it("should not forward options to human-readable formats", async () => {
-        await formatOutput("text", sampleData, { columns: ["name"], colorize: true });
+        await formatOutput("text", sampleData, { columns: ["name"] });
         expect(formatMachineOutput).not.toHaveBeenCalled();
 
         vi.clearAllMocks();
 
-        await formatOutput("table", sampleData, { columns: ["name"], colorize: true });
+        await formatOutput("table", sampleData, { columns: ["name"] });
         expect(formatMachineOutput).not.toHaveBeenCalled();
       });
     });
@@ -367,10 +366,10 @@ describe("formatters", () => {
       });
 
       describe("machine format isolation from table rendering", () => {
-        it("should delegate to formatMachineOutput regardless of colorize option", async () => {
+        it("should delegate to formatMachineOutput regardless of options", async () => {
           for (const format of machineFormats) {
             vi.clearAllMocks();
-            await formatOutput(format, sampleData, { colorize: true });
+            await formatOutput(format, sampleData, {});
 
             expect(formatMachineOutput).toHaveBeenCalledOnce();
             expect(formatMachineOutput).toHaveBeenCalledWith(format, sampleData, undefined);
@@ -392,14 +391,14 @@ describe("formatters", () => {
           }
         });
 
-        it("should preserve machine format routing when columns and colorize are both set", async () => {
+        it("should preserve machine format routing when columns are set", async () => {
           const columns = ["name", "tracks", "duration"];
           for (const format of machineFormats) {
             vi.clearAllMocks();
-            await formatOutput(format, sampleData, { columns, colorize: true });
+            await formatOutput(format, sampleData, { columns });
 
             expect(formatMachineOutput).toHaveBeenCalledOnce();
-            // colorize should be stripped; only columns forwarded as CsvOptions
+            // only columns forwarded as CsvOptions
             expect(formatMachineOutput).toHaveBeenCalledWith(format, sampleData, { columns });
           }
         });

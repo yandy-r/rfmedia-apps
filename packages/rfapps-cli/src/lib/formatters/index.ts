@@ -23,15 +23,9 @@ import type { FormatOptions } from "./types.js";
 
 // Re-export types for consumer convenience
 export type { FormatOptions } from "./types.js";
-export { isHumanFormat } from "./types.js";
 
 // Re-export diff helpers
-export {
-  formatChangeType,
-  formatDirection,
-  formatDiffValue,
-  formatArrayDiff,
-} from "./diff-helpers.js";
+export { formatChangeType, formatDiffValue, formatArrayDiff } from "./diff-helpers.js";
 
 // Re-export contextual plan annotation renderers (`rfapps plan --explain`)
 export {
@@ -40,20 +34,11 @@ export {
 } from "./plan-intelligence.js";
 
 // Re-export Unicode-safe width helpers for stderr table rendering
-export {
-  FALLBACK_TABLE_COLUMNS,
-  getStderrTerminalWidth,
-  truncateToWidth,
-  padToWidth,
-  padStartToWidth,
-} from "./width.js";
+export { getStderrTerminalWidth, truncateToWidth, padToWidth, padStartToWidth } from "./width.js";
 
 // Re-export deployment-state display helpers (colors, timestamps)
 export { formatTimestamp, getStatusColor, getActionColor } from "./state-display.js";
-export {
-  projectConflictValidationTable,
-  type ConflictValidationTableRow,
-} from "./conflict-validation-table.js";
+export { projectConflictValidationTable } from "./conflict-validation-table.js";
 
 type FormatOutputCapture = (format: OutputFormat, data: unknown) => void;
 

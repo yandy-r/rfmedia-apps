@@ -30,7 +30,6 @@ export type {
   FilterGroup,
   SmartFilterRule,
   SmartFilter,
-  FiltersConfigOptions,
 } from "./filters.js";
 
 // Conflict resolution types (for interactive conflict handling)
@@ -44,30 +43,17 @@ export type {
 // Config types
 export type {
   ConfigFile,
-  CopyConfigOptions,
-  CleanConfigOptions,
-  GlobalConfigOptions,
   ConfigLoadResult,
   PlexConfigOptions,
   PlexAuthConfigOptions,
-  PlexDefaultFilters,
   PlexLibraryMapping,
-  PlexSyncDefaults,
-  PlexPlaylistDefaults,
   PlexCacheConfig,
-  DiscoveryConfigOptions,
   LastFmConfigOptions,
   PolicyConfigOptions,
-  PolicyRulesConfigOptions,
-  PolicyRatingQualityUpgradeConfigOptions,
-  PolicyStaleMonitoringConfigOptions,
-  PolicyDiscoverySeedConfigOptions,
   LidarrConfigOptions,
   LidarrResilienceConfigOptions,
   LidarrSchedulerConfigOptions,
   LidarrSchedulerLaneConfigOptions,
-  UndoConfigOptions,
-  TrackingConfigOptions,
   InteractiveConfig,
   PluginsConfigOptions,
   ExternalCommandPluginConfig,

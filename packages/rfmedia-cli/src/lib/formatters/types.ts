@@ -14,8 +14,6 @@ import type { OutputFormat } from "@rfmedia/common";
  * beyond the base format selection.
  */
 export interface FormatOptions {
-  /** Whether to include ANSI color codes in output (applicable to table/text formats) */
-  colorize?: boolean;
   /** Restrict output to specific columns (applicable to csv/table formats) */
   columns?: string[];
 }

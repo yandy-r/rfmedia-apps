@@ -143,25 +143,6 @@ export type SmartFilterRule = FilterRule | FilterGroup;
 export type SmartFilter = z.output<typeof smartFilterSchema>;
 
 /**
- * Named filter definitions from filters.yml configuration.
- *
- * Maps filter names to their SmartFilter definitions.
- * Used in ConfigFile.filters section.
- *
- * @example
- * // filters.yml content:
- * // filters:
- * //   high-quality-rock: { match: all, rules: [...] }
- * //   recent-favorites: { match: all, rules: [...] }
- *
- * const config: FiltersConfigOptions = {
- *   'high-quality-rock': { match: 'all', rules: [...] },
- *   'recent-favorites': { match: 'all', rules: [...] }
- * };
- */
-export type FiltersConfigOptions = Record<string, SmartFilter>;
-
-/**
  * Type guard to check if a SmartFilterRule is a FilterRule.
  */
 export function isFilterRule(rule: SmartFilterRule): rule is FilterRule {

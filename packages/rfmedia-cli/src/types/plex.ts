@@ -264,33 +264,6 @@ export interface PlexQueryOptions {
   /** Filter by mood tag (e.g., 'Relaxing', 'Energetic') */
   mood?: string;
 
-  // These fields support exclusion filters using Plex API's != operator.
-  // For text fields: != means "does not contain" (substring exclusion).
-  // Only the !=-based "not*" filters documented below are currently supported.
-
-  /** Exclude genre (does not contain) - uses Plex API genre!= */
-  notGenre?: string;
-  /** Exclude style (does not contain) - uses Plex API style!= */
-  notStyle?: string;
-  /** Exclude mood (does not contain) - uses Plex API mood!= */
-  notMood?: string;
-  /** Exclude artist name (does not contain) - uses Plex API artist.title!= */
-  notArtist?: string;
-  /** Exclude album name (does not contain) - uses Plex API album.title!= (tracks only) */
-  notAlbum?: string;
-  /** Exclude track title (does not contain) - uses Plex API title!= */
-  notTitle?: string;
-
-  /** Exclude artist rating (not equals) - uses Plex API userRating!= or artist.userRating!= */
-  notArtistRating?: number;
-  /** Exclude album rating (not equals) - uses Plex API userRating!= or album.userRating!= */
-  notAlbumRating?: number;
-  /** Exclude track rating (not equals) - uses Plex API userRating!= (tracks only) */
-  notTrackRating?: number;
-
-  /** Exclude year (not equals) - uses Plex API year!= */
-  notYear?: number;
-
   /** Maximum number of results to return per page */
   limit?: number;
   /** Starting offset for pagination (0-based) */
@@ -380,8 +353,6 @@ export interface PlexCopyBaseOptions {
   dryRun?: boolean;
   /** Show progress bar during copy operations */
   progress?: boolean;
-  /** Create a Plex playlist from copied tracks (future feature) */
-  createPlaylist?: string;
   /** Trigger Plex library scan after copy (default: true) */
   plexScan?: boolean;
   /** Range of suffixes to create (e.g., 001-005) */
@@ -861,20 +832,6 @@ export interface PlexCollection {
    * Human-readable collection item type derived from metadataType.
    *
    * Optional for backward compatibility with older call paths/tests.
-   */
-  mediaType?: PlexMediaType;
-}
-
-/**
- * Typed input for creating a new Plex collection.
- */
-/** @deprecated Use {@link MediaCollectionCreateInput} in provider-neutral implementation code. */
-export interface PlexCollectionCreateInput {
-  /** Name of the collection to create */
-  title: string;
-  /**
-   * Collection media type (artist, album, track).
-   * Defaults to track when omitted.
    */
   mediaType?: PlexMediaType;
 }
