@@ -59,11 +59,12 @@ External services running on separate servers can be proxied through Traefik usi
 - **zigbee2mqtt** - Zigbee device bridge (z2m.${DOMAIN})
 
 These services are defined in file-based Traefik configuration files and route to `${HOMEAUTO_SERVER}`.
-File-based configuration also routes the NAS hosts `nas01` and `nas02` (`config/traefik/synology.yml`)
-and the UniFi gateway `unifi` (`config/traefik/network.yml`).
+File-based configuration also routes the UniFi gateway `unifi` (`config/traefik/network.yml`) through
+`authentik-dev-file`.
 
 ### Services Without Authentication
 
+- **nas01**, **nas02** - NAS hosts routed by `config/traefik/synology.yml` - No Authentik middleware
 - **plex** - Media server (plex.${DOMAIN2}) - Uses native Plex authentication
 - **plex-music** - Music Plex instance (plex-music.${DOMAIN2}) - Uses native Plex authentication
 - **forgejo** - Git forge (git.${DOMAIN}, forgejo.${DOMAIN}) - Uses native Forgejo authentication for web UI, Git HTTP, webhooks, and API tokens. Git SSH is exposed on the tailnet through tsdproxy host `git`, not Traefik.
