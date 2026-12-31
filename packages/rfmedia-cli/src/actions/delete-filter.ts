@@ -15,33 +15,19 @@
 
 import path from "node:path";
 
-import { moveToTrash, pathExists, remove } from "../lib/filesystem.js";
-import { createHistorySession, isHistoryEnabled, type HistoryRecorder } from "../lib/history.js";
-import { readSourcePaths } from "../lib/input-file.js";
-import {
-  formatDryRun,
-  isJsonMode,
-  logDebug,
-  logError,
-  logInfo,
-  logSuccess,
-  logWarn,
-} from "../lib/logger.js";
-import { formatDeleteSummaryTable } from "../lib/table-format.js";
+import { pathExists } from "../lib/filesystem.js";
+import type { HistoryRecorder } from "../lib/history.js";
+import { isJsonMode, logDebug, logWarn } from "../lib/logger.js";
 import { listNumberedSuffixDirs } from "../lib/range.js";
 import { withSpinner } from "@rfmedia/common/progress";
 import { confirm } from "../lib/prompt.js";
-import {
-  initializeDatabase,
-  closeDatabase,
-  deleteCompletedAlbumCopyByPath,
-  createOperation,
-  updateOperationStatus,
-  updateOperationCounts,
-} from "../lib/db.js";
+import { deleteCompletedAlbumCopyByPath } from "../lib/db.js";
 import { getLoadedConfig } from "../lib/loaded-config.js";
-import { resolveUndoDatabasePath } from "../lib/config.js";
-import { resolveOptionalScanAdapter } from "../lib/adapters/action-helpers.js";
+import {
+  deleteDirectory,
+  executeDeleteWithFileInput,
+  filterSuffixesToDelete,
+} from "./delete-execution.js";
 import type { DbConnection } from "../types/db.js";
 import type {
   DeleteOptions,
@@ -211,90 +197,6 @@ async function discoverAlbumSuffixFolders(artistDir: string): Promise<Map<string
 }
 
 /**
- * Filters suffix folders based on delete options (count or range).
- *
- * For --count: Returns the N highest suffixes.
- * For --range: Returns suffixes within the specified range.
- * For --interactive: Returns only suffixes selected by user.
- *
- * @param allSuffixes - All discovered suffix folders (sorted descending)
- * @param source - Source path (for interactive selection lookup)
- * @param options - Delete options with count or range
- * @returns Filtered array of suffixes to delete
- */
-function filterSuffixesToDelete(
-  allSuffixes: SuffixFolder[],
-  source: string,
-  options: DeleteOptions,
-): SuffixFolder[] {
-  // Interactive selection takes precedence over count/range
-  if (options.selection) {
-    const sourceSelection = options.selection.sourceSelections.get(source);
-    if (sourceSelection?.selectedSuffixes) {
-      const selectedSet = new Set(sourceSelection.selectedSuffixes);
-      return allSuffixes.filter((s) => selectedSet.has(s.path));
-    }
-  }
-
-  if (options.count !== undefined) {
-    return allSuffixes.slice(0, options.count);
-  }
-
-  const range = options.cliRange ?? options.configRange;
-  if (range) {
-    return allSuffixes.filter((s) => s.suffixNum >= range.start && s.suffixNum <= range.end);
-  }
-
-  return allSuffixes;
-}
-
-/**
- * Deletes a directory with history recording.
- *
- * @param dirPath - Path to the directory to delete
- * @param useTrash - Whether to move to trash instead of permanent delete
- * @param recorder - Optional history recorder for undo support
- * @param dryRun - Whether this is a dry-run preview
- * @returns Result with success status and optional error
- */
-async function deleteDirectory(
-  dirPath: string,
-  useTrash: boolean,
-  recorder?: HistoryRecorder,
-  dryRun?: boolean,
-): Promise<{ success: boolean; error?: Error }> {
-  const dirName = path.basename(dirPath);
-  const action = useTrash ? "trash" : "delete";
-
-  if (dryRun) {
-    logInfo(formatDryRun(`${action}: ${dirPath}`));
-    return { success: true };
-  }
-
-  try {
-    if (useTrash) {
-      await moveToTrash(dirPath);
-      if (recorder) {
-        await recorder.recordTrash(dirPath);
-      }
-    } else {
-      await remove(dirPath);
-      if (recorder) {
-        await recorder.recordRemove(dirPath);
-      }
-    }
-
-    const actionPast = useTrash ? "Moved to trash" : "Deleted";
-    logSuccess(`  ${actionPast}: ${dirName}`);
-    return { success: true };
-  } catch (err) {
-    const error = err as Error;
-    logWarn(`  Failed to ${action}: ${dirName}: ${error.message}`);
-    return { success: false, error };
-  }
-}
-
-/**
  * Executes filter mode delete operation for a single source.
  *
  * Handles two scenarios:
@@ -457,188 +359,32 @@ export async function executeFilterDeleteWithFileInput(
   destination: string,
   options: DeleteOptions,
 ): Promise<DeleteResult> {
-  let sourceEntries: PathEntry[];
+  return executeDeleteWithFileInput(source, destination, options, {
+    operationMode: "filter",
+    optionsHash: `delete-filter-${options.mode.type}-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : "all"}`,
+    buildPerSourceOptions: (entry) => buildPerSourceOptions(options, entry),
+    executeSource: (entrySource, entryDestination, entryOptions, recorder, db) =>
+      executeFilterDelete(entrySource, entryDestination, entryOptions, recorder, db),
+    preview: async (sourceEntries) => {
+      console.error("");
+      console.error("Items will be deleted from the following artists:");
+      console.error("");
 
-  if (options.cliSourceEntries && options.cliSourceEntries.length > 0) {
-    sourceEntries = options.cliSourceEntries;
-  } else if (options.file) {
-    sourceEntries = await readSourcePaths(options.file);
-
-    if (sourceEntries.length === 0) {
-      throw new Error(`No source paths found in file: ${options.file}`);
-    }
-  } else if (source) {
-    sourceEntries = [{ path: source }];
-  } else {
-    throw new Error("Either source argument or --file option is required");
-  }
-
-  // Aggregated result
-  const aggregatedResult: DeleteResult = {
-    source: options.file ?? source ?? "",
-    deleted: 0,
-    skipped: 0,
-    trackingRemoved: 0,
-    failed: [],
-  };
-
-  // Preview all deletions first (if not --force and not --dry-run)
-  if (!options.force && !options.dryRun) {
-    console.error("");
-    console.error("Items will be deleted from the following artists:");
-    console.error("");
-
-    for (const entry of sourceEntries) {
-      const artistName = options.albumOnly
-        ? path.basename(path.dirname(entry.path))
-        : path.basename(entry.path);
-      console.error(`  - ${artistName}`);
-    }
-
-    console.error("");
-    const confirmed = await confirm(`Proceed with deletion?`);
-    if (!confirmed) {
-      console.error("Deletion cancelled");
-      return aggregatedResult;
-    }
-  }
-
-  const config = getLoadedConfig();
-  const recordHistory = !options.dryRun && isHistoryEnabled();
-  const updateTracking = !options.dryRun && !options.keepTracking;
-  const db =
-    recordHistory || updateTracking
-      ? await initializeDatabase(options.trackingDatabase ?? resolveUndoDatabasePath(config))
-      : undefined;
-  let operationId: number | undefined;
-  let recorder: HistoryRecorder | undefined;
-
-  try {
-    if (db && updateTracking) {
-      const inputFile = options.file ?? "cli";
-      const optionsHash = `delete-filter-${options.mode.type}-${options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : "all"}`;
-
-      operationId = createOperation(db, {
-        command: "delete",
-        mode: "filter",
-        inputFile,
-        optionsHash,
-        ratingKey: null,
-        rangeKey: options.cliRange ? `${options.cliRange.start}-${options.cliRange.end}` : null,
-        convertKey: null,
-        totalSources: sourceEntries.length,
-      });
-      logDebug(`Created operation record #${operationId}`);
-    }
-
-    if (db && recordHistory) {
-      recorder = await createHistorySession("delete", db);
-      logDebug(`History session started: ${recorder.getId()}`);
-    }
-
-    for (const entry of sourceEntries) {
-      try {
-        const entryOptions = buildPerSourceOptions(options, entry);
-
-        const result = await executeFilterDelete(
-          entry.path,
-          destination,
-          entryOptions,
-          recorder,
-          db,
-        );
-
-        aggregatedResult.deleted += result.deleted;
-        aggregatedResult.skipped += result.skipped;
-        aggregatedResult.trackingRemoved += result.trackingRemoved;
-        aggregatedResult.failed.push(...result.failed);
-      } catch (err) {
-        const error = err as Error;
-        logError(`Failed to process source: ${entry.path}`);
-        logError(`  ${error.message}`);
-        aggregatedResult.failed.push({
-          path: entry.path,
-          message: error.message,
-        });
+      for (const entry of sourceEntries) {
+        const artistName = options.albumOnly
+          ? path.basename(path.dirname(entry.path))
+          : path.basename(entry.path);
+        console.error(`  - ${artistName}`);
       }
 
-      if (sourceEntries.length > 1) {
-        console.error("");
-      }
-    }
-  } finally {
-    try {
-      if (recorder) {
-        await recorder.close();
-        logDebug(
-          `History session closed: ${recorder.getId()} (${recorder.getOperationCount()} operations)`,
-        );
+      console.error("");
+      const confirmed = await confirm(`Proceed with deletion?`);
+      if (!confirmed) {
+        console.error("Deletion cancelled");
+        return false;
       }
 
-      // Update operation status before closing database
-      if (db && operationId !== undefined) {
-        const failedCount = aggregatedResult.failed.length;
-        const processedCount = sourceEntries.length - failedCount;
-
-        const status: "completed" | "failed" | "partial" =
-          failedCount > 0 ? (processedCount > 0 ? "partial" : "failed") : "completed";
-
-        updateOperationCounts(db, operationId, {
-          totalSources: sourceEntries.length,
-          completedCount: processedCount,
-          failedCount: failedCount,
-        });
-        updateOperationStatus(db, operationId, status);
-        logDebug(`Updated operation #${operationId} status to: ${status}`);
-      }
-    } finally {
-      if (db) {
-        closeDatabase(db);
-      }
-    }
-  }
-
-  if (sourceEntries.length > 1) {
-    console.error("");
-    console.error("Delete Summary");
-    console.error("");
-
-    const summaryOutput = formatDeleteSummaryTable({
-      sourcesProcessed: sourceEntries.length,
-      deleted: aggregatedResult.deleted,
-      trackingRemoved: aggregatedResult.trackingRemoved,
-      failed: aggregatedResult.failed.length,
-    });
-
-    console.error(summaryOutput);
-    console.error("");
-  }
-
-  // Trigger media server scan after deletion (if configured and not dry-run).
-  const { adapter: mediaServerAdapter, libraryName } = resolveOptionalScanAdapter({
-    plexUrl: options.plexUrl,
-    plexToken: options.plexToken,
-    plexLibrary: options.plexLibrary,
-    plexScan: options.plexScan,
-    plexPerSource: options.plexPerSource,
+      return true;
+    },
   });
-
-  if (mediaServerAdapter?.capabilities.scan && !options.dryRun && aggregatedResult.deleted > 0) {
-    logInfo(""); // Empty line for readability
-    const scanResult = await mediaServerAdapter.scan.trigger();
-    if (scanResult.success) {
-      logSuccess(`Plex library scan triggered: ${scanResult.libraryName ?? "all libraries"}`);
-    } else {
-      logWarn(`Plex scan failed: ${scanResult.message}`);
-    }
-  } else if (
-    mediaServerAdapter?.capabilities.scan &&
-    options.dryRun &&
-    aggregatedResult.deleted > 0
-  ) {
-    logInfo(""); // Empty line for readability
-    logInfo(formatDryRun(`trigger Plex scan: ${libraryName ?? "all libraries"}`));
-  }
-
-  return aggregatedResult;
 }
