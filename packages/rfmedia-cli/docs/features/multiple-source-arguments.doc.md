@@ -56,7 +56,7 @@ rfmedia copy \
                                 │
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                    Path Parsing (copy.ts)                       │
+│                Path Parsing (command-args.ts)                   │
 ├─────────────────────────────────────────────────────────────────┤
 │  parsePathWithRange(pathString):                                │
 │  1. Find last comma in path                                     │
@@ -217,7 +217,8 @@ rfmedia copy \
 
 | File                         | Purpose                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------ |
-| `src/commands/copy.ts`       | CLI argument parsing, path parsing helpers, mode detection               |
+| `src/commands/copy.ts`       | CLI argument parsing, mode detection                                     |
+| `src/lib/command-args.ts`    | Path parsing helpers shared by copy and verify                           |
 | `src/actions/copy-album.ts`  | Album mode integration with cliSourceEntries and --count                 |
 | `src/actions/copy-filter.ts` | Filter mode integration with cliSourceEntries and --count                |
 | `src/types/options.ts`       | CopyOptions.cliSourceEntries and count field definitions                 |
@@ -225,10 +226,13 @@ rfmedia copy \
 
 ## Key Functions
 
-### copy.ts
+### command-args.ts
 
 - `parsePathWithRange(pathString)`: Parses a path string for optional range suffix
 - `hasRangeSuffix(pathString)`: Checks if path has a valid range suffix (used to validate destination)
+
+### copy.ts
+
 - `hasAlbumModeOptions(options, hasCliSourceEntries)`: Updated mode detection including CLI sources and --count
 - `buildCopyOptions(rawOptions, globalDryRun, hasCliSourceEntries)`: Builds typed options with CLI source awareness
 

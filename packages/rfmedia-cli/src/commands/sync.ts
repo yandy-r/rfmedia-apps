@@ -12,11 +12,10 @@ import { Command, Option } from "commander";
 import { parseRange } from "../lib/range.js";
 import { logDebug } from "../lib/logger.js";
 import { isMachineFormat } from "@rfmedia/common";
-import { getDefaultWorkers, validateWorkers } from "../lib/parallel.js";
+import { createIntArgParser, parseFloatArg, resolveWorkerCount } from "../lib/command-args.js";
 import { getValidFormats, isValidConvertFormat, requireFfmpeg } from "../lib/convert.js";
 import { loadAndValidatePathsYaml } from "../lib/paths-yaml.js";
 import {
-  InvalidNumericArgumentError,
   LookupNotFoundError,
   MissingRequiredArgumentError,
   OptionConflictError,
@@ -56,36 +55,6 @@ interface SyncJsonOutput {
  * Default output folder name for filter mode.
  */
 const DEFAULT_OUTPUT_FOLDER = "liked-songs";
-
-/**
- * Parses a string to an integer.
- */
-function parseIntArg(value: string, optionName: string): number {
-  const parsed = parseInt(value, 10);
-  if (Number.isNaN(parsed)) {
-    throw new InvalidNumericArgumentError(optionName, value, "expected an integer");
-  }
-  return parsed;
-}
-
-function createIntArgParser(optionName: string): (value: string) => number {
-  return (value: string) => parseIntArg(value, optionName);
-}
-
-/**
- * Parses a string to a float for rating values.
- * Supports both integer (4) and float (3.5) formats.
- */
-function parseFloatArg(value: string, optionName: string = "value"): number {
-  const parsed = parseFloat(value);
-  if (Number.isNaN(parsed)) {
-    throw new InvalidNumericArgumentError(optionName, value, "expected a numeric value");
-  }
-  if (parsed < 1.0 || parsed > 5.0) {
-    throw new InvalidNumericArgumentError(optionName, parsed, "out of range", 1.0, 5.0);
-  }
-  return parsed;
-}
 
 /**
  * Raw options as parsed by Commander.js before transformation.
@@ -188,7 +157,7 @@ function buildCopyOptions(rawOptions: RawSyncOptions, globalDryRun: boolean): Co
   }
 
   // CopyOptions.workers is retained for inventory hashing; sync runs sequentially.
-  const workers = validateWorkers(copyConfig.workers ?? getDefaultWorkers());
+  const workers = resolveWorkerCount(undefined, copyConfig.workers);
 
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
   let convertFormat: ConvertFormat | undefined;

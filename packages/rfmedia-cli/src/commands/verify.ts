@@ -6,14 +6,18 @@
  * - Filter mode: Verifies rating-filtered tracks exist (--min-stars/--min-rating)
  */
 
-import os from "node:os";
 import { Command, Option } from "commander";
 import { Table } from "console-table-printer";
-import { parseRange, tryParseRange, isValidRange } from "../lib/range.js";
+import { parseRange, tryParseRange } from "../lib/range.js";
 import { parseDuration } from "../lib/ratings.js";
 import { logDebug, logInfo, logSuccess, logWarn } from "../lib/logger.js";
 import { isMachineFormat, type OutputFormat } from "@rfmedia/common";
-import { getDefaultWorkers, validateWorkers } from "../lib/parallel.js";
+import {
+  MAX_WORKERS_HINT,
+  hasRangeSuffix,
+  parsePathWithRange,
+  resolveWorkerCount,
+} from "../lib/command-args.js";
 import { getValidFormats, isValidConvertFormat } from "../lib/convert.js";
 import { resolveUndoDatabasePath } from "../lib/config.js";
 import { hasUnresolvedVerificationProblems } from "../lib/tiered-verification.js";
@@ -30,54 +34,6 @@ import type {
   VerificationTier,
   VerifiedFile,
 } from "../types/index.js";
-
-/**
- * Parses a path string that may include an optional range suffix.
- *
- * Format: "path,START-END" (e.g., "/music/Artist/Album,001-005")
- * Uses the same comma delimiter logic as file-based input.
- *
- * @param pathString - Path string from CLI argument
- * @returns PathEntry with path and optional range
- */
-function parsePathWithRange(pathString: string): PathEntry {
-  const lastCommaIdx = pathString.lastIndexOf(",");
-
-  if (lastCommaIdx === -1) {
-    return { path: pathString };
-  }
-
-  const potentialRange = pathString.substring(lastCommaIdx + 1);
-
-  if (isValidRange(potentialRange)) {
-    const range = tryParseRange(potentialRange);
-    const pathPart = pathString.substring(0, lastCommaIdx);
-
-    if (range) {
-      logDebug(`Parsed CLI path range: ${pathPart} with range ${potentialRange}`);
-      return { path: pathPart, range };
-    }
-  }
-
-  return { path: pathString };
-}
-
-/**
- * Checks if a path string has a range suffix.
- *
- * @param pathString - Path string to check
- * @returns True if the path has a valid range suffix
- */
-function hasRangeSuffix(pathString: string): boolean {
-  const lastCommaIdx = pathString.lastIndexOf(",");
-
-  if (lastCommaIdx === -1) {
-    return false;
-  }
-
-  const potentialRange = pathString.substring(lastCommaIdx + 1);
-  return isValidRange(potentialRange);
-}
 
 /**
  * JSON output structure for verify command.
@@ -121,13 +77,11 @@ export interface VerifyStructuredOutput {
 const DEFAULT_OUTPUT_FOLDER = "liked-songs";
 
 /**
- * Maximum number of parallel workers allowed.
- */
-const MAX_WORKERS = os.cpus().length;
-
-/**
  * Parses a string to an integer.
  * Used as argParser for numeric options.
+ *
+ * Verify keeps its own numeric parsers: they throw a plain `Error` with their own messages, where
+ * copy and sync throw `InvalidNumericArgumentError` (see `lib/command-args.ts`).
  */
 function parseIntArg(value: string): number {
   const parsed = parseInt(value, 10);
@@ -471,8 +425,7 @@ export function buildVerifyOptions(
     };
   }
 
-  const requestedWorkers = rawOptions.workers ?? copyConfig.workers ?? getDefaultWorkers();
-  const workers = validateWorkers(requestedWorkers);
+  const workers = resolveWorkerCount(rawOptions.workers, copyConfig.workers);
   logDebug(`Using ${workers} parallel workers`);
 
   const convertValue = rawOptions.convert ?? copyConfig.convertFormat;
@@ -587,7 +540,7 @@ export const verifyCommand = new Command("verify")
   .addOption(
     new Option(
       "-w, --workers <N>",
-      `Number of parallel workers (1-${MAX_WORKERS}, default: auto)`,
+      `Number of parallel workers (1-${MAX_WORKERS_HINT}, default: auto)`,
     ).argParser(parseIntArg),
   )
   .addOption(
