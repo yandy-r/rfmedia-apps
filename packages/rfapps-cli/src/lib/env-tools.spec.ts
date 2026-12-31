@@ -19,6 +19,7 @@ import {
   execWithEnv,
   isStaticNativeElfExecutable,
 } from "./env-tools.js";
+import { skipWithoutNativeDumper } from "../testing/native-dumper.js";
 
 function mockProcess(closeCode: number, chunks: { stdout?: string; stderr?: string } = {}) {
   const proc = new EventEmitter() as EventEmitter & {
@@ -123,7 +124,8 @@ describe("environment tool utilities", () => {
     });
   });
 
-  it("captures a bounded effective wrapper environment without logging values", async () => {
+  it("captures a bounded effective wrapper environment without logging values", async (context) => {
+    skipWithoutNativeDumper(context);
     mockProcess(0, {
       stdout: "PATH=/usr/bin\0PRIVATE_TOKEN=secret\0MULTILINE=line1\nline2=equals\0",
     });
@@ -153,7 +155,8 @@ describe("environment tool utilities", () => {
     expect(JSON.stringify(commonMocks.logDebug.mock.calls)).not.toContain("secret");
   });
 
-  it("uses the native dumper through an explicit op env file", async () => {
+  it("uses the native dumper through an explicit op env file", async (context) => {
+    skipWithoutNativeDumper(context);
     mockProcess(0, { stdout: "PATH=/usr/bin\0" });
 
     await expect(
@@ -188,7 +191,8 @@ describe("environment tool utilities", () => {
     expect(isStaticNativeElfExecutable(fakeElf)).toBe(false);
   });
 
-  it("fails closed on invalid effective environment capture", async () => {
+  it("fails closed on invalid effective environment capture", async (context) => {
+    skipWithoutNativeDumper(context);
     mockProcess(0, { stdout: "BAD=value-without-terminator" });
 
     await expect(captureEffectiveEnvironment({ tool: "op" })).rejects.toThrow(
@@ -196,7 +200,8 @@ describe("environment tool utilities", () => {
     );
   });
 
-  it("terminates capture when native environment output exceeds four MiB", async () => {
+  it("terminates capture when native environment output exceeds four MiB", async (context) => {
+    skipWithoutNativeDumper(context);
     const proc = mockProcess(0, { stdout: "X".repeat(4 * 1024 * 1024 + 1) });
 
     await expect(captureEffectiveEnvironment({ tool: "none" })).rejects.toThrow(

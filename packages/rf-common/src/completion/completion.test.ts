@@ -172,8 +172,12 @@ function isInstalled(shell: string): boolean {
 }
 
 describe.each(["bash", "zsh", "fish"] as const)("%s script", (shell) => {
-  // CI installs all three; a developer machine may lack one.
-  describe.skipIf(!isInstalled(shell) && process.env["CI"] === undefined)("in a real shell", () => {
+  // GitHub Actions installs all three and must not skip. A developer machine may lack one, and may
+  // set CI itself.
+  const skip = !isInstalled(shell) && process.env["GITHUB_ACTIONS"] !== "true";
+  if (skip) process.stderr.write(`Skipping ${shell} completion tests: ${shell} is not installed\n`);
+
+  describe.skipIf(skip)("in a real shell", () => {
     let directory: string;
     let complete: Complete;
 

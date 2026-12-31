@@ -37,6 +37,14 @@ worktree of the clone.
 | `pre-push`   | Run the test suite (`npm run test:run`)                             | Before each `git push`   |
 | `commit-msg` | Validate commit message against Conventional Commits via commitlint | On each `git commit`     |
 
+Some tests need tools that a workstation may not have. Without the tool they skip and print the
+reason. GitHub Actions never skips them: a missing tool fails the run there.
+
+| Tool                                        | Tests that need it                                                | Package                                             |
+| ------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
+| `bash`, `zsh`, `fish`                       | rf-common shell completion                                        | Same name                                           |
+| Static `/usr/bin/busybox` or `/bin/busybox` | rfapps environment capture, backups and `deploy --validate-first` | `busybox-static` (Debian, Ubuntu), `busybox` (Arch) |
+
 The `prettier` pre-commit command receives `{staged_files}` (filtered by its `glob`) so it only
 touches files in the git index, and re-stages the files it rewrites via `stage_fixed: true`. The
 `secrets-policy` command scans the repository regardless of which files are staged. To format the
@@ -88,6 +96,11 @@ lifecycle stages (`pre-commit`, `commit-msg`, `pre-push`, `post-checkout`, `post
   `umask 002` or agent environments that export `FORCE_COLOR` otherwise fail filesystem and
   tag-writer security tests. Re-run `npm run test:run` directly rather than invoking vitest with
   inherited shell settings.
+- **Tests fail with `Could not locate the bindings file`**: the `better-sqlite3` install script did
+  not run, usually because of `--ignore-scripts`. Run `npm rebuild better-sqlite3`. npm 12 runs only
+  the install scripts that `allowScripts` in `package.json` allows.
+- **SQLite tests fail with a `NODE_MODULE_VERSION` mismatch**: `better-sqlite3` was built for another
+  Node.js version. Use the version in `.mise.toml`, or run `npm rebuild better-sqlite3`.
 - **Need to skip a specific file**: add an `exclude:` glob under the command in `lefthook.yml`. See
   the docs linked above.
 

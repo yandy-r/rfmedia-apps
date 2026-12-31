@@ -28,6 +28,7 @@ import {
   type MockDockerRule,
   type MockDockerScenario,
 } from "./testing/mock-docker.js";
+import { skipWithoutNativeDumper } from "./testing/native-dumper.js";
 
 const HELPER_IMAGE =
   "docker.io/library/alpine:3.22.1@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1";
@@ -214,7 +215,8 @@ afterEach(async () => {
 });
 
 describe("rfapps backup (integration)", () => {
-  it("keeps cached-helper dry-run free of pull, bundle, stop, and lock mutations", async () => {
+  it("keeps cached-helper dry-run free of pull, bundle, stop, and lock mutations", async (context) => {
+    skipWithoutNativeDumper(context);
     const { project, sourcePath, destinationPath, composeJson } = await createBackupFixture();
     const scenario: MockDockerScenario = {
       rules: [
@@ -262,7 +264,8 @@ describe("rfapps backup (integration)", () => {
     await expect(access(join(project.homeDir, ".config", "rfapps", "locks"))).rejects.toThrow();
   });
 
-  it("fails an absent-helper dry-run deterministically with zero mutation", async () => {
+  it("fails an absent-helper dry-run deterministically with zero mutation", async (context) => {
+    skipWithoutNativeDumper(context);
     const { project, destinationPath, composeJson } = await createBackupFixture();
     const scenario: MockDockerScenario = {
       rules: [
@@ -309,7 +312,8 @@ describe("rfapps backup (integration)", () => {
     await expect(access(join(project.homeDir, ".config", "rfapps", "locks"))).rejects.toThrow();
   });
 
-  it("emits one secret-free v1 result when initial Docker authority evidence fails", async () => {
+  it("emits one secret-free v1 result when initial Docker authority evidence fails", async (context) => {
+    skipWithoutNativeDumper(context);
     const { project, destinationPath, composeJson } = await createBackupFixture();
     const scenario: MockDockerScenario = {
       rules: [
@@ -445,7 +449,8 @@ describe("rfapps backup (integration)", () => {
     await expect(access(join(project.homeDir, ".config", "rfapps", "lock"))).rejects.toThrow();
   }, 30_000);
 
-  it("creates one machine result while coordinating stop, archive, and exact recovery", async () => {
+  it("creates one machine result while coordinating stop, archive, and exact recovery", async (context) => {
+    skipWithoutNativeDumper(context);
     const { project, sourcePath, destinationPath, composeJson } = await createBackupFixture();
     const running = JSON.stringify([
       {
@@ -539,7 +544,8 @@ describe("rfapps backup (integration)", () => {
     expect(await readdir(join(project.homeDir, ".config", "rfapps", "locks"))).toEqual([]);
   }, 25_000);
 
-  it("flushes one interruption result and releases both locks before signal termination", async () => {
+  it("flushes one interruption result and releases both locks before signal termination", async (context) => {
+    skipWithoutNativeDumper(context);
     const { project, sourcePath, destinationPath, composeJson } = await createBackupFixture();
     const scenario: MockDockerScenario = {
       rules: [
