@@ -54,7 +54,7 @@
     "flac-metadata": "^0.1.0",
     "fs-extra": "^11.4.1",
     "ink": "^8.0.0",
-    "js-yaml": "^5.6.1",
+    "js-yaml": "^5.6.2",
     "music-metadata": "^11.16.0",
     "node-id3": "^0.2.6",
     "p-limit": "^7.3.3",
