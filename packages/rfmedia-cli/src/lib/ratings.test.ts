@@ -230,6 +230,8 @@ describe("native-first rating extraction", () => {
         vorbis: [{ id: "RATING", value: "0.80" }],
       }),
       format: { container: "FLAC", trackInfo: [], tagTypes: ["vorbis"] },
+      nativeTyped: {},
+      tracks: [],
       quality: { warnings: [] },
     };
     mockedParseFile.mockResolvedValue(parsed);

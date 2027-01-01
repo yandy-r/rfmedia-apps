@@ -873,15 +873,19 @@ function projectCanonical(metadata: IAudioMetadata): ConversionCanonicalMetadata
       : common.artist === undefined
         ? []
         : [validatedText(common.artist, "artist")];
-  const genres = (common.genre ?? []).map((value) => validatedText(value, "genre"));
+  const genres = (common.genres ?? []).map((value) => validatedText(value, "genre"));
 
   return {
     ...(common.title === undefined ? {} : { title: validatedText(common.title, "title") }),
     artists,
     ...(common.album === undefined ? {} : { album: validatedText(common.album, "album") }),
     track: {
-      ...(common.track.no === null ? {} : { no: validatedCount(common.track.no, "track") }),
-      ...(common.track.of === null ? {} : { of: validatedCount(common.track.of, "track total") }),
+      ...(common.trackNumber === undefined
+        ? {}
+        : { no: validatedCount(common.trackNumber, "track") }),
+      ...(common.trackTotal === undefined
+        ? {}
+        : { of: validatedCount(common.trackTotal, "track total") }),
     },
     ...(common.year === undefined ? {} : { year: validatedCount(common.year, "year") }),
     ...(common.date === undefined ? {} : { date: validatedText(common.date, "date") }),

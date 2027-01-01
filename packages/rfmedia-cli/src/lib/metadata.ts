@@ -118,13 +118,13 @@ export async function readExtendedMetadata(filePath: string): Promise<ExtendedMe
     // Prefer common.year over parsing common.date string
     const common: ExtendedMetadata["common"] = {
       title: metadata.common.title,
-      genre: metadata.common.genre,
+      genre: metadata.common.genres,
       year: metadata.common.year,
       bpm: metadata.common.bpm,
       artist: metadata.common.artist,
       artists: metadata.common.artists,
       album: metadata.common.album,
-      albumartist: metadata.common.albumartist,
+      albumartist: metadata.common.albumArtist,
     };
 
     // date_added is the file's modification time, as documented for smart filters

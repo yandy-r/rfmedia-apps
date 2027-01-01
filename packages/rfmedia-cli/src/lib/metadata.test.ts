@@ -37,6 +37,8 @@ function parsedMetadata(common: Partial<IAudioMetadata["common"]>): IAudioMetada
     common: common as IAudioMetadata["common"],
     format: { container: "FLAC", trackInfo: [], tagTypes: ["vorbis"] },
     native: {},
+    nativeTyped: {},
+    tracks: [],
     quality: { warnings: [] },
   };
 }
@@ -51,7 +53,7 @@ describe("readReconciliationMetadata", () => {
       parsedMetadata({
         rating: [{ rating: 0.8 }],
         artist: "Primary Artist",
-        genre: ["Rock", "Alternative"],
+        genres: ["Rock", "Alternative"],
         year: 1999,
         title: "Ignored Title",
         album: "Ignored Album",
@@ -71,7 +73,7 @@ describe("readReconciliationMetadata", () => {
   });
 
   it("preserves genuinely missing fields as successful null evidence", async () => {
-    mockedParseFile.mockResolvedValue(parsedMetadata({ genre: [] }));
+    mockedParseFile.mockResolvedValue(parsedMetadata({ genres: [] }));
 
     await expect(readReconciliationMetadata("/music/track.flac")).resolves.toEqual({
       ok: true,

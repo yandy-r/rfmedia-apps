@@ -152,11 +152,10 @@ function makeMetadata(
     },
     common: {
       ...options.common,
-      track: options.common?.track ?? { no: null, of: null },
-      disk: options.common?.disk ?? { no: null, of: null },
-      movementIndex: options.common?.movementIndex ?? { no: null, of: null },
       ...(options.pictures === undefined ? {} : { picture: [...options.pictures] }),
-    },
+    } as IAudioMetadata["common"],
+    nativeTyped: {},
+    tracks: [],
   };
 }
 
@@ -278,10 +277,11 @@ describe("source snapshot", () => {
         title: "Title",
         artists: ["Artist B", "Artist A"],
         album: "Album",
-        track: { no: 2, of: 9 },
+        trackNumber: 2,
+        trackTotal: 9,
         year: 2025,
         date: "2025-01-02",
-        genre: ["Rock", "Pop"],
+        genres: ["Rock", "Pop"],
         rating: [{ rating: 0.008 }],
       },
       native: {
@@ -1197,10 +1197,11 @@ describe("semantic destination audit", () => {
       title,
       artists: ["Artist A", "Artist B"],
       album: "Album",
-      track: { no: 2, of: 9 },
+      trackNumber: 2,
+      trackTotal: 9,
       year: 2025,
       date: "2025-01-02",
-      genre: ["Pop", "Rock"],
+      genres: ["Pop", "Rock"],
     };
   }
 
